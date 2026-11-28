@@ -9,6 +9,14 @@ import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
+private val builtInProcessors = setOf(
+    "check",
+    "docs",
+    "template",
+    "diff",
+    "report",
+)
+
 fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
     title = "組み込みの processor"
     summary = "katachi が最初から持っている processor。検査・ドキュメント・テンプレート・差分レポート・SARIF 出力"
@@ -18,19 +26,10 @@ fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
 
     layout {
         "katachi" {
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "check" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "check" / "**" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "docs" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "docs" / "**" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "template" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "template" / "**" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "diff" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "diff" / "internal" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "report" / "*".ktFile()
-            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "report" / "internal" / "*".ktFile()
-            // The version `tool.driver.semanticVersion` reports. Written as `version=${katachiVersion}`
-            // and expanded by `processResources`, so the running katachi can read its own version
-            // from a class directory as well as from a jar.
+            builtInProcessors.forEach { builtInProcessor ->
+                mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / builtInProcessor / "**" / "*".ktFile()
+            }
+
             mainSourceSet / "resources" / "META-INF" / "katachi" / "version.properties".file()
         }
     }
@@ -38,9 +37,6 @@ fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
     buildInProcessorsFileContent()
 }
 
-// What a declaration may be is left to `PublicDeclarationSpec`, which reads the KDoc and the `.internal` line.
-// The ban covers what comes after `template`, the latest of the five layers; the order among the five is
-// not checked here because one role holds all of them.
 private fun RoleScope.buildInProcessorsFileContent() = ktFileContent {
     `package`(matchingDirectory)
     LayerDependency.import()
