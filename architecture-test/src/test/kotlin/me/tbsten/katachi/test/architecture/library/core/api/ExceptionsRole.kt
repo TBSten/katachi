@@ -9,10 +9,11 @@ import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
 
 fun DeclarationContainerScope.exceptions() = "Exceptions".role {
-    title = "TODO"
-    summary = "TODO"
+    title = "例外の基底"
+    summary = "定義の誤りなどを表す、katachi の例外の基底クラス"
     description = """
-        TODO
+        katachi が投げる例外の基底クラスを置く場所です。定義そのものが間違っているときの誤りを、1 つの型でまとめて catch できるようにします。
+        `Katachi*Exception` という名前の abstract class で、メッセージと原因を受け取る形にそろえます。
     """.trimIndent()
 
     layout {

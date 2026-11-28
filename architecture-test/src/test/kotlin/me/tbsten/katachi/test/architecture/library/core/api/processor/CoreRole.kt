@@ -10,10 +10,11 @@ import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.core() = "Core".role {
-    title = "TODO"
-    summary = "TODO"
+    title = "processor の土台"
+    summary = "アーキテクチャ定義を読み、結果を `Result` で返す processor の入口"
     description = """
-        TODO
+        利用者が自分の processor を書くための土台です。定義を `ArchitectureProcessContext` として受け取り、結果を `Result` で返す `ArchitectureProcessor` と、その引数・コマンドラインまわりを `processor` パッケージ直下に置きます。
+        検査・ドキュメント生成・テンプレート生成も、この土台の上に載った processor です。
     """.trimIndent()
 
     layout {

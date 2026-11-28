@@ -10,10 +10,11 @@ import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.dsl() = "Dsl".role {
-    title = "TODO"
-    summary = "TODO"
+    title = "定義の DSL"
+    summary = "`architecture { }`・`group`・`role`・`layout` など、定義を書くための語"
     description = """
-        TODO
+        利用者がアーキテクチャ定義を書くときに使う DSL です。`architecture { }` の中で group と role を宣言し、`layout { }` でファイルの置き場所、`ktFile()` や `file()` でファイルの選び方を書きます。
+        `dsl` パッケージとその下に置きます。katachi のほかのパッケージのうち、使ってよいのは `util` だけです。
     """.trimIndent()
 
     layout {
