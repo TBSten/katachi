@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturetest
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.LayoutScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -26,7 +25,6 @@ fun DeclarationContainerScope.katachiDefinition() = "KatachiDefinition".role {
     }
 }
 
-@OptIn(ExperimentalKatachiApi::class)
 private fun LayoutScope.entryHoldsOnlyTheArchitecture() =
     ktFileContent {
         `package`("me.tbsten.katachi.test.architecture")

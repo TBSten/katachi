@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturedefinition
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -21,7 +20,6 @@ fun DeclarationContainerScope.groupDefinition() = "GroupDefinition".role {
 
 // A role written here instead of in its own `<Name>Role.kt` fails twice: DeclarationSiteSpec
 // sees the wrong file name, and this block sees a second function.
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.groupFileHoldsOnlyTheGroup() =
     "group のファイルは group の拡張関数1つだけを持つ".ktFileContent {
         `package`(matchingDirectory)

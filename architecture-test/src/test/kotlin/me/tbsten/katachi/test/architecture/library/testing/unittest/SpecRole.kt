@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.testing.unittest
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -54,7 +53,6 @@ fun DeclarationContainerScope.spec() = "Spec".role {
 
 // What a spec shares with another file of its module is `internal`; a public declaration
 // next to a spec would be a second kind of file hiding under the `*Spec.kt` name.
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.specIsOneFreeSpec() =
     "スペックのファイルはファイル名と同じ FreeSpec の class 1つと、private / internal な部品だけを持つ".ktFileContent {
         `package`(matchingDirectory)

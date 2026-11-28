@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.core.internal.processor
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -22,7 +21,6 @@ fun DeclarationContainerScope.definitionJson() = "DefinitionJson".role {
     packageAndLayerImports()
 }
 
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.packageAndLayerImports() =
     ktFileContent {
         `package`(matchingDirectory)

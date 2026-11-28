@@ -5,10 +5,8 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.pascalCase
 
-@OptIn(ExperimentalKatachiApi::class)
 class DeclarationSiteSpec : FreeSpec({
     "group ごとに、その group の名前から決まるファイルで宣言されている" {
         // The naming rule is the whole convention, so it is checked rather than listed: a

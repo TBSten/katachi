@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturedefinition
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -23,7 +22,6 @@ fun DeclarationContainerScope.constants() = "Constants".role {
     supportHoldsConstantsAndFunctionsOnly()
 }
 
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.supportHoldsConstantsAndFunctionsOnly() =
     "共通部品は public な定数と関数だけを持ち、型を宣言しない".ktFileContent {
         `package`("me.tbsten.katachi.test.architecture")

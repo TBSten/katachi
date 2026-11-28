@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.integrations
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -35,7 +34,6 @@ fun DeclarationContainerScope.konsistModule() = "Konsist".role {
 // Written here rather than in a shared file: katachi captures the first frame outside itself as
 // the declaration site of a `konsist { }`, of a `ktFileContent { }` and of each line in it, so a
 // shared wrapper would make every role that declares these rules report the same line.
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.packageMatchesDirectory() =
     ktFileContent {
         `package`(matchingDirectory)

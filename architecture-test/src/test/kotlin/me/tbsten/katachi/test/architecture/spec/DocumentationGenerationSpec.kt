@@ -9,12 +9,10 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.io.File
 import java.nio.file.Files
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.docs.DocumentationMode
 import me.tbsten.katachi.docs.GenerateDocumentation
 import me.tbsten.katachi.processor.process
 
-@OptIn(ExperimentalKatachiApi::class)
 class DocumentationGenerationSpec : FreeSpec({
     "この定義のドキュメントが最後まで生成できる" {
         withTemporaryOutput { output ->

@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.core.api.processor.buildinprocessors
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -10,7 +9,6 @@ import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
-@OptIn(ExperimentalKatachiApi::class)
 fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
     title = "組み込みの processor"
     summary = "katachi が最初から持っている processor。検査・ドキュメント・テンプレート・差分レポート・SARIF 出力"
@@ -43,7 +41,6 @@ fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
 // What a declaration may be is left to `PublicDeclarationSpec`, which reads the KDoc and the `.internal` line.
 // The ban covers what comes after `template`, the latest of the five layers; the order among the five is
 // not checked here because one role holds all of them.
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.buildInProcessorsFileContent() = ktFileContent {
     `package`(matchingDirectory)
     LayerDependency.import()

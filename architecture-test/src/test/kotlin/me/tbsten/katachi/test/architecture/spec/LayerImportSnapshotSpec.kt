@@ -4,7 +4,6 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.files.internal.findProjectRoot
@@ -70,7 +69,7 @@ private fun File.write(text: String) {
     writeText(text)
 }
 
-@OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@OptIn(InternalKatachiApi::class)
 private fun projectRoot(): File = File(findProjectRoot(RealFileSystem()).path.value)
 
 private fun crossImports(): List<CrossImport> {

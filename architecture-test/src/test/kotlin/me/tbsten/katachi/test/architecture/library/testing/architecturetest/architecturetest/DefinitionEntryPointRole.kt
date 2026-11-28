@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturetest
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -19,7 +18,6 @@ fun DeclarationContainerScope.definitionEntryPoint() = "DefinitionEntryPoint".ro
     entryPointIsOneObject()
 }
 
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.entryPointIsOneObject() =
     "エントリーポイントは KatachiEntryPoint を実装する object 1つだけ".ktFileContent {
         `package`("me.tbsten.katachi.test.architecture")

@@ -3,7 +3,6 @@ package me.tbsten.katachi.test.architecture.konsist
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArchitecture
 import com.lemonappdev.konsist.api.architecture.Layer
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.konsist.declarations.KtFileContentScope
 
 /**
@@ -12,7 +11,6 @@ import me.tbsten.katachi.konsist.declarations.KtFileContentScope
  * A role only says "imports are free" (`import()`); the order of the layers is checked once
  * here with Konsist, over the main source set of every published module, so no role repeats the ban.
  */
-@OptIn(ExperimentalKatachiApi::class)
 object LayerDependency {
     context(ktFileContentScope: KtFileContentScope)
     fun import() = with(ktFileContentScope) {

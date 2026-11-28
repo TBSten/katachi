@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.Architecture
@@ -12,7 +11,7 @@ import me.tbsten.katachi.processor.internal.KatachiEntryPoint
  * cannot apply the plugin of the build it belongs to, and `katachiDiff` in build.gradle.kts
  * and `katachiInternalDefinitionJson` in build.gradle.kts load this object by name, as the plugin's tasks load the generated one.
  */
-@OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@OptIn(InternalKatachiApi::class)
 object ProjectArchitectureEntryPoint : KatachiEntryPoint {
     override val architecture: Architecture = projectArchitecture
 

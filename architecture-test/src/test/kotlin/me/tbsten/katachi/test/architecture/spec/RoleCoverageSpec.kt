@@ -3,14 +3,13 @@ package me.tbsten.katachi.test.architecture.spec
 import me.tbsten.katachi.test.architecture.projectArchitecture
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.dsl.LayoutEntry
 import me.tbsten.katachi.dsl.LayoutEntryKind
 import me.tbsten.katachi.processor.ArchitectureProcessContext
 import me.tbsten.katachi.processor.process
 
-@OptIn(ExperimentalKatachiApi::class, InternalKatachiApi::class)
+@OptIn(InternalKatachiApi::class)
 class RoleCoverageSpec : FreeSpec({
     "役割" - {
         "ワイルドカードを含む宣言が、どれも1件以上の実ファイルに当たっている" {
@@ -39,7 +38,7 @@ class RoleCoverageSpec : FreeSpec({
     }
 })
 
-@OptIn(ExperimentalKatachiApi::class, InternalKatachiApi::class)
+@OptIn(InternalKatachiApi::class)
 private fun ArchitectureProcessContext<Unit>.matchesSomething(entry: LayoutEntry): Boolean {
     val owned = filesOf(entry.role)
     return when (entry.kind) {

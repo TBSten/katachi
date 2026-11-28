@@ -1,6 +1,5 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturedefinition
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
@@ -21,7 +20,6 @@ fun DeclarationContainerScope.roleDefinition() = "RoleDefinition".role {
 
 // The role function carries no modifier on purpose: an `inline` one would make katachi capture
 // a declaration site nobody wrote, and the line below does not let one through.
-@OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.roleFileHoldsOneRoleAndItsPrivateParts() =
     "役割のファイルは役割の拡張関数と private な部品だけを持ち、他の group の役割を import しない".ktFileContent {
         `package`(matchingDirectory)
