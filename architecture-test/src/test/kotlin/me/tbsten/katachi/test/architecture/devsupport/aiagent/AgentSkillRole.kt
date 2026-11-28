@@ -1,8 +1,8 @@
-package me.tbsten.katachi.test.architecture.devsupport.agentskill
+package me.tbsten.katachi.test.architecture.devsupport.aiagent
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 
-fun DeclarationContainerScope.agentSkills() = "AgentSkills".role {
+fun DeclarationContainerScope.agentSkill() = "AgentSkill".role {
     title = "エージェントのスキル"
     summary = "Claude Code が使う、このリポジトリのスキル"
     example("skills/verify-changes/SKILL.md", "変更後に何を回すかの手順")

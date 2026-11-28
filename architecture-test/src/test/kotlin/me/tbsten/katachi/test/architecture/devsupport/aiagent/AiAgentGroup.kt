@@ -6,4 +6,5 @@ fun DeclarationContainerScope.aiAgentGroup() = "AiAgent".group {
     title = "AI エージェント"
 
     agentRule()
+    agentSkill()
 }
