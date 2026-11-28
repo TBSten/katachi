@@ -7,6 +7,7 @@ import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.core() = "Core".role {
     title = "TODO"
@@ -27,8 +28,7 @@ fun DeclarationContainerScope.core() = "Core".role {
 private fun RoleScope.coreFileContent() = ktFileContent {
     `package`(matchingDirectory)
 
-    // TODO import
-    `import`("**")
+    LayerDependency.import()
 
     allow(anythingElse)
 }

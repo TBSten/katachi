@@ -7,6 +7,7 @@ import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.dsl() = "Dsl".role {
     title = "TODO"
@@ -27,8 +28,7 @@ fun DeclarationContainerScope.dsl() = "Dsl".role {
 private fun RoleScope.dslFileContent() = ktFileContent {
     `package`(matchingDirectory)
 
-    // TODO import 許可の書き方は考えたい
-    `import`("**")
+    LayerDependency.import()
 
     // TODO できれば class ? interface ? に @KatachiDsl を強制するルールがあると良さそう
     allow(anythingElse)
