@@ -6,7 +6,7 @@ fun DeclarationContainerScope.layerImportSnapshot() = "LayerImportSnapshot".role
     title = "層の import スナップショット"
     summary = "processor と check の間の import を 1 行ずつ記録したもの。増えたときに diff で気づくためにある"
     description = """
-        `processor` と `check` は同じ層に置いてあるので、層の検査（`LayerImports`）はこの 2 つの間の
+        `processor` と `check` は同じ層に置いてあるので、層の検査（`LayerDependency`）はこの 2 つの間の
         import が増えても止めません。代わりに `LayerImportSnapshotSpec` が両方向の import を 1 行ずつ
         書き出し、コミットされたこのファイルと比べます。
 

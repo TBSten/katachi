@@ -7,7 +7,7 @@ import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.test.architecture.laterLayerImportsOf
+import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
 
 fun DeclarationContainerScope.describeDefinition() = "DescribeDefinition".role {
@@ -24,17 +24,11 @@ fun DeclarationContainerScope.describeDefinition() = "DescribeDefinition".role {
     packageAndLayerImports()
 }
 
-private const val LAYER: String = "ide"
-
-// Written here rather than in a shared file: katachi captures the first frame outside itself as
-// the declaration site of a `konsist { }`, of a `ktFileContent { }` and of each line in it, so a
-// shared wrapper would make every layer role report the same line.
 @OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.packageAndLayerImports() =
     ktFileContent {
         `package`(matchingDirectory)
-        `import`("**")
-        laterLayerImportsOf(LAYER).forEach { not.`import`(it) }
+        LayerDependency.import()
         // What a declaration may be is left to `PublicDeclarationSpec`, which reads the KDoc and the `.internal` line.
         allow(anythingElse)
     }

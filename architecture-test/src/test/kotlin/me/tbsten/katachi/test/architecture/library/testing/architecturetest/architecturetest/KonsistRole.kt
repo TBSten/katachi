@@ -13,6 +13,7 @@ fun DeclarationContainerScope.konsist() = "Konsist".role {
     title = "Konsist の規則"
     summary = "層の role が konsist { } で使う、KDoc の例と internal パッケージの規則"
     example("KdocExamples.kt", "公開する宣言の KDoc に例が付いていることを確かめる規則")
+    example("LayerDependency.kt", "層の順序（後ろの層を import しない）を Konsist で確かめる")
     example("InternalPackages.kt", "internal の宣言が internal パッケージにあることを確かめる規則")
     layout {
         "architecture-test" / testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "konsist" {
@@ -20,6 +21,7 @@ fun DeclarationContainerScope.konsist() = "Konsist".role {
             // written here, and moving one under a group's package is reported.
             "InternalPackages".ktFile()
             "KdocExamples".ktFile()
+            "LayerDependency".ktFile()
         }
     }
     supportHoldsConstantsAndFunctionsOnly()
@@ -31,8 +33,14 @@ private fun RoleScope.supportHoldsConstantsAndFunctionsOnly() =
         `package`(matchingDirectory)
 
         `import`("com.lemonappdev.konsist.**")
+        `import`("me.tbsten.katachi.ExperimentalKatachiApi")
+        `import`("me.tbsten.katachi.konsist.declarations.KtFileContentScope")
 
         allow(const, `val`, "*")
         allow(`fun`, "*")
+        allow(`object`, "LayerDependency") {
+            allow(`fun`, "*")
+            allow(private, `val`, "*")
+        }
         allow(private, anythingElse)
     }

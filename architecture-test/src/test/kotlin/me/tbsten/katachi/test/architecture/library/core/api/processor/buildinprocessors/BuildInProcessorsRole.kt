@@ -8,7 +8,7 @@ import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
-import me.tbsten.katachi.test.architecture.laterLayerImportsOf
+import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 @OptIn(ExperimentalKatachiApi::class)
 fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
@@ -46,7 +46,6 @@ fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
 @OptIn(ExperimentalKatachiApi::class)
 private fun RoleScope.buildInProcessorsFileContent() = ktFileContent {
     `package`(matchingDirectory)
-    `import`("**")
-    laterLayerImportsOf("template").forEach { not.`import`(it) }
+    LayerDependency.import()
     allow(anythingElse)
 }

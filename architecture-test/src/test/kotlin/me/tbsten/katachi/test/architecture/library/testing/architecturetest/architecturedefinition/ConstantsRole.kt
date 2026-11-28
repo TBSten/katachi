@@ -12,13 +12,11 @@ import me.tbsten.katachi.test.architecture.ARCHITECTURE_TEST_PACKAGE
 fun DeclarationContainerScope.constants() = "Constants".role {
     title = "定義の定数"
     summary = "複数の role が読む、層ごとの import の禁止とパッケージのパス"
-    example("LayerImports.kt", "層ごとに import してはいけない、後ろの層のパッケージ")
     example("PackagePaths.kt", "layout で使うパッケージのパス")
     layout {
         "architecture-test" / testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE {
             // None holds a wildcard, so all of them are required: a new shared file is a decision
             // written here, and moving one under a group's package is reported.
-            "LayerImports".ktFile()
             "PackagePaths".ktFile()
         }
     }
