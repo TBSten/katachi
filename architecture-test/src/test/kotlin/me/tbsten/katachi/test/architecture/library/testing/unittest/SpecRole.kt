@@ -40,6 +40,7 @@ fun DeclarationContainerScope.spec() = "Spec".role {
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "DeclarationSiteSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "DocumentationGenerationSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "LayerImportSnapshotSpec".ktFile()
+            testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "PublicDeclarationSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "RoleCoverageSpec".ktFile()
         }
         "tool/dokka" {

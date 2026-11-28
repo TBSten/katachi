@@ -7,14 +7,6 @@ import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.konsist.konsist
-import me.tbsten.katachi.test.architecture.konsist.INTERNAL_PACKAGE_RULE
-import me.tbsten.katachi.test.architecture.konsist.KDOC_EXAMPLE_RULE
-import me.tbsten.katachi.test.architecture.konsist.KDOC_TAG_ORDER_RULE
-import me.tbsten.katachi.test.architecture.konsist.keepsBlockTagsLast
-import me.tbsten.katachi.test.architecture.konsist.misplacedDeclarationsOf
-import me.tbsten.katachi.test.architecture.konsist.publicDeclarationsOf
-import me.tbsten.katachi.test.architecture.konsist.showsExample
 
 private const val SCRIPT_MAIN_PACKAGE: String = "me/tbsten/katachi/script"
 
@@ -52,9 +44,6 @@ fun DeclarationContainerScope.cliModule() = "Cli".role {
         }
     }
     packageMatchesDirectory()
-    publicDeclarationsShowExample()
-    publicDeclarationsKeepTagsLast()
-    internalDeclarationsInInternalPackage()
 }
 
 // Written here rather than in a shared file: katachi captures the first frame outside itself as
@@ -66,25 +55,7 @@ private fun RoleScope.packageMatchesDirectory() =
         `package`(matchingDirectory)
         // The last layer: it may reach every package of katachi, and the kotlinx.serialization JSON it reads with.
         `import`("**")
-        // What a declaration may be is left to the `konsist { }` rules below, which read the KDoc and the `.internal` line.
+        // What a declaration may be is left to `PublicDeclarationSpec`, which reads the KDoc and the `.internal` line.
         allow(anythingElse)
     }
 
-private fun RoleScope.publicDeclarationsShowExample() =
-    KDOC_EXAMPLE_RULE.konsist {
-        files.flatMap(::publicDeclarationsOf).must(::showsExample)
-    }
-
-private fun RoleScope.publicDeclarationsKeepTagsLast() =
-    KDOC_TAG_ORDER_RULE.konsist {
-        files.flatMap(::publicDeclarationsOf).must(::keepsBlockTagsLast)
-    }
-
-private fun RoleScope.internalDeclarationsInInternalPackage() =
-    INTERNAL_PACKAGE_RULE.konsist {
-        val sealedParents = classesAndInterfaces(includeNested = true)
-            .filter { it.hasSealedModifier }
-            .map { it.name }
-            .toSet()
-        files.flatMap { misplacedDeclarationsOf(it, sealedParents) }.mustBeEmpty()
-    }
