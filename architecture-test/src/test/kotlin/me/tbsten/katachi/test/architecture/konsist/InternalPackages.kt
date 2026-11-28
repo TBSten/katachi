@@ -1,5 +1,6 @@
 package me.tbsten.katachi.test.architecture.konsist
 
+import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoBaseDeclaration
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.provider.KoAnnotationProvider
@@ -11,6 +12,25 @@ const val INTERNAL_PACKAGE_RULE: String =
     "internal / @InternalKatachiApi のトップレベル宣言は .internal パッケージに、それ以外はその外に置くこと"
 
 private const val INTERNAL_API_ANNOTATION: String = "InternalKatachiApi"
+
+val PUBLISHED_MODULES: List<String> = listOf(
+    "katachi",
+    "katachi-konsist",
+    "katachi-konture",
+    "katachi-script",
+)
+
+fun mainFilesOf(module: String): List<KoFileDeclaration> =
+    Konsist.scopeFromDirectory("$module/src/main/kotlin").files
+
+/** An `@InternalKatachiApi` that sits on something that is not public, where it says nothing. */
+fun nonPublicInternalApiOf(file: KoFileDeclaration): List<KoBaseDeclaration> =
+    file.declarations(includeNested = true, includeLocal = false)
+        .filter { (it as? KoAnnotationProvider)?.hasAnnotationWithName(INTERNAL_API_ANNOTATION) == true }
+        .filter {
+            val visibility = it as? KoVisibilityModifierProvider
+            visibility?.hasInternalModifier == true || visibility?.hasPrivateModifier == true || visibility?.hasProtectedModifier == true
+        }
 
 fun isInInternalPackage(file: KoFileDeclaration): Boolean =
     file.packagee?.name?.let { it.endsWith(".internal") || ".internal." in it } == true

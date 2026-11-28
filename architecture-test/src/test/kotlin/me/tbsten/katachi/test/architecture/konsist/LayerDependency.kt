@@ -44,10 +44,8 @@ object LayerDependency {
         listOf(Layer("Script", "me.tbsten.katachi.script..")),
     )
 
-    private val modules = listOf("katachi", "katachi-konsist", "katachi-konture", "katachi-script")
-
     fun konsistTest() {
-        val files = modules.flatMap { module ->
+        val files = PUBLISHED_MODULES.flatMap { module ->
             val sources = "$module/src/main/kotlin"
             Konsist.scopeFromDirectory(sources).files
                 // runMain writes definition-errors.json even when the entry point cannot be read,

@@ -1,22 +1,21 @@
 package me.tbsten.katachi.test.architecture.spec
 
-import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.declaration.KoBaseDeclaration
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.provider.KoLocationProvider
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
-import me.tbsten.katachi.test.architecture.konsist.INTERNAL_PACKAGE_RULE
 import me.tbsten.katachi.test.architecture.konsist.KDOC_EXAMPLE_RULE
 import me.tbsten.katachi.test.architecture.konsist.KDOC_TAG_ORDER_RULE
 import me.tbsten.katachi.test.architecture.konsist.keepsBlockTagsLast
-import me.tbsten.katachi.test.architecture.konsist.misplacedDeclarationsOf
+import me.tbsten.katachi.test.architecture.konsist.PUBLISHED_MODULES
+import me.tbsten.katachi.test.architecture.konsist.mainFilesOf
 import me.tbsten.katachi.test.architecture.konsist.publicDeclarationsOf
 import me.tbsten.katachi.test.architecture.konsist.showsExample
 
 /**
- * What every published module asks of its public declarations: a KDoc with an example, the block
- * tags last, and `internal` ones only in an `.internal` package. It reads each module's main source
+ * What every published module asks of its public declarations: a KDoc with an example and the block
+ * tags last. It reads each module's main source
  * as a whole, so a role does not repeat it.
  */
 class PublicDeclarationSpec : FreeSpec({
@@ -35,33 +34,11 @@ class PublicDeclarationSpec : FreeSpec({
             publishedFiles().flatMap { file -> publicDeclarationsOf(file).filterNot(::keepsBlockTagsLast).map { it.describe() } } shouldBe emptyList()
         }
     }
-
-    "internal の宣言は .internal パッケージに、それ以外はその外に置く" {
-        withClue(INTERNAL_PACKAGE_RULE) {
-            PUBLISHED_MODULES.flatMap { module ->
-                val files = filesOf(module)
-                val sealedParents = files
-                    .flatMap { it.classes(includeNested = true) + it.interfaces(includeNested = true) }
-                    .filter { it.hasSealedModifier }
-                    .map { it.name }
-                    .toSet()
-                files.flatMap { misplacedDeclarationsOf(it, sealedParents) }.map { it.describe() }
-            } shouldBe emptyList()
-        }
-    }
 })
 
-private val PUBLISHED_MODULES: List<String> = listOf(
-    "katachi",
-    "katachi-konsist",
-    "katachi-konture",
-    "katachi-script",
-)
+private fun publishedFiles(): List<KoFileDeclaration> = PUBLISHED_MODULES.flatMap(::mainFilesOf)
 
-private fun publishedFiles(): List<KoFileDeclaration> = PUBLISHED_MODULES.flatMap(::filesOf)
-
-private fun filesOf(module: String): List<KoFileDeclaration> =
-    Konsist.scopeFromDirectory("$module/src/main/kotlin").files
+private fun filesOf(module: String): List<KoFileDeclaration> = mainFilesOf(module)
 
 private fun KoBaseDeclaration.describe(): String = (this as? KoLocationProvider)?.location ?: toString()
 

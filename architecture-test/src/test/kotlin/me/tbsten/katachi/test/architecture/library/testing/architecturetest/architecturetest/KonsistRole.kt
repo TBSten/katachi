@@ -35,6 +35,7 @@ private fun RoleScope.supportHoldsConstantsAndFunctionsOnly() =
         `import`("me.tbsten.katachi.konsist.declarations.KtFileContentScope")
 
         allow(const, `val`, "*")
+        allow(`val`, "PUBLISHED_MODULES")
         allow(`fun`, "*")
         allow(`object`, "LayerDependency") {
             allow(`fun`, "*")
