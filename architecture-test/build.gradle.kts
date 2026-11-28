@@ -7,6 +7,14 @@ plugins {
     id("buildsrc.convention.warnings-as-errors")
 }
 
+kotlin {
+    compilerOptions {
+        // The architecture definitions are written against `ktFileContent { }`, `konsist { }` and
+        // the like, which are experimental. Every file here uses them, so opt in once for the module.
+        optIn.add("me.tbsten.katachi.ExperimentalKatachiApi")
+    }
+}
+
 tasks.test {
     // **This task must never be served from the cache, and must never be up to date.**
     //
