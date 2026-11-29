@@ -24,7 +24,7 @@ fun DeclarationContainerScope.projectArchitectureSpec() = "ProjectArchitectureSp
         specs of the custom processors are the ProcessorSpec role.
     """.trimIndent()
     forbiddenContents = """
-        - The one test a user writes (`*Test.kt`). It is the ProjectArchitectureTest role
+        - The one test a user writes (`*Test.kt`). It is the KatachiDefinition.ProjectArchitectureTest role
     """.trimIndent()
     example("ProjectArchitectureSpec", "A test that verifies this definition itself")
     layout {

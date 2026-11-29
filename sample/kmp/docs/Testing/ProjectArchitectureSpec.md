@@ -27,4 +27,4 @@ specs of the custom processors are the ProcessorSpec role.
 
 ## Forbidden contents
 
-- The one test a user writes (`*Test.kt`). It is the ProjectArchitectureTest role
+- The one test a user writes (`*Test.kt`). It is the KatachiDefinition.ProjectArchitectureTest role

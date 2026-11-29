@@ -6,7 +6,6 @@ import me.tbsten.katachi.dsl.title
 fun DeclarationContainerScope.architectureTestGroup() = "ArchitectureTest".group {
     title = "アーキテクチャテスト"
 
-    katachiDefinition()
     konsist()
     layerImportSnapshot()
     definitionEntryPoint()
