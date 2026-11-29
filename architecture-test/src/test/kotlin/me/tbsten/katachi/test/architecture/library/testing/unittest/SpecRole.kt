@@ -9,12 +9,16 @@ import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.ARCHITECTURE_TEST_PACKAGE
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.spec() = "Spec".role {
     title = "スペック"
     summary = "kotest の FreeSpec。振る舞いを1つ確かめる"
     example("ScanSpec.kt", "走査そのものを確かめる")
     example("DeclarationSiteSpec.kt", "定義の宣言の場所と名前が約束どおりであることを確かめる")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         // `**` stands for the package levels below the source set. They mirror the
         // production packages and are not worth writing twice, so the `*_TEST_PACKAGE`
