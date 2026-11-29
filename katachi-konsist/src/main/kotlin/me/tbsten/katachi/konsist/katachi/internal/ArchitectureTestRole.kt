@@ -5,10 +5,13 @@ import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.testSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.konsist.katachi.KatachiDefinitionConfig
+import me.tbsten.katachi.konsist.katachi.KatachiDefinitionRoleConfig
 
-internal fun DeclarationContainerScope.architectureTest(config: KatachiDefinitionConfig) {
-    val test = config.architectureTest
+internal fun DeclarationContainerScope.architectureTest(
+    rootPackage: String,
+    moduleDir: String,
+    test: KatachiDefinitionRoleConfig,
+) {
     if (!test.enabled) return
     test.name.role {
         title = "Architecture test"
@@ -19,7 +22,7 @@ internal fun DeclarationContainerScope.architectureTest(config: KatachiDefinitio
             `[UncheckedFileConstraint]` instead of being evaluated.
         """.trimIndent()
         layout {
-            config.moduleDir / testSourceSet / kotlin / config.rootPackage.replace('.', '/') / test.fileName.ktFile()
+            moduleDir / testSourceSet / kotlin / rootPackage.replace('.', '/') / test.fileName.ktFile()
         }
         if (test.recommendedContent || test.content != null) {
             ktFileContent {

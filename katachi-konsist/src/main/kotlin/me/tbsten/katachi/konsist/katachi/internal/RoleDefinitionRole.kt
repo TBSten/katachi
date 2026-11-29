@@ -7,10 +7,13 @@ import me.tbsten.katachi.dsl.gradle.testSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.template
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.konsist.katachi.KatachiDefinitionConfig
+import me.tbsten.katachi.konsist.katachi.KatachiDefinitionRoleConfig
 
-internal fun DeclarationContainerScope.roleDefinition(config: KatachiDefinitionConfig) {
-    val role = config.role
+internal fun DeclarationContainerScope.roleDefinition(
+    rootPackage: String,
+    moduleDir: String,
+    role: KatachiDefinitionRoleConfig,
+) {
     if (!role.enabled) return
     role.name.role {
         title = "Role definition"
@@ -24,7 +27,7 @@ internal fun DeclarationContainerScope.roleDefinition(config: KatachiDefinitionC
         // A change to the definition changes what every check and page says, so katachiDiff puts it at the top of the heat.
         diffWeight = 10.0
         layout {
-            val source = config.moduleDir / testSourceSet / kotlin / config.rootPackage.replace('.', '/')
+            val source = moduleDir / testSourceSet / kotlin / rootPackage.replace('.', '/')
             // Any depth, and also beside the entry for a role no group calls.
             source / "**" / role.fileName.ktFile()
             // The skeleton goes into the directory of the group named by `--arg group=`.
@@ -34,7 +37,7 @@ internal fun DeclarationContainerScope.roleDefinition(config: KatachiDefinitionC
                     val group = captureValue("group")
                     val function = name.lowerFirst()
                     """
-                        package ${config.rootPackage}.$group
+                        package ${rootPackage}.$group
 
                         import me.tbsten.katachi.dsl.DeclarationContainerScope
 

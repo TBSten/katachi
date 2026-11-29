@@ -7,10 +7,13 @@ import me.tbsten.katachi.dsl.gradle.testSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.template
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.konsist.katachi.KatachiDefinitionConfig
+import me.tbsten.katachi.konsist.katachi.KatachiDefinitionRoleConfig
 
-internal fun DeclarationContainerScope.architectureDefinitionEntry(config: KatachiDefinitionConfig) {
-    val entry = config.entry
+internal fun DeclarationContainerScope.architectureDefinitionEntry(
+    rootPackage: String,
+    moduleDir: String,
+    entry: KatachiDefinitionRoleConfig,
+) {
     if (!entry.enabled) return
     entry.name.role {
         title = "Architecture definition entry"
@@ -23,12 +26,12 @@ internal fun DeclarationContainerScope.architectureDefinitionEntry(config: Katac
         // A change to the definition changes what every check and page says, so katachiDiff puts it at the top of the heat.
         diffWeight = 10.0
         layout {
-            val source = config.moduleDir / testSourceSet / kotlin / config.rootPackage.replace('.', '/')
+            val source = moduleDir / testSourceSet / kotlin / rootPackage.replace('.', '/')
             source / entry.fileName.ktFile().template {
                 """
                     @file:OptIn(ExperimentalKatachiApi::class)
 
-                    package ${config.rootPackage}
+                    package ${rootPackage}
 
                     import me.tbsten.katachi.ExperimentalKatachiApi
                     import me.tbsten.katachi.dsl.Architecture
@@ -36,7 +39,7 @@ internal fun DeclarationContainerScope.architectureDefinitionEntry(config: Katac
                     import me.tbsten.katachi.konsist.katachi.katachiDefinition
 
                     val ${entry.fileName.lowerFirst()}: Architecture = architecture {
-                      katachiDefinition(rootPackage = "${config.rootPackage}", moduleDir = "${config.moduleDir}")
+                      katachiDefinition(rootPackage = "${rootPackage}", moduleDir = "${moduleDir}")
                       // TODO: call the group functions here, one per group.
                     }
                 """.trimIndent() + "\n"
@@ -48,7 +51,7 @@ internal fun DeclarationContainerScope.architectureDefinitionEntry(config: Katac
                     // The entry holds one `val`: a role written anywhere else is one no `<Name>Role.kt` reader finds.
                     fileAnnotation("OptIn")
                     fileAnnotation("Suppress")
-                    `package`(config.rootPackage)
+                    `package`(rootPackage)
                     `import`("**")
                     required(`val`, fileName.lowerFirst()).type("Architecture")
                 }

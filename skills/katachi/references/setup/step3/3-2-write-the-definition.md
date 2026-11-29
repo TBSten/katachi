@@ -103,7 +103,7 @@ val projectArchitecture: Architecture = architecture {
 }
 ```
 
-`import me.tbsten.katachi.konsist.katachi.katachiDefinition`. A name, a file name, a constraint or an extra Role is changed from the call (`group = { fileName = "*Domain" }`, `role = { content { `import`("**") } }`, `additional { ... }`), not by copying the group out. Without the konsist backend, write the group by hand, with `documented = false` (they are tool configuration, as in 1-2):
+`import me.tbsten.katachi.konsist.katachi.katachiDefinition`. A name, a file name, a constraint or an extra Role is changed from the call (`group = { fileName = "*Domain" }`, `role = { content { `import`("**") } }`, `additional { ... }`), not by copying the group out. When the project already has a group for these files and wants only some of the Roles, borrow them one by one inside it: `katachiDefinition.role(rootPackage = "...") { ... }` (also `.entry`, `.group`, `.architectureTest`), with the same options as arguments. Without the konsist backend, write the group by hand, with `documented = false` (they are tool configuration, as in 1-2):
 
 ```kotlin
 "ArchitectureTest".group {

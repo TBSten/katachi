@@ -12,7 +12,10 @@ import me.tbsten.katachi.check.UnexpectedFile
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
 import me.tbsten.katachi.check.Violation
 import me.tbsten.katachi.check.validate
+import me.tbsten.katachi.dsl.Architecture
+import me.tbsten.katachi.dsl.ArchitectureScope
 import me.tbsten.katachi.dsl.GroupScope
+import me.tbsten.katachi.dsl.Summary
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
@@ -159,6 +162,74 @@ class KatachiDefinitionSpec : FreeSpec({
         failure.problems.map { it.value } shouldBe listOf("com/example", "../outside", "ProjectArchitecture.kt", "Role.kt")
         failure.message.orEmpty().lines().count { it.startsWith("  - ") } shouldBe 4
     }
+
+    "katachiDefinition.<役割>(...) で、四つの役割を自分の group にばらして借りられる" {
+        val (architecture, violations) = borrowRun(*RECOMMENDED_FILES) {
+            "Meta".group {
+                katachiDefinition.entry(rootPackage = "com.example")
+                katachiDefinition.group(rootPackage = "com.example")
+                katachiDefinition.role(rootPackage = "com.example")
+                katachiDefinition.architectureTest(rootPackage = "com.example")
+            }
+        }
+
+        violations shouldBe emptyList()
+        architecture.allRoles.map { it.qualifiedName }.filter { it.startsWith("Meta.") } shouldBe listOf(
+            "Meta.ArchitectureDefinitionEntry",
+            "Meta.GroupDefinition",
+            "Meta.RoleDefinition",
+            "Meta.ArchitectureTest",
+        )
+    }
+
+    "借りた役割も推奨の制約で検査し、借りなかった役割のファイルはどの役割にも当てはまらない" {
+        val (_, violations) = borrowRun(
+            *RECOMMENDED_FILES,
+            "$SOURCE/api/ControllerRole.kt" to CONTROLLER_ROLE + "\nclass Helper\n",
+        ) {
+            katachiDefinition.role(rootPackage = "com.example")
+        }
+
+        violations.unsatisfied() shouldBe listOf("$SOURCE/api/ControllerRole.kt")
+        violations.filterIsInstance<UnexpectedFile>().map { it.path }.sorted() shouldBe listOf(
+            "$SOURCE/ProjectArchitecture.kt",
+            "$SOURCE/ProjectArchitectureTest.kt",
+            "$SOURCE/api/ApiGroup.kt",
+        )
+    }
+
+    "借りるときのオプションは引数で変えられ、後ろのラムダは役割の中に書かれる" {
+        val files = RECOMMENDED_FILES.map { (path, text) ->
+            if (path.endsWith("ApiGroup.kt")) "$SOURCE/api/ApiSection.kt" to text.replace("apiGroup", "apiSection") else path to text
+        }.toTypedArray()
+        val (architecture, violations) = borrowRun(*files) {
+            katachiDefinition.entry(rootPackage = "com.example")
+            katachiDefinition.group(
+                rootPackage = "com.example",
+                name = "SectionDefinition",
+                fileName = "*Section",
+                content = { not.`import`("com.other.**") },
+            ) {
+                summary = "One section per directory"
+            }
+            katachiDefinition.role(rootPackage = "com.example")
+            katachiDefinition.architectureTest(rootPackage = "com.example")
+        }
+
+        violations shouldBe emptyList()
+        architecture.allRoles.single { it.name == "SectionDefinition" }[Summary] shouldBe "One section per directory"
+    }
+
+    "借りるときの引数も、間違いを全部 1 つの例外で呼び出しの位置つきで報告する" {
+        val failure = shouldThrow<KatachiInvalidDefinitionArgumentException> {
+            architecture {
+                katachiDefinition.group(rootPackage = "com/example", moduleDir = "../outside", fileName = "Group.kt")
+            }
+        }
+
+        failure.problems.map { it.argument } shouldBe listOf("rootPackage", "moduleDir", "fileName")
+        failure.declaredAt.fileName shouldBe "KatachiDefinitionSpec.kt"
+    }
 })
 
 private const val SOURCE = "architecture-test/src/test/kotlin/com/example"
@@ -238,4 +309,21 @@ private fun definitionRun(
     } else {
         projectArchitecture.validate(RealFileSystem(root))
     }
+}
+
+/**
+ * One run of the check over a throwaway project holding [sources], with [definition] written in
+ * the architecture beside a role for the fixture's own `gradlew`. Returns the architecture too,
+ * so a test can read the roles it declared.
+ */
+private fun borrowRun(
+    vararg sources: Pair<String, String>,
+    definition: ArchitectureScope.() -> Unit,
+): Pair<Architecture, List<Violation>> = fixtureProject(*sources.toMap().toList().toTypedArray()) { root ->
+    val projectArchitecture = architecture {
+        files = wholeTree()
+        "Fixture".role { layout { "gradlew".file() } }
+        definition()
+    }
+    projectArchitecture to projectArchitecture.validate(RealFileSystem(root), FileConstraintCheck())
 }

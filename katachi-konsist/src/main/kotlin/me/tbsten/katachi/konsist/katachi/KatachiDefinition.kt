@@ -8,6 +8,9 @@ import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionConfigImpl
 import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionRoleConfigImpl
 import me.tbsten.katachi.konsist.katachi.internal.architectureDefinitionEntry
 import me.tbsten.katachi.konsist.katachi.internal.architectureTest
+import me.tbsten.katachi.konsist.katachi.internal.checkDirectory
+import me.tbsten.katachi.konsist.katachi.internal.checkFileName
+import me.tbsten.katachi.konsist.katachi.internal.checkPackage
 import me.tbsten.katachi.konsist.katachi.internal.groupDefinition
 import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
 
@@ -67,6 +70,7 @@ import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
  * @throws me.tbsten.katachi.dsl.KatachiDuplicateDeclarationException when a name in [additional]
  *   is one of the four roles' names.
  * @see KatachiDefinitionRoleConfig
+ * @see KatachiDefinitionRoles to declare one of the four roles on its own, inside a group of your own.
  */
 @ExperimentalKatachiApi
 public fun DeclarationContainerScope.katachiDefinition(
@@ -88,11 +92,9 @@ public fun DeclarationContainerScope.katachiDefinition(
     val directory = moduleDir.removeSuffix("/")
     // Every argument is checked before the first problem is thrown, so one run reports them all.
     val problems = buildList {
-        check("rootPackage", rootPackage, PACKAGE, "a package name such as com.example")
-        check("moduleDir", directory, DIRECTORY, "a relative directory such as architecture-test")
-        for ((argument, config) in roles) {
-            check("$argument.fileName", config.fileName, FILE_NAME, "a file name without .kt, such as *Group")
-        }
+        checkPackage("rootPackage", rootPackage)
+        checkDirectory("moduleDir", directory)
+        for ((argument, config) in roles) checkFileName("$argument.fileName", config.fileName)
     }
     if (problems.isNotEmpty()) throw KatachiInvalidDefinitionArgumentException(problems, declaredAt)
     val config = KatachiDefinitionConfigImpl(
@@ -106,23 +108,10 @@ public fun DeclarationContainerScope.katachiDefinition(
     "KatachiDefinition".group {
         title = "Architecture definition"
         summary = "How the files that declare the architecture are laid out"
-        architectureDefinitionEntry(config)
-        groupDefinition(config)
-        roleDefinition(config)
-        architectureTest(config)
+        architectureDefinitionEntry(config.rootPackage, config.moduleDir, config.entry)
+        groupDefinition(config.rootPackage, config.moduleDir, config.group)
+        roleDefinition(config.rootPackage, config.moduleDir, config.role)
+        architectureTest(config.rootPackage, config.moduleDir, config.architectureTest)
         context(config) { additional() }
     }
-}
-
-private val PACKAGE = Regex("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*")
-private val DIRECTORY = Regex("[^/\\\\*\\s][^\\\\*\\s]*")
-private val FILE_NAME = Regex("[A-Za-z0-9_*]+")
-
-private fun MutableList<KatachiInvalidDefinitionArgumentException.Problem>.check(
-    argument: String,
-    value: String,
-    shape: Regex,
-    expected: String,
-) {
-    if (!shape.matches(value) || ".." in value) add(KatachiInvalidDefinitionArgumentException.Problem(argument, value, expected))
 }
