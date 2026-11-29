@@ -131,17 +131,33 @@ class KatachiDefinitionSpec : FreeSpec({
         val invalidPackage = shouldThrow<KatachiInvalidDefinitionArgumentException> {
             definitionRun(*RECOMMENDED_FILES, rootPackage = "com/example")
         }
-        invalidPackage.argument shouldBe "rootPackage"
-        invalidPackage.value shouldBe "com/example"
+        invalidPackage.problems.map { it.argument } shouldBe listOf("rootPackage")
+        invalidPackage.problems.single().value shouldBe "com/example"
         invalidPackage.declaredAt.fileName shouldBe "KatachiDefinitionSpec.kt"
 
         shouldThrow<KatachiInvalidDefinitionArgumentException> {
             definitionRun(*RECOMMENDED_FILES, moduleDir = "../outside")
-        }.argument shouldBe "moduleDir"
+        }.problems.map { it.argument } shouldBe listOf("moduleDir")
 
         shouldThrow<KatachiInvalidDefinitionArgumentException> {
             definitionRun(*RECOMMENDED_FILES, group = { fileName = "Group.kt" })
-        }.argument shouldBe "group.fileName"
+        }.problems.map { it.argument } shouldBe listOf("group.fileName")
+    }
+
+    "引数が複数間違っていたら、最初で止めずに全部を 1 つの例外で報告する" {
+        val failure = shouldThrow<KatachiInvalidDefinitionArgumentException> {
+            definitionRun(
+                *RECOMMENDED_FILES,
+                rootPackage = "com/example",
+                moduleDir = "../outside",
+                entry = { fileName = "ProjectArchitecture.kt" },
+                role = { fileName = "Role.kt" },
+            )
+        }
+
+        failure.problems.map { it.argument } shouldBe listOf("rootPackage", "moduleDir", "entry.fileName", "role.fileName")
+        failure.problems.map { it.value } shouldBe listOf("com/example", "../outside", "ProjectArchitecture.kt", "Role.kt")
+        failure.message.orEmpty().lines().count { it.startsWith("  - ") } shouldBe 4
     }
 })
 

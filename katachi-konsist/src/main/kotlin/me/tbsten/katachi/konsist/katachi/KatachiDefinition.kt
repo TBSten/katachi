@@ -59,7 +59,8 @@ import me.tbsten.katachi.konsist.katachi.internal.declareDefinitionRoles
  *   your own for the other files of the module, such as shared support. [KatachiDefinitionConfig] is
  *   a context parameter of it.
  * @throws KatachiInvalidDefinitionArgumentException when [rootPackage], [moduleDir] or a
- *   `fileName` is not the shape its place in the layout needs.
+ *   `fileName` is not the shape its place in the layout needs. Every such argument is listed in
+ *   one exception, not only the first.
  * @throws me.tbsten.katachi.dsl.KatachiDuplicateDeclarationException when a name in [additional]
  *   is one of the four roles' names.
  * @see KatachiDefinitionRoleConfig
@@ -75,16 +76,29 @@ public fun DeclarationContainerScope.katachiDefinition(
     additional: context(KatachiDefinitionConfig) GroupScope.() -> Unit = {},
 ) {
     val declaredAt = DeclarationSite.capture()
+    val roles = listOf(
+        "entry" to KatachiDefinitionRoleConfigImpl("ArchitectureDefinitionEntry", "ProjectArchitecture").apply(entry),
+        "group" to KatachiDefinitionRoleConfigImpl("GroupDefinition", "*Group").apply(group),
+        "role" to KatachiDefinitionRoleConfigImpl("RoleDefinition", "*Role").apply(role),
+        "architectureTest" to KatachiDefinitionRoleConfigImpl("ArchitectureTest", "*Test").apply(architectureTest),
+    )
+    val directory = moduleDir.removeSuffix("/")
+    // Every argument is checked before the first problem is thrown, so one run reports them all.
+    val problems = buildList {
+        check("rootPackage", rootPackage, PACKAGE, "a package name such as com.example")
+        check("moduleDir", directory, DIRECTORY, "a relative directory such as architecture-test")
+        for ((argument, config) in roles) {
+            check("$argument.fileName", config.fileName, FILE_NAME, "a file name without .kt, such as *Group")
+        }
+    }
+    if (problems.isNotEmpty()) throw KatachiInvalidDefinitionArgumentException(problems, declaredAt)
     val config = KatachiDefinitionConfigImpl(
-        rootPackage = rootPackage.also { requireValid("rootPackage", it, PACKAGE, "a package name such as com.example", declaredAt) },
-        moduleDir = moduleDir.removeSuffix("/").also {
-            requireValid("moduleDir", it, DIRECTORY, "a relative directory such as architecture-test", declaredAt)
-        },
-        entry = KatachiDefinitionRoleConfigImpl("ArchitectureDefinitionEntry", "ProjectArchitecture").apply(entry).checked("entry", declaredAt),
-        group = KatachiDefinitionRoleConfigImpl("GroupDefinition", "*Group").apply(group).checked("group", declaredAt),
-        role = KatachiDefinitionRoleConfigImpl("RoleDefinition", "*Role").apply(role).checked("role", declaredAt),
-        architectureTest = KatachiDefinitionRoleConfigImpl("ArchitectureTest", "*Test")
-            .apply(architectureTest).checked("architectureTest", declaredAt),
+        rootPackage = rootPackage,
+        moduleDir = directory,
+        entry = roles[0].second,
+        group = roles[1].second,
+        role = roles[2].second,
+        architectureTest = roles[3].second,
     )
     "KatachiDefinition".group {
         title = "Architecture definition"
@@ -98,13 +112,11 @@ private val PACKAGE = Regex("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*"
 private val DIRECTORY = Regex("[^/\\\\*\\s][^\\\\*\\s]*")
 private val FILE_NAME = Regex("[A-Za-z0-9_*]+")
 
-private fun KatachiDefinitionRoleConfigImpl.checked(argument: String, declaredAt: DeclarationSite): KatachiDefinitionRoleConfigImpl = also {
-    requireValid("$argument.fileName", fileName, FILE_NAME, "a file name without .kt, such as *Group", declaredAt)
-}
-
-@OptIn(ExperimentalKatachiApi::class)
-private fun requireValid(argument: String, value: String, shape: Regex, expected: String, declaredAt: DeclarationSite) {
-    if (!shape.matches(value) || ".." in value) {
-        throw KatachiInvalidDefinitionArgumentException(argument, value, expected, declaredAt)
-    }
+private fun MutableList<KatachiInvalidDefinitionArgumentException.Problem>.check(
+    argument: String,
+    value: String,
+    shape: Regex,
+    expected: String,
+) {
+    if (!shape.matches(value) || ".." in value) add(KatachiInvalidDefinitionArgumentException.Problem(argument, value, expected))
 }
