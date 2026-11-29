@@ -9,9 +9,9 @@ name: Diff report (PR)
 # earlier run left (found by the marker on its first line) and posts a fresh one at the end of
 # the timeline, so the newest head's report is always the one a reviewer sees last.
 #
-# Two jobs, so that the token that writes the comment never meets the build: `report` builds and
-# runs the checkout with a read-only token and hands the Markdown over as an artifact; `comment`
-# builds nothing, and only downloads that artifact and posts it.
+# Jobs, so that the token that writes never meets the build: `report` builds and runs the checkout
+# with a read-only token and hands the Markdown and the auto-merge verdict over as artifacts;
+# `comment` and `label` build nothing, and only download an artifact and post it / set a label.
 #
 # Both jobs are the actions in `diff-report/` and `diff-report-comment/`, which other repositories
 # use as `TBSten/katachi/diff-report` and `TBSten/katachi/diff-report-comment`; this workflow is
@@ -66,6 +66,61 @@ jobs:
         uses: ./diff-report
         with:
           task: ':architecture-test:katachiDiff'
+
+      # Whether the change needs a human review (KATACHI-518): katachiAutoMerge reads the JSON that
+      # katachiDiff just wrote and answers from the impact components written on the roles
+      # (`scopeOfImpactComponents`). Only the verdict goes on to `label`.
+      - name: Judge whether a review is needed
+        run: ./gradlew :architecture-test:katachiAutoMerge --stacktrace
+
+      - name: Upload the verdict
+        uses: actions/upload-artifact@v7
+        with:
+          name: katachi-auto-merge-verdict
+          path: architecture-test/build/katachi/auto-merge/verdict.json
+          if-no-files-found: error
+          retention-days: 14
+
+  # Labels the pull request `判定:自動マージ可` or `判定:要レビュー`. It only labels: nothing merges
+  # by itself. Its own job for the same reason `comment` is: the write token never meets the build.
+  # The verdict comes from the head's build, so it is read as one boolean and nothing else.
+  label:
+    name: label the pull request
+    needs: report
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Download the verdict
+        uses: actions/download-artifact@v8
+        with:
+          name: katachi-auto-merge-verdict
+          path: ${{ runner.temp }}/katachi-auto-merge
+
+      - name: Set the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VERDICT: ${{ runner.temp }}/katachi-auto-merge/verdict.json
+        run: |
+          set -euo pipefail
+          should_review="$(jq -r 'if .shouldReview == true then "true" elif .shouldReview == false then "false" else error("shouldReview is not a boolean") end' "${VERDICT}")"
+          if [ "${should_review}" = "true" ]; then
+            add='判定:要レビュー'; remove='判定:自動マージ可'
+          else
+            add='判定:自動マージ可'; remove='判定:要レビュー'
+          fi
+          issue="repos/${GH_REPO}/issues/${PR_NUMBER}/labels"
+          gh api -X POST "${issue}" -f "labels[]=${add}" --silent
+          # 404 when the other label is not on the pull request.
+          gh api -X DELETE "${issue}/$(jq -rn --arg name "${remove}" '$name | @uri')" --silent 2>/dev/null || true
+          echo "PR #${PR_NUMBER}: ${add}"
+          jq -r '.reasons[]? | "- " + .' "${VERDICT}" >> "${GITHUB_STEP_SUMMARY}"
 
   comment:
     name: comment on the pull request

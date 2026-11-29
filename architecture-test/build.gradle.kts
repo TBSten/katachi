@@ -41,6 +41,7 @@ dependencies {
     testImplementation(project(":katachi-konsist"))
     testImplementation(libs.kotestRunnerJunit5)
     testImplementation(libs.kotestAssertionsCore)
+    testImplementation(libs.kotlinxSerializationJson)
 }
 
 abstract class KatachiDiffTask : JavaExec() {
@@ -63,6 +64,25 @@ tasks.register<KatachiDiffTask>("katachiDiff") {
             listOf(
                 "--entry-point=me.tbsten.katachi.test.architecture.ProjectArchitectureEntryPoint",
                 "--processor=diff",
+            ) + processorArgs.get().map { "--arg=$it" }
+        },
+    )
+    outputs.upToDateWhen { false }
+}
+
+tasks.register<KatachiDiffTask>("katachiAutoMerge") {
+    group = "katachi"
+    description =
+        "Reads the diff report's JSON (run katachiDiff first) and writes whether the pull request needs a review. " +
+            "Pass arguments with --arg key=value (diffJson, output, allow)."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass = "me.tbsten.katachi.processor.internal.MainKt"
+    workingDir = projectDir
+    argumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf(
+                "--entry-point=me.tbsten.katachi.test.architecture.ProjectArchitectureEntryPoint",
+                "--processor=autoMerge",
             ) + processorArgs.get().map { "--arg=$it" }
         },
     )
