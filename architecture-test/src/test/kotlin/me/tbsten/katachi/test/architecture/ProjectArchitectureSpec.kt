@@ -2,11 +2,9 @@ package me.tbsten.katachi.test.architecture
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.assertNoErrors
 
-@OptIn(ExperimentalKatachiApi::class)
 class ProjectArchitectureSpec : FreeSpec({
     "リポジトリ全体が projectArchitecture の宣言どおりで、警告も1件も出ない" {
         // `assertNoErrors` fails on a `Severity.Error` exactly as `assert()` does, and hands back
