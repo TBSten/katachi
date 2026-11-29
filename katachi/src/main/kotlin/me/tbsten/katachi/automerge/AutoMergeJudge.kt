@@ -134,7 +134,7 @@ public object AutoMergeJudge : ArchitectureProcessor<AutoMergeJudge.Args, AutoMe
  */
 @ExperimentalKatachiApi
 public class AutoMergeVerdict internal constructor(
-    /** `true` when the change needs a human review; [reasons] then says why. */
+    /** `true` when the change needs a human review; [reasons][AutoMergeVerdict.reasons] then says why. */
     public val shouldReview: Boolean,
     /** Qualified names of the roles the change touched. */
     public val changedRoles: List<String>,
