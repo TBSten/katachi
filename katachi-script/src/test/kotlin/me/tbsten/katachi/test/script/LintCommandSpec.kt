@@ -276,16 +276,46 @@ class LintCommandSpec : FreeSpec({
         run.out shouldNotContain "本体（main）とテスト（test）"
     }
 
-    "Role が 8 個以上並ぶ平たい group を指摘し、nestedGroups = no なら黙る" {
-        val roles = (1..8).map { roleJson("R$it", "FeatureGroup.kt", line = it + 1, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/R$it.kt"))) }
+    "Role が 6 個以上並ぶ平たい group を指摘し、nestedGroups = no なら黙る" {
+        val roles = (1..6).map { roleJson("R$it", "FeatureGroup.kt", line = it + 1, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/R$it.kt"))) }
         val project = gradleProject("FeatureGroup.kt" to "// Feature")
         val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
         val run = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\""))
-        run.out shouldContain "平たい group（直下に Role が 8 個以上あり、group を含まない）が 1 件あります"
-        run.out shouldContain "FeatureGroup.kt:1 group \"Feature\"（Role 8 個）"
+        run.out shouldContain "平たい group（直下に Role が 6 個以上あり、group を含まない）が 1 件あります"
+        run.out shouldContain "FeatureGroup.kt:1 group \"Feature\"（Role 6 個）"
 
         val quiet = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"nestedGroups\": \"no\", \"oneRolePerFile\": \"no\""))
         quiet.out shouldNotContain "平たい group"
+    }
+
+    "Role が 5 個までなら平たい group とは言わない" {
+        val roles = (1..5).map { roleJson("R$it", "FeatureGroup.kt", line = it + 1, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/R$it.kt"))) }
+        val project = gradleProject("FeatureGroup.kt" to "// Feature")
+        val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
+        runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\"")).out shouldNotContain "平たい group"
+    }
+
+    "同じ接頭辞・接尾辞の Role が 3 つ並ぶ group を指摘し、nestedGroups = no なら黙る（KATACHI-461）" {
+        val names = listOf("UserTest", "OrderTest", "CartTest", "ViewModel", "ViewState")
+        val roles = names.mapIndexed { i, n -> roleJson(n, "FeatureGroup.kt", line = i + 2, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/$n.kt"))) }
+        val project = gradleProject("FeatureGroup.kt" to "// Feature")
+        val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
+        val run = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\""))
+        run.out shouldContain "同じ語で始まる・終わる Role が 3 個以上並ぶ group が 1 件あります"
+        run.out shouldContain "接尾辞 \"Test\": UserTest, OrderTest, CartTest"
+        run.out shouldNotContain "接頭辞 \"View\""
+        run.out shouldNotContain "平たい group"
+
+        val quiet = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"nestedGroups\": \"no\", \"oneRolePerFile\": \"no\""))
+        quiet.out shouldNotContain "同じ語で始まる"
+    }
+
+    "接頭辞の判定は camel case の語ごと（Testing と Test は同じ語として数えない）" {
+        val names = listOf("TestA", "TestingB", "TesterC", "AppViewModel", "UiViewModel")
+        val roles = names.mapIndexed { i, n -> roleJson(n, "FeatureGroup.kt", line = i + 2, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/$n.kt"))) }
+        val project = gradleProject("FeatureGroup.kt" to "// Feature")
+        val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
+        runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\"")).out shouldNotContain "同じ語で始まる"
     }
 
     "group を含む group は、Role が 8 個以上あっても平たいとは言わない" {
