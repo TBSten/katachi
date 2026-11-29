@@ -8,6 +8,9 @@ import com.example.sample.ui.previewRoot
 import com.example.sample.ui.theme
 import com.example.sample.ui.uiCore
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.uiGroup() = "Ui".group {
     title = "UI (shared layer)"

@@ -1,6 +1,9 @@
 package me.tbsten.katachi.test.architecture.docs.docsite
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.apiDocsModule() = "ApiDocsModule".role {
     title = "API リファレンスのモジュール説明"

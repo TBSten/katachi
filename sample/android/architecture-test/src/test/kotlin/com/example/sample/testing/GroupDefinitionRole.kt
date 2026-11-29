@@ -5,9 +5,12 @@ package com.example.sample.testing
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.diffWeight
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.groupDefinition() = "GroupDefinition".role {
     title = "Group definition"
@@ -56,6 +59,8 @@ fun DeclarationContainerScope.groupDefinition() = "GroupDefinition".role {
                                 package com.example.sample.$dir
 
                                 import me.tbsten.katachi.dsl.DeclarationContainerScope
+                                import me.tbsten.katachi.dsl.summary
+                                import me.tbsten.katachi.dsl.title
 
                                 // TODO: call ${function}Group() from ProjectArchitecture.kt.
                                 /** TODO: say what the roles of the $name group have in common. */

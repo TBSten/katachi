@@ -5,6 +5,9 @@ import com.example.core.model
 import com.example.core.store
 import com.example.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.coreGroup() = "Core".group {
     title = "Application"

@@ -3,6 +3,9 @@ package com.example.sample.testing
 import com.example.sample.forbiddenContents
 import com.example.sample.tool.documentation
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.generatedDocumentation() = "GeneratedDocumentation".role {
     title = "Generated documentation"

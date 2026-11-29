@@ -11,9 +11,12 @@ import me.tbsten.katachi.docs.KatachiBrokenDocumentLinkException
 import me.tbsten.katachi.docs.KatachiDocumentPathCaseCollisionException
 import me.tbsten.katachi.docs.internal.checkDocumentLinks
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.documented
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.title
 
 /**
  * The last step of generating documentation: every relative link lands on a page that exists.

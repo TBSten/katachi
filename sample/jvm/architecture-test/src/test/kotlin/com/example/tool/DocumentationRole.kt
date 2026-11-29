@@ -2,6 +2,10 @@ package com.example.tool
 
 import com.example.data.repository
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.documentation() = "Documentation".role {
     title = "Documentation"

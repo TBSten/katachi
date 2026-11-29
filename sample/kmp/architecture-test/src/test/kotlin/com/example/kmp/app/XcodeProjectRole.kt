@@ -4,6 +4,9 @@ import com.example.kmp.allowedContents
 import com.example.kmp.feature.screen
 import com.example.kmp.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.xcodeProject() = "XcodeProject".role {
     title = "Xcode project"

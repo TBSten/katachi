@@ -1,8 +1,11 @@
 package me.tbsten.katachi.test.architecture.library.integrations
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.gradle.testSourceSet
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.gradlePluginModule() = "Gradle".role {
     title = "プラグイン本体"

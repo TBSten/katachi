@@ -1,7 +1,9 @@
 package me.tbsten.katachi.test.architecture.devsupport.buildsystem
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.gradle
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.buildSystemGroup() = "BuildSystem".group {
     title = "ビルドシステム"

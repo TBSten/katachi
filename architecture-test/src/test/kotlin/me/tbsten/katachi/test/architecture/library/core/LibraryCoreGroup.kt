@@ -1,6 +1,8 @@
 package me.tbsten.katachi.test.architecture.library.core
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.test.architecture.library.core.api.apiGroup
 import me.tbsten.katachi.test.architecture.library.core.internal.internalGroup
 

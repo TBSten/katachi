@@ -9,6 +9,9 @@ import me.tbsten.katachi.dsl.RoleExample
 import me.tbsten.katachi.dsl.Summary
 import me.tbsten.katachi.dsl.Title
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 class RoleSpec : FreeSpec({
     "title を省略した役割には Title が入らず、読む側が役割名にフォールバックする" {

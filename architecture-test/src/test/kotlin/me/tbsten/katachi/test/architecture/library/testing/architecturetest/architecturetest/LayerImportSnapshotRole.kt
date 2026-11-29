@@ -1,6 +1,9 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturetest
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.layerImportSnapshot() = "LayerImportSnapshot".role {
     title = "層の import スナップショット"

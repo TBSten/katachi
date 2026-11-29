@@ -9,6 +9,9 @@ import com.example.kmp.ui.previewRoot
 import com.example.kmp.ui.theme
 import com.example.kmp.ui.uiCore
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.uiGroup() = "Ui".group {
     title = "UI"

@@ -8,6 +8,10 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import me.tbsten.katachi.dsl.Title
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 /**
  * What the root `README.md` says: the index of the whole output, and a section per group.

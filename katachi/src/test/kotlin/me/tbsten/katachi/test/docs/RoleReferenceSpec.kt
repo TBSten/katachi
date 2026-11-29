@@ -2,12 +2,14 @@ package me.tbsten.katachi.test.docs
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
+import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import io.kotest.core.spec.style.FreeSpec
 import me.tbsten.katachi.docs.KatachiDocumentPathCollisionException
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.title
 
 /**
  * Which pages a definition produces, and where they land.

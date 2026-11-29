@@ -11,6 +11,9 @@ import com.example.sample.testing.projectArchitectureSpec
 import com.example.sample.testing.projectArchitectureTest
 import com.example.sample.testing.roleDefinition
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.testingGroup() = "Testing".group {
     title = "Testing"
