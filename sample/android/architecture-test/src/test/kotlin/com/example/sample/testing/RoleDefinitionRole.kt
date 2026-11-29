@@ -54,6 +54,8 @@ fun DeclarationContainerScope.roleDefinition() = "RoleDefinition".role {
                                 package com.example.sample.$group
 
                                 import me.tbsten.katachi.dsl.DeclarationContainerScope
+                                import me.tbsten.katachi.dsl.summary
+                                import me.tbsten.katachi.dsl.title
 
                                 // TODO: call $function() from the group this role belongs to.
                                 /** TODO: say what a file of the $name role is. */

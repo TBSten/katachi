@@ -59,6 +59,8 @@ fun DeclarationContainerScope.groupDefinition() = "GroupDefinition".role {
                                 package com.example.sample.$dir
 
                                 import me.tbsten.katachi.dsl.DeclarationContainerScope
+                                import me.tbsten.katachi.dsl.summary
+                                import me.tbsten.katachi.dsl.title
 
                                 // TODO: call ${function}Group() from ProjectArchitecture.kt.
                                 /** TODO: say what the roles of the $name group have in common. */
