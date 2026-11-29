@@ -5,7 +5,8 @@
 One `<Name>Role.kt` per role: the extension function that declares it, and the private parts only it uses
 
 A role is an extension function on `DeclarationContainerScope`, named after the file without
-`Role` (`DslRole.kt` declares `dsl()`). What only that role needs stays `private` in the
+`Role` (`DslRole.kt` declares `dsl()`, or a name starting with `dsl` where that one is taken,
+as `GradleRole.kt` declares `gradleModule()` beside katachi's own `gradle()`). What only that role needs stays `private` in the
 same file. The function carries no modifier such as `inline`: katachi captures the
 declaration site from the stack, and an inlined frame would point at a line nobody wrote.
 
@@ -39,5 +40,5 @@ Example: `ControllerRole.kt`
 
 | Declaration | |
 |---|---|
-| `fun DeclarationContainerScope.controller()` | required |
+| `fun DeclarationContainerScope.controller*()` | required |
 | `private` (anything) | optional |

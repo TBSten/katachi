@@ -20,7 +20,8 @@ internal fun DeclarationContainerScope.roleDefinition(
         summary = "One `<Name>Role.kt` per role: the extension function that declares it, and the private parts only it uses"
         description = """
             A role is an extension function on `DeclarationContainerScope`, named after the file without
-            `Role` (`DslRole.kt` declares `dsl()`). What only that role needs stays `private` in the
+            `Role` (`DslRole.kt` declares `dsl()`, or a name starting with `dsl` where that one is taken,
+            as `GradleRole.kt` declares `gradleModule()` beside katachi's own `gradle()`). What only that role needs stays `private` in the
             same file. The function carries no modifier such as `inline`: katachi captures the
             declaration site from the stack, and an inlined frame would point at a line nobody wrote.
         """.trimIndent()
@@ -59,7 +60,9 @@ internal fun DeclarationContainerScope.roleDefinition(
                     fileAnnotation("Suppress")
                     `package`(matchingDirectory)
                     `import`("**")
-                    required(`fun`, "DeclarationContainerScope", fileName.removeSuffix("Role").lowerFirst())()
+                    // Named after the file, with room for words after it where the plain name is taken:
+                    // `GradleRole.kt` may declare `gradleModule()`, as `gradle()` is katachi's own.
+                    required(`fun`, "DeclarationContainerScope", functionNameOf(fileName, role.fileName, keepSuffix = false))()
                     allow(private, anythingElse)
                 }
                 role.content?.invoke(this)

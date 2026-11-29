@@ -6,6 +6,7 @@ fun DeclarationContainerScope.architectureTestGroup() = "ArchitectureTest".group
     title = "アーキテクチャテスト"
 
     katachiDefinition()
+    katachiDefinitionSpec()
     konsist()
     layerImportSnapshot()
     definitionEntryPoint()

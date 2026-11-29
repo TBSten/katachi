@@ -6,7 +6,8 @@ One `<Name>Group.kt` per group, in the directory named after the group, listing 
 
 A group is an extension function on `DeclarationContainerScope` that calls the role
 functions, so a role moves into another group by moving its file. The function is named
-after the file (`DomainGroup.kt` declares `domainGroup()`) and is the only function in it.
+after the file (`DomainGroup.kt` declares `domainGroup()`, or `domainLayerGroup()` where
+that name is taken) and is the only function in it.
 A property such as a document section the group fills in may sit beside it.
 
 ## Placement
@@ -39,6 +40,6 @@ Example: `ApiGroup.kt`
 
 | Declaration | |
 |---|---|
-| `fun DeclarationContainerScope.apiGroup()` | required |
+| `fun DeclarationContainerScope.api*Group()` | required |
 | `(val or var) *` | optional |
 | `private` (anything) | optional |

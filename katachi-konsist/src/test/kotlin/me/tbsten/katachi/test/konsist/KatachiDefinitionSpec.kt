@@ -62,6 +62,20 @@ class KatachiDefinitionSpec : FreeSpec({
         violations.unsatisfied() shouldBe listOf("$SOURCE/api/ApiGroup.kt")
     }
 
+    "名前がぶつかるときは、ファイル名の後ろ（group は Group の前）に語を足した関数名でもよい" {
+        definitionRun(
+            *RECOMMENDED_FILES,
+            "$SOURCE/api/ApiGroup.kt" to API_GROUP.replace("apiGroup", "apiLayerGroup"),
+            "$SOURCE/api/ControllerRole.kt" to CONTROLLER_ROLE.replace("controller()", "controllerModule()"),
+        ) shouldBe emptyList()
+
+        val violations = definitionRun(
+            *RECOMMENDED_FILES,
+            "$SOURCE/api/ControllerRole.kt" to CONTROLLER_ROLE.replace("controller()", "endpoint()"),
+        )
+        violations.unsatisfied() shouldBe listOf("$SOURCE/api/ControllerRole.kt")
+    }
+
     "group のファイルが宣言の package とディレクトリが違うと違反になる" {
         val violations = definitionRun(
             *RECOMMENDED_FILES,

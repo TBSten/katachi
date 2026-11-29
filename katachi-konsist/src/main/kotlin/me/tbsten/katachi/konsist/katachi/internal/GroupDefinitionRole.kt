@@ -21,7 +21,8 @@ internal fun DeclarationContainerScope.groupDefinition(
         description = """
             A group is an extension function on `DeclarationContainerScope` that calls the role
             functions, so a role moves into another group by moving its file. The function is named
-            after the file (`DomainGroup.kt` declares `domainGroup()`) and is the only function in it.
+            after the file (`DomainGroup.kt` declares `domainGroup()`, or `domainLayerGroup()` where
+            that name is taken) and is the only function in it.
             A property such as a document section the group fills in may sit beside it.
         """.trimIndent()
         group.diffWeight?.let { diffWeight = it }
@@ -57,7 +58,9 @@ internal fun DeclarationContainerScope.groupDefinition(
                     fileAnnotation("Suppress")
                     `package`(matchingDirectory)
                     `import`("**")
-                    required(`fun`, "DeclarationContainerScope", fileName.lowerFirst())()
+                    // Named after the file, with room for a word before the suffix where the plain name is taken:
+                    // `DomainGroup.kt` declares `domainGroup()`, or `domainLayerGroup()`.
+                    required(`fun`, "DeclarationContainerScope", functionNameOf(fileName, group.fileName, keepSuffix = true))()
                     // A document section a group fills in (`val TestPolicy = documentSection(...)`) is a property of
                     // the group file; anything else public, such as a second group, is reported.
                     allow(`val` or `var`, "*")
