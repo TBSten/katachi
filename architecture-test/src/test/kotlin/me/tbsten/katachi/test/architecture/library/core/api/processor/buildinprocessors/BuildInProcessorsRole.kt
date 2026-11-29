@@ -20,17 +20,18 @@ private val builtInProcessors = setOf(
     "docs",
     "template",
     "diff",
+    "automerge",
     "report",
 )
 
 fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
     title = "組み込みの processor"
-    summary = "katachi が最初から持っている processor。検査・ドキュメント・テンプレート・差分レポート・SARIF 出力"
+    summary = "katachi が最初から持っている processor。検査・ドキュメント・テンプレート・差分レポート・自動マージ判定・SARIF 出力"
     description = """
-        katachi が最初から持っている processor です。1つの定義から、検査（check）・ドキュメント（docs）・テンプレート（template）・差分レポート（diff）・レポート出力（report）を行います。
+        katachi が最初から持っている processor です。1つの定義から、検査（check）・ドキュメント（docs）・テンプレート（template）・差分レポート（diff）・自動マージ判定（automerge）・レポート出力（report）を行います。
     """.trimIndent()
 
-    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CoreCheck, ScopeOfImpactComponent.CoreKatachiDocs, ScopeOfImpactComponent.CoreKatachiTemplate, ScopeOfImpactComponent.CoreKatachiDiff)
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CoreCheck, ScopeOfImpactComponent.CoreKatachiDocs, ScopeOfImpactComponent.CoreKatachiTemplate, ScopeOfImpactComponent.CoreKatachiDiff, ScopeOfImpactComponent.CoreKatachiAutoMerge)
     layout {
         "katachi" {
             builtInProcessors.forEach { builtInProcessor ->
