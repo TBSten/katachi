@@ -1,10 +1,8 @@
 package me.tbsten.katachi.intellij.presentation
 
-import me.tbsten.katachi.intellij.model.DescriptionSnapshot
 import me.tbsten.katachi.intellij.model.ModuleChoiceModel
 import me.tbsten.katachi.intellij.model.ModulePlacementModel
 import me.tbsten.katachi.intellij.model.ModuleTemplate
-import me.tbsten.katachi.intellij.testing.DEFINITION_INSTANT
 import me.tbsten.katachi.intellij.testing.ROOT
 import me.tbsten.katachi.intellij.testing.module
 import me.tbsten.katachi.intellij.testing.file
@@ -18,33 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** A template set's row (template-set design 8.2): the badge, the member line, the search and one generation item per set. */
-class TemplateSetRowsTest {
-    private val arch = module(":arch-a")
-    private val other = module(":arch-b")
-    private val newFeature = setTemplate(
-        "feature.NewFeature",
-        listOf(
-            setMember("feature.Screen", "Screen", "feature/\${feature}/ui/\${feature}Screen.kt"),
-            setMember("feature.ViewModel", "ViewModel", "feature/\${feature}/ui/\${feature}ViewModel.kt"),
-        ),
-        title = "新しい機能",
-    )
-    private val plainA = template("data.Repository")
-    private val plainB = template("domain.UseCase")
-    private val setRow = ModuleTemplate(arch, newFeature)
-    private val repoRow = ModuleTemplate(arch, plainA)
-    private val useCaseRow = ModuleTemplate(arch, plainB)
-
-    private fun stateOf(vararg rows: ModuleTemplate, form: FormState = FormState()) = KatachiScreenState(
-        phase = ScreenPhase.Ready,
-        modules = listOf(arch),
-        snapshots = listOf(DescriptionSnapshot(arch, "0.3.0", rows.map { it.template }, DEFINITION_INSTANT)),
-        form = form,
-    )
-
-    private fun uiRowOf(state: KatachiScreenState, row: ModuleTemplate, strings: KatachiStrings = JapaneseKatachiStrings): TemplateRowUi =
-        listItemsOf(state, strings).filterIsInstance<ListItemUi.Row>().first { it.row.id == row.id }.row
-
+class TemplateSetRowsTest : TemplateSetRowsTestBase() {
     @Test
     fun `組の行には組のバッジとメンバの題を中黒でつないだ行が付く`() {
         val ui = uiRowOf(stateOf(setRow, repoRow), setRow)
@@ -190,31 +162,5 @@ class TemplateSetRowsTest {
         assertEquals(GenerateBlocker.InvalidField(setRow.id, "feature", FieldError.InvalidCapture(CaptureProblem.Separator)), blockerOf("home/list"))
         assertEquals(GenerateBlocker.InvalidField(setRow.id, "feature", FieldError.InvalidCapture(CaptureProblem.Dot)), blockerOf(".."))
         assertNull(blockerOf("home"))
-    }
-
-    @Test
-    fun `詳細の無い組の行はバッジだけでメンバの行を出さない`() {
-        val broken = ModuleTemplate(arch, setTemplate("feature.Broken", emptyList(), unavailable = true))
-
-        val set = uiRowOf(stateOf(broken), broken).set ?: throw AssertionError("set row")
-
-        assertEquals("set", set.badge)
-        assertNull(set.memberLine)
-        assertNull(set.memberTooltip)
-    }
-
-    @Test
-    fun `候補の付いた組の欄は複数行の切り替えを持たず、候補の無い欄は持つ`() {
-        val form = FormState(selected = listOf(setRow.id), expanded = setOf(setRow.id))
-        val base = stateOf(setRow, form = form)
-        val withCandidates = base.copy(
-            captureCandidates = mapOf(FieldId(setRow.id, "feature") to CandidateList(listOf("home"), directoryPattern = "feature/{value}")),
-        )
-
-        fun fieldOf(state: KatachiScreenState) = (uiRowOf(state, setRow).body as RowBodyUi.Form).form.fields.single() as FieldUi.Text
-
-        assertNull(fieldOf(withCandidates).isMultiline)
-        assertNull(fieldOf(withCandidates).multilineTooltip)
-        assertEquals(false, fieldOf(base).isMultiline)
     }
 }

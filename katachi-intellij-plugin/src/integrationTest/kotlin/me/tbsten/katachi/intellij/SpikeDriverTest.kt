@@ -1,6 +1,5 @@
 package me.tbsten.katachi.intellij
 
-import com.intellij.driver.client.Remote
 import com.intellij.driver.sdk.getToolWindow
 import com.intellij.driver.sdk.openToolWindow
 import com.intellij.driver.sdk.singleProject
@@ -15,29 +14,16 @@ import com.intellij.driver.sdk.ui.ui
 import com.intellij.driver.sdk.waitFor
 import com.intellij.driver.sdk.waitForIndicators
 import com.intellij.driver.sdk.waitForProjectOpen
-import com.intellij.ide.starter.di.di
 import com.intellij.ide.starter.driver.engine.runIdeWithDriver
 import com.intellij.ide.starter.models.TestCase
-import com.intellij.ide.starter.path.GlobalPaths
 import com.intellij.ide.starter.project.LocalProjectInfo
 import com.intellij.ide.starter.runner.Starter
 import org.junit.jupiter.api.Test
-import org.kodein.di.DI
-import org.kodein.di.bindSingleton
 import java.awt.Point
-import java.nio.file.Files
-import java.nio.file.Path
 import java.nio.file.Paths
-import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
-
-/** [me.tbsten.katachi.intellij.ide.debug.KatachiDebugBridge], seen from Driver (a copy of [KatachiDebugBridgeRef]: S3 only reads it). */
-@Remote("me.tbsten.katachi.intellij.ide.debug.KatachiDebugBridge", plugin = "me.tbsten.katachi.intellij")
-interface SpikeDebugBridgeRef {
-    fun describeState(): String
-}
 
 /**
  * Spike (task S3): tries, once, the four ways a later E2E test needs to reach the real UI, and
@@ -52,11 +38,7 @@ interface SpikeDebugBridgeRef {
  * repeats this against the katachi item once K1 lands.
  */
 @Suppress("NewApi")
-class SpikeDriverTest {
-    private val sample: Path = Paths.get(System.getProperty("katachi.smoke.sampleProject"))
-    private val ideHome: Path = Paths.get(System.getProperty("katachi.smoke.ideHome"))
-    private val workDir: Path = Paths.get(System.getProperty("katachi.smoke.workDir")).resolve("spike-driver")
-
+class SpikeDriverTest : SpikeDriverTestBase() {
     @Test
     fun `右クリックのNewサブメニュー・ツールウィンドウの検索欄への入力・Settingsダイアログの開閉を1回のIDE起動で試す`() {
         keepStarterFilesUnder(workDir.resolve("starter"))
@@ -176,59 +158,5 @@ class SpikeDriverTest {
         println("[spike-driver] one run took $elapsed")
         println("[spike-driver] tool window visible before open=${result.visibleBeforeOpen}, after open=${result.visibleAfterOpen}")
         println("[spike-driver] New submenu items seen: ${result.newSubmenuItems}")
-    }
-
-    private data class SpikeDriverResult(val visibleBeforeOpen: Boolean, val visibleAfterOpen: Boolean, val newSubmenuItems: List<String>)
-
-    /**
-     * Starter puts its IDE copies, configs and logs under `<git root>/out/ide-tests` by default,
-     * which here is the katachi repository itself; move them under [directory].
-     */
-    private fun keepStarterFilesUnder(directory: Path) {
-        Files.createDirectories(directory)
-        di = DI {
-            extend(di)
-            bindSingleton<GlobalPaths>(overrides = true) { object : GlobalPaths(directory) {} }
-        }
-    }
-
-    /**
-     * The IDE the build resolved is the `Contents` of a macOS bundle, and Starter only accepts a
-     * `.app` directory, so the bundle is rebuilt around a copy of it. A copy and not a symbolic
-     * link: macOS kills (exit 137) a signed launcher whose bundle is a link to elsewhere.
-     */
-    private fun appBundleOf(contents: Path): Path {
-        val bundle = workDir.resolve("ide/${SmokeProduct.appName}")
-        if (!Files.exists(bundle.resolve("Contents/Info.plist"))) {
-            run(workDir, "rm", "-rf", bundle.toString())
-            Files.createDirectories(bundle)
-            run(workDir, "ditto", contents.toString(), bundle.resolve("Contents").toString())
-        }
-        return bundle
-    }
-
-    /**
-     * sample/jvm includes the whole repository (`includeBuild("../..")`), so the repository is
-     * copied without build output, and sample/jvm inside the copy is what the IDE opens. `git init`
-     * keeps katachi's `gitTracked()` working in the copy. Returns the root of the copy.
-     */
-    private fun copyOfSample(): Path {
-        val repository = sample.resolve("../..").normalize()
-        // A fresh directory each run: Finder writes .DS_Store back into a copy while it is deleted, so `rm -rf` of a fixed path fails.
-        Files.createDirectories(workDir)
-        Files.newDirectoryStream(workDir, "repository*").use { entries -> entries.forEach { it.toFile().deleteRecursively() } }
-        val destination = Files.createTempDirectory(workDir, "repository-")
-        run(workDir, "rsync", "-a", *REPOSITORY_COPY_EXCLUDES, "$repository/", "$destination/")
-        run(destination, "git", "init", "-q")
-        return destination
-    }
-
-    private fun run(directory: Path, vararg command: String) {
-        Files.createDirectories(directory)
-        val process = ProcessBuilder(*command).directory(directory.toFile()).inheritIO().start()
-        check(
-            process.waitFor(5, TimeUnit.MINUTES) &&
-                    process.exitValue() == 0
-        ) { "${command.joinToString(" ")} failed" }
     }
 }
