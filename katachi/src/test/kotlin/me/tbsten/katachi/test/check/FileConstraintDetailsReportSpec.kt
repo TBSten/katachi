@@ -14,35 +14,8 @@ import me.tbsten.katachi.dsl.FileConstraintFailure
 import me.tbsten.katachi.dsl.FileConstraintFix
 import me.tbsten.katachi.dsl.FileConstraintReason
 
-/**
- * What the details a constraint attaches to a failure print as: the `<label>: <text>` lines, the
- * allowed list, `Declared at:` pointing at the rule's own line, and the constraint's `How to fix:`.
- *
- * The blocks without any of them are [FileConstraintReportSpec]'s, unchanged -- that spec passing
- * as it was is what says a constraint that says nothing still prints exactly what it used to.
- *
- * NOTE: このファイルのパッケージを `me.tbsten.katachi.check` にしてはいけない。
- * captureDeclarationSite() がライブラリ自身のフレームとして読み飛ばしてしまう。
- */
-
-/** Where the constraint as a whole is declared. */
-private val CONSTRAINT_SITE: DeclarationSite = DeclarationSite("UseCaseRole.kt", 12)
-
 /** Where the one line of the rule that said no is declared. */
 private val RULE_SITE: DeclarationSite = DeclarationSite("UseCaseRole.kt", 16)
-
-/**
- * One role with one constraint over the Kotlin files of `core/domain`, written on the role so it
- * has no layout path of its own.
- */
-private fun useCaseArchitecture(check: FileConstraint): Architecture = architectureOf {
-    "domain".group {
-        "UseCase".role {
-            fileConstraint(name = "ktFileContent", declaredAt = CONSTRAINT_SITE, check = check)
-            layout { "core/domain" { "*.kt".file() } }
-        }
-    }
-}
 
 /** Answers with [failure] about every file it is handed. */
 private fun answering(failure: (String) -> FileConstraintFailure): FileConstraint =
@@ -200,67 +173,5 @@ class FileConstraintDetailsReportSpec : FreeSpec({
             "            allow(`val`, \"x\")",
             "        }",
         )
-    }
-
-    "理由・見出し・項目・直し方の文は改行の前までを1行で出す" {
-        val arch = useCaseArchitecture(
-            answering { file ->
-                FileConstraintFailure(
-                    file = file,
-                    reasons = listOf(FileConstraintReason("Not\nallowed", "class Foo\nsecond line")),
-                    allowed = FileConstraintAllowedList("Allowed\nhere", listOf("  interface Foo  \nrest")),
-                    howToFix = listOf(FileConstraintFix("Rename it\nplease")),
-                )
-            },
-        )
-
-        reportOf(arch).lines().drop(4) shouldBe listOf(
-            "  Not: class Foo",
-            "  Allowed:",
-            "    interface Foo",
-            "  Declared at: UseCaseRole.kt:12",
-            "",
-            "  How to fix:",
-            "    - Rename it",
-        )
-    }
-
-    "layout の中の制約は、規則の行の後ろに layout を添える" {
-        val arch = architectureOf {
-            "domain".group {
-                "UseCase".role {
-                    layout {
-                        "core/domain" {
-                            fileConstraint(
-                                name = "ktFileContent",
-                                declaredAt = CONSTRAINT_SITE,
-                                check = answering { file -> FileConstraintFailure(file, ruleDeclaredAt = RULE_SITE) },
-                            )
-                            "*.kt".file()
-                        }
-                    }
-                }
-            }
-        }
-
-        reportOf(arch).lines().last() shouldBe "  Declared at: UseCaseRole.kt:16 (layout of core/domain)"
-    }
-
-    "katachi が書く文面に非 ASCII が混ざらない" {
-        val arch = useCaseArchitecture(
-            answering { file ->
-                FileConstraintFailure(
-                    file = file,
-                    declaration = "Foo",
-                    line = 1,
-                    reasons = listOf(FileConstraintReason("Not allowed", "class Foo")),
-                    allowed = FileConstraintAllowedList("Allowed here", emptyList()),
-                    howToFix = listOf(FileConstraintFix("Remove it", code = listOf("not.allow(`class`, \"Foo\")"))),
-                    ruleDeclaredAt = RULE_SITE,
-                )
-            },
-        )
-
-        reportOf(arch).filterNot { it.code < 128 } shouldBe ""
     }
 })

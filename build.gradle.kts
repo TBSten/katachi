@@ -9,17 +9,13 @@ dokka {
         outputDirectory.set(layout.projectDirectory.dir("docs/public/api-docs"))
     }
 
-    // :tool:dokka's settings for the aggregating run. The modules' runs get theirs from
-    // katachi-kotlin-library.
     pluginsConfiguration {
         registerBinding(
             buildsrc.convention.KatachiDokkaPluginParameters::class,
             buildsrc.convention.KatachiDokkaPluginParameters::class,
         )
         register<buildsrc.convention.KatachiDokkaPluginParameters>("katachi") {
-            // The aggregated output root, docs/public/api-docs/, as the docs site serves it.
             baseUrl.set(providers.gradleProperty("katachi.apiDocsBaseUrl"))
-            // The tagline of README.md.
             projectSummary.set(
                 "Declare your Android/KMP project architecture in a Kotlin DSL, and get both a " +
                         "test and documentation out of the same definition.",
@@ -46,23 +42,6 @@ tasks.register("generateApiDocs") {
     finalizedBy("verifyApiDocs")
 }
 
-/**
- * Checks that :tool:dokka did its part of `generateApiDocs`: the Featured node of the sidebar and
- * the Featured sections of the pages, the llms files and Markdown pages, and no intermediate
- * fragment or unfinished llms link left behind.
- *
- * - Every module has its Featured node first in the aggregated sidebar (`navigation.html`, which
- *   every page loads), listing as many declarations as the Featured section of its own `llms.txt`.
- * - Every module's packages are nested by name in the sidebar, not Dokka's flat list of full names.
- * - The top page has a Featured section above "All modules:" listing all of them, and each module
- *   page one above "Packages".
- * - Every HTML page has a Markdown version at its URL + `.md`, and every page that is a directory
- *   (a module, a package, a type) an `llms.txt` and an `llms-full.txt` next to it.
- * - Every link of all of these leads to a file that exists.
- *
- * List items without a summary are only counted, as a warning. Only reads the output; the
- * plugin's own behaviour is covered by the tests of :tool:dokka.
- */
 tasks.register("verifyApiDocs") {
     group = "verification"
     description = "Checks that docs/public/api-docs/ has the Featured node in its sidebar, the " +
@@ -80,19 +59,16 @@ tasks.register("verifyApiDocs") {
             return null
         }
 
-        /** Records [link], written in [from], unless it leads to a file of the output. */
         fun checkLink(from: File, link: String) {
             val target = link.substringBefore('#')
             val file = when {
                 baseUrl != null && target.startsWith(baseUrl) -> File(apiDocs, target.removePrefix(baseUrl))
-                // Another library's documentation, such as the Kotlin standard library.
                 Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(target) -> return
                 else -> File(from.parentFile, target)
             }
             if (!file.normalize().isFile) problems += "${from.relativeTo(apiDocs)} links to $link, which does not exist"
         }
 
-        /** The items of the `## Featured` section of the llms.txt at [path]. */
         fun llmsFeaturedCount(path: String): Int {
             val text = File(apiDocs, path).takeIf { it.isFile }?.readText() ?: return 0
             return text.substringAfter("\n## Featured\n", "").substringBefore("\n## ")
@@ -105,8 +81,6 @@ tasks.register("verifyApiDocs") {
             file("$module/llms-full.txt")
         }
 
-        // The sidebar as navigation-loader.js puts it on every page: a toc--part per module, whose
-        // first nested toc--part is Featured. Its links are relative to the output root.
         val navigation = file("navigation.html")?.readText().orEmpty()
         val tocLink = Regex("""<a href="([^"]*)" class="toc--link">(.*?)</a>""", RegexOption.DOT_MATCHES_ALL)
         modules.forEach { module ->
@@ -130,8 +104,6 @@ tasks.register("verifyApiDocs") {
                         "$module/llms.txt lists $expected"
             }
         }
-        // The packages of each module are nested by name: no package directly under the module
-        // node has one of its sub-packages next to it, as Dokka's flat list of full names would.
         modules.forEach { module ->
             val partLink = Regex(
                 """id="$module-nav-submenu[-\d]*"[^>]*data-nesting-level="(\d+)">\s*<div class="toc--row">\s*""" +
@@ -151,11 +123,8 @@ tasks.register("verifyApiDocs") {
                 }
             }
         }
-        // Every link of the sidebar, the package tree included. Its links are relative to the root.
         tocLink.findAll(navigation).map { it.groupValues[1] }.distinct()
             .forEach { checkLink(File(apiDocs, "navigation.html"), it) }
-        // The Featured sections of the pages: one on the top page above "All modules:", listing
-        // every module's featured declarations, and one on each module page above "Packages".
         val tableRow = Regex("""class="table-row""")
         val href = Regex("""<a href="([^"]*)"""")
         fun featuredSection(path: String, before: String): String? {
@@ -177,10 +146,6 @@ tasks.register("verifyApiDocs") {
         }
         modules.forEach { featuredSection("$it/index.html", before = ">Packages<") }
 
-        // Every HTML page has its Markdown version at its URL + ".md", and every page that is a
-        // directory (a module, a package, a type) has its llms files. No page links to "--root--.html",
-        // the page Dokka names when a KDoc [name] resolves to a constructor parameter, which has no page:
-        // write it as [name][Type.name] (a property) or `name` (a parameter only).
         apiDocs.walkTopDown().filter { it.isFile && it.extension == "html" && it.name != "navigation.html" }
             .forEach { html ->
                 if (!File(html.path + ".md").isFile) problems += "${html.relativeTo(apiDocs)} has no Markdown version"
@@ -196,7 +161,6 @@ tasks.register("verifyApiDocs") {
             }
 
         val markdownLink = Regex("""\]\(([^)\s]+)\)""")
-        // A list item of an index with no summary after its link: `- [name](link)`.
         val bareItem = Regex("""^- \[[^\]]*\]\([^)\s]+\)$""", RegexOption.MULTILINE)
         var bareItems = 0
         apiDocs.walkTopDown()
@@ -230,43 +194,16 @@ tasks.register("verifyApiDocs") {
     }
 }
 
-/**
- * One `katachiTemplate` run: the `--arg`s it is given and the files it writes.
- *
- * [generatedFiles] are relative to the sample and are the *only* files the clean-up deletes;
- * besides them it deletes only the directories that generating them created, once those are empty.
- * They restate what the template and the layout decide together, so the check task refuses to
- * run when one of them is missing -- a list out of step with the template fails loudly instead
- * of leaving files behind.
- */
 data class SampleTemplateRun(
     val args: List<String>,
     val generatedFiles: List<String>,
 )
 
-/**
- * The `.template { }` runs against a sample, checked the way a user would meet them: generate,
- * then the sample's own `assert()` test and a compile of the generated sources, then delete what
- * was generated.
- *
- * [runs] go in order, one wrapper invocation each, and all of them are in place before
- * [verifyTasks] run -- so a later run may generate code that uses an earlier one's (a fake of a
- * repository generated just before it).
- */
 data class SampleTemplate(
     val runs: List<SampleTemplateRun>,
     val verifyTasks: List<String>,
 )
 
-/**
- * The baseline a sample keeps (`baseline()`), checked the way a project that
- * adopted it would rely on it: the architecture test passes while holding back [heldBack]
- * violations, an update run outside CI leaves [ledger] exactly as committed, and an entry for
- * a violation the project does not have fails the test as stale.
- *
- * [testTask] and [testClass] name the one test that asserts the definition; the update runs it
- * alone, so the specs next to it cannot write anything else.
- */
 data class SampleBaseline(
     val testTask: String,
     val testClass: String,
@@ -274,18 +211,6 @@ data class SampleBaseline(
     val ledger: String = "katachi-baseline.json",
 )
 
-/**
- * A sample, and what is checked about it. [sarifReport], when given, is the path inside the
- * sample of the SARIF file its `katachi { report { sarif = true } }` writes; checkSample<Name>Build
- * deletes it before the run and requires it afterwards to be a SARIF 2.1.0 document with no
- * `error` in it (the run passed, and what the baseline held back must not be in the file either).
- *
- * [definitionJsonDir], when given, is the directory inside the sample that its
- * `katachiInternalDefinitionJson` writes to -- the task the IDE plugin runs. The build task
- * deletes it before the run and requires it afterwards to hold `definition.json` and a
- * `definition-errors.json` whose `errors` is empty: a sample whose definition the IDE could not
- * read cleanly is a sample the IDE shows nothing for.
- */
 data class SampleBuild(
     val name: String,
     val defaultTasks: List<String>,
@@ -301,8 +226,6 @@ val sampleBuilds = listOf(
         "jvm",
         listOf(
             "check",
-            // One task per processor. Gradle attaches an option to the task right before it,
-            // so each `--arg` follows the task that takes it.
             "katachiLayout",
             "katachiRoleNames",
             "--arg",
@@ -319,17 +242,12 @@ val sampleBuilds = listOf(
                     args = listOf("template=Domain.Service", "name=KatachiSmoke"),
                     generatedFiles = listOf("src/main/kotlin/com/example/service/KatachiSmokeService.kt"),
                 ),
-                // `resource` is the layout's `capture("resource")`: it picks the directory, and the
-                // file name is derived from it (`${capture("resource").pascalCase}Controller`).
                 SampleTemplateRun(
                     args = listOf("template=Controller", "resource=smoke"),
                     generatedFiles = listOf(
                         "src/main/kotlin/com/example/controller/smoke/SmokeController.kt",
                     ),
                 ),
-                // A template set (`Api.Endpoint`, declared inside the Api group): a Controller
-                // and a Service in one run. `resource` fills the Controller's capture as it is and
-                // the Service's `name` capitalised, so the two files are named after one value.
                 SampleTemplateRun(
                     args = listOf("template=Api.Endpoint", "resource=setsmoke"),
                     generatedFiles = listOf(
@@ -346,8 +264,6 @@ val sampleBuilds = listOf(
             ),
         ),
         baseline = SampleBaseline(":architecture-test:test", "com.example.ProjectArchitectureTest", heldBack = 3),
-        // `report { sarif = true }`: its `check` writes the file through the Gradle plugin, the
-        // path a user takes. Its Test task is `test`, so the file sits directly under katachi/.
         sarifReport = "architecture-test/build/reports/katachi/katachi.sarif",
         definitionJsonDir = "architecture-test/build/katachi/internalDefinitionJson",
     ),
@@ -364,15 +280,10 @@ val sampleBuilds = listOf(
         needsAndroidSdk = true,
         template = SampleTemplate(
             runs = listOf(
-                // Component's file name is the whole of `capture("name")`, with no "App" prefix
-                // baked into the layout's pattern -- unlike the old `roleName=Component` role-level
-                // template, the value passed here has to spell it out itself to land at the same path.
                 SampleTemplateRun(
                     args = listOf("template=Component", "name=AppKatachiSmoke"),
                     generatedFiles = listOf("ui/src/main/kotlin/com/example/sample/ui/component/AppKatachiSmoke.kt"),
                 ),
-                // `feature` is the name the layout gave both the module directory and its package
-                // directory: one value picks the module and its package. `name` is the whole file name.
                 SampleTemplateRun(
                     args = listOf(
                         "template=Feature.FeatureComponent",
@@ -395,7 +306,6 @@ val sampleBuilds = listOf(
                                 "SettingsKatachiSmoke.kt",
                     ),
                 ),
-                // FeatureTest has one id per module (`home` / `settings`), not a `screen` parameter.
                 SampleTemplateRun(
                     args = listOf("template=Feature.FeatureTest.home", "name=KatachiSmoke"),
                     generatedFiles = listOf(
@@ -409,9 +319,6 @@ val sampleBuilds = listOf(
                                 "SettingsKatachiSmokeTest.kt",
                     ),
                 ),
-                // A template set (`Feature.NewFeature`): a feature's Route, Screen, ViewModel and one screen part
-                // from one `--arg feature=`. The module's build.gradle.kts and its `include` are not generated,
-                // so the files are checked by the architecture test but not compiled here.
                 SampleTemplateRun(
                     args = listOf("template=Feature.NewFeature", "feature=setsmoke"),
                     generatedFiles = listOf(
@@ -422,8 +329,6 @@ val sampleBuilds = listOf(
                                 "SetsmokeHeader.kt",
                     ),
                 ),
-                // The interface and the implementation are two roles (`Data.RepositoryInterface.user` /
-                // `Data.RepositoryImplementation.user`), generated together in one `--arg template=a,b`.
                 SampleTemplateRun(
                     args = listOf(
                         "template=Data.RepositoryInterface.user,Data.RepositoryImplementation.user",
@@ -434,17 +339,12 @@ val sampleBuilds = listOf(
                         "data/src/main/kotlin/com/example/sample/data/user/UserKatachiSmokeRepositoryImpl.kt",
                     ),
                 ),
-                // After Repository: the fake implements the interface that run generated.
-                // `repository` is that interface's own name (folded from the old `domain` + `name`).
                 SampleTemplateRun(
                     args = listOf("template=Testing.Fake", "repository=UserKatachiSmokeRepository"),
                     generatedFiles = listOf(
                         "testing/src/main/kotlin/com/example/sample/testing/FakeUserKatachiSmokeRepository.kt",
                     ),
                 ),
-                // A template set (`Data.NewRepository`): the interface, the implementation and the fake
-                // from the run above, in one `--arg template=`. The fake's `repository` is built from
-                // `name` by the set itself, so one `name` is all the run is given.
                 SampleTemplateRun(
                     args = listOf("template=Data.NewRepository", "name=SetSmoke"),
                     generatedFiles = listOf(
@@ -467,20 +367,21 @@ val sampleBuilds = listOf(
                 ),
             ),
             verifyTasks = listOf(
-                // Compiles the generated role and group files too: they sit in its test sources.
                 ":architecture-test:test",
                 "--tests",
                 "com.example.sample.ProjectArchitectureTest",
                 ":ui:compileDebugKotlin",
                 ":data:compileDebugKotlin",
                 ":testing:compileDebugKotlin",
-                // Compiles each feature module's main sources and runs its unit tests,
-                // the generated ones included.
                 ":feature:home:testDebugUnitTest",
                 ":feature:settings:testDebugUnitTest",
             ),
         ),
-        baseline = SampleBaseline(":architecture-test:test", "com.example.sample.ProjectArchitectureTest", heldBack = 2),
+        baseline = SampleBaseline(
+            ":architecture-test:test",
+            "com.example.sample.ProjectArchitectureTest",
+            heldBack = 2
+        ),
         sarifReport = "architecture-test/build/reports/katachi/katachi.sarif",
         definitionJsonDir = "architecture-test/build/katachi/internalDefinitionJson",
     ),
@@ -498,9 +399,6 @@ val sampleBuilds = listOf(
         needsAndroidSdk = true,
         template = SampleTemplate(
             runs = listOf(
-                // The interface and the implementation are two roles
-                // (`Data.RepositoryInterface` / `Data.RepositoryImplementation`), generated in one
-                // `--arg template=a,b`.
                 SampleTemplateRun(
                     args = listOf(
                         "template=Data.RepositoryInterface,Data.RepositoryImplementation",
@@ -511,8 +409,6 @@ val sampleBuilds = listOf(
                         "data/src/commonMain/kotlin/com/example/kmp/data/user/KatachiSmokeRepositoryImpl.kt",
                     ),
                 ),
-                // `feature` is the name the layout gave both the module directory and its package
-                // directory: one value picks the module and its package. `name` is the whole file name.
                 SampleTemplateRun(
                     args = listOf(
                         "template=Feature.FeatureComponent",
@@ -523,8 +419,6 @@ val sampleBuilds = listOf(
                         "feature/home/src/commonMain/kotlin/com/example/kmp/feature/home/component/HomeKatachiSmoke.kt",
                     ),
                 ),
-                // A template set (`Data.NewRepository`): the same two roles as the first run, as one
-                // name instead of a comma-separated list.
                 SampleTemplateRun(
                     args = listOf("template=Data.NewRepository", "name=SetSmoke"),
                     generatedFiles = listOf(
@@ -601,14 +495,7 @@ val checkSamples = tasks.register("checkSamples") {
             "or write sdk.dir into sample/<name>/local.properties."
 }
 
-/**
- * Every task that runs a sample's wrapper, in the order they must run in. A sample build and
- * the root build share katachi's own `build/` through the composite build, so no two of them
- * may run at once -- and the configuration cache lets tasks of one project run in parallel.
- */
 val registeredSamples = mutableListOf<TaskProvider<out Task>>()
-
-/** Keeps [this] away from the root build's own katachi tasks, for the reason above. */
 fun Task.runsAfterRootBuilds() {
     mustRunAfter(":katachi:check", ":katachi:build", ":katachi:jar", ":katachi:test")
     mustRunAfter(
@@ -641,7 +528,6 @@ fun Task.runsAfterRootBuilds() {
     mustRunAfter(":architecture-test:test")
 }
 
-/** Runs [tasks] through the wrapper of the sample in [sampleDir]. */
 fun Exec.runSampleWrapper(sample: SampleBuild, sampleDir: File, tasks: List<String>) {
     workingDir = sampleDir
     commandLine(gradlewCommand + tasks + listOf("--console=plain"))
@@ -656,17 +542,6 @@ fun Exec.runSampleWrapper(sample: SampleBuild, sampleDir: File, tasks: List<Stri
     runsAfterRootBuilds()
 }
 
-/**
- * The three runs that check [baseline] in the sample in [sampleDir], in order, each after
- * everything registered before it: held back, up to date, and stale when it should be. The
- * predecessors are read here, not in the lazy configure blocks, which would see the tasks of
- * the samples registered later too and make the order a cycle.
- *
- * What each run found is read from the test's JUnit XML report rather than from the console:
- * the "held back" line goes to standard error, which the samples do not echo, and a failure
- * message is cut short on the console. The report is deleted before each run, so a run that
- * never got as far as the test cannot pass on the one before it.
- */
 fun registerSampleBaselineTasks(
     sample: SampleBuild,
     baseline: SampleBaseline,
@@ -680,14 +555,18 @@ fun registerSampleBaselineTasks(
     val testSegments = baseline.testTask.removePrefix(":").split(":")
     val report = File(
         sampleDir,
-        (testSegments.dropLast(1) + listOf("build", "test-results", testSegments.last(), "TEST-${baseline.testClass}.xml"))
+        (testSegments.dropLast(1) + listOf(
+            "build",
+            "test-results",
+            testSegments.last(),
+            "TEST-${baseline.testClass}.xml"
+        ))
             .joinToString("/"),
     )
     val testRun = listOf(baseline.testTask, "--tests", baseline.testClass)
     val updatedLine = "${baseline.heldBack} violation${if (baseline.heldBack == 1) "" else "s"} recorded in"
     val heldBackLine = "held back ${baseline.heldBack} violation${if (baseline.heldBack == 1) "" else "s"}."
     val stateDir = layout.buildDirectory.dir("sample-baseline").get().asFile
-    // The ledger as it was before the stale run, kept outside the sample; the restore puts it back.
     val backup = File(stateDir, "$sampleName.$ledgerName")
     val probePath = "katachi-stale-probe/NotInTheProject.kt"
     val layoutCheckLine = "\"me.tbsten.katachi.check.LayoutCheck\": ["
@@ -722,7 +601,6 @@ fun registerSampleBaselineTasks(
                 "sample/$sampleName without the CI variable, and requires $ledgerName to come out " +
                 "exactly as it was.$sdkNote"
         runSampleWrapper(sample, sampleDir, testRun + "-Dkatachi.baseline.update=true")
-        // An update is refused when CI=true, which is exactly where this has to run.
         environment.remove("CI")
         mustRunAfter(upToDateTaskPredecessors)
         val before = File(stateDir, "$sampleName.before.$ledgerName")
@@ -737,7 +615,6 @@ fun registerSampleBaselineTasks(
             val expected = before.readText()
             val actual = ledger.readText()
             before.delete()
-            // Without this, a property the test JVM never received would pass as "nothing changed".
             if (updatedLine !in report.takeIf { it.isFile }?.readText().orEmpty()) {
                 throw GradleException(
                     "sample/$sampleName passed, but its report at ${report.path} does not say " +
@@ -833,15 +710,9 @@ sampleBuilds.forEach { sample ->
         ""
     }
     val template = sample.template
-    // Read inside doFirst { } instead of `sample`, so the configuration cache has only a
-    // String to store.
     val sampleName = sample.name
 
-    // A sample without a template keeps checkSample<Name> as the one Exec it always was.
-    // With one, that name becomes the lifecycle task over the build and the template run.
     val buildTaskName = if (template == null) "checkSample$suffix" else "checkSample${suffix}Build"
-    // Only a File and Strings are captured below: the configuration cache cannot store `sample`
-    // or the script itself, which a call to a top-level function from doLast would drag in.
     val sarifReport = sample.sarifReport?.let { File(sampleDir, it) }
     val definitionJsonDir = sample.definitionJsonDir?.let { File(sampleDir, it) }
     val buildTask = tasks.register<Exec>(buildTaskName) {
@@ -888,13 +759,10 @@ sampleBuilds.forEach { sample ->
                                 "Either `report { sarif = true }` is gone from its architecture-test/build.gradle.kts, " +
                                 "or the Gradle plugin no longer hands -Dkatachi.report.sarif to the test JVM.",
                     )
-                // What every document katachi writes has, in the exact shape it writes it (two-space
-                // indentation, one key per line): the version, the results array, and the base the
-                // uris are relative to. `"level": "error"` must be absent: the run passed, so every
-                // error-severity violation was held back by the baseline, and a held-back violation
-                // is left out of the file.
-                val missing = listOf("\"version\": \"2.1.0\"", "\"results\": [", "\"%SRCROOT%\"").filterNot { it in text }
-                val errors = text.lines().count { it.trim() == "\"level\": \"error\"," || it.trim() == "\"level\": \"error\"" }
+                val missing =
+                    listOf("\"version\": \"2.1.0\"", "\"results\": [", "\"%SRCROOT%\"").filterNot { it in text }
+                val errors =
+                    text.lines().count { it.trim() == "\"level\": \"error\"," || it.trim() == "\"level\": \"error\"" }
                 if (missing.isNotEmpty() || errors > 0) {
                     throw GradleException(
                         "sample/$sampleName passed and wrote ${sarifReport.path}, but the file is not the SARIF " +
@@ -916,12 +784,7 @@ sampleBuilds.forEach { sample ->
     }
 
     val generatedFiles = template.runs.flatMap { run -> run.generatedFiles.map { File(sampleDir, it) } }
-    // Written just before generating and read by the clean-up: without it, a generation that
-    // refused to start because the files were already there would have them deleted anyway.
     val marker = layout.buildDirectory.file("sample-template/${sample.name}.generated").get().asFile
-    // The directories of generatedFiles that were not there before generating, written next to
-    // the marker: a run that generates a whole module (`feature/setsmoke/`) would otherwise leave
-    // its directories behind, empty, once the files are deleted.
     val createdDirectories = layout.buildDirectory.file("sample-template/${sample.name}.created-directories")
         .get().asFile
 
@@ -932,8 +795,6 @@ sampleBuilds.forEach { sample ->
         onlyIf("generateSample${suffix}Template started generating") { marker.isFile }
         delete(generatedFiles + marker)
         doLast {
-            // Deepest first, so a directory emptied by deleting its child is deleted too. One that
-            // still holds anything (a file someone put there meanwhile) is left as it is.
             if (createdDirectories.isFile) {
                 createdDirectories.readLines().filter { it.isNotBlank() }.map(::File)
                     .sortedByDescending { it.path.length }
@@ -943,8 +804,6 @@ sampleBuilds.forEach { sample ->
         }
     }
 
-    // Checks every run's files at once, before the first run writes anything: a run that found
-    // its files already there would otherwise have them deleted by the clean-up.
     val prepareTask = tasks.register("prepareSample${suffix}Template") {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
         description = "Refuses to start generateSample${suffix}Template when any file it would " +
@@ -952,7 +811,6 @@ sampleBuilds.forEach { sample ->
         mustRunAfter(buildTask)
         finalizedBy(deleteTask)
         doFirst {
-            // A marker left by a run that was killed outright says nothing about this run.
             marker.delete()
             val leftovers = generatedFiles.filter { it.exists() }
             if (leftovers.isNotEmpty()) {
@@ -974,8 +832,6 @@ sampleBuilds.forEach { sample ->
         }
     }
 
-    // One wrapper invocation per run, in order: a task runs once per build, so the runs cannot
-    // share one invocation of katachiTemplate.
     val runTasks = template.runs.mapIndexed { index, run ->
         val generateArgs = listOf(":architecture-test:katachiTemplate") +
                 run.args.flatMap { listOf("--arg", it) }
@@ -1032,12 +888,6 @@ sampleBuilds.forEach { sample ->
     checkSamples.configure { dependsOn(task) }
 }
 
-// katachi-intellij-plugin is a standalone build too (it cannot share this build's Kotlin Gradle
-// Plugin, see its settings.gradle.kts), so it runs through its own wrapper as the samples do.
-// Neither `check` nor `checkSamples` depends on it: its first run downloads the IntelliJ Platform
-// SDK (a whole IDE distribution), and its preview goldens only match byte for byte on macOS. CI runs it in a
-// job of its own on a macOS runner. `integrationTest` (a real IDE driven by Starter) is left out;
-// run it by hand.
 tasks.register<Exec>("checkIdePlugin") {
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     description = "Runs `buildPlugin test verifyPreview` in the standalone build katachi-intellij-plugin " +

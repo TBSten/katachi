@@ -27,7 +27,5 @@ fun DeclarationContainerScope.projectDocument() = "ProjectDocument".role {
         "CONTRIBUTING.md".file()
         "CONTRIBUTING.ja.md".file()
         "LICENSE".file()
-        // A draft script that is wired to nothing. An unexpected file cannot be held back by `baseline()`, so it is listed here until it is deleted.
-        "install-katachi.main.kts".file()
     }
 }
