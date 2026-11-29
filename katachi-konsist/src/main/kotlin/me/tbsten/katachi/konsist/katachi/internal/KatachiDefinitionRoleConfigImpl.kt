@@ -8,6 +8,7 @@ import me.tbsten.katachi.konsist.katachi.KatachiDefinitionRoleConfig
 internal class KatachiDefinitionRoleConfigImpl(
     override var name: String,
     override var fileName: String,
+    override var diffWeight: Double?,
 ) : KatachiDefinitionRoleConfig.Scope {
     override var enabled: Boolean = true
     override var recommendedContent: Boolean = true

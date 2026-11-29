@@ -1,5 +1,6 @@
 package me.tbsten.katachi.konsist.katachi.internal
 
+import me.tbsten.katachi.diff.diffWeight
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.testSourceSet
@@ -21,6 +22,7 @@ internal fun DeclarationContainerScope.architectureTest(
             a bare `assert()`, the `ktFileContent { }` constraints of the roles are reported as
             `[UncheckedFileConstraint]` instead of being evaluated.
         """.trimIndent()
+        test.diffWeight?.let { diffWeight = it }
         layout {
             moduleDir / testSourceSet / kotlin / rootPackage.replace('.', '/') / test.fileName.ktFile()
         }

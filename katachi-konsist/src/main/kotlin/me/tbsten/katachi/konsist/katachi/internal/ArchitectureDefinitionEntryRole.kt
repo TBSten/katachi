@@ -23,8 +23,7 @@ internal fun DeclarationContainerScope.architectureDefinitionEntry(
             group functions, so it declares no group or role itself: those are written in
             `<Name>Group.kt` and `<Name>Role.kt`, in the directory named after each group.
         """.trimIndent()
-        // A change to the definition changes what every check and page says, so katachiDiff puts it at the top of the heat.
-        diffWeight = 10.0
+        entry.diffWeight?.let { diffWeight = it }
         layout {
             val source = moduleDir / testSourceSet / kotlin / rootPackage.replace('.', '/')
             source / entry.fileName.ktFile().template {

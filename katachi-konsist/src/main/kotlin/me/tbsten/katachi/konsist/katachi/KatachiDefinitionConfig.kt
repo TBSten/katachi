@@ -96,6 +96,14 @@ public interface KatachiDefinitionRoleConfig {
      */
     public val fileName: String
 
+    /**
+     * The `diffWeight` of the role, or `null` to write none, so katachiDiff weighs its files as
+     * the group around it says (1 when nothing does). The entry, group and role files weigh 10
+     * unless changed: a change to the definition changes what every check and page says, so
+     * katachiDiff puts it at the top. The test weighs nothing of its own.
+     */
+    public val diffWeight: Double?
+
     /** Whether the role is declared at all. With `false` its files are files no role covers. */
     public val enabled: Boolean
 
@@ -123,6 +131,7 @@ public interface KatachiDefinitionRoleConfig {
     public interface Scope : KatachiDefinitionRoleConfig {
         override var name: String
         override var fileName: String
+        override var diffWeight: Double?
         override var enabled: Boolean
         override var recommendedContent: Boolean
 

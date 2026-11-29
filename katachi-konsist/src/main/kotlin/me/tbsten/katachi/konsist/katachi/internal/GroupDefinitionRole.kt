@@ -24,8 +24,7 @@ internal fun DeclarationContainerScope.groupDefinition(
             after the file (`DomainGroup.kt` declares `domainGroup()`) and is the only function in it.
             A property such as a document section the group fills in may sit beside it.
         """.trimIndent()
-        // A change to the definition changes what every check and page says, so katachiDiff puts it at the top of the heat.
-        diffWeight = 10.0
+        group.diffWeight?.let { diffWeight = it }
         layout {
             val source = moduleDir / testSourceSet / kotlin / rootPackage.replace('.', '/')
             // Any depth: `ui/UiGroup.kt`, and `app/api/ApiGroup.kt` for a group inside a group.

@@ -69,6 +69,7 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
      * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the file, without `.kt`. The property it declares is named after it.
+     * @param diffWeight the role's `diffWeight`, or `null` to write none.
      * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
      * @param content lines added to the role's `ktFileContent { }`.
      * @param block written inside the role, after its recommended description and layout.
@@ -80,10 +81,11 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
         moduleDir: String = "architecture-test",
         name: String = "ArchitectureDefinitionEntry",
         fileName: String = "ProjectArchitecture",
+        diffWeight: Double? = 10.0,
         recommendedContent: Boolean = true,
         content: (KtFileContentScope.() -> Unit)? = null,
         block: RoleScope.() -> Unit = {},
-    ): Unit = declare(rootPackage, moduleDir, name, fileName, recommendedContent, content, block) { root, dir, config ->
+    ): Unit = declare(rootPackage, moduleDir, name, fileName, diffWeight, recommendedContent, content, block) { root, dir, config ->
         scope.architectureDefinitionEntry(root, dir, config)
     }
 
@@ -94,6 +96,7 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
      * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the files, without `.kt`: `*Group` covers `DomainGroup.kt`. The function a file declares is named after it.
+     * @param diffWeight the role's `diffWeight`, or `null` to write none.
      * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
      * @param content lines added to the role's `ktFileContent { }`.
      * @param block written inside the role, after its recommended description and layout.
@@ -105,10 +108,11 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
         moduleDir: String = "architecture-test",
         name: String = "GroupDefinition",
         fileName: String = "*Group",
+        diffWeight: Double? = 10.0,
         recommendedContent: Boolean = true,
         content: (KtFileContentScope.() -> Unit)? = null,
         block: RoleScope.() -> Unit = {},
-    ): Unit = declare(rootPackage, moduleDir, name, fileName, recommendedContent, content, block) { root, dir, config ->
+    ): Unit = declare(rootPackage, moduleDir, name, fileName, diffWeight, recommendedContent, content, block) { root, dir, config ->
         scope.groupDefinition(root, dir, config)
     }
 
@@ -119,6 +123,7 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
      * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the files, without `.kt`: `*Role` covers `UseCaseRole.kt`. The function a file declares is named after it.
+     * @param diffWeight the role's `diffWeight`, or `null` to write none.
      * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
      * @param content lines added to the role's `ktFileContent { }`.
      * @param block written inside the role, after its recommended description and layout.
@@ -130,10 +135,11 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
         moduleDir: String = "architecture-test",
         name: String = "RoleDefinition",
         fileName: String = "*Role",
+        diffWeight: Double? = 10.0,
         recommendedContent: Boolean = true,
         content: (KtFileContentScope.() -> Unit)? = null,
         block: RoleScope.() -> Unit = {},
-    ): Unit = declare(rootPackage, moduleDir, name, fileName, recommendedContent, content, block) { root, dir, config ->
+    ): Unit = declare(rootPackage, moduleDir, name, fileName, diffWeight, recommendedContent, content, block) { root, dir, config ->
         scope.roleDefinition(root, dir, config)
     }
 
@@ -144,6 +150,7 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
      * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the files, without `.kt`, such as `*Test`.
+     * @param diffWeight the role's `diffWeight`, or `null` to write none.
      * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
      * @param content lines added to the role's `ktFileContent { }`.
      * @param block written inside the role, after its recommended description and layout.
@@ -155,10 +162,11 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
         moduleDir: String = "architecture-test",
         name: String = "ArchitectureTest",
         fileName: String = "*Test",
+        diffWeight: Double? = null,
         recommendedContent: Boolean = true,
         content: (KtFileContentScope.() -> Unit)? = null,
         block: RoleScope.() -> Unit = {},
-    ): Unit = declare(rootPackage, moduleDir, name, fileName, recommendedContent, content, block) { root, dir, config ->
+    ): Unit = declare(rootPackage, moduleDir, name, fileName, diffWeight, recommendedContent, content, block) { root, dir, config ->
         scope.architectureTest(root, dir, config)
     }
 
@@ -167,6 +175,7 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
         moduleDir: String,
         name: String,
         fileName: String,
+        diffWeight: Double?,
         recommendedContent: Boolean,
         noinline content: (KtFileContentScope.() -> Unit)?,
         noinline block: RoleScope.() -> Unit,
@@ -180,7 +189,7 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
             checkFileName("fileName", fileName)
         }
         if (problems.isNotEmpty()) throw KatachiInvalidDefinitionArgumentException(problems, declaredAt)
-        val config = KatachiDefinitionRoleConfigImpl(name, fileName).apply {
+        val config = KatachiDefinitionRoleConfigImpl(name, fileName, diffWeight).apply {
             this.recommendedContent = recommendedContent
             if (content != null) content(content)
             additional(block)

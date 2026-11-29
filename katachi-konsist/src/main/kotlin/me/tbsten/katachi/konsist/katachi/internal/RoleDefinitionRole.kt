@@ -24,8 +24,7 @@ internal fun DeclarationContainerScope.roleDefinition(
             same file. The function carries no modifier such as `inline`: katachi captures the
             declaration site from the stack, and an inlined frame would point at a line nobody wrote.
         """.trimIndent()
-        // A change to the definition changes what every check and page says, so katachiDiff puts it at the top of the heat.
-        diffWeight = 10.0
+        role.diffWeight?.let { diffWeight = it }
         layout {
             val source = moduleDir / testSourceSet / kotlin / rootPackage.replace('.', '/')
             // Any depth, and also beside the entry for a role no group calls.

@@ -24,7 +24,7 @@ import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
  * entry, or a group function in a role file, is reported like any other violation.
  *
  * Every value has the recommended one as its default, and each role takes a lambda to change
- * it: its name, its file name, whether it is declared at all, and the lines its
+ * it: its name, its file name, its `diffWeight`, whether it is declared at all, and the lines its
  * `ktFileContent { }` allows. See [KatachiDefinitionRoleConfig].
  *
  * ## Example 1: the recommended shape
@@ -87,10 +87,10 @@ public fun DeclarationContainerScope.katachiDefinition(
 ) {
     val declaredAt = DeclarationSite.capture()
     val roles = listOf(
-        "entry" to KatachiDefinitionRoleConfigImpl("ArchitectureDefinitionEntry", "ProjectArchitecture").apply(entry),
-        "group" to KatachiDefinitionRoleConfigImpl("GroupDefinition", "*Group").apply(group),
-        "role" to KatachiDefinitionRoleConfigImpl("RoleDefinition", "*Role").apply(role),
-        "architectureTest" to KatachiDefinitionRoleConfigImpl("ArchitectureTest", "*Test").apply(architectureTest),
+        "entry" to KatachiDefinitionRoleConfigImpl("ArchitectureDefinitionEntry", "ProjectArchitecture", DEFINITION_DIFF_WEIGHT).apply(entry),
+        "group" to KatachiDefinitionRoleConfigImpl("GroupDefinition", "*Group", DEFINITION_DIFF_WEIGHT).apply(group),
+        "role" to KatachiDefinitionRoleConfigImpl("RoleDefinition", "*Role", DEFINITION_DIFF_WEIGHT).apply(role),
+        "architectureTest" to KatachiDefinitionRoleConfigImpl("ArchitectureTest", "*Test", diffWeight = null).apply(architectureTest),
     )
     val directory = moduleDir.removeSuffix("/")
     // Every argument is checked before the first problem is thrown, so one run reports them all.
@@ -119,3 +119,6 @@ public fun DeclarationContainerScope.katachiDefinition(
         context(config) { additional() }
     }
 }
+
+/** A change to the definition changes what every check and page says, so katachiDiff puts the definition files at the top. */
+internal const val DEFINITION_DIFF_WEIGHT: Double = 10.0

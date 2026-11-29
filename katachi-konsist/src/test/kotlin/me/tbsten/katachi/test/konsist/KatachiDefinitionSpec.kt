@@ -12,6 +12,7 @@ import me.tbsten.katachi.check.UnexpectedFile
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
 import me.tbsten.katachi.check.Violation
 import me.tbsten.katachi.check.validate
+import me.tbsten.katachi.diff.DiffWeight
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.ArchitectureScope
 import me.tbsten.katachi.dsl.GroupScope
@@ -125,6 +126,34 @@ class KatachiDefinitionSpec : FreeSpec({
         )
         readBack shouldBe "ArchitectureDefinition"
         definitionRun(*RECOMMENDED_FILES, name = "ArchitectureDefinition") shouldBe emptyList()
+    }
+
+    "diffWeight は既定で定義の 3 役割が 10・テストは書かず、役割ごとに変えられる" {
+        fun Architecture.weights() = allRoles.associate { it.name to it[DiffWeight] }
+
+        architecture { katachiDefinition(rootPackage = "com.example") }.weights() shouldBe mapOf(
+            "ArchitectureDefinitionEntry" to 10.0,
+            "GroupDefinition" to 10.0,
+            "RoleDefinition" to 10.0,
+            "ArchitectureTest" to null,
+        )
+        architecture {
+            katachiDefinition(
+                rootPackage = "com.example",
+                group = { diffWeight = 3.0 },
+                role = { diffWeight = null },
+                architectureTest = { diffWeight = 0.5 },
+            )
+        }.weights() shouldBe mapOf(
+            "ArchitectureDefinitionEntry" to 10.0,
+            "GroupDefinition" to 3.0,
+            "RoleDefinition" to null,
+            "ArchitectureTest" to 0.5,
+        )
+        architecture {
+            katachiDefinition.role(rootPackage = "com.example", diffWeight = 2.0)
+            katachiDefinition.group(rootPackage = "com.example")
+        }.weights() shouldBe mapOf("RoleDefinition" to 2.0, "GroupDefinition" to 10.0)
     }
 
     "additional の中では設定を読めて、残りのファイルの役割を足せる" {
