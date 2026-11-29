@@ -101,3 +101,34 @@ jobs:
           gh api -X DELETE "${issue}/$(jq -rn --arg name "${remove}" '$name | @uri')" --silent 2>/dev/null || true
           echo "PR #${PR_NUMBER}: ${add}"
           jq -r '.reasons[]? | "- " + .' "${VERDICT}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "should-review=${should_review}" >> "${GITHUB_OUTPUT}"
+        id: verdict
+
+      # The branch protection rule asks for one approval. A pull request that needs no review is
+      # approved here by github-actions[bot]; one that needs a review gets no approval and waits,
+      # shown as "Review required" rather than as a failed check. A bot approval left from an
+      # earlier head whose verdict has turned is dismissed, so it cannot carry the new head through.
+      # Approving needs "Allow GitHub Actions to create and approve pull requests" in the
+      # repository's Actions settings; without it the step warns and the label still stands.
+      - name: Approve, or dismiss the bot's approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SHOULD_REVIEW: ${{ steps.verdict.outputs.should-review }}
+        run: |
+          set -euo pipefail
+          reviews="repos/${GH_REPO}/pulls/${PR_NUMBER}/reviews"
+          bot_approvals="$(gh api --paginate "${reviews}" --jq '.[] | select(.user.login == "github-actions[bot]" and .state == "APPROVED") | .id')"
+          if [ "${SHOULD_REVIEW}" = "true" ]; then
+            for id in ${bot_approvals}; do
+              gh api -X PUT "${reviews}/${id}/dismissals" -f message='判定が「要レビュー」に変わったので、自動の承認を取り消しました。' -f event=DISMISS --silent
+              echo "Dismissed the bot's approval ${id}"
+            done
+          else
+            if ! gh api -X POST "${reviews}" -f event=APPROVE -f commit_id="${HEAD_SHA}" \
+              -f body='自動マージ判定: 変わった Role が許可した影響コンポーネントだけなので承認しました（KATACHI-518）。' --silent; then
+              echo "::warning title=auto-merge judge::Could not approve. Turn on \"Allow GitHub Actions to create and approve pull requests\" in Settings > Actions > General."
+            fi
+          fi
