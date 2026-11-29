@@ -24,9 +24,6 @@ tasks.named<JavaCompile>("compileTestJava") {
 }
 
 tasks.withType<Javadoc>().configureEach {
-    // The javadoc jar Maven Central requires is built from this task, so a doclint error
-    // fails a release. `-missing` is dropped because `apply(Project)` documents itself with
-    // {@inheritDoc} and has no `@param` of its own; every other check stays on.
     val docletOptions = options
     if (docletOptions is StandardJavadocDocletOptions) {
         docletOptions.addStringOption("Xdoclint:all,-missing", "-quiet")
@@ -46,20 +43,6 @@ gradlePlugin {
     }
 }
 
-/**
- * The upper bound of the functional-test TestKit version matrix, read out of this
- * repository's own `gradle/wrapper/gradle-wrapper.properties` instead of being duplicated
- * as a literal here. The lower bound stays hardcoded at 8.0 -- the oldest Gradle katachi
- * supports (decided 2026-09-24, see the file header) -- only the upper bound tracks the
- * wrapper.
- *
- * Read through `providers.fileContents(...)` over `layout.projectDirectory.file(...)`
- * rather than plain file I/O, so this stays a tracked configuration-cache input instead of
- * an untracked read that would go stale under `--configuration-cache`.
- *
- * Fails the build if `distributionUrl`'s shape ever changes, rather than silently falling
- * back to a stale version.
- */
 val testKitGradleVersionCeiling: Provider<String> =
     providers.fileContents(
         rootProject.layout.projectDirectory.file("gradle/wrapper/gradle-wrapper.properties"),
@@ -91,9 +74,6 @@ tasks.test {
             .get(),
     )
 
-    // A JDK newer than the toolchain this task and its TestKit builds run on, for the fixtures whose toolchain is newer
-    // than the JVM running Gradle. Looked up through this build's toolchains (found on the machine or downloaded by
-    // foojay) only when the task runs, so configuring the build does not need it.
     val newerJava = 21
     val newerJavaHome = javaToolchains
         .launcherFor { languageVersion.set(JavaLanguageVersion.of(newerJava)) }
