@@ -6,7 +6,10 @@ import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.GroupScope
 import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionConfigImpl
 import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionRoleConfigImpl
-import me.tbsten.katachi.konsist.katachi.internal.declareDefinitionRoles
+import me.tbsten.katachi.konsist.katachi.internal.architectureDefinitionEntry
+import me.tbsten.katachi.konsist.katachi.internal.architectureTest
+import me.tbsten.katachi.konsist.katachi.internal.groupDefinition
+import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
 
 /**
  * Declares the group that keeps the architecture test module itself in the recommended shape.
@@ -103,7 +106,10 @@ public fun DeclarationContainerScope.katachiDefinition(
     "KatachiDefinition".group {
         title = "Architecture definition"
         summary = "How the files that declare the architecture are laid out"
-        declareDefinitionRoles(config)
+        architectureDefinitionEntry(config)
+        groupDefinition(config)
+        roleDefinition(config)
+        architectureTest(config)
         context(config) { additional() }
     }
 }
