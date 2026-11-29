@@ -1,5 +1,6 @@
 package me.tbsten.katachi.test.architecture.docs.docsite
 
+import me.tbsten.katachi.automerge.autoMerge
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.description
@@ -30,6 +31,7 @@ fun DeclarationContainerScope.dokkaPlugin() = "DokkaPlugin".role {
     example("ModuleFragmentStrategy.kt", "モジュールごとの run が残した断片を、束ねる run で回収する")
     example("LlmsModuleInstaller.kt", "モジュールの出力に llms.txt と llms-full.txt を足す")
     scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
+    autoMerge = false
     layout {
         "tool/dokka" {
             mainSourceSet / kotlin / DOKKA_MAIN_PACKAGE / "*".ktFile()

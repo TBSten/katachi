@@ -1,11 +1,11 @@
 package me.tbsten.katachi.test.architecture
 
 import me.tbsten.katachi.InternalKatachiApi
+import me.tbsten.katachi.automerge.AutoMergeJudge
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.processor.internal.KatachiEntryPoint
-import me.tbsten.katachi.test.architecture.architectureutil.AutoMergeJudge
 
 /**
  * What the Gradle plugin would generate from a `katachi { }` block, written by hand: this module

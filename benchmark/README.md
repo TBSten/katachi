@@ -25,6 +25,7 @@ katachi の性能を測るモジュール。公開しない。`check` には入�
 | konsist | `konsist { }`・`ktFileContent { }`・`FileConstraintCheck()`・`katachiDefinition()` | `katachi-konsist/src/main` | `KonsistScopeBench`・`KtFileContentBench`・`AssertColdBench`・`realProject:nowinandroid` | `katachiDefinition()` は役割を 4 つ宣言するだけで、その制約の評価は `ktFileContent { }` と同じ経路（`KtFileContentBench`） | 未確認 |
 | konture | `konture { }` | `katachi-konture/src/main` | `KontureBench`・`AssertColdBench` | | v0.4.0 |
 | Gradle plugin | `:architecture-test:test`・`katachi<Key>` のタスク | `katachi-gradle-plugin/src` | `gradle-profiler:architectureTest`・`gradle-profiler:katachiDocs` | | v0.4.0 |
+| core/katachiAutoMerge | `katachiAutoMerge` | `katachi/src/main/kotlin/me/tbsten/katachi/automerge` | なし | 1 PR に 1 回の実行で、時間の大半は git の呼び出し。差分の role への割り当ては katachiDiff と同じ処理（core/katachiDiff の行を見る） | 未確認 |
 | Actions | `diff-report`・`diff-report-comment` | `diff-report`・`diff-report-comment` | なし | `katachiDiff` を呼んで結果を貼るだけ（core/katachiDiff の行を見る） | v0.4.0 |
 | CLI・script | `katachi <サブコマンド>`・`*.katachi.kts` | `katachi-script` | なし | 起動は `kotlin` コマンドのスクリプトのコンパイルと依存の解決が主で、JMH には載らない。`katachi lint` は `./gradlew` で定義を評価するので、待ち時間は Gradle の起動と定義のコンパイルが主で、JSON を 1 回読む lint 自身は測るほどではない（Role の直書きの制約だけは、定義ファイルを PSI で parse する。Role のあるファイルの数だけで、これも測るほどではない）。測るなら別の仕組みが要る | 未確認 |
 | IDE plugin | ガター・ツールウィンドウ・MCP | `katachi-intellij-plugin/src` | なし | JMH の外。IDE の側のテスト（uiTest・integrationTest）が別にある | v0.4.0 |

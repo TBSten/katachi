@@ -153,6 +153,7 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 | 　└ katachiDocs | ドキュメント生成 | `docs/` | `core` |
 | 　└ katachiTemplate | テンプレートからのコード生成 | `template/` | `core` |
 | 　└ katachiDiff | 差分レポート・PR コメント | `diff/` | `diff` |
+| 　└ katachiAutoMerge | 差分から自動マージ可能かの判定・`autoMerge` | `automerge/` | `diff` |
 | konsist | `ktFileContent`・`konsist { }` | `katachi-konsist/` | `konsist` |
 | konture | `konture { }` | `katachi-konture/` | `konture` |
 | Gradle plugin | タスク・`katachi { }` | `katachi-gradle-plugin/` | `gradle` |
@@ -165,7 +166,7 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 | CI・開発 (ユーザ影響無し) | workflow・PR テンプレート・CONTRIBUTING・architecture-test・benchmark・`tool/`（利用者に配る action は含まない。Actions へ） | `.github/`・`architecture-test/`・`benchmark/`・`tool/` ほか | `ci` |
 | sample | サンプル | `sample/` | `sample` |
 
-katachiDocs・katachiTemplate・katachiDiff は core の中の processor なので、コンポーネントとしては core に入れる。core の中の部品は、一覧のいちばん内側の名前を箇所の頭に「›」でつないで書く（例: core の下に `update: katachiDiff › Importance … 基準値 400 行で測る`。`DSL › layout ›` のように外側からたどらなくてよい）。
+katachiDocs・katachiTemplate・katachiDiff・katachiAutoMerge は core の中の processor なので、コンポーネントとしては core に入れる。core の中の部品は、一覧のいちばん内側の名前を箇所の頭に「›」でつないで書く（例: core の下に `update: katachiDiff › Importance … 基準値 400 行で測る`。`DSL › layout ›` のように外側からたどらなくてよい）。
 
 ### 変更の種類
 
@@ -197,10 +198,11 @@ PR には `影響:〜` と `規模:〜` のラベルを付ける。PR の一覧�
 |---|---|---|
 | `影響:<コンポーネント>` | PR を出す人（エージェントも） | 影響範囲の「メインの変更」に書いたコンポーネントごとに 1 つ。複数付けてよい |
 | `規模:小`・`規模:中`・`規模:大` | workflow | push のたびに、数えた変更行数から 1 つだけ付け直す。手で付けなくてよい |
+| `判定:自動マージ可`・`判定:要レビュー` | workflow（[Auto-merge judge](.github/workflows/auto-merge-judge.yml)） | push のたびに `katachiAutoMerge` の判定から 1 つだけ付け直す。自動マージ可なら bot が承認し、要レビューに変わったら bot の承認を取り消す。手で付けなくてよい |
 
 ### 影響ラベル
 
-コンポーネント名は「影響範囲を書く」の一覧から選び、core だけは 2 段目まで書く（`影響:core/DSL`・`影響:core/検査`・`影響:core/processor API`・`影響:core/IDE 連携`・`影響:core/katachiDocs`・`影響:core/katachiTemplate`・`影響:core/katachiDiff`）。Notion のチケットの「影響コンポーネント」列と同じ名前。
+コンポーネント名は「影響範囲を書く」の一覧から選び、core だけは 2 段目まで書く（`影響:core/DSL`・`影響:core/検査`・`影響:core/processor API`・`影響:core/IDE 連携`・`影響:core/katachiDocs`・`影響:core/katachiTemplate`・`影響:core/katachiDiff`・`影響:core/katachiAutoMerge`）。Notion のチケットの「影響コンポーネント」列と同じ名前。
 
 - core の中のさらに内側の部品は 2 段目に丸める（layout・role・group・fileConstraint・template → `影響:core/DSL`、baseline・SARIF → `影響:core/検査`）
 - CLI と script は 1 つのラベル（`影響:CLI・script`）

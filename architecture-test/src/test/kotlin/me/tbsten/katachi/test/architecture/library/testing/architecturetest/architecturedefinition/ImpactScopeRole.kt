@@ -15,15 +15,13 @@ import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactCompone
 
 fun DeclarationContainerScope.impactScope() = "ImpactScope".role {
     title = "影響範囲の部品"
-    summary = "role・group に「どのコンポーネントに影響するか」を書くための metadata・コンポーネントの enum と、それを読む自動マージ判定"
+    summary = "role・group に「どのコンポーネントに影響するか」を書くための metadata とコンポーネントの enum"
     example("architectureutil/Scope.kt", "scopeOfImpactComponents と、CONTRIBUTING のコンポーネント一覧に対応する enum")
     scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         "architecture-test" / testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "architectureutil" {
             // None holds a wildcard, so all of them are required: a new shared file is a decision
             // written here, and moving one under a group's package is reported.
-            "AutoMerge".ktFile()
-            "AutoMergeJudge".ktFile()
             "ListExt".ktFile()
             "Scope".ktFile()
             "WithClue".ktFile()
@@ -37,10 +35,6 @@ private fun RoleScope.impactScopeSupport() =
         `package`(matchingDirectory)
 
         `import`("io.kotest.assertions.withClue")
-        `import`("java.io.File")
-        `import`("kotlinx.serialization.json.*")
-        `import`("me.tbsten.katachi.diff.*")
-        `import`("me.tbsten.katachi.processor.*")
         `import`("me.tbsten.katachi.dsl.*")
 
         allow(anythingElse)

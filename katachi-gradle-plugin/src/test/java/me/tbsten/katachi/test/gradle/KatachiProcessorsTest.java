@@ -41,6 +41,7 @@ class KatachiProcessorsTest {
     /** Where the default documentation processor lives, as the generated source has to spell it. */
     private static final String GENERATE_DOCUMENTATION = "me.tbsten.katachi.docs.GenerateDocumentation";
     private static final String DIFF_REPORT = "me.tbsten.katachi.diff.DiffReport";
+    private static final String AUTO_MERGE_JUDGE = "me.tbsten.katachi.automerge.AutoMergeJudge";
 
     /** Where the default template processor lives, as the generated source has to spell it. */
     private static final String GENERATE_CODE_FROM_TEMPLATE =
@@ -137,7 +138,7 @@ class KatachiProcessorsTest {
     }
 
     @Test
-    @DisplayName("既定で登録されるのは docs と diff と template と templates と internalTemplatesJson と internalDefinitionJson だけ -- layout も konsist も入らない")
+    @DisplayName("既定で登録されるのは docs と diff と autoMerge と template と templates と internalTemplatesJson と internalDefinitionJson だけ -- layout も konsist も入らない")
     void docsAndTemplateAreTheOnlyDefaults() {
         Map<String, String> registrations = registrations(newProcessors());
 
@@ -147,6 +148,7 @@ class KatachiProcessorsTest {
         Map<String, String> expected = new HashMap<>();
         expected.put("docs", GENERATE_DOCUMENTATION);
         expected.put("diff", DIFF_REPORT);
+        expected.put("autoMerge", AUTO_MERGE_JUDGE);
         expected.put("template", GENERATE_CODE_FROM_TEMPLATE);
         expected.put("templates", DESCRIBE_TEMPLATES);
         expected.put("internalTemplatesJson", DESCRIBE_TEMPLATES);

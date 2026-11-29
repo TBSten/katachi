@@ -35,6 +35,7 @@ object LayerDependency {
             Layer("Docs", "me.tbsten.katachi.docs.."),
             Layer("Diff", "me.tbsten.katachi.diff.."),
         ),
+        listOf(Layer("AutoMerge", "me.tbsten.katachi.automerge..")),
         listOf(Layer("Template", "me.tbsten.katachi.template..")),
         listOf(Layer("Ide", "me.tbsten.katachi.ide..")),
         listOf(

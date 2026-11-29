@@ -9,6 +9,13 @@ generated code.
 Markers and the exception bases every other package builds on: the two opt-in annotations, and
 the three roots of katachi's exception hierarchy.
 
+# Package me.tbsten.katachi.automerge
+
+`katachiAutoMerge`: judges whether a git diff needs a human review, from the roles it touches and
+`autoMerge` — whether a change to a group or a role may be merged without one — and writes the
+verdict as JSON for a CI job to read. It holds the processor behind the task, `autoMerge`, the
+verdict and the exceptions raised when an `allow` name or the output cannot be used.
+
 # Package me.tbsten.katachi.check
 
 The entry points that turn an [Architecture][me.tbsten.katachi.dsl.Architecture] and a project

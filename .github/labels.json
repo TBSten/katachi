@@ -6,6 +6,7 @@
   { "name": "影響:core/katachiDocs", "color": "1d76db", "description": "ドキュメント生成の processor" },
   { "name": "影響:core/katachiTemplate", "color": "1d76db", "description": "テンプレートからのコード生成の processor" },
   { "name": "影響:core/katachiDiff", "color": "1d76db", "description": "差分レポート・PR コメントの processor" },
+  { "name": "影響:core/katachiAutoMerge", "color": "1d76db", "description": "差分から自動マージ可能かを判定する processor・autoMerge" },
   { "name": "影響:konsist", "color": "1d76db", "description": "ktFileContent・konsist { }" },
   { "name": "影響:konture", "color": "1d76db", "description": "konture { }" },
   { "name": "影響:Gradle plugin", "color": "0e8a16", "description": "Gradle のタスク・katachi { }" },

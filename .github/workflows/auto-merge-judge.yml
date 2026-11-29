@@ -1,12 +1,14 @@
 name: Auto-merge judge (PR)
 
-# Judges whether a pull request needs a human review (KATACHI-518) and labels it
-# `判定:自動マージ可` or `判定:要レビュー`. It only labels: nothing merges by itself.
+# Judges whether a pull request needs a human review (KATACHI-518), labels it `判定:自動マージ可` or
+# `判定:要レビュー`, and approves it as github-actions[bot] when no review is needed. With the branch
+# protection rule asking for one approval, a pull request that needs a review waits for a person.
 #
-# `katachiAutoMerge` runs `katachiDiff` itself, reads its JSON and answers from the impact
-# components written on the roles (`scopeOfImpactComponents`). It is its own workflow, apart from
-# diff-report.yml, so that a branch protection rule can require the report and the judge
-# separately, and a failure of one does not hide the other. The price is a second build.
+# `katachiAutoMerge` (katachi's built-in AutoMergeJudge) compares the pull request as `katachiDiff`
+# does and answers from `autoMerge` written on the groups and roles of the definition.
+# It is its own workflow, apart from diff-report.yml, so that a branch protection rule can require
+# the report and the judge separately, and a failure of one does not hide the other. The price is a
+# second build.
 #
 # Two jobs, so that the token that writes the label never meets the build: `judge` builds with a
 # read-only token and hands the verdict over as an artifact; `label` builds nothing and reads one
@@ -48,7 +50,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # katachiAutoMerge runs katachiDiff itself (JSON only) and judges from it.
       - name: Judge whether a review is needed
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,7 +59,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: katachi-auto-merge-verdict
-          path: architecture-test/build/katachi/auto-merge/verdict.json
+          path: architecture-test/build/katachi/autoMerge/verdict.json
           if-no-files-found: error
           retention-days: 14
 
