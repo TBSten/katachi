@@ -118,7 +118,7 @@ In pull requests, tickets and investigation reports, write the impact of a chang
 - IDE plugin: the platform tests run for the first time on CI (not checked locally)
 ```
 
-Write it in three levels: **change group › component › kind: location … what changed**. Heading depth may follow wherever it is placed (the pull request template starts at `## Impact`).
+Write it in three levels: **change group › component › kind: location … what changed**. Heading depth may follow wherever it is placed (the pull request template starts at `## Impact`, and puts "Tests and verification" in its own `##` beside it).
 
 ### Change groups
 
@@ -181,7 +181,7 @@ When users must rewrite their code or definitions to compile or to keep the chec
 
 | Place | How |
 |---|---|
-| Pull request body | All three levels right after the tickets (fill in the [pull request template](.github/pull_request_template.md)). Put the detailed account of what was done after it |
+| Pull request body | All three levels after the tickets (and related pull requests) (fill in the [pull request template](.github/pull_request_template.md)). Put the detailed account of what was done after it |
 | Ticket | When filing, write the planned impact in the summary. After merging, copy it from the pull request into the results |
 | Investigation report | For each option, line up "the impact if this option is taken" in the same shape to compare them |
 | Chat reports | Shrink it to one line (for example `Impact: CLI new / IDE plugin new×2 / konsist update!`) |
