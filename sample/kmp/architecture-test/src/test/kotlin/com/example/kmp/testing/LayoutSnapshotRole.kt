@@ -3,6 +3,9 @@ package com.example.kmp.testing
 import com.example.kmp.forbiddenContents
 import com.example.kmp.tool.git
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.layoutSnapshot() = "LayoutSnapshot".role {
     title = "Layout snapshot"

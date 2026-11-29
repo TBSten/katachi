@@ -5,6 +5,8 @@ import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.sourceSet
 import me.tbsten.katachi.dsl.gradle.testSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 private const val KATACHI_TEST_PACKAGE: String = "me/tbsten/katachi/test"
 

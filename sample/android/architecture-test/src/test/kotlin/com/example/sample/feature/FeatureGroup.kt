@@ -13,8 +13,11 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.LayoutDirectory
 import me.tbsten.katachi.dsl.LayoutDirectoryScope
 import me.tbsten.katachi.dsl.LayoutScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.pascalCase
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.featureGroup() = "Feature".group {
     title = "Structure of each screen"

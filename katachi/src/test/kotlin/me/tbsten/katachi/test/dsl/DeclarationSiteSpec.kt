@@ -49,15 +49,15 @@ class DeclarationSiteSpec : FreeSpec({
         // この行番号は ArchitectureExtensions.kt 内の位置に依存する。
         // あちらに行を足し引きしたらここも直すこと。
         arch.allGroups.map { it.declaredAt } shouldBe listOf(
-            DeclarationSite("ArchitectureExtensions.kt", 14),
-            DeclarationSite("ArchitectureExtensions.kt", 28),
+            DeclarationSite("ArchitectureExtensions.kt", 16),
+            DeclarationSite("ArchitectureExtensions.kt", 30),
         )
         arch.allRoles.map { it.declaredAt } shouldBe listOf(
-            DeclarationSite("ArchitectureExtensions.kt", 16),
-            DeclarationSite("ArchitectureExtensions.kt", 29),
+            DeclarationSite("ArchitectureExtensions.kt", 18),
+            DeclarationSite("ArchitectureExtensions.kt", 31),
         )
         arch.allRoles.first().layouts.single().declaredAt shouldBe
-            DeclarationSite("ArchitectureExtensions.kt", 20)
+            DeclarationSite("ArchitectureExtensions.kt", 22)
     }
 
     "DeclarationSite の toString は ファイル名:行番号 になる" {

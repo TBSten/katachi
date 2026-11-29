@@ -10,6 +10,9 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.processor.decodeFromStringMap
 import me.tbsten.katachi.processor.process
 import me.tbsten.katachi.util.KatachiMultipleFailuresException

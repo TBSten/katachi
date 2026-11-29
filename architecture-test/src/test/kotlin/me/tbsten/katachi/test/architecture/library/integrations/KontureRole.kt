@@ -2,9 +2,12 @@ package me.tbsten.katachi.test.architecture.library.integrations
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 private const val KONTURE_MAIN_PACKAGE: String = "me/tbsten/katachi/konture"

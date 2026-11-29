@@ -4,8 +4,11 @@ import com.example.allowedContents
 import com.example.domain.service
 import com.example.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.repository() = "Repository".role {
     title = "Repository"

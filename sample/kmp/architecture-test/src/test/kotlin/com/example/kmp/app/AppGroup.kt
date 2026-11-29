@@ -8,6 +8,9 @@ import com.example.kmp.app.appRoot
 import com.example.kmp.app.xcodeProject
 import com.example.kmp.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.appGroup() = "App".group {
     title = "App"

@@ -1,6 +1,8 @@
 package me.tbsten.katachi.test.architecture.library.testing.unittest
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.unitTestGroup() = "UnitTest".group {
     title = "ユニットテスト"

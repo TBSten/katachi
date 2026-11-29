@@ -2,8 +2,11 @@ package com.example.sample.testing
 
 import com.example.sample.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.projectArchitectureSpec() = "ProjectArchitectureSpec".role {
     title = "Architecture spec"
