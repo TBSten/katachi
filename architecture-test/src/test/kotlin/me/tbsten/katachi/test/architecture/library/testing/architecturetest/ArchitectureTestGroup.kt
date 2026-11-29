@@ -11,7 +11,7 @@ fun DeclarationContainerScope.architectureTestOuterGroup() = "ArchitectureTest".
 
     // Architecture should not be updated too frequently.
     // If any changes are required, they should be thoroughly tested.
-    diffWeight = 10.0
+    diffWeight = 200.0
 
     architectureTestGroup()
     architectureDefinitionGroup()
