@@ -1,15 +1,11 @@
 package com.example.sample.testing
 
 import com.example.sample.testing.baselineFile
-import com.example.sample.testing.definitionEntry
 import com.example.sample.testing.definitionSections
 import com.example.sample.testing.fake
 import com.example.sample.testing.generatedDocumentation
-import com.example.sample.testing.groupDefinition
 import com.example.sample.testing.layoutSnapshot
 import com.example.sample.testing.projectArchitectureSpec
-import com.example.sample.testing.projectArchitectureTest
-import com.example.sample.testing.roleDefinition
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 
 fun DeclarationContainerScope.testingGroup() = "Testing".group {
@@ -30,7 +26,9 @@ fun DeclarationContainerScope.testingGroup() = "Testing".group {
         name (`ProjectArchitecture.kt` plus the `*Group.kt` and `*Role.kt` files in the group directories are the definition; the
         `*Spec.kt` and `*Test.kt` at the top of the package are tests). People who rewrite the
         definition and people who add tests are usually doing different things, so they are
-        separate entries in the documentation too.
+        separate entries in the documentation too. The roles of `ProjectArchitecture.kt`, the
+        `*Group.kt` and `*Role.kt` files and `ProjectArchitectureTest.kt` are declared by
+        katachi-konsist's `katachiDefinition()`, so they are in the `KatachiDefinition` group, not here.
 
         Only `:testing` is a module on the app side: it puts `Fake*` classes that satisfy the
         interfaces of `:data` in the `main` source set and exposes them to other modules'
@@ -55,12 +53,8 @@ fun DeclarationContainerScope.testingGroup() = "Testing".group {
     """.trimIndent()
 
     fake()
-    projectArchitectureTest()
     projectArchitectureSpec()
-    definitionEntry()
     definitionSections()
-    groupDefinition()
-    roleDefinition()
     generatedDocumentation()
     layoutSnapshot()
     baselineFile()

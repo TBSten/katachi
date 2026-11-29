@@ -4,6 +4,15 @@ An Android app written in Compose, described by its shape with katachi. Everythi
 
 ## Document map
 
+### [Architecture definition](./KatachiDefinition/README.md)
+
+How the files that declare the architecture are laid out
+
+- [Architecture definition entry](./KatachiDefinition/ArchitectureDefinitionEntry.md)
+- [Group definition](./KatachiDefinition/GroupDefinition.md)
+- [Role definition](./KatachiDefinition/RoleDefinition.md)
+- [Architecture test](./KatachiDefinition/ProjectArchitectureTest.md)
+
 ### [Structure of each screen](./Feature/README.md)
 
 A module per screen. Each :feature:<name> holds one Screen / ViewModel / Route, and grows with screen parts and tests
@@ -46,15 +55,20 @@ What :app holds: the launch entrypoints and the Android resources
 What exists to verify the app: shared fakes, tests, the architecture definition, generated docs, the layout snapshot and the baseline
 
 - [Fake](./Testing/Fake.md)
-- [Architecture test](./Testing/ProjectArchitectureTest.md)
 - [Architecture spec](./Testing/ProjectArchitectureSpec.md)
-- [Definition entrypoint](./Testing/DefinitionEntry.md)
 - [Definition sections](./Testing/DefinitionSections.md)
-- [Group definition](./Testing/GroupDefinition.md)
-- [Role definition](./Testing/RoleDefinition.md)
 - [Generated documentation](./Testing/GeneratedDocumentation.md)
 - [Layout snapshot](./Testing/LayoutSnapshot.md)
 - [baseline (ledger of held-back violations)](./Testing/BaselineFile.md)
+
+## Architecture definition
+
+How the files that declare the architecture are laid out
+
+- [Architecture definition entry](./KatachiDefinition/ArchitectureDefinitionEntry.md) ... The one file whose architecture { } gathers every group, so the definition is read from here
+- [Group definition](./KatachiDefinition/GroupDefinition.md) ... One `<Name>Group.kt` per group, in the directory named after the group, listing the roles it is made of
+- [Role definition](./KatachiDefinition/RoleDefinition.md) ... One `<Name>Role.kt` per role: the extension function that declares it, and the private parts only it uses
+- [Architecture test](./KatachiDefinition/ProjectArchitectureTest.md) ... The test that checks the whole project against the definition
 
 ## Structure of each screen
 
@@ -98,12 +112,8 @@ What :app holds: the launch entrypoints and the Android resources
 What exists to verify the app: shared fakes, tests, the architecture definition, generated docs, the layout snapshot and the baseline
 
 - [Fake](./Testing/Fake.md) ... A stand-in implementation kept in :testing, used by the tests of other modules
-- [Architecture test](./Testing/ProjectArchitectureTest.md) ... The single JUnit test that runs the definition, kept in src/test/kotlin of :architecture-test
 - [Architecture spec](./Testing/ProjectArchitectureSpec.md) ... Tests that verify the definition and katachi itself, kept in src/test/kotlin of :architecture-test
-- [Definition entrypoint](./Testing/DefinitionEntry.md) ... ProjectArchitecture.kt, which only calls the group functions and belongs to no layer
 - [Definition sections](./Testing/DefinitionSections.md) ... DocumentSections.kt, the section headings every group and role writes through
-- [Group definition](./Testing/GroupDefinition.md) ... <group>/<Name>Group.kt, one group of the definition, which lists its roles by calling their functions
-- [Role definition](./Testing/RoleDefinition.md) ... <group>/<Name>Role.kt, one role of the definition, with where its files live
 - [Generated documentation](./Testing/GeneratedDocumentation.md) ... Markdown written out from this definition and committed to the repository
 - [Layout snapshot](./Testing/LayoutSnapshot.md) ... A record of every line of this definition once flattened, so people can review changes to the definition as a diff
 - [baseline (ledger of held-back violations)](./Testing/BaselineFile.md) ... A ledger of the violations that already existed when katachi was adopted, held back so the test does not fail
