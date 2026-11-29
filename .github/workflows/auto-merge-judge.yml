@@ -1,0 +1,103 @@
+name: Auto-merge judge (PR)
+
+# Judges whether a pull request needs a human review (KATACHI-518) and labels it
+# `判定:自動マージ可` or `判定:要レビュー`. It only labels: nothing merges by itself.
+#
+# `katachiAutoMerge` reads the JSON that `katachiDiff` writes and answers from the impact
+# components written on the roles (`scopeOfImpactComponents`). It is its own workflow, apart from
+# diff-report.yml, so that a branch protection rule can require the report and the judge
+# separately, and a failure of one does not hide the other. The price is a second build.
+#
+# Two jobs, so that the token that writes the label never meets the build: `judge` builds with a
+# read-only token and hands the verdict over as an artifact; `label` builds nothing and reads one
+# boolean from it (the verdict comes from the head's build, so nothing else is trusted).
+# `pull_request` rather than `pull_request_target`, as in diff-report.yml: a pull request from a
+# fork has a read-only token, so `label` is skipped for it.
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+
+# A push while a judge is running cancels it: only the newest head is worth judging.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    name: katachiAutoMerge
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The head itself, with its whole history: `katachiDiff` compares `base...head`.
+      - name: Checkout head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make the diff report (JSON)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./gradlew :architecture-test:katachiDiff --arg "pr=${{ github.event.pull_request.number }}" --stacktrace
+
+      - name: Judge whether a review is needed
+        run: ./gradlew :architecture-test:katachiAutoMerge --stacktrace
+
+      - name: Upload the verdict
+        uses: actions/upload-artifact@v7
+        with:
+          name: katachi-auto-merge-verdict
+          path: architecture-test/build/katachi/auto-merge/verdict.json
+          if-no-files-found: error
+          retention-days: 14
+
+  label:
+    name: label the pull request
+    needs: judge
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Download the verdict
+        uses: actions/download-artifact@v8
+        with:
+          name: katachi-auto-merge-verdict
+          path: ${{ runner.temp }}/katachi-auto-merge
+
+      - name: Set the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VERDICT: ${{ runner.temp }}/katachi-auto-merge/verdict.json
+        run: |
+          set -euo pipefail
+          should_review="$(jq -r 'if .shouldReview == true then "true" elif .shouldReview == false then "false" else error("shouldReview is not a boolean") end' "${VERDICT}")"
+          if [ "${should_review}" = "true" ]; then
+            add='判定:要レビュー'; remove='判定:自動マージ可'
+          else
+            add='判定:自動マージ可'; remove='判定:要レビュー'
+          fi
+          issue="repos/${GH_REPO}/issues/${PR_NUMBER}/labels"
+          gh api -X POST "${issue}" -f "labels[]=${add}" --silent
+          # 404 when the other label is not on the pull request.
+          gh api -X DELETE "${issue}/$(jq -rn --arg name "${remove}" '$name | @uri')" --silent 2>/dev/null || true
+          echo "PR #${PR_NUMBER}: ${add}"
+          jq -r '.reasons[]? | "- " + .' "${VERDICT}" >> "${GITHUB_STEP_SUMMARY}"
