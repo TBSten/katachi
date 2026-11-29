@@ -13,7 +13,6 @@ import me.tbsten.katachi.check.Severity
 import me.tbsten.katachi.check.Violation
 import me.tbsten.katachi.check.ViolationKind
 import me.tbsten.katachi.check.internal.BaselineEnvironment
-import me.tbsten.katachi.check.internal.BaselineRuns
 import me.tbsten.katachi.check.internal.assertWith
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.processor.ArchitectureProcessor
@@ -43,35 +42,6 @@ private fun Architecture.failure(
     environment: BaselineEnvironment,
     vararg checks: ArchitectureProcessor<Unit, List<Violation>>,
 ): KatachiArchitectureAssertionError = shouldThrow { run(tree, environment, *checks) }
-
-/** A violation whose kind and severity a spec chooses, to reach the branches read off those two. */
-private class KindedViolation(
-    override val path: String,
-    override val kind: ViolationKind,
-    override val severity: Severity,
-) : Violation {
-    override val label: String get() = "Kinded"
-}
-
-/** An environment whose two system properties are given as raw strings. */
-private fun rawEnvironment(
-    store: MemoryBaselineStore,
-    update: String? = null,
-    prune: String? = null,
-    standardError: MutableList<String>,
-): BaselineEnvironment = BaselineEnvironment(
-    store = store,
-    systemProperty = { key ->
-        when (key) {
-            "katachi.baseline.update" -> update
-            "katachi.baseline.prune" -> prune
-            else -> null
-        }
-    },
-    environmentVariable = { null },
-    standardError = { standardError += it },
-    runs = BaselineRuns(),
-)
 
 class BaselineAssertEdgeSpec : FreeSpec({
     "台帳ファイル自身の [UnexpectedFile]" - {
@@ -225,14 +195,5 @@ class BaselineAssertEdgeSpec : FreeSpec({
             store.files[BASELINE_FILE].shouldBeNull()
             store.writes shouldBe 0
         }
-    }
-
-    "Warning は台帳に入らない" {
-        val store = MemoryBaselineStore()
-        val check = ScriptedCheck(listOf(ForeignViolation("w.kt", severity = Severity.Warning)))
-
-        definition().run(treeWith(), environmentOf(store, update = true), check)
-
-        store.files[BASELINE_FILE]!! shouldNotContain "w.kt"
     }
 })

@@ -11,7 +11,6 @@ import me.tbsten.katachi.check.internal.JsonReader
 import me.tbsten.katachi.diff.internal.ChangeStatus
 import me.tbsten.katachi.diff.internal.CommitEntry
 import me.tbsten.katachi.diff.internal.CommitHistory
-import me.tbsten.katachi.diff.internal.DiffRange
 import me.tbsten.katachi.diff.internal.DiffReportModel
 import me.tbsten.katachi.diff.internal.FileChange
 import me.tbsten.katachi.diff.internal.GitHubRepository
@@ -25,47 +24,11 @@ import me.tbsten.katachi.test.pbt.pbtTrials
 import me.tbsten.katachi.test.pbt.pick
 import me.tbsten.katachi.test.pbt.without
 
-/*
- * What the diff report writes about a change, for file names, commit subjects and authors the
- * change's author picked at random: the report quotes them and never lets them change its own
- * structure. A copied `git diff` command gets the file name back as one shell word, a Markdown row
- * keeps its three cells, and the HTML page keeps its own elements however the names try to close or
- * open one.
- */
-
-private val PIECES: List<String> = listOf(
-    "a", "src", "Foo.kt", "日本", "😀", " ", "'", "\"", "`", "``", "\\", "|", "\\|", "$", "\$(id)", "!", "*", "?", "~", "#", ";", "&",
-    "&amp;", "<", ">", "</script>", "<!--", "<x-pbt>", "{{DATA}}", "{{ROWS}}", "\n", "\r", "\t", "\u2028", "-", "--",
-)
-
 private fun Random.word(): String = List(nextInt(1, 5)) { pick(PIECES) }.joinToString("")
 
 private fun Random.path(): String = List(nextInt(1, 4)) { word() }.joinToString("/")
 
-private fun Random.change(): FileChange {
-    val status = pick(ChangeStatus.entries)
-    return FileChange(
-        path = path(),
-        previousPath = if (status == ChangeStatus.Renamed) path() else null,
-        added = nextInt(0, 50),
-        deleted = nextInt(0, 50),
-        binary = nextInt(5) == 0,
-        status = status,
-    )
-}
-
 private fun Random.changes(): List<FileChange> = List(nextInt(1, 6)) { change() }.distinctBy { it.path }
-
-private fun range(github: GitHubRepository?): DiffRange = DiffRange(
-    before = "main",
-    after = "HEAD",
-    separator = "..",
-    beforeSha = "1".repeat(40),
-    afterSha = "2".repeat(40),
-    pullRequest = null,
-    github = github,
-    repositoryPrefix = "",
-)
 
 private fun modelOf(changes: List<FileChange>): DiffReportModel =
     DiffReportModel(range = range(GitHubRepository("example", "app")), nodes = emptyList(), unassigned = changes, changes = changes)
@@ -73,73 +36,6 @@ private fun modelOf(changes: List<FileChange>): DiffReportModel =
 private fun FileChange.describe(): String = "path=${path.quoted()} previous=${previousPath?.quoted()} status=$status"
 
 private fun String.quoted(): String = "\"" + replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") + "\""
-
-// region readers
-
-/** The words a POSIX shell splits [command] into, for the quoting `shellQuote` writes: bare words and '...'. */
-private fun shellWords(command: String): List<String> {
-    val words = mutableListOf<String>()
-    val current = StringBuilder()
-    var inWord = false
-    var index = 0
-    while (index < command.length) {
-        val char = command[index]
-        when {
-            char == '\'' -> {
-                val close = command.indexOf('\'', index + 1)
-                require(close >= 0) { "an unclosed quote in $command" }
-                current.append(command, index + 1, close)
-                inWord = true
-                index = close + 1
-            }
-
-            char == '\\' -> {
-                current.append(command[index + 1])
-                inWord = true
-                index += 2
-            }
-
-            char == ' ' -> {
-                if (inWord) words += current.toString()
-                current.clear()
-                inWord = false
-                index++
-            }
-
-            else -> {
-                require(char !in "\"\$`!*?~#;&|<>()\n\t") { "a character the shell would read at ${command.quoted()}: $char" }
-                current.append(char)
-                inWord = true
-                index++
-            }
-        }
-    }
-    if (inWord) words += current.toString()
-    return words
-}
-
-/** The cells of a GitHub table row: split at every `|` not escaped with a `\`, the outer two dropped. */
-private fun tableCells(row: String): List<String> {
-    val cells = mutableListOf<String>()
-    val current = StringBuilder()
-    var index = 0
-    while (index < row.length) {
-        val char = row[index]
-        if (char == '\\' && index + 1 < row.length && row[index + 1] == '|') {
-            current.append('|')
-            index += 2
-        } else if (char == '|') {
-            cells += current.toString()
-            current.clear()
-            index++
-        } else {
-            current.append(char)
-            index++
-        }
-    }
-    cells += current.toString()
-    return cells.drop(1).dropLast(1)
-}
 
 /** What a code span shows, with the `|` escapes already undone by [tableCells]: the text between the fences, one padding space stripped each side. */
 private fun codeSpanText(cell: String): String {
@@ -154,8 +50,6 @@ private fun Regex.count(text: String): Int = findAll(text).count()
 
 /** [this] as a double-quoted HTML attribute holds it. */
 private fun String.attributeText(): String = replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
-
-// endregion
 
 class DiffOutputPropertySpec : FreeSpec({
     "シェル用に引用したパスは、シェルが 1 語として元の文字列に戻す" {
