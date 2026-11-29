@@ -42,6 +42,7 @@ fun DeclarationContainerScope.spec() = "Spec".role {
         }
         "architecture-test" {
             description = "katachi を利用者として使う側。このリポジトリ自身の定義について確かめるもの（定義の検査そのものの ProjectArchitectureSpec は除く）"
+            testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "AutoMergeSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "DeclarationSiteSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "DocumentationGenerationSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "InternalDeclarationSpec".ktFile()

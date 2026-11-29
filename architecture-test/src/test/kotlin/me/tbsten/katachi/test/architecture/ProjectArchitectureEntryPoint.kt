@@ -1,6 +1,7 @@
 package me.tbsten.katachi.test.architecture
 
 import me.tbsten.katachi.InternalKatachiApi
+import me.tbsten.katachi.automerge.AutoMergeJudge
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.ide.internal.DescribeDefinition
@@ -18,5 +19,6 @@ object ProjectArchitectureEntryPoint : KatachiEntryPoint {
     override val processors: Map<String, Class<*>> = mapOf(
         "diff" to DiffReport::class.java,
         "internalDefinitionJson" to DescribeDefinition::class.java,
+        "autoMerge" to AutoMergeJudge::class.java,
     )
 }
