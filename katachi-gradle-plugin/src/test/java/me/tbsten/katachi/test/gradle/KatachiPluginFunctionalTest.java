@@ -353,6 +353,7 @@ class KatachiPluginFunctionalTest {
         assertEquals(
                 Arrays.asList(
                         "generateKatachiEntryPoint",
+                        "katachiAutoMerge",
                         "katachiDiff",
                         "katachiDocs",
                         "katachiLayout",
