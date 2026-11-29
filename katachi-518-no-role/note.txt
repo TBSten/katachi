@@ -1,0 +1,1 @@
+KATACHI-518 test: a file in no role
