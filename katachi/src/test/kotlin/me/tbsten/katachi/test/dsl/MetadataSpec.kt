@@ -10,6 +10,7 @@ import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.Title
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.metadata
+import me.tbsten.katachi.dsl.title
 
 /**
  * The two lines a processor author writes to bring a word of their own into the DSL: a key,

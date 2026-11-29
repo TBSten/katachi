@@ -3,6 +3,9 @@ package com.example.data
 import com.example.data.repository
 import com.example.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.dataGroup() = "Data".group {
     title = "Data"

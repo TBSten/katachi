@@ -8,6 +8,9 @@ import com.example.kmp.feature.viewModel
 import com.example.kmp.forbiddenContents
 import com.example.kmp.ui.uiGroup
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.featureGroup() = "Feature".group {
     title = "Feature"

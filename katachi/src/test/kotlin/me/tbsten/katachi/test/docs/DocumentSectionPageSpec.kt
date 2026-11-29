@@ -9,8 +9,10 @@ import io.kotest.matchers.string.shouldNotContain
 import me.tbsten.katachi.docs.KatachiBrokenDocumentLinkException
 import me.tbsten.katachi.dsl.MetadataScope
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.documentSection
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 
 /** The sections this spec's definitions write, declared the way a user declares them. */
 private val TestPolicy = documentSection("テスト方針")

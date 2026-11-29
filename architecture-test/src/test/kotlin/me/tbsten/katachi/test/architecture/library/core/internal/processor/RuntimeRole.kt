@@ -5,9 +5,11 @@ import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.runtime() = "Runtime".role {
     title = "プロセッサの実行"

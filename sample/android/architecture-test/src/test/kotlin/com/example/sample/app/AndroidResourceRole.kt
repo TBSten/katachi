@@ -1,7 +1,10 @@
 package com.example.sample.app
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.androidResource() = "AndroidResource".role {
     title = "Android resources"

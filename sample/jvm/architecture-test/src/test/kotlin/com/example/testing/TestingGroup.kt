@@ -9,6 +9,9 @@ import com.example.testing.layoutSnapshot
 import com.example.testing.processorDefinition
 import com.example.testing.test
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.testingGroup() = "Testing".group {
     title = "Testing"

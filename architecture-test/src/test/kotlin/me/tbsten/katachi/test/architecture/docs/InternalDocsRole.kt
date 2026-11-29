@@ -1,6 +1,8 @@
 package me.tbsten.katachi.test.architecture.docs
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.internalDocs() = "InternalDocs".role {
     title = "内部向けガイド"

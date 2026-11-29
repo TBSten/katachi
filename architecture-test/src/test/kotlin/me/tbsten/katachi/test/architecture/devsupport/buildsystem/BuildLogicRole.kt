@@ -1,8 +1,11 @@
 package me.tbsten.katachi.test.architecture.devsupport.buildsystem
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.kotlin.ktsFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.buildLogic() = "BuildLogic".role {
     title = "ビルドロジック"

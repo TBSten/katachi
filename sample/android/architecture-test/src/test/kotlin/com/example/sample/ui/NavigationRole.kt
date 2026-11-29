@@ -2,8 +2,11 @@ package com.example.sample.ui
 
 import com.example.sample.feature.screen
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.navigation() = "Navigation".role {
     title = "Screen navigation"

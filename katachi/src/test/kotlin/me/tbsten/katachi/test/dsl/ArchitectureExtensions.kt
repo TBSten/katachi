@@ -2,6 +2,8 @@ package me.tbsten.katachi.test.dsl
 
 import me.tbsten.katachi.dsl.ArchitectureScope
 import me.tbsten.katachi.dsl.GroupScope
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 /**
  * Extension functions used to prove that a definition can be split across files, and that

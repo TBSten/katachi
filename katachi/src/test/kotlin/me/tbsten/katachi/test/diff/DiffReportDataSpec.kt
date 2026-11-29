@@ -31,6 +31,7 @@ import me.tbsten.katachi.diff.internal.renderJson
 import me.tbsten.katachi.diff.internal.renderYaml
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 import tools.jackson.databind.json.JsonMapper

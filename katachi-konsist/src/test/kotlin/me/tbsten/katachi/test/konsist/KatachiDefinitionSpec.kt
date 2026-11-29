@@ -19,6 +19,7 @@ import me.tbsten.katachi.dsl.GroupScope
 import me.tbsten.katachi.dsl.Summary
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.katachi.KatachiDefinitionConfig
 import me.tbsten.katachi.konsist.katachi.KatachiDefinitionRoleConfig

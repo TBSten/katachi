@@ -6,6 +6,9 @@ import com.example.sample.app.androidResource
 import com.example.sample.app.applicationEntrypoint
 import com.example.sample.app.proguardRules
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.appGroup() = "App".group {
     title = "Entrypoint layer"

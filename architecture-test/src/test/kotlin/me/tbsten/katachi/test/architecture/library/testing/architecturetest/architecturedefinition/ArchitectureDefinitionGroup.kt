@@ -1,6 +1,8 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturedefinition
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.katachi.KatachiDefinitionRoleConfig
 import me.tbsten.katachi.konsist.katachi.katachiDefinition
 import me.tbsten.katachi.test.architecture.ARCHITECTURE_TEST_ROOT_PACKAGE

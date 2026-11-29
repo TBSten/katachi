@@ -4,6 +4,8 @@ import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.GroupScope
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.katachi.internal.DEFINITION_DIFF_WEIGHT
 import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionConfigImpl
 import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionRoleConfigImpl

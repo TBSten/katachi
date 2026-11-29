@@ -4,6 +4,9 @@ import com.example.app.applicationConfig
 import com.example.app.entrypoint
 import com.example.app.loggingConfig
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.appGroup() = "App".group {
     title = "Application"

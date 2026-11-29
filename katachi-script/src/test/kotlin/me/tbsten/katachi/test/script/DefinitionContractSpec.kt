@@ -6,6 +6,7 @@ import io.kotest.matchers.shouldBe
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.readText
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.documented
 import me.tbsten.katachi.dsl.gradle.gradle
 import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.processor.process
