@@ -11,20 +11,24 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.processor.ArchitectureDeclarationContext
 import me.tbsten.katachi.processor.ArchitectureProcessNoArgContext
 import me.tbsten.katachi.processor.ArchitectureProcessorNoArg
+import me.tbsten.katachi.processor.process
 
 /**
- * Reads the diff report's JSON and writes whether the pull request needs a human review.
+ * Runs `katachiDiff` for the change, reads its JSON and writes whether the pull request needs a
+ * human review. One task does both, so the workflow and a person at the terminal run the same thing.
  *
  * ```sh
- * ./gradlew :architecture-test:katachiDiff
- * ./gradlew :architecture-test:katachiAutoMerge
+ * ./gradlew :architecture-test:katachiAutoMerge --arg pr=203
+ * ./gradlew :architecture-test:katachiAutoMerge --arg before=origin/main
  * ```
  *
  * Arguments (`--arg key=value`):
- * - `diffJson` ... the report, default `build/katachi/diff/diff-report.json`
+ * - `pr`, `before`, `after` ... what to compare, handed to [DiffReport] as they are (default: the working tree against `HEAD`)
+ * - `diffJson` ... where the diff report's JSON goes, default `build/katachi/auto-merge/diff-report.json`
  * - `output` ... the verdict, default `build/katachi/auto-merge/verdict.json`
  * - `allow` ... components that need no review, comma separated enum names, default `Docs,CiAndDevSupport`
  *
@@ -32,12 +36,25 @@ import me.tbsten.katachi.processor.ArchitectureProcessorNoArg
  * itself passes either way: a pull request that needs a review is an answer, not a failure.
  */
 object AutoMergeJudge : ArchitectureProcessorNoArg<ReviewVerdict> {
-    private const val DEFAULT_DIFF_JSON = "build/katachi/diff/diff-report.json"
+    private const val DEFAULT_DIFF_JSON = "build/katachi/auto-merge/diff-report.json"
     private const val DEFAULT_OUTPUT = "build/katachi/auto-merge/verdict.json"
 
     override fun process(context: ArchitectureProcessNoArgContext): Result<ReviewVerdict> = runCatching {
         val args = context.rawArgs
-        val summary = readDiffSummary(File(args["diffJson"] ?: DEFAULT_DIFF_JSON).readText())
+        val diffJson = args["diffJson"] ?: DEFAULT_DIFF_JSON
+        context.architecture.process(
+            DiffReport,
+            DiffReport.Args(
+                before = args["before"] ?: "HEAD",
+                after = args["after"].orEmpty(),
+                pr = args["pr"].orEmpty(),
+                markdown = false,
+                html = false,
+                yaml = false,
+                jsonOutputFile = diffJson,
+            ),
+        ).getOrThrow()
+        val summary = readDiffSummary(File(diffJson).readText())
         val allowed = args["allow"]?.let(::parseAllowedComponents) ?: DefaultAutoMergeComponents
 
         val verdict = judgeReview(summary, context.architecture, allowed)
@@ -52,7 +69,7 @@ object AutoMergeJudge : ArchitectureProcessorNoArg<ReviewVerdict> {
     }
 
     override fun undeclaredArgNames(context: ArchitectureDeclarationContext): Set<String> =
-        setOf("diffJson", "output", "allow")
+        setOf("pr", "before", "after", "diffJson", "output", "allow")
 }
 
 fun readDiffSummary(json: String): DiffSummary {

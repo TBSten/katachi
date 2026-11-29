@@ -39,6 +39,7 @@ private fun RoleScope.impactScopeSupport() =
         `import`("io.kotest.assertions.withClue")
         `import`("java.io.File")
         `import`("kotlinx.serialization.json.*")
+        `import`("me.tbsten.katachi.diff.*")
         `import`("me.tbsten.katachi.processor.*")
         `import`("me.tbsten.katachi.dsl.*")
 

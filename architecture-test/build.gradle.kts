@@ -73,8 +73,8 @@ tasks.register<KatachiDiffTask>("katachiDiff") {
 tasks.register<KatachiDiffTask>("katachiAutoMerge") {
     group = "katachi"
     description =
-        "Reads the diff report's JSON (run katachiDiff first) and writes whether the pull request needs a review. " +
-            "Pass arguments with --arg key=value (diffJson, output, allow)."
+        "Runs katachiDiff for the change and writes whether the pull request needs a review. " +
+            "Pass arguments with --arg key=value (pr, before, after, diffJson, output, allow)."
     classpath = sourceSets["test"].runtimeClasspath
     mainClass = "me.tbsten.katachi.processor.internal.MainKt"
     workingDir = projectDir

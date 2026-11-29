@@ -3,7 +3,7 @@ name: Auto-merge judge (PR)
 # Judges whether a pull request needs a human review (KATACHI-518) and labels it
 # `判定:自動マージ可` or `判定:要レビュー`. It only labels: nothing merges by itself.
 #
-# `katachiAutoMerge` reads the JSON that `katachiDiff` writes and answers from the impact
+# `katachiAutoMerge` runs `katachiDiff` itself, reads its JSON and answers from the impact
 # components written on the roles (`scopeOfImpactComponents`). It is its own workflow, apart from
 # diff-report.yml, so that a branch protection rule can require the report and the judge
 # separately, and a failure of one does not hide the other. The price is a second build.
@@ -48,13 +48,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Make the diff report (JSON)
+      # katachiAutoMerge runs katachiDiff itself (JSON only) and judges from it.
+      - name: Judge whether a review is needed
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./gradlew :architecture-test:katachiDiff --arg "pr=${{ github.event.pull_request.number }}" --stacktrace
-
-      - name: Judge whether a review is needed
-        run: ./gradlew :architecture-test:katachiAutoMerge --stacktrace
+        run: ./gradlew :architecture-test:katachiAutoMerge --arg "pr=${{ github.event.pull_request.number }}" --stacktrace
 
       - name: Upload the verdict
         uses: actions/upload-artifact@v7
