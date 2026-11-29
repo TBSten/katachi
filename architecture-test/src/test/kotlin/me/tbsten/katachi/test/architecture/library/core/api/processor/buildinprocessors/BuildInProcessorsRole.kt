@@ -1,0 +1,44 @@
+package me.tbsten.katachi.test.architecture.library.core.api.processor.buildinprocessors
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.konsist.declarations.ktFileContent
+import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.konsist.LayerDependency
+
+private val builtInProcessors = setOf(
+    "check",
+    "docs",
+    "template",
+    "diff",
+    "report",
+)
+
+fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
+    title = "組み込みの processor"
+    summary = "katachi が最初から持っている processor。検査・ドキュメント・テンプレート・差分レポート・SARIF 出力"
+    description = """
+        katachi が最初から持っている processor です。1つの定義から、検査（check）・ドキュメント（docs）・テンプレート（template）・差分レポート（diff）・レポート出力（report）を行います。
+    """.trimIndent()
+
+    layout {
+        "katachi" {
+            builtInProcessors.forEach { builtInProcessor ->
+                mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / builtInProcessor / "**" / "*".ktFile()
+            }
+
+            mainSourceSet / "resources" / "META-INF" / "katachi" / "version.properties".file()
+        }
+    }
+
+    buildInProcessorsFileContent()
+}
+
+private fun RoleScope.buildInProcessorsFileContent() = ktFileContent {
+    `package`(matchingDirectory)
+    LayerDependency.import()
+    allow(anythingElse)
+}
