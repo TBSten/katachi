@@ -8,6 +8,7 @@ import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.automerge.internal.AutoMergeInput
 import me.tbsten.katachi.automerge.internal.judgeAutoMerge
 import me.tbsten.katachi.automerge.internal.verdictJson
+import me.tbsten.katachi.check.internal.ledgerIn
 import me.tbsten.katachi.diff.internal.buildDiffReportModel
 import me.tbsten.katachi.diff.internal.changedFiles
 import me.tbsten.katachi.diff.internal.resolveDiffRange
