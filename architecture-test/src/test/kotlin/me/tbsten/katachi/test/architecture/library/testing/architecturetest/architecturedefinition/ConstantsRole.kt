@@ -9,11 +9,15 @@ import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.ARCHITECTURE_TEST_PACKAGE
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.constants() = "Constants".role {
     title = "定義の定数"
     summary = "複数の role が読む、層ごとの import の禁止とパッケージのパス"
     example("PackagePaths.kt", "layout で使うパッケージのパス")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         "architecture-test" / testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE {
             // None holds a wildcard, so all of them are required: a new shared file is a decision

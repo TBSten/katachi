@@ -9,6 +9,9 @@ import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.runtime() = "Runtime".role {
@@ -17,6 +20,7 @@ fun DeclarationContainerScope.runtime() = "Runtime".role {
     example("StringMapDecoder.kt", "--arg key=value を processor の Args 型に読み替える")
     example("KatachiEntryPoint.kt", "Gradle plugin が生成する object が実装する唯一の型。main() が名前で読むのはここだけ")
     example("ProcessorRun.kt", "CLI から複数の processor を型消去された経路で走らせる")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CoreProcessorApi)
     layout {
         "katachi" {
             mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "processor" / "internal" / "*".ktFile()

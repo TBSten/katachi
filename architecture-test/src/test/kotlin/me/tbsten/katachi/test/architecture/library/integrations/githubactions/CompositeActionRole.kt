@@ -4,6 +4,9 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.compositeAction() = "CompositeAction".role {
     title = "配布する GitHub Action"
@@ -15,6 +18,7 @@ fun DeclarationContainerScope.compositeAction() = "CompositeAction".role {
     """.trimIndent()
     example("diff-report/action.yml", "pull request の base...head で katachiDiff を回し、コメントの Markdown を artifact に置く")
     example("diff-report-comment/action.yml", "diff-report が置いたコメントを pull request に貼り直す")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Actions)
     layout {
         "diff-report" {
             "action.yml".file()

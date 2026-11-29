@@ -4,6 +4,9 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.apiDocsModule() = "ApiDocsModule".role {
     title = "API リファレンスのモジュール説明"
@@ -13,6 +16,7 @@ fun DeclarationContainerScope.apiDocsModule() = "ApiDocsModule".role {
         `Module.md` を持つ 4 モジュール（katachi・katachi-konsist・katachi-konture・katachi-script）を 1 本ずつ宣言しているので、どれかの `Module.md` が消えると `MissingFile` になります。`Module.md` を足したモジュールは、ここにも足します。
     """.trimIndent()
     example("katachi/Module.md", "# Module katachi の段落と、公開パッケージごとの # Package 見出し")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Docs)
     layout {
         "katachi" {
             description = "katachi 自身のモジュールと、その公開パッケージそれぞれの説明"

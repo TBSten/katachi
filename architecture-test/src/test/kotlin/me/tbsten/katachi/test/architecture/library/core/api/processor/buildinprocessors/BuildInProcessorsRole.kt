@@ -10,6 +10,9 @@ import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 private val builtInProcessors = setOf(
@@ -27,6 +30,7 @@ fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
         katachi が最初から持っている processor です。1つの定義から、検査（check）・ドキュメント（docs）・テンプレート（template）・差分レポート（diff）・レポート出力（report）を行います。
     """.trimIndent()
 
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CoreCheck, ScopeOfImpactComponent.CoreKatachiDocs, ScopeOfImpactComponent.CoreKatachiTemplate, ScopeOfImpactComponent.CoreKatachiDiff)
     layout {
         "katachi" {
             builtInProcessors.forEach { builtInProcessor ->

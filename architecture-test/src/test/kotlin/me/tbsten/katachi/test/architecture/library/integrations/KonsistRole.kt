@@ -9,6 +9,9 @@ import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 private const val KONSIST_MAIN_PACKAGE: String = "me/tbsten/katachi/konsist"
 
@@ -21,6 +24,7 @@ fun DeclarationContainerScope.konsistModule() = "Konsist".role {
     """.trimIndent()
     example("Konsist.kt", "\"...\".konsist { } の入口")
     example("KonsistScope.kt", "Konsist の問い合わせ語彙 + must / mustNot / mustBeEmpty")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Konsist)
     layout {
         "katachi-konsist" {
             mainSourceSet / kotlin / KONSIST_MAIN_PACKAGE / "*".ktFile()
