@@ -2,10 +2,16 @@ package me.tbsten.katachi.test.architecture.library.integrations
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 private const val KONSIST_MAIN_PACKAGE: String = "me/tbsten/katachi/konsist"
 
@@ -18,6 +24,7 @@ fun DeclarationContainerScope.konsistModule() = "Konsist".role {
     """.trimIndent()
     example("Konsist.kt", "\"...\".konsist { } の入口")
     example("KonsistScope.kt", "Konsist の問い合わせ語彙 + must / mustNot / mustBeEmpty")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Konsist)
     layout {
         "katachi-konsist" {
             mainSourceSet / kotlin / KONSIST_MAIN_PACKAGE / "*".ktFile()
@@ -26,6 +33,9 @@ fun DeclarationContainerScope.konsistModule() = "Konsist".role {
             // four rules hold for them rather than a role of their own.
             mainSourceSet / kotlin / KONSIST_MAIN_PACKAGE / "declarations" / "*".ktFile()
             mainSourceSet / kotlin / KONSIST_MAIN_PACKAGE / "declarations" / "internal" / "*".ktFile()
+            // `katachiDefinition()`: the group that keeps a project's own definition files in the recommended shape.
+            mainSourceSet / kotlin / KONSIST_MAIN_PACKAGE / "katachi" / "*".ktFile()
+            mainSourceSet / kotlin / KONSIST_MAIN_PACKAGE / "katachi" / "internal" / "*".ktFile()
         }
     }
     packageMatchesDirectory()

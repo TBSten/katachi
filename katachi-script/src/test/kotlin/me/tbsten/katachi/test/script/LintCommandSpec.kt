@@ -1,6 +1,7 @@
 package me.tbsten.katachi.test.script
 
 import io.kotest.core.spec.style.FreeSpec
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
@@ -276,16 +277,46 @@ class LintCommandSpec : FreeSpec({
         run.out shouldNotContain "本体（main）とテスト（test）"
     }
 
-    "Role が 8 個以上並ぶ平たい group を指摘し、nestedGroups = no なら黙る" {
-        val roles = (1..8).map { roleJson("R$it", "FeatureGroup.kt", line = it + 1, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/R$it.kt"))) }
+    "Role が 6 個以上並ぶ平たい group を指摘し、nestedGroups = no なら黙る" {
+        val roles = (1..6).map { roleJson("R$it", "FeatureGroup.kt", line = it + 1, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/R$it.kt"))) }
         val project = gradleProject("FeatureGroup.kt" to "// Feature")
         val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
         val run = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\""))
-        run.out shouldContain "平たい group（直下に Role が 8 個以上あり、group を含まない）が 1 件あります"
-        run.out shouldContain "FeatureGroup.kt:1 group \"Feature\"（Role 8 個）"
+        run.out shouldContain "平たい group（直下に Role が 6 個以上あり、group を含まない）が 1 件あります"
+        run.out shouldContain "FeatureGroup.kt:1 group \"Feature\"（Role 6 個）"
 
         val quiet = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"nestedGroups\": \"no\", \"oneRolePerFile\": \"no\""))
         quiet.out shouldNotContain "平たい group"
+    }
+
+    "Role が 5 個までなら平たい group とは言わない" {
+        val roles = (1..5).map { roleJson("R$it", "FeatureGroup.kt", line = it + 1, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/R$it.kt"))) }
+        val project = gradleProject("FeatureGroup.kt" to "// Feature")
+        val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
+        runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\"")).out shouldNotContain "平たい group"
+    }
+
+    "同じ接頭辞・接尾辞の Role が 3 つ並ぶ group を指摘し、nestedGroups = no なら黙る（KATACHI-461）" {
+        val names = listOf("UserTest", "OrderTest", "CartTest", "ViewModel", "ViewState")
+        val roles = names.mapIndexed { i, n -> roleJson(n, "FeatureGroup.kt", line = i + 2, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/$n.kt"))) }
+        val project = gradleProject("FeatureGroup.kt" to "// Feature")
+        val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
+        val run = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\""))
+        run.out shouldContain "同じ語で始まる・終わる Role が 3 個以上並ぶ group が 1 件あります"
+        run.out shouldContain "接尾辞 \"Test\": UserTest, OrderTest, CartTest"
+        run.out shouldNotContain "接頭辞 \"View\""
+        run.out shouldNotContain "平たい group"
+
+        val quiet = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"nestedGroups\": \"no\", \"oneRolePerFile\": \"no\""))
+        quiet.out shouldNotContain "同じ語で始まる"
+    }
+
+    "接頭辞の判定は camel case の語ごと（Testing と Test は同じ語として数えない）" {
+        val names = listOf("TestA", "TestingB", "TesterC", "AppViewModel", "UiViewModel")
+        val roles = names.mapIndexed { i, n -> roleJson(n, "FeatureGroup.kt", line = i + 2, groupPath = listOf("Feature"), layout = listOf(layoutFile("src/$n.kt"))) }
+        val project = gradleProject("FeatureGroup.kt" to "// Feature")
+        val gradle = FakeGradle(json = definitionJson(groups = listOf(groupJson("Feature", "FeatureGroup.kt")), roles = roles))
+        runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\"")).out shouldNotContain "同じ語で始まる"
     }
 
     "group を含む group は、Role が 8 個以上あっても平たいとは言わない" {
@@ -493,6 +524,84 @@ class LintCommandSpec : FreeSpec({
         run.status shouldBe 1
         run.err shouldContain "Gradle が書いた定義の JSON を読めませんでした"
         run.err shouldContain "\"roles\" is missing"
+    }
+
+    "katachiDefinition の 4 つの役割を個別に借りていたら、全部の場所を出して 1 で止まる（KATACHI-491）" {
+        val project = gradleProject(
+            "ProjectArchitecture.kt" to """
+                val architecture = architecture {
+                    katachiDefinition.entry(rootPackage = "com.example")
+                    katachiDefinition.group(rootPackage = "com.example")
+                }
+            """.trimIndent(),
+            "Meta/MetaGroup.kt" to """
+                fun DeclarationContainerScope.metaGroup() = "Meta".group {
+                    katachiDefinition.role(rootPackage = "com.example") { summary = "role" }
+                    katachiDefinition.architectureTest(rootPackage = "com.example")
+                }
+            """.trimIndent(),
+        )
+        val run = runCapturing(project, listOf("lint"), gradle = FakeGradle(json = definitionJson()))
+
+        run.status shouldBe 1
+        run.out shouldContain "katachiDefinition.entry / group / role / architectureTest を 4 つとも個別に借りています（エラー）:"
+        run.out shouldContain "ProjectArchitecture.kt:2 katachiDefinition.entry(...)"
+        run.out shouldContain "ProjectArchitecture.kt:3 katachiDefinition.group(...)"
+        run.out shouldContain "MetaGroup.kt:2 katachiDefinition.role(...)"
+        run.out shouldContain "MetaGroup.kt:3 katachiDefinition.architectureTest(...)"
+        run.out shouldContain "katachiDefinition(...) 1 回にまとめられます"
+        run.err shouldContain "katachiDefinition(...) にまとめるまで終了コード 1"
+        val en = runCapturing(project, listOf("lint"), gradle = FakeGradle(json = definitionJson()), env = mapOf("KATACHI_LANG" to "en"))
+        en.status shouldBe 1
+        en.err shouldContain "all four roles of katachiDefinition are borrowed one by one"
+    }
+
+    "他の指摘があるときも、借り方の指摘は最後に出して 1 で止まる（KATACHI-491）" {
+        val project = gradleProject(
+            "InlineRole.kt" to "val inline = \"Inline\".role {\n    ktFileContent { }\n}",
+            "Borrow.kt" to """
+                val borrowed = architecture {
+                    katachiDefinition.entry()
+                    katachiDefinition.group()
+                    katachiDefinition.role()
+                    katachiDefinition.architectureTest()
+                }
+            """.trimIndent(),
+        )
+        val gradle = FakeGradle(json = definitionJson(roles = listOf(roleJson("Inline", "InlineRole.kt", constraints = 1))))
+        val run = runCapturing(project, listOf("lint"), gradle = gradle)
+
+        run.status shouldBe 1
+        run.out shouldContain "Role の中に制約"
+        run.out.indexOf("を 4 つとも個別に借りています") shouldBeGreaterThan run.out.indexOf("Role の中に制約")
+    }
+
+    "3 つだけ・katachiDefinition(...) でまとめ済み・コメントと文字列の中は、借り方の指摘にしない（KATACHI-491）" {
+        val three = gradleProject(
+            "Three.kt" to "val a = architecture {\n    katachiDefinition.entry()\n    katachiDefinition.group()\n    katachiDefinition.role()\n}",
+        )
+        runCapturing(three, listOf("lint"), gradle = FakeGradle(json = definitionJson())).status shouldBe 0
+
+        val merged = gradleProject(
+            "Merged.kt" to "val a = architecture { katachiDefinition(rootPackage = \"com.example\") }",
+        )
+        runCapturing(merged, listOf("lint"), gradle = FakeGradle(json = definitionJson())).status shouldBe 0
+
+        val notCode = gradleProject(
+            "NotCode.kt" to """
+                // katachiDefinition.entry(), katachiDefinition.group(), katachiDefinition.role(), katachiDefinition.architectureTest()
+                val text = "katachiDefinition.entry() katachiDefinition.group() katachiDefinition.role() katachiDefinition.architectureTest()"
+                val other = architecture {
+                    something.entry()
+                    other.group()
+                    other.role()
+                    other.architectureTest()
+                }
+            """.trimIndent(),
+        )
+        val run = runCapturing(notCode, listOf("lint"), gradle = FakeGradle(json = definitionJson()))
+        run.status shouldBe 0
+        run.out shouldNotContain "個別に借りています"
     }
 })
 

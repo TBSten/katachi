@@ -1,6 +1,11 @@
 package me.tbsten.katachi.test.architecture.devsupport.aiagent
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.agentSkill() = "AgentSkill".role {
     title = "エージェントのスキル"
@@ -9,6 +14,7 @@ fun DeclarationContainerScope.agentSkill() = "AgentSkill".role {
     example("skills/translate-ja-en/scripts/list-targets.py", "スキルが呼ぶ補助スクリプト")
     example("skills/translate-ja-en/target-file-pattern.csv", "スキルが読むデータ（翻訳の対象の組）")
     example("skills/prerelease/decisions/docs.md", "前の回で人が下した判断（次の回で同じことを聞かないため）")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         ".claude" {
             "skills" / "*" / "SKILL.md".file()

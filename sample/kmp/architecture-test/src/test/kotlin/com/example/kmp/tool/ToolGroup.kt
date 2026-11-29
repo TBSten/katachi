@@ -3,6 +3,10 @@ package com.example.kmp.tool
 import com.example.kmp.tool.documentation
 import com.example.kmp.tool.git
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.toolGroup() = "Tool".group {
     documented = false

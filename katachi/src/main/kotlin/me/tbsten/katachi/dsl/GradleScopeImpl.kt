@@ -6,43 +6,12 @@ import me.tbsten.katachi.dsl.internal.captureDeclarationSite
 import me.tbsten.katachi.dsl.internal.declareGroupAt
 import me.tbsten.katachi.dsl.internal.declareRoleAt
 import me.tbsten.katachi.dsl.internal.declareTemplateSetAt
-import org.intellij.lang.annotations.Language
 
 // Roles/groups of the user's own take their declaration site immediately (user frame still on the stack) but are
 // declared later via declareDeferred, so katachi's roles come first.
 internal class GradleScopeImpl(internal val group: GroupScope) : GradleScope {
     private val hooks = EnumMap<GradleRoleKind, MutableList<GradleRoleScope.() -> Unit>>(GradleRoleKind::class.java)
     private val deferred = mutableListOf<() -> Unit>()
-
-    @get:Language("markdown")
-    @set:Language("markdown")
-    override var title: String
-        get() = group.title
-        set(value) {
-            group.title = value
-        }
-
-    @get:Language("markdown")
-    @set:Language("markdown")
-    override var summary: String?
-        get() = group.summary
-        set(value) {
-            group.summary = value
-        }
-
-    @get:Language("markdown")
-    @set:Language("markdown")
-    override var description: String?
-        get() = group.description
-        set(value) {
-            group.description = value
-        }
-
-    override var documented: Boolean
-        get() = group.documented
-        set(value) {
-            group.documented = value
-        }
 
     override fun String.group(block: GroupScope.() -> Unit) {
         val name = this

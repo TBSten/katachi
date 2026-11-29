@@ -8,7 +8,8 @@ import kotlin.streams.asSequence
 
 // `lint`: lists the Roles that seem to hold files of different kinds, and the other checks of the
 // guide's step 3 (flat groups, files not split, documented = false candidates). Reads the definition
-// as Gradle evaluated it (DefinitionModel), never the source text. Findings never fail it.
+// as Gradle evaluated it (DefinitionModel), never the source text. Findings never fail it, except one:
+// the four roles of katachiDefinition borrowed one by one (KATACHI-491), which exits 1.
 
 /** `lint`. */
 internal fun ScriptContext.runLint(args: List<String>): Int {
@@ -39,8 +40,35 @@ private class LintRole(
     val hasConstraint: Boolean get() = role.constraints > 0
 }
 
-private class LintGroup(val group: DefinedGroup, val path: Path, val line: Int, val directRoles: Int, val hasGroup: Boolean) {
+private class LintGroup(val group: DefinedGroup, val path: Path, val line: Int, val roleNames: List<String>, val hasGroup: Boolean) {
     val name: String get() = group.name
+    val directRoles: Int get() = roleNames.size
+}
+
+/** A group with this many Roles directly inside and no group in it is "flat" (KATACHI-461: was 8). */
+private const val FLAT_GROUP_ROLES = 6
+
+/** This many Roles in one group starting or ending with the same word are listed as a candidate for a group of their own. */
+private const val SAME_WORD_ROLES = 3
+
+/** [names] (Roles) that all start / end with the camel-case word [word]; [position] is "prefix" or "suffix". */
+private class SharedWord(val position: String, val word: String, val names: List<String>)
+
+private val camelBoundary = Regex("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+
+/**
+ * The words that [SAME_WORD_ROLES] or more of [roleNames] start or end with, a whole camel-case word at a time
+ * (`FooTest` and `BarTest` share the suffix `Test`; `Testing` and `Test` do not share anything).
+ * A name that is one word counts toward its own word (`Test` with `UnitTest` and `UiTest`).
+ */
+private fun sharedWordRuns(roleNames: List<String>): List<SharedWord> {
+    if (roleNames.size < SAME_WORD_ROLES) return emptyList()
+    val words = roleNames.distinct().associateWith { it.split(camelBoundary).filter(String::isNotEmpty) }
+    fun runs(position: String, pick: (List<String>) -> String?) = words.entries
+        .groupBy({ pick(it.value) }, { it.key })
+        .filter { (word, names) -> word != null && names.size >= SAME_WORD_ROLES }
+        .map { (word, names) -> SharedWord(position, word!!, names) }
+    return runs("prefix") { it.firstOrNull() } + runs("suffix") { it.lastOrNull() }
 }
 
 private class Decl(val kind: String, val name: String, val line: Int)
@@ -126,10 +154,18 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
     fun documentedSomewhere(role: DefinedRole): Boolean =
         role.documented != null || (1..role.groupPath.size).any { groupsByPath[role.groupPath.take(it)]?.documented != null }
 
-    // Parsed once per file, and only for the files a Role is declared in.
-    val roleCallsByFile = HashMap<Path, List<RoleCall>>()
+    // Every definition file is parsed once, with one parser: the Role calls for the inline constraints, and
+    // the katachiDefinition borrows for the whole project (KATACHI-491).
+    val definitionFiles = Files.walk(definitionDir).use { stream ->
+        stream.asSequence().filter { it.isRegularFile() && it.name.endsWith(".kt") }
+            .sortedWith(compareBy({ it.parent.toString() }, { it.name })).toList()
+    }
+    val parsedByFile: Map<Path, ParsedDefinition> = definitionFiles
+        .zip(parseDefinitions(definitionFiles.map { it.name to String(Files.readAllBytes(it), Charsets.UTF_8) }))
+        .toMap()
+    val roleCallsByFile = parsedByFile.mapValues { it.value.roleCalls }
     fun inlineConstraintsOf(role: DefinedRole, path: Path, line: Int): List<InlineConstraint> {
-        val calls = roleCallsByFile.getOrPut(path) { parseRoleCalls(path.name, String(Files.readAllBytes(path), Charsets.UTF_8)) }
+        val calls = roleCallsByFile[path].orEmpty()
         // The JSON's line is the one the Role call was on; fall back to a name that is the only one in the file.
         val call = calls.firstOrNull { it.line == line } ?: calls.filter { it.name == role.name }.singleOrNull()
         return call?.inlineConstraints.orEmpty()
@@ -142,9 +178,9 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
     val groups = model.groups.filterNot { it.declaredByGradle }.mapNotNull { group ->
         val site = group.declaredAt ?: return@mapNotNull null
         val path = sources[site.fileName] ?: return@mapNotNull null
-        val directRoles = model.roles.count { it.groupPath == group.path }
+        val roleNames = model.roles.filter { it.groupPath == group.path }.map { it.name }
         val hasGroup = model.groups.any { it.path.size == group.path.size + 1 && it.path.take(group.path.size) == group.path }
-        LintGroup(group, path, site.line, directRoles, hasGroup)
+        LintGroup(group, path, site.line, roleNames, hasGroup)
     }.sortedWith(compareBy({ it.path.toString() }, { it.line }))
     val decls = (roles.map { it.path to Decl("Role", it.name, it.line) } + groups.map { it.path to Decl("group", it.name, it.line) })
         .groupBy({ it.first }, { it.second })
@@ -183,7 +219,8 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
 
     val nestedGroups = prefs["nestedGroups"] != "no"
     val oneRolePerFile = prefs["oneRolePerFile"] != "no"
-    val flatGroups = if (nestedGroups) groups.filter { it.directRoles >= 8 && !it.hasGroup } else emptyList()
+    val flatGroups = if (nestedGroups) groups.filter { it.directRoles >= FLAT_GROUP_ROLES && !it.hasGroup } else emptyList()
+    val sameWordGroups = if (nestedGroups) groups.mapNotNull { g -> sharedWordRuns(g.roleNames).takeIf { it.isNotEmpty() }?.let { g to it } } else emptyList()
     val unsplitFiles = if (oneRolePerFile) {
         decls.entries.sortedBy { it.key.toString() }.map { (path, ds) -> path to ds.sortedBy { it.line } }.filter { it.second.size >= 2 }
     } else {
@@ -213,9 +250,26 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
         "version catalog" to "versionCatalog { }",
     )
 
+    // All four roles of katachiDefinition borrowed one by one anywhere in the project: katachiDefinition(...) says the same in one call.
+    val borrowSites = definitionFiles.flatMap { path -> parsedByFile[path]?.borrows.orEmpty().map { path to it } }
+    val borrowsOneByOne = BORROWED_DEFINITION_ROLES.all { member -> borrowSites.any { it.second.member == member } }
+
+    /** The one finding that fails the command (exit 1): it is printed after the rest of the report. */
+    fun failOnBorrowedOneByOne() {
+        if (!borrowsOneByOne) return
+        say("")
+        say(Messages.Lint.definitionBorrowedOneByOne)
+        for ((path, borrow) in borrowSites.filter { it.second.member in BORROWED_DEFINITION_ROLES }) {
+            say(Messages.Lint.borrowedAt(uri(path), borrow.line, borrow.member))
+        }
+        say(Messages.Lint.mergeIntoKatachiDefinition)
+        die(Messages.Lint.definitionBorrowedOneByOneFails)
+    }
+
     val inlineConstraintRoles = roles.filter { it.inlineConstraints.isNotEmpty() }
-    if (warnings.isEmpty() && inlineConstraintRoles.isEmpty() && gradleHand.isEmpty() && gradleConstrained.isEmpty() && flatGroups.isEmpty() && lowercaseNames.isEmpty() && unsplitFiles.isEmpty() && documentedCandidates.isEmpty()) {
+    if (warnings.isEmpty() && inlineConstraintRoles.isEmpty() && gradleHand.isEmpty() && gradleConstrained.isEmpty() && flatGroups.isEmpty() && sameWordGroups.isEmpty() && lowercaseNames.isEmpty() && unsplitFiles.isEmpty() && documentedCandidates.isEmpty()) {
         say(Messages.Lint.roleCheckNoRole(roles.size))
+        failOnBorrowedOneByOne()
         return
     }
     say("")
@@ -260,7 +314,16 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
         say("")
         say(Messages.Lint.flatGroupsMoreRoles(flatGroups.size))
         for (g in flatGroups) say(Messages.Lint.groupRoles(uri(g.path), g.line, g.name, g.directRoles))
-        say(Messages.Lint.nestGroupsOrderModule)
+        say(Messages.Lint.nestGroupsOrderModule(FLAT_GROUP_ROLES))
+    }
+    if (sameWordGroups.isNotEmpty()) {
+        say("")
+        say(Messages.Lint.sameWordGroups(sameWordGroups.size, SAME_WORD_ROLES))
+        for ((g, runs) in sameWordGroups) {
+            say(Messages.Lint.groupRoles(uri(g.path), g.line, g.name, g.directRoles))
+            for (run in runs) say(Messages.Lint.sharedWord(run.position, run.word, run.names.joinToString(", ")))
+        }
+        say(Messages.Lint.gatherSameWord)
     }
     if (lowercaseNames.isNotEmpty()) {
         say("")
@@ -283,4 +346,5 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
         say(Messages.Lint.setDocumentedFalseGenerated)
     }
     say("==================================================================")
+    failOnBorrowedOneByOne()
 }

@@ -9,6 +9,9 @@ import com.example.kmp.data.repositoryInterface
 import com.example.kmp.forbiddenContents
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.dataGroup() = "Data".group {
     title = "Data"

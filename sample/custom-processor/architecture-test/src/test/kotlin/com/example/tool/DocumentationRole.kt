@@ -3,6 +3,9 @@ package com.example.tool
 import com.example.allowedContents
 import com.example.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.documentation() = "Documentation".role {
     title = "Handwritten documentation"

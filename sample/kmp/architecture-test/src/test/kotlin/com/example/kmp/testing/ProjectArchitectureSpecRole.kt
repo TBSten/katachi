@@ -2,8 +2,11 @@ package com.example.kmp.testing
 
 import com.example.kmp.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.projectArchitectureSpec() = "ProjectArchitectureSpec".role {
     title = "Architecture spec"
@@ -21,7 +24,7 @@ fun DeclarationContainerScope.projectArchitectureSpec() = "ProjectArchitectureSp
         specs of the custom processors are the ProcessorSpec role.
     """.trimIndent()
     forbiddenContents = """
-        - The one test a user writes (`*Test.kt`). It is the ProjectArchitectureTest role
+        - The one test a user writes (`*Test.kt`). It is the KatachiDefinition.ProjectArchitectureTest role
     """.trimIndent()
     example("ProjectArchitectureSpec", "A test that verifies this definition itself")
     layout {

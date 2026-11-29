@@ -32,6 +32,6 @@ which is outside what this sample wants to show.
 
 ## Forbidden contents
 
-- The architecture definition. `:architecture-test` is described by the DefinitionEntry, GroupDefinition, RoleDefinition
-  and related roles
+- The architecture definition. `:architecture-test` is described by the KatachiDefinition group
+  and the related roles of this group
 - Test doubles. `Fake*` live in the commonMain of `:testing`

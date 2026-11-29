@@ -1,17 +1,14 @@
 package me.tbsten.katachi.intellij.presentation.gutter
 
-import me.tbsten.katachi.intellij.model.DeclarationModel
 import me.tbsten.katachi.intellij.model.DeclarationSiteRef
 import me.tbsten.katachi.intellij.model.DeclarationVerdict
 import me.tbsten.katachi.intellij.model.Freshness
 import me.tbsten.katachi.intellij.model.GradleFailure
 import me.tbsten.katachi.intellij.model.LoadFailure
-import me.tbsten.katachi.intellij.model.RoleModel
 import me.tbsten.katachi.intellij.model.RuleRef
 import me.tbsten.katachi.intellij.model.SourceDeclarationKind
 import me.tbsten.katachi.intellij.model.StaleReason
 import me.tbsten.katachi.intellij.testing.ALL_ACTIONS
-import me.tbsten.katachi.intellij.testing.AnnotationFixtures
 import me.tbsten.katachi.intellij.testing.DEFINITION_INSTANT
 import me.tbsten.katachi.intellij.testing.GutterFixtures
 import me.tbsten.katachi.intellij.testing.declarationModel
@@ -25,8 +22,6 @@ import me.tbsten.katachi.intellij.testing.menuInputOf
 import me.tbsten.katachi.intellij.testing.roleFileDeclarations
 import me.tbsten.katachi.intellij.testing.roleModel
 import me.tbsten.katachi.intellij.testing.shown
-import me.tbsten.katachi.intellij.testing.templateRef
-import me.tbsten.katachi.intellij.testing.withTemplates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,28 +33,7 @@ import java.nio.file.Paths
  * own words in Japanese, and quote what katachi wrote (a rule, the report's message) as it is. The English texts are the ones the
  * other tests of this package compare with.
  */
-class GutterJapaneseTextsTest {
-    private val path = GutterFixtures.SERVICE_PATH
-    private val legacy = "src/main/kotlin/com/example/service/LegacyStatusService.kt"
-    private val service: RoleModel = roleModel("domain.Service", layoutEntry(path, matchedFiles = listOf(path, legacy)))
-        .withTemplates(templateRef(roleModel("domain.Service"), "service"))
-    private val healthService = SourceDeclaration(SourceDeclarationKind.Class, "HealthService", 7)
-    private val allowed = declarationModel(SourceDeclarationKind.Class, "HealthService", 7, rules = listOf(GutterFixtures.SERVICE_RULE))
-
-    private fun mark(declaration: DeclarationModel = allowed, stale: Boolean = false, missing: List<RuleRef> = emptyList(), role: RoleModel = service): Pair<GutterMark, MenuInput> {
-        val roles = fileRoles(path, role)
-        val explanation = roleFileDeclarations(role, fileDeclarations(path, declaration, missing = missing))
-            .let { it.copy(constraint = it.constraint.copy(declaredAt = DeclarationSiteRef("ServiceRole.kt", 73))) }
-        val mark = markOf(roles, listOf(healthService), listOf(explanation), stale)
-        return mark to menuInputOf(mark, roles)
-    }
-
-    private fun tooltip(declaration: DeclarationModel = allowed, stale: Boolean = false, strings: GutterStrings): String {
-        val roles = fileRoles(path, service)
-        val explanation = roleFileDeclarations(service, fileDeclarations(path, declaration))
-        return GutterMarks.of(GutterInput(roles, listOf(explanation), listOf(healthService), SourceFileKind.Kotlin, stale), strings).single().tooltip
-    }
-
+class GutterJapaneseTextsTest : GutterJapaneseTextsTestBase() {
     @Test
     fun `メンバが check で違反になる許可済みの宣言は ツールチップにその件数を足す`() {
         fun member(name: String, verdict: DeclarationVerdict) = allowed.copy(kind = SourceDeclarationKind.Val, name = name, line = 8, verdict = verdict, rules = emptyList())
@@ -179,60 +153,5 @@ class GutterJapaneseTextsTest {
         val (_, input) = mark(role = many)
         assertTrue(MenuModel.of(input, ALL_ACTIONS, japaneseGutter).shown().contains("(disabled) … ほか 1235 ファイル"))
         assertTrue(MenuModel.of(input, ALL_ACTIONS, englishGutter).shown().contains("(disabled) … and 1235 more"))
-    }
-
-    @Test
-    fun `日本語の違反のホバーは 制約と Role と宣言元を日本語の文で言い 報告のメッセージはそのまま続ける`() {
-        val file = Paths.get("/project/arch/src/main/kotlin/com/example/service/HealthService.kt")
-        val violation = AnnotationFixtures.unsatisfied(file, "HealthService", line = 7)
-        val target = ViolationBinding.targetOf(violation)
-        assertEquals(
-            "katachi: \"${AnnotationFixtures.CONSTRAINT}\" (domain.Service) が HealthService を拒否 — 宣言元: ServiceRole.kt:94\n" + violation.message,
-            ViolationAnnotations.hoverOf(violation, target, stale = false, japaneseGutter),
-        )
-        val bare = violation.copy(properties = mapOf("declaration" to "HealthService"))
-        assertEquals("katachi: HealthService は許可されていません\n" + bare.message, ViolationAnnotations.hoverOf(bare, target, stale = false, japaneseGutter))
-        val missing = AnnotationFixtures.missing(file, declaredAt = "ServiceRole.kt:94")
-        assertEquals(
-            "（変更の前の結果）katachi: [UnsatisfiedFileConstraint] Missing: class DefaultGetUserUseCase : GetUserUseCase (ServiceRole.kt:94)",
-            ViolationAnnotations.hoverOf(missing, AnnotationTarget.FileLevel, stale = true, japaneseGutter),
-        )
-    }
-
-    @Test
-    fun `日本語の文言はどれも日本語の文字を含み 英語の文言は日本語を含まず どちらも引数を埋め残さない`() {
-        val exceptions = setOf("roleRow") // `◇ Role X`: Role is the DSL's word in both languages.
-        for ((name, text) in textsOf(japaneseGutter)) {
-            assertFalse("ja $name: $text", PLACEHOLDER.containsMatchIn(text))
-            if (name !in exceptions) assertTrue("ja $name: $text", JAPANESE.containsMatchIn(text))
-        }
-        for ((name, text) in textsOf(englishGutter)) {
-            assertFalse("en $name: $text", PLACEHOLDER.containsMatchIn(text) || JAPANESE.containsMatchIn(text))
-        }
-    }
-
-    private fun textsOf(s: GutterStrings): List<Pair<String, String>> = listOf(
-        "staleSuffix" to s.staleSuffix, "reloadFailed" to s.reloadFailed("x"), "failureCompilation" to s.failureCompilation,
-        "failureTaskNotFound" to s.failureTaskNotFound, "failureArchitectureNotSet" to s.failureArchitectureNotSet,
-        "failureProcessorRejected" to s.failureProcessorRejected, "failureDefinitionRejected" to s.failureDefinitionRejected,
-        "failureGradle" to s.failureGradle, "failureJsonMissing" to s.failureJsonMissing, "failureJsonMalformed" to s.failureJsonMalformed,
-        "failureJsonIncompatible" to s.failureJsonIncompatible, "failureCancelled" to s.failureCancelled, "notComputed" to s.notComputed,
-        "allowedBy" to s.allowedBy("r"), "membersRejected" to s.membersRejected(2), "prohibitedBy" to s.prohibitedBy("r"), "mismatched" to s.mismatched("r"), "unexpected" to s.unexpected,
-        "judgedByNewer" to s.judgedByNewer("v"), "unrecordedRule" to s.unrecordedRule, "menuReloadToSee" to s.menuReloadToSee,
-        "menuAllowedBy" to s.menuAllowedBy("r"), "menuProhibitedBy" to s.menuProhibitedBy("r"), "menuMismatched" to s.menuMismatched("r"),
-        "menuUnexpected" to s.menuUnexpected, "menuJudgedByNewer" to s.menuJudgedByNewer("v"), "missingSection" to s.missingSection(2),
-        "declarationNotFound" to s.declarationNotFound("why"), "roleRow" to s.roleRow("a.B"),
-        "siblingsSection" to s.siblingsSection("a.B", null, false), "siblingsSectionStale" to s.siblingsSection("a.B", null, true),
-        "siblingsSectionCount" to s.siblingsSection("a.B", 3, false), "siblingsSectionCountStale" to s.siblingsSection("a.B", 3, true),
-        "noSibling" to s.noSibling, "moreSiblings" to s.moreSiblings(4), "newFromTemplate" to s.newFromTemplate("a.B"), "checking" to s.checking,
-        "runCheck" to s.runCheck(":a:test"), "reload" to s.reload, "stalePrefix" to s.stalePrefix, "rejected" to s.rejected("", "A"),
-        "rejectedBy" to s.rejected("\"c\" (a.B)", "A"), "declaredAt" to s.declaredAt("A.kt:1"),
-    )
-
-    private companion object {
-        val JAPANESE = Regex("[\\u3040-\\u30ff\\u4e00-\\u9fff]")
-
-        /** An argument left in a text: `{0}`. `katachi { architecture }` is the DSL, not one. */
-        val PLACEHOLDER = Regex("\\{\\d")
     }
 }

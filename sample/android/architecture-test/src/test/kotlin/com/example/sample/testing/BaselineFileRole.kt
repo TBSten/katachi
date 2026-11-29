@@ -2,6 +2,9 @@ package com.example.sample.testing
 
 import com.example.sample.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.baselineFile() = "BaselineFile".role {
     title = "baseline (ledger of held-back violations)"

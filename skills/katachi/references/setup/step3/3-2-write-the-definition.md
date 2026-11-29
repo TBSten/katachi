@@ -8,13 +8,18 @@
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.DeclarationContainerScope   // when splitting the definition into functions
 import me.tbsten.katachi.dsl.FileConstraintFailure       // when writing fileConstraint (an experimental API)
+import me.tbsten.katachi.dsl.RoleScope                   // when pulling a constraint out of a Role into a function (3-4)
+import me.tbsten.katachi.dsl.title                       // title / summary / description / documented are extensions: import the ones you write
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.documented
 import me.tbsten.katachi.dsl.gradle.*                    // mainSourceSet / testSourceSet / kotlin / gradle()
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.kotlin.ktsFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent   // when writing ktFileContent { } (an experimental API)
 ```
 
-`fileConstraint` itself needs no import (it is a member of the scopes you call it in); the `FileConstraintFailure` its check returns does. Give it the reasons, the allowed entries and the fixes as plain values (`reasons = listOf("Missing" to text)`, `allowed = "Allowed here" to listOf(entry)`, `howToFix = listOf("sentence")`), so nothing else needs an import; `FileConstraintFix` from the same package is only for a fix that also shows code to paste. To read a covered file, call `subject.textOf(file)`, and `subject.lineOf(file, regex)` for the line a failure points at. For a check that looks at one file at a time and skips the ones that are fine, write `buildList { for (file in subject.files) { … continue … add(FileConstraintFailure(…)) } }` rather than `mapNotNull` with `return@mapNotNull null`.
+`title`, `summary`, `description` and `documented` are extension properties of a group block and a role block, so each one you write needs its own import (or `import me.tbsten.katachi.dsl.*`); a file that writes `summary = "…"` without it fails to compile with an unresolved reference. `fileConstraint` itself needs no import (it is a member of the scopes you call it in); the `FileConstraintFailure` its check returns does. Give it the reasons, the allowed entries and the fixes as plain values (`reasons = listOf("Missing" to text)`, `allowed = "Allowed here" to listOf(entry)`, `howToFix = listOf("sentence")`), so nothing else needs an import; `FileConstraintFix` from the same package is only for a fix that also shows code to paste. To read a covered file, call `subject.textOf(file)`, and `subject.lineOf(file, regex)` for the line a failure points at. For a check that looks at one file at a time and skips the ones that are fine, write `buildList { for (file in subject.files) { … continue … add(FileConstraintFailure(…)) } }` rather than `mapNotNull` with `return@mapNotNull null`.
 
 **Star-import `me.tbsten.katachi.dsl.gradle`:** one line brings `mainSourceSet`, `testSourceSet`, `kotlin` and `gradle()`. Importing them one by one also works (`/` needs no import).
 
@@ -91,7 +96,19 @@ In 3-2 you write **where the files go**. The constraints on their contents (`ktF
 
 #### The verification module needs Roles too
 
-The verification module is checked like any other module. Its `build.gradle.kts` is covered by `gradle()`, but the definition files and the test under `<verification module>/src/test/kotlin/` need a Role, or they come back as `[UnexpectedFile]` (3-3 assumes they have one). Give them a group of their own, with `documented = false` (they are tool configuration, as in 1-2):
+The verification module is checked like any other module. Its `build.gradle.kts` is covered by `gradle()`, but the definition files and the test under `<verification module>/src/test/kotlin/` need a Role, or they come back as `[UnexpectedFile]` (3-3 assumes they have one).
+
+**When the project uses the konsist backend (`katachi-konsist` is a dependency of the verification module), call `katachiDefinition()` instead of writing the group below.** It declares the same four Roles (the entry `ProjectArchitecture.kt`, `*Group.kt`, `*Role.kt` and `*Test.kt`) in a group named `KatachiDefinition`, each with a `ktFileContent { }` constraint, and it is the recommended shape, so call it as it is first and change a name or a constraint only when the project needs it:
+
+```kotlin
+@OptIn(ExperimentalKatachiApi::class)
+val projectArchitecture: Architecture = architecture {
+    katachiDefinition(rootPackage = "com.example.test.architecture")   // meta.moduleDir when it is not "architecture-test"
+    // ...the groups of the project
+}
+```
+
+`import me.tbsten.katachi.konsist.katachi.katachiDefinition`. A name, a file name, a constraint or an extra Role is changed from the call (`group = { fileName = "*Domain" }`, `role = { content { `import`("**") } }`, `additional { ... }`), not by copying the group out. When the project already has a group for these files and wants only some of the Roles, borrow them one by one inside it: `katachiDefinition.role(rootPackage = "...") { ... }` (also `.entry`, `.group`, `.architectureTest`), with the same options as arguments. Without the konsist backend, write the group by hand, with `documented = false` (they are tool configuration, as in 1-2):
 
 ```kotlin
 "ArchitectureTest".group {

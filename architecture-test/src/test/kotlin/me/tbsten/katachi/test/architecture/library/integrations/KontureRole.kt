@@ -2,10 +2,16 @@ package me.tbsten.katachi.test.architecture.library.integrations
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 private const val KONTURE_MAIN_PACKAGE: String = "me/tbsten/katachi/konture"
 
@@ -17,6 +23,7 @@ fun DeclarationContainerScope.kontureModule() = "Konture".role {
     """.trimIndent()
     example("Konture.kt", "\"...\".konture { } の入口")
     example("KontureConstraintScope.kt", "Konture の規則の入口 files / classes / functions / properties")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Konture)
     layout {
         "katachi-konture" {
             mainSourceSet / kotlin / KONTURE_MAIN_PACKAGE / "*".ktFile()

@@ -3,9 +3,15 @@ package me.tbsten.katachi.test.architecture.library.integrations
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.LayoutScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.kotlin.ktFile
-import me.tbsten.katachi.konsist.konsist
 import me.tbsten.katachi.dsl.kotlin.ktsFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
     title = "IDE プラグイン (katachi-intellij-plugin)"
@@ -28,6 +34,7 @@ fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
     example("katachi-intellij-plugin/snapshots/preview", "updatePreview が書き、verifyPreview が比べる golden")
     example("NotoSansJP-Regular.ttf", "build_font.sh が切り詰め、行の高さを Inter に合わせたもの")
     example("build_font.sh", "文字を集めてからフォントを作り直す入口")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.IdePlugin)
     layout {
         "katachi-intellij-plugin" / "src" {
             "main" / "kotlin" / "me/tbsten/katachi/intellij" {

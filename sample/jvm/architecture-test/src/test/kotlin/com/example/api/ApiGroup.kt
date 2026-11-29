@@ -8,7 +8,10 @@ import com.example.forbiddenContents
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.DocumentSection
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.documentSection
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 val TestPolicy: DocumentSection = documentSection("Test policy")
 

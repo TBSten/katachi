@@ -212,11 +212,11 @@ The documentation is generated from the properties you set on Roles and groups.
 
 | Property | What it becomes in the generated documentation | Pages it is used on |
 |---|---|---|
-| [`title`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-role-scope/title.html) | The heading of the Role's page. Defaults to the Role's identifier | `<Role>.md`, and the link text in the index and listings |
-| [`summary`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-role-scope/summary.html) | The single line that goes in the listing table | `<Role>.md`, the parent's `README.md` |
-| [`description`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-role-scope/description.html) | The body of the Role's page. The Markdown you write goes in as is, newlines included. katachi adds no structure of its own, so the headings inside are yours to choose | `<Role>.md` |
+| [`title`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/title.html) | The heading of the Role's page. Defaults to the Role's identifier | `<Role>.md`, and the link text in the index and listings |
+| [`summary`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/summary.html) | The single line that goes in the listing table | `<Role>.md`, the parent's `README.md` |
+| [`description`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/description.html) | The body of the Role's page. The Markdown you write goes in as is, newlines included. katachi adds no structure of its own, so the headings inside are yours to choose | `<Role>.md` |
 | [`example(name, description)`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-role-scope/example.html) | A concrete example. Call it once per example; they appear in the order you called them | `## Examples` in `<Role>.md` |
-| [`documented`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-role-scope/documented.html) | Set to `false` to keep it out of the documentation. It only stops being documented -- it still takes part in `assert()` and the other checks | --- |
+| [`documented`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/documented.html) | Set to `false` to keep it out of the documentation. It only stops being documented -- it still takes part in `assert()` and the other checks | --- |
 
 <CodeComparison>
     <CodeComparison.Panel label="Role definition">
@@ -268,10 +268,10 @@ A group takes the same four properties a Role does. Only `example()` is missing.
 
 | Property | What it becomes in the generated documentation | Pages it is used on |
 |---|---|---|
-| [`title`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-group-scope/title.html) | The heading of the group's README. Defaults to the group's identifier | `README.md`, `<group>/README.md` |
-| [`summary`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-group-scope/summary.html) | The single line in the parent's document map and in the group's section | `README.md`, `<group>/README.md` |
-| [`description`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-group-scope/description.html) | The body of the group's README | `<group>/README.md` |
-| [`documented`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-group-scope/documented.html) | Set to `false` to keep the whole group out of the documentation. It still takes part in the checks | --- |
+| [`title`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/title.html) | The heading of the group's README. Defaults to the group's identifier | `README.md`, `<group>/README.md` |
+| [`summary`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/summary.html) | The single line in the parent's document map and in the group's section | `README.md`, `<group>/README.md` |
+| [`description`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/description.html) | The body of the group's README | `<group>/README.md` |
+| [`documented`](/katachi/api-docs/katachi/me.tbsten.katachi.dsl/documented.html) | Set to `false` to keep the whole group out of the documentation. It still takes part in the checks | --- |
 
 <details>
     <summary>Careful: documented = false takes the group's contents out with it</summary>

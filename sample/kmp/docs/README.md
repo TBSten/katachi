@@ -4,6 +4,15 @@ A Kotlin Multiplatform app (Android and iOS), described by its shape with katach
 
 ## Document map
 
+### [Architecture definition](./KatachiDefinition/README.md)
+
+How the files that declare the architecture are laid out
+
+- [Architecture definition entry](./KatachiDefinition/ArchitectureDefinitionEntry.md)
+- [Group definition](./KatachiDefinition/GroupDefinition.md)
+- [Role definition](./KatachiDefinition/RoleDefinition.md)
+- [Architecture test](./KatachiDefinition/ProjectArchitectureTest.md)
+
 ### [Feature](./Feature/README.md)
 
 One module per screen. :feature:<name> always holds a Screen / ViewModel / Route
@@ -40,11 +49,7 @@ Test doubles, the test code itself, the katachi architecture definition, the doc
 
 - [Fake](./Testing/Fake.md)
 - [Test code](./Testing/Test.md)
-- [Definition entrypoint](./Testing/DefinitionEntry.md)
 - [Definition sections](./Testing/DefinitionSections.md)
-- [Group definition](./Testing/GroupDefinition.md)
-- [Role definition](./Testing/RoleDefinition.md)
-- [Architecture test](./Testing/ProjectArchitectureTest.md)
 - [Architecture spec](./Testing/ProjectArchitectureSpec.md)
 - [Custom processor](./Testing/CustomProcessor.md)
 - [Processor metadata](./Testing/ProcessorMetadata.md)
@@ -62,6 +67,15 @@ The Android app that Gradle builds and the iOS app that Xcode builds
 - [Android manifest](./App/AndroidManifest.md)
 - [Android resources](./App/AndroidResource.md)
 - [Xcode project](./App/XcodeProject.md)
+
+## Architecture definition
+
+How the files that declare the architecture are laid out
+
+- [Architecture definition entry](./KatachiDefinition/ArchitectureDefinitionEntry.md) ... The one file whose architecture { } gathers every group, so the definition is read from here
+- [Group definition](./KatachiDefinition/GroupDefinition.md) ... One `<Name>Group.kt` per group, in the directory named after the group, listing the roles it is made of
+- [Role definition](./KatachiDefinition/RoleDefinition.md) ... One `<Name>Role.kt` per role: the extension function that declares it, and the private parts only it uses
+- [Architecture test](./KatachiDefinition/ProjectArchitectureTest.md) ... The test that checks the whole project against the definition
 
 ## Feature
 
@@ -99,11 +113,7 @@ Test doubles, the test code itself, the katachi architecture definition, the doc
 
 - [Fake](./Testing/Fake.md) ... Fake implementations in the commonMain of :testing, used from the tests of other modules
 - [Test code](./Testing/Test.md) ... The tests of each module. commonTest for KMP modules, src/test for pure Android / pure JVM modules
-- [Definition entrypoint](./Testing/DefinitionEntry.md) ... ProjectArchitecture.kt, which only calls the group functions and belongs to no layer
 - [Definition sections](./Testing/DefinitionSections.md) ... DocumentSections.kt, the section headings every group and role writes through
-- [Group definition](./Testing/GroupDefinition.md) ... <group>/<Name>Group.kt, one group of the definition, which lists its roles by calling their functions
-- [Role definition](./Testing/RoleDefinition.md) ... <group>/<Name>Role.kt, one role of the definition, with where its files live
-- [Architecture test](./Testing/ProjectArchitectureTest.md) ... The single JUnit test that runs the definition, kept in src/test/kotlin of :architecture-test
 - [Architecture spec](./Testing/ProjectArchitectureSpec.md) ... Tests that verify the definition and katachi itself, kept in src/test/kotlin of :architecture-test
 - [Custom processor](./Testing/CustomProcessor.md) ... Processors a user adds beside the check katachi ships, kept in the processors package of :architecture-test
 - [Processor metadata](./Testing/ProcessorMetadata.md) ... Owner.kt, the metadata key and property a custom processor reads, kept in the processors package

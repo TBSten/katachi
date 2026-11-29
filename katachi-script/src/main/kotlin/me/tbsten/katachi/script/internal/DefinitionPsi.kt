@@ -29,16 +29,45 @@ internal class RoleCall(val name: String?, val line: Int, val inlineConstraints:
 /** Constraint calls `lint` points at. Anything else (a helper of your own that takes a lambda) is not guessed at. */
 private val CONSTRAINT_CALLS = setOf("fileConstraint", "konsist", "ktFileContent", "konture")
 
+/** A `katachiDefinition.entry / group / role / architectureTest(...)` call (KATACHI-491): which of the four it borrows and the line it is on (1-based). */
+internal class DefinitionBorrow(val member: String, val line: Int)
+
+/** What `lint` reads out of one definition file: its Role calls and the roles of `katachiDefinition` it borrows one by one. */
+internal class ParsedDefinition(val roleCalls: List<RoleCall>, val borrows: List<DefinitionBorrow>)
+
+/** The four roles `katachiDefinition.<member>(...)` borrows one at a time; `katachiDefinition(...)` itself declares all four. */
+internal val BORROWED_DEFINITION_ROLES: List<String> = listOf("entry", "group", "role", "architectureTest")
+
 /** Parses [text] as [fileName] and returns every Role call in it, in the order they appear. */
-internal fun parseRoleCalls(fileName: String, text: String): List<RoleCall> = withPsiFactory { factory ->
-    val file = factory.createFile(fileName, text)
-    file.collectDescendantsOfType<KtCallExpression>()
-        .filter { it.isRoleCall() }
-        .map { call -> RoleCall(roleName(call), file.lineOf(call), inlineConstraintsOf(call, file)) }
+internal fun parseRoleCalls(fileName: String, text: String): List<RoleCall> =
+    parseDefinitions(listOf(fileName to text)).single().roleCalls
+
+/** Parses every (file name, text) of [files] in one go: starting the parser is the slow part, so it is started once. */
+internal fun parseDefinitions(files: List<Pair<String, String>>): List<ParsedDefinition> = withPsiFactory { factory ->
+    files.map { (fileName, text) ->
+        val file = factory.createFile(fileName, text)
+        val calls = file.collectDescendantsOfType<KtCallExpression>()
+        ParsedDefinition(
+            roleCalls = calls.filter { it.isRoleCall() }
+                .map { call -> RoleCall(roleName(call), file.lineOf(call), inlineConstraintsOf(call, file)) },
+            borrows = calls.mapNotNull { call -> call.borrowedMember()?.let { DefinitionBorrow(it, file.lineOf(call)) } },
+        )
+    }
+}
+
+/** `entry` of `katachiDefinition.entry(...)` (or `...katachiDefinition.entry(...)`); null for any other call. */
+private fun KtCallExpression.borrowedMember(): String? {
+    val member = calleeExpression?.text?.takeIf { it in BORROWED_DEFINITION_ROLES } ?: return null
+    val qualified = parent as? KtDotQualifiedExpression ?: return null
+    if (qualified.selectorExpression !== this) return null
+    val receiver = qualified.receiverExpression.text
+    return member.takeIf { receiver == "katachiDefinition" || receiver.endsWith(".katachiDefinition") }
 }
 
 private fun KtCallExpression.isRoleCall(): Boolean {
     if (calleeExpression?.text != "role" || lambdaArguments.isEmpty()) return false
+    // katachiDefinition.role(...) { } borrows a role rather than declaring one by name.
+    if (borrowedMember() != null) return false
     val receiver = (parent as? KtDotQualifiedExpression)?.receiverExpression
     // "Name".role { } — a template or a name held in a variable is a Role too, but its line is what matches it.
     return receiver != null

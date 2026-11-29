@@ -6,7 +6,7 @@
   "architecture": {
     "declaredAt": {
       "fileName": "DescribeDefinitionSpecSupport.kt",
-      "line": 89
+      "line": 92
     },
     "files": "wholeTree",
     "baseline": null
@@ -21,7 +21,7 @@
       "documented": null,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 91
+        "line": 94
       },
       "declaredByGradle": false
     }
@@ -36,7 +36,7 @@
       "documented": null,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 117
+        "line": 120
       },
       "layout": [
         {
@@ -47,7 +47,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 119
+            "line": 122
           },
           "modulePath": null,
           "pathInModule": "settings.gradle.kts",
@@ -68,7 +68,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 120
+            "line": 123
           },
           "modulePath": null,
           "pathInModule": "gradlew",
@@ -94,7 +94,7 @@
       "documented": null,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 93
+        "line": 96
       },
       "layout": [
         {
@@ -105,7 +105,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 97
+            "line": 100
           },
           "modulePath": null,
           "pathInModule": "core",
@@ -126,7 +126,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 97
+            "line": 100
           },
           "modulePath": null,
           "pathInModule": "core/domain",
@@ -147,7 +147,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 97
+            "line": 100
           },
           "modulePath": null,
           "pathInModule": "core/domain/src",
@@ -168,7 +168,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 97
+            "line": 100
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main",
@@ -189,7 +189,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 97
+            "line": 100
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main/kotlin",
@@ -210,7 +210,7 @@
           "description": "Behaviour for each screen",
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 97
+            "line": 100
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main/kotlin/useCase",
@@ -231,7 +231,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 99
+            "line": 102
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main/kotlin/useCase/*UseCase.kt",
@@ -250,7 +250,7 @@
             "title": null,
             "declaredAt": {
               "fileName": "DescribeDefinitionSpecSupport.kt",
-              "line": 99
+              "line": 102
             }
           },
           "matchedFiles": ["core/domain/src/main/kotlin/useCase/GetUserUseCase.kt", "core/domain/src/main/kotlin/useCase/LogoutUseCase.kt"],
@@ -267,7 +267,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 102
+            "line": 105
           },
           "modulePath": null,
           "pathInModule": "core/domain/build",
@@ -289,7 +289,7 @@
           "range": "Subtree",
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 100
+            "line": 103
           },
           "layoutPath": "core/domain/src/main/kotlin/useCase",
           "anchors": ["core/domain/src/main/kotlin/useCase"],
@@ -312,7 +312,7 @@
       "documented": false,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 105
+        "line": 108
       },
       "layout": [
         {
@@ -323,7 +323,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 108
+            "line": 111
           },
           "modulePath": null,
           "pathInModule": "core",
@@ -344,7 +344,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 108
+            "line": 111
           },
           "modulePath": null,
           "pathInModule": "core/domain",
@@ -365,7 +365,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 108
+            "line": 111
           },
           "modulePath": null,
           "pathInModule": "core/domain/src",
@@ -386,7 +386,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 108
+            "line": 111
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main",
@@ -407,7 +407,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 108
+            "line": 111
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main/kotlin",
@@ -428,7 +428,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 108
+            "line": 111
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main/kotlin/model",
@@ -449,7 +449,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 110
+            "line": 113
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main/kotlin/model/mapper",
@@ -470,7 +470,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 110
+            "line": 113
           },
           "modulePath": null,
           "pathInModule": "core/domain/src/main/kotlin/model/mapper/*Mapper.kt",
@@ -492,7 +492,7 @@
           "range": "Subtree",
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 114
+            "line": 117
           },
           "layoutPath": null,
           "anchors": ["core/domain/src/main/kotlin/model"],
@@ -510,7 +510,7 @@
           "range": "DirectOnly",
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 111
+            "line": 114
           },
           "layoutPath": "core/domain/src/main/kotlin/model",
           "anchors": ["core/domain/src/main/kotlin/model"],

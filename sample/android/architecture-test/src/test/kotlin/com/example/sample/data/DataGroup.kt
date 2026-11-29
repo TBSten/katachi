@@ -6,6 +6,9 @@ import com.example.sample.data.repositoryImplementation
 import com.example.sample.data.repositoryInterface
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.dataGroup() = "Data".group {
     title = "Data layer"

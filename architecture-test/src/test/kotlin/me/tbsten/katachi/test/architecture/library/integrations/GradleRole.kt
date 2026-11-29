@@ -1,8 +1,14 @@
 package me.tbsten.katachi.test.architecture.library.integrations
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.gradle.testSourceSet
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.gradlePluginModule() = "Gradle".role {
     title = "プラグイン本体"
@@ -15,6 +21,7 @@ fun DeclarationContainerScope.gradlePluginModule() = "Gradle".role {
     example("KatachiProcessorTask.java", "processor を1つ決め打ちにし、test の runtimeClasspath で JVM を起動するタスク")
     example("KatachiExtension.java", "利用者が書く katachi { } ブロック")
     example("GenerateKatachiEntryPointTask.java", "architecture の参照とレジストリだけを吐くコード生成")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.GradlePlugin)
     layout {
         "katachi-gradle-plugin" {
             mainSourceSet / "java" / "me/tbsten/katachi/gradle" / "*.java".file()
