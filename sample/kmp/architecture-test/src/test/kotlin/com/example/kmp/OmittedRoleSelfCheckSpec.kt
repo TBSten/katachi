@@ -20,7 +20,9 @@ import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.UnexpectedFile
 import me.tbsten.katachi.check.Violation
 import me.tbsten.katachi.check.validate
+import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.konsist.katachi.katachiDefinition
 
 @OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
 class OmittedRoleSelfCheckSpec : FreeSpec({
@@ -29,6 +31,7 @@ class OmittedRoleSelfCheckSpec : FreeSpec({
         // and no other role claims either, so leaving `toolGroup()` out removes exactly those
         // two homes and the expectation can be written out in full.
         val withoutTool = architecture {
+            sameKatachiDefinitionAsProject()
             featureGroup()
             uiGroup()
             dataGroup()
@@ -54,6 +57,7 @@ class OmittedRoleSelfCheckSpec : FreeSpec({
         // `data` itself stays known, because `Gradle/BuildScript` claims
         // `data/build.gradle.kts` through the module key it declares.
         val withoutData = architecture {
+            sameKatachiDefinitionAsProject()
             featureGroup()
             uiGroup()
             testingGroup()
@@ -73,6 +77,7 @@ class OmittedRoleSelfCheckSpec : FreeSpec({
         // is offered the three roles declared in the directory it sits in, in declaration
         // order; FeatureComponent, one level below, is fourth and therefore not shown.
         val withoutScreen = architecture {
+            sameKatachiDefinitionAsProject()
             "Feature".group {
                 // screen() -- omitted on purpose. `HomeScreen.kt` and `SettingsScreen.kt` lose their role.
                 viewModel()
@@ -104,6 +109,11 @@ private const val HOME_SOURCES = "feature/home/src/commonMain/kotlin/com/example
 
 private const val HELD_BACK_BY_BASELINE: String =
     "[UnexpectedDirectory] data/src/androidMain/kotlin/com/example/kmp/data/user"
+
+// The same call as in `ProjectArchitecture.kt`: the entry file holds only `projectArchitecture`, so it cannot be shared from there.
+@OptIn(ExperimentalKatachiApi::class)
+private fun DeclarationContainerScope.sameKatachiDefinitionAsProject() =
+    katachiDefinition(rootPackage = "com.example.kmp", architectureTest = { name = "ProjectArchitectureTest" })
 
 @OptIn(InternalKatachiApi::class)
 private fun List<Violation>.labels(): List<String> = map { "[${it.label}] ${it.path}" }

@@ -27,8 +27,8 @@ fun DeclarationContainerScope.test() = "Test".role {
         which is outside what this sample wants to show.
     """.trimIndent()
     forbiddenContents = """
-        - The architecture definition. `:architecture-test` is described by the DefinitionEntry, GroupDefinition, RoleDefinition
-          and related roles
+        - The architecture definition. `:architecture-test` is described by the KatachiDefinition group
+          and the related roles of this group
         - Test doubles. `Fake*` live in the commonMain of `:testing`
     """.trimIndent()
     example("SampleModulesSpec", "The unit tests of :app:android")

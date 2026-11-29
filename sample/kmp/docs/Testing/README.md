@@ -5,8 +5,7 @@
 Test doubles, the test code itself, the katachi architecture definition, the documents and snapshot written from it, and the ledger of shelved violations
 
 The roles around testing: Fake (commonMain of `:testing`), Test (the tests of each
-module), the roles of `:architecture-test` (DefinitionEntry, DefinitionSections,
-GroupDefinition, RoleDefinition, ProjectArchitectureTest, ProjectArchitectureSpec, and the
+module), the roles of `:architecture-test` (DefinitionSections, ProjectArchitectureSpec, and the
 processors package's CustomProcessor, ProcessorMetadata and ProcessorSpec),
 GeneratedDocumentation (`docs/` at the root), LayoutSnapshot (`snapshots/` at the root)
 and BaselineFile (`katachi-baseline.json` at the root, the ledger of shelved violations).
@@ -15,7 +14,16 @@ Keeping the architecture definition apart from Test is the main point of this gr
 definition is not test code. Its job is to describe the shape of the project, and the
 test that checks it against the real directories is a single line. `:architecture-test`
 holds several kinds of file (the entry, groups, roles, the one test, katachi's own specs,
-custom processors), so each kind is a role and none of them has to be a catch-all.
+custom processors), so each kind is a role and none of them has to be a catch-all. The
+entry, the group and role files and the one test are declared by katachi-konsist's
+`katachiDefinition()`, so those four roles are in the `KatachiDefinition` group, not here.
+
+The definition sits in a dedicated `:architecture-test` module because this is KMP.
+katachi is a JVM library, and the other modules of this build are KMP with only Android
+and iOS, so there is no `commonTest` anywhere to hold the definition. Preparing one
+`kotlin("jvm")` module is also the shape katachi recommends. Its package cannot be derived
+from the module path (applied as is it would become `com/example/kmp/architectureTest`),
+so the roles of this module write `com/example/kmp` directly.
 
 Fake living in `commonMain` instead of `commonTest` is also a shape this group shows.
 A test source set cannot be referenced from other modules, so code written for tests
@@ -36,11 +44,7 @@ is the text seen by whoever reviews the diff of a changed definition.
 |---|---|
 | [Fake](./Fake.md) | Fake implementations in the commonMain of :testing, used from the tests of other modules |
 | [Test code](./Test.md) | The tests of each module. commonTest for KMP modules, src/test for pure Android / pure JVM modules |
-| [Definition entrypoint](./DefinitionEntry.md) | ProjectArchitecture.kt, which only calls the group functions and belongs to no layer |
 | [Definition sections](./DefinitionSections.md) | DocumentSections.kt, the section headings every group and role writes through |
-| [Group definition](./GroupDefinition.md) | <group>/<Name>Group.kt, one group of the definition, which lists its roles by calling their functions |
-| [Role definition](./RoleDefinition.md) | <group>/<Name>Role.kt, one role of the definition, with where its files live |
-| [Architecture test](./ProjectArchitectureTest.md) | The single JUnit test that runs the definition, kept in src/test/kotlin of :architecture-test |
 | [Architecture spec](./ProjectArchitectureSpec.md) | Tests that verify the definition and katachi itself, kept in src/test/kotlin of :architecture-test |
 | [Custom processor](./CustomProcessor.md) | Processors a user adds beside the check katachi ships, kept in the processors package of :architecture-test |
 | [Processor metadata](./ProcessorMetadata.md) | Owner.kt, the metadata key and property a custom processor reads, kept in the processors package |
@@ -55,15 +59,7 @@ is the text seen by whoever reviews the diff of a changed definition.
 testing/src/commonMain/kotlin/com/example/kmp/testing/Fake*.kt   Fake
 app/android/src/test/kotlin/com/example/kmp/app/*{Spec,Test}.kt  Test code
 architecture-test/src/test/kotlin/com/example/kmp/
-  ProjectArchitecture.kt                                         Definition entrypoint
   DocumentSections.kt                                            Definition sections
-  **/
-    *Group.kt                                                    Group definition
-    *Role.kt                                                     Role definition
-  */
-    *Group.kt                                                    Group definition
-    *Role.kt                                                     Role definition
-  *Test.kt                                                       Architecture test
   *Spec.kt                                                       Architecture spec
   processors/
     *Processor.kt                                                Custom processor
