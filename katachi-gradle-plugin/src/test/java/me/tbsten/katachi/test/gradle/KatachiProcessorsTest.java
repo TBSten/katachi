@@ -177,8 +177,8 @@ class KatachiProcessorsTest {
         // without giving it a second name.
         processors.register("docs", "com.example.processors.OurOwnDocs");
 
-        // Still the six defaults, with `docs` now pointing at the user's own class.
-        assertEquals(6, registrations(processors).size());
+        // Still the seven defaults, with `docs` now pointing at the user's own class.
+        assertEquals(7, registrations(processors).size());
     }
 
     @Test
