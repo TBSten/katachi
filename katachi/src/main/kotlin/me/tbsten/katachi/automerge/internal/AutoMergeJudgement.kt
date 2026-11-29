@@ -6,12 +6,18 @@ import me.tbsten.katachi.automerge.KatachiUnknownAutoMergeAllowException
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.Role
 
-/** What [judgeAutoMerge] reads from a diff: the roles it touched and the files no role owns. */
+/**
+ * What [judgeAutoMerge] reads from a diff: the roles it touched and the files no role owns.
+ *
+ * A changed file under an ignored directory counts for the role whose `ignore()` leaves the directory out
+ * ([ignoringRoles]); only one no role ignores ([unownedIgnoredFileCount]) needs a review on its own.
+ */
 internal class AutoMergeInput(
     val changedRoles: List<Role>,
     val noRoleFileCount: Int = 0,
     val noRoleDeletedFileCount: Int = 0,
-    val ignoredFileCount: Int = 0,
+    val ignoringRoles: List<Role> = emptyList(),
+    val unownedIgnoredFileCount: Int = 0,
 )
 
 internal fun judgeAutoMerge(
@@ -20,18 +26,19 @@ internal fun judgeAutoMerge(
     allow: List<String> = emptyList(),
 ): AutoMergeVerdict {
     val allowed = allowedNames(architecture, allow)
+    val touched = (input.changedRoles + input.ignoringRoles).distinct()
     val reasons = buildList {
         if (input.noRoleFileCount > 0) add("${input.noRoleFileCount} changed file(s) belong to no role.")
         if (input.noRoleDeletedFileCount > 0) add("${input.noRoleDeletedFileCount} deleted file(s) belonged to no role.")
-        if (input.ignoredFileCount > 0) add("${input.ignoredFileCount} changed file(s) are under an ignored directory.")
-        if (input.changedRoles.isEmpty()) add("No role changed.")
-        for (role in input.changedRoles) {
+        if (input.unownedIgnoredFileCount > 0) add("${input.unownedIgnoredFileCount} changed file(s) are under an ignored directory no role owns.")
+        if (touched.isEmpty()) add("No role changed.")
+        for (role in touched) {
             if (!isAutoMergeable(architecture, role, allowed)) add("${role.qualifiedName} is not marked autoMerge.")
         }
     }
     return AutoMergeVerdict(
         shouldReview = reasons.isNotEmpty(),
-        changedRoles = input.changedRoles.map { it.qualifiedName },
+        changedRoles = touched.map { it.qualifiedName },
         reasons = reasons,
     )
 }

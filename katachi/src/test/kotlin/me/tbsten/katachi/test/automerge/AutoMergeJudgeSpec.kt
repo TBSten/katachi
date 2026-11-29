@@ -31,6 +31,14 @@ class AutoMergeJudgeSpec : FreeSpec({
                 autoMerge = false
                 layout { "docs" / "*.kt".file() }
             }
+            "Site".role {
+                layout {
+                    "site" {
+                        "*.mjs".file()
+                        "src".ignore()
+                    }
+                }
+            }
         }
         "Domain".group {
             "UseCase".role { layout { "domain" / "*UseCase.kt".file() } }
@@ -77,13 +85,53 @@ class AutoMergeJudgeSpec : FreeSpec({
         failure.message shouldContain "Domain.UseCase"
     }
 
-    "Role に入らないファイル・ignore のファイル・Role に入らない削除・変更なしは、それぞれ理由になる" {
+    "Role に入らないファイル・どの Role も ignore していない場所のファイル・Role に入らない削除・変更なしは、それぞれ理由になる" {
         val verdict = judgeAutoMerge(
             arch,
-            AutoMergeInput(emptyList(), noRoleFileCount = 2, noRoleDeletedFileCount = 1, ignoredFileCount = 3),
+            AutoMergeInput(emptyList(), noRoleFileCount = 2, noRoleDeletedFileCount = 1, unownedIgnoredFileCount = 3),
         )
         verdict.shouldReview shouldBe true
         verdict.reasons shouldHaveSize 4
+    }
+
+    "ignore の下のファイルは、その ignore() を書いた Role の autoMerge に従う" {
+        val siteOnly = judgeAutoMerge(arch, AutoMergeInput(emptyList(), ignoringRoles = listOf(role("Docs.Site"))))
+        siteOnly.shouldReview shouldBe false
+        siteOnly.changedRoles shouldContainExactly listOf("Docs.Site")
+
+        val generated = judgeAutoMerge(arch, AutoMergeInput(listOf(role("Docs.Guide")), ignoringRoles = listOf(role("Root"))))
+        generated.shouldReview shouldBe true
+        generated.reasons.single() shouldContain "Root"
+    }
+
+    "processor は ignore の下の変更を、ignore() を書いた Role の変更として判定する" {
+        withRepository { repo ->
+            repo.write("site/astro.config.mjs", "export default {}\n")
+            repo.write("site/src/index.mdx", "# home\n")
+            repo.write("generated/out.txt", "a\n")
+            repo.commit("initial")
+            repo.write("site/src/index.mdx", "# home\nmore\n")
+            repo.commit("site pages only")
+            repo.write("generated/out.txt", "b\n")
+            repo.commit("generated")
+
+            val out = repo.dir.resolve("out/verdict.json")
+            val sitePages = arch.process(
+                AutoMergeJudge,
+                AutoMergeJudge.Args(before = "HEAD~2", after = "HEAD~1", outputFile = out.path),
+                RealFileSystem(repo.dir),
+            ).getOrThrow()
+            sitePages.shouldReview shouldBe false
+            sitePages.changedRoles shouldContainExactly listOf("Docs.Site")
+
+            val generated = arch.process(
+                AutoMergeJudge,
+                AutoMergeJudge.Args(before = "HEAD~1", after = "HEAD", outputFile = out.path),
+                RealFileSystem(repo.dir),
+            ).getOrThrow()
+            generated.shouldReview shouldBe true
+            generated.reasons.single() shouldContain "Root"
+        }
     }
 
     "processor は git の差分から判定し、要レビューでも成功して verdict の JSON を書く" {

@@ -8,6 +8,7 @@ import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.automerge.internal.AutoMergeInput
 import me.tbsten.katachi.automerge.internal.judgeAutoMerge
 import me.tbsten.katachi.automerge.internal.verdictJson
+import me.tbsten.katachi.check.internal.LayoutIndex
 import me.tbsten.katachi.check.internal.ledgerIn
 import me.tbsten.katachi.diff.internal.buildDiffReportModel
 import me.tbsten.katachi.diff.internal.changedFiles
@@ -25,8 +26,10 @@ import me.tbsten.katachi.processor.internal.projectWalk
  *
  * It compares the same way [me.tbsten.katachi.diff.DiffReport] does (`pr=`, or `before` against
  * `after`), puts the changed files under their roles, and needs a review when any of these holds:
- * a changed file belongs to no role or is under an ignored directory, a deleted file belonged to no
- * role, no role changed, or a changed role is not marked [autoMerge] (nor named in `--arg allow=`).
+ * a changed file belongs to no role, a deleted file belonged to no role, no role changed, or a
+ * changed role is not marked [autoMerge] (nor named in `--arg allow=`).
+ * A changed file under a directory that `ignore()` leaves out counts for the role that wrote the
+ * `ignore()`, so the pages of a docs site a role ignores follow that role's [autoMerge].
  * Every reason found is listed, not only the first.
  *
  * A change that needs a review is an answer, not a failure: the run passes either way and writes
@@ -71,13 +74,16 @@ public object AutoMergeJudge : ArchitectureProcessor<AutoMergeJudge.Args, AutoMe
             weights = emptyList(),
             baseline = context.architecture.baseline?.ledgerIn(root)?.entries?.keys.orEmpty(),
         )
+        val index = LayoutIndex(walk.resolvedEntries)
+        val ignoringRolesByFile = model.ignored.map { index.ignoringRolesOf(it.path) }
         val verdict = judgeAutoMerge(
             architecture = context.architecture,
             input = AutoMergeInput(
                 changedRoles = model.nodes.flatMap { it.roles() }.filter { it.changed }.map { it.role },
                 noRoleFileCount = model.unassigned.size,
                 noRoleDeletedFileCount = model.removed.size,
-                ignoredFileCount = model.ignored.size,
+                ignoringRoles = ignoringRolesByFile.flatten().distinct(),
+                unownedIgnoredFileCount = ignoringRolesByFile.count { it.isEmpty() },
             ),
             allow = args.allow,
         )
