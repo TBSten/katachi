@@ -110,6 +110,23 @@ class KatachiDefinitionSpec : FreeSpec({
         definitionRun(*files, group = { name = "SectionDefinition"; fileName = "*Section" }) shouldBe emptyList()
     }
 
+    "group の名前は name で変えられ、四つの役割の qualifiedName もそれに続く" {
+        lateinit var readBack: String
+        val architecture = architecture {
+            katachiDefinition(rootPackage = "com.example", name = "ArchitectureDefinition") { readBack = contextOf<KatachiDefinitionConfig>().name }
+        }
+
+        architecture.groups.map { it.name } shouldBe listOf("ArchitectureDefinition")
+        architecture.allRoles.map { it.qualifiedName } shouldBe listOf(
+            "ArchitectureDefinition.ArchitectureDefinitionEntry",
+            "ArchitectureDefinition.GroupDefinition",
+            "ArchitectureDefinition.RoleDefinition",
+            "ArchitectureDefinition.ArchitectureTest",
+        )
+        readBack shouldBe "ArchitectureDefinition"
+        definitionRun(*RECOMMENDED_FILES, name = "ArchitectureDefinition") shouldBe emptyList()
+    }
+
     "additional の中では設定を読めて、残りのファイルの役割を足せる" {
         val violations = definitionRun(
             *RECOMMENDED_FILES,
@@ -284,6 +301,7 @@ private fun definitionRun(
     vararg sources: Pair<String, String>,
     rootPackage: String = "com.example",
     moduleDir: String = "architecture-test",
+    name: String = "KatachiDefinition",
     entry: KatachiDefinitionRoleConfig.Scope.() -> Unit = {},
     group: KatachiDefinitionRoleConfig.Scope.() -> Unit = {},
     role: KatachiDefinitionRoleConfig.Scope.() -> Unit = {},
@@ -297,6 +315,7 @@ private fun definitionRun(
         katachiDefinition(
             rootPackage = rootPackage,
             moduleDir = moduleDir,
+            name = name,
             entry = entry,
             group = group,
             role = role,

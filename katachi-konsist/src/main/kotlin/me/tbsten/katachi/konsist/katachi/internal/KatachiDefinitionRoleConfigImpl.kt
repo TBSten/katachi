@@ -32,6 +32,7 @@ internal class KatachiDefinitionRoleConfigImpl(
 internal class KatachiDefinitionConfigImpl(
     override val rootPackage: String,
     override val moduleDir: String,
+    override val name: String,
     override val entry: KatachiDefinitionRoleConfig,
     override val group: KatachiDefinitionRoleConfig,
     override val role: KatachiDefinitionRoleConfig,

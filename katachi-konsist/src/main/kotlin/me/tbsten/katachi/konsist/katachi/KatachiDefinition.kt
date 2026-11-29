@@ -17,8 +17,9 @@ import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
 /**
  * Declares the group that keeps the architecture test module itself in the recommended shape.
  *
- * `KatachiDefinition` holds four roles: the entry file with `val projectArchitecture`, the
- * `<Name>Group.kt` files, the `<Name>Role.kt` files and the test that asserts the definition.
+ * The group, `KatachiDefinition` unless [name] says otherwise, holds four roles: the entry file
+ * with `val projectArchitecture`, the `<Name>Group.kt` files, the `<Name>Role.kt` files and the
+ * test that asserts the definition.
  * What each file may hold is written with `ktFileContent { }`, so a role declared in the
  * entry, or a group function in a role file, is reported like any other violation.
  *
@@ -57,11 +58,12 @@ import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
  *
  * @param rootPackage the package of the architecture test module's source files, such as `com.example`.
  * @param moduleDir the directory of that module, relative to the project root.
+ * @param name the name of the group that holds the four roles. Their qualified names start with it.
  * @param entry the role of the file that holds `val projectArchitecture`.
  * @param group the role of the `<Name>Group.kt` files.
  * @param role the role of the `<Name>Role.kt` files.
  * @param architectureTest the role of the test that asserts the definition.
- * @param additional written inside the `KatachiDefinition` group, after the four roles: roles of
+ * @param additional written inside the group, after the four roles: roles of
  *   your own for the other files of the module, such as shared support. [KatachiDefinitionConfig] is
  *   a context parameter of it.
  * @throws KatachiInvalidDefinitionArgumentException when [rootPackage], [moduleDir] or a
@@ -76,6 +78,7 @@ import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
 public fun DeclarationContainerScope.katachiDefinition(
     rootPackage: String,
     moduleDir: String = "architecture-test",
+    name: String = "KatachiDefinition",
     entry: KatachiDefinitionRoleConfig.Scope.() -> Unit = {},
     group: KatachiDefinitionRoleConfig.Scope.() -> Unit = {},
     role: KatachiDefinitionRoleConfig.Scope.() -> Unit = {},
@@ -100,12 +103,13 @@ public fun DeclarationContainerScope.katachiDefinition(
     val config = KatachiDefinitionConfigImpl(
         rootPackage = rootPackage,
         moduleDir = directory,
+        name = name,
         entry = roles[0].second,
         group = roles[1].second,
         role = roles[2].second,
         architectureTest = roles[3].second,
     )
-    "KatachiDefinition".group {
+    name.group {
         title = "Architecture definition"
         summary = "How the files that declare the architecture are laid out"
         architectureDefinitionEntry(config.rootPackage, config.moduleDir, config.entry)

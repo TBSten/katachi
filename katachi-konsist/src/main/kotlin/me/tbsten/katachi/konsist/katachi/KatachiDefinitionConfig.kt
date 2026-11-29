@@ -15,8 +15,9 @@ import me.tbsten.katachi.konsist.declarations.KtFileContentScope
  * ```kt
  * architecture {
  *   katachiDefinition(rootPackage = "com.example") {
+ *     val config = contextOf<KatachiDefinitionConfig>()
  *     "DefinitionSupport".role {
- *       layout { "architecture-test/src/test/kotlin/${rootPackage.replace('.', '/')}/Support.kt".file() }
+ *       layout { "${config.moduleDir}/src/test/kotlin/${config.rootPackage.replace('.', '/')}/Support.kt".file() }
  *     }
  *   }
  * }
@@ -31,6 +32,9 @@ public interface KatachiDefinitionConfig {
 
     /** The directory of the architecture test module, relative to the project root. */
     public val moduleDir: String
+
+    /** The name of the group that holds the four roles, `KatachiDefinition` unless it was changed. */
+    public val name: String
 
     /** The file that holds `val projectArchitecture`. */
     public val entry: KatachiDefinitionRoleConfig
@@ -83,7 +87,7 @@ public interface KatachiDefinitionConfig {
  */
 @ExperimentalKatachiApi
 public interface KatachiDefinitionRoleConfig {
-    /** The role name. The qualified name is this one inside the `KatachiDefinition` group. */
+    /** The role name. The qualified name is this one inside the group that declares it. */
     public val name: String
 
     /**
