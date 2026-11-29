@@ -11,7 +11,7 @@ PR 本文・Notion チケット・調査レポート・チャットの報告で�
 
 ## PR に書くときの例
 
-`.github/pull_request_template.md` の「## 影響範囲」をこう埋める（チケットの直後、詳しい説明の前）。
+`.github/pull_request_template.md` の「## 影響範囲」をこう埋める（チケット・関連 PR の後ろ、詳しい説明の前）。「テスト・動作確認」だけは `##` で `## 影響範囲` と並べる。関連 PR が無い PR は `## 関連 PR` の節ごと消す。
 
 ```md
 ## 影響範囲
@@ -30,7 +30,7 @@ PR 本文・Notion チケット・調査レポート・チャットの報告で�
 - core
   - fix: katachiDiff › ignore() の場所 … no role と数えない
 
-### テスト・動作確認
+## テスト・動作確認
 
 - script: `KatachiScriptSpec` 13 件（CI）
 - IDE plugin: プラットフォームのテストは CI で初めて走る（手元では未確認）
