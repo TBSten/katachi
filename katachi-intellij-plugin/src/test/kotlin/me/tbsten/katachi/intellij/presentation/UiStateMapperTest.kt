@@ -1,69 +1,14 @@
 package me.tbsten.katachi.intellij.presentation
 
-import me.tbsten.katachi.intellij.model.DescriptionSnapshot
-import me.tbsten.katachi.intellij.model.GradleFailure
-import me.tbsten.katachi.intellij.model.KatachiModule
-import me.tbsten.katachi.intellij.model.LoadFailure
-import me.tbsten.katachi.intellij.model.TemplateId
-import me.tbsten.katachi.intellij.model.TemplateModel
-import me.tbsten.katachi.intellij.testing.booleanParam
 import me.tbsten.katachi.intellij.testing.cast
-import me.tbsten.katachi.intellij.testing.branch
-import me.tbsten.katachi.intellij.testing.file
 import me.tbsten.katachi.intellij.testing.module
-import me.tbsten.katachi.intellij.testing.previewFailed
-import me.tbsten.katachi.intellij.testing.stringParam
 import me.tbsten.katachi.intellij.testing.template
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
 
-class UiStateMapperTest {
-    private val now = Instant.parse("2026-09-27T10:00:00Z")
-    private val arch = module(":arch")
-    private val repository = template(
-        "data.Repository",
-        parameters = listOf(stringParam("name"), booleanParam("withImpl"), stringParam("implSuffix", default = "Impl")),
-        files = listOf(file("\${name}Repository.kt"), file("\${name}Repository\${implSuffix}.kt")),
-        branches = listOf(branch("withImpl", "false", removedFiles = listOf("\${name}Repository\${implSuffix}.kt"), removedParameters = listOf("implSuffix"))),
-        title = "リポジトリ",
-    )
-    private val service = template("domain.Service", files = listOf(file("\${name}Service.kt")))
-    private val broken = previewFailed("data.Cache")
-
-    private fun ready(vararg modules: Pair<KatachiModule, List<TemplateModel>>) = KatachiScreenState(
-        phase = ScreenPhase.Ready,
-        modules = modules.map { it.first },
-        snapshots = modules.map { (module, templates) -> DescriptionSnapshot(module, "0.3.0", templates, now.minusSeconds(600)) },
-    )
-
-    /** A project whose modules run katachi 0.2.x: templates only, no definition (design T-8). */
-    private fun readyOn02(vararg modules: Pair<KatachiModule, List<TemplateModel>>) = ready(*modules).let { state ->
-        state.copy(snapshots = state.snapshots.map { it.copy(katachiVersion = "0.2.1") })
-    }
-
-    private fun KatachiScreenState.then(vararg intents: KatachiIntent) = intents.fold(this) { s, i -> applyFormIntent(s, i)!! }
-
-    private fun id(template: TemplateModel, module: KatachiModule = arch) = TemplateId(module.id, template.template)
-
-    private fun check(template: TemplateModel) = KatachiIntent.ToggleCheck(id(template))
-
-    private fun input(template: TemplateModel, name: String, value: String) = KatachiIntent.Input(FieldId(id(template), name), value)
-
-    private fun ui(state: KatachiScreenState) = uiStateOf(state, JapaneseKatachiStrings, now)
-
-    private fun list(state: KatachiScreenState): ListUi = (ui(state).body as? BodyUi.Listing)?.list ?: error("not a list: ${ui(state).body}")
-
-    private fun ListUi.row(template: TemplateModel): TemplateRowUi =
-        items.firstNotNullOf { (it as? ListItemUi.Row)?.row?.takeIf { row -> row.id.template == template.template } }
-
-    private fun TemplateRowUi.form(): FormUi = (body as? RowBodyUi.Form)?.form ?: error("no form: $body")
-
-    private fun FormUi.field(name: String): FieldUi = fields.first { it.id.parameterName == name }
-
+class UiStateMapperTest : UiStateMapperTestBase() {
     @Test
     fun `katachiが見つからずタスク一覧も無ければAndroid Studioの設定の場所を添える`() {
         fun body(reason: EmptyReason) = ((ui(KatachiScreenState(phase = ScreenPhase.Empty(reason))).body as? BodyUi.Empty)?.message ?: error("not empty")).body
@@ -209,80 +154,5 @@ class UiStateMapperTest {
         val empty = list(ready(arch to listOf(service)).then(KatachiIntent.Search("zzz"))).emptySearch
         assertEquals("「zzz」に一致するテンプレートはありません", empty?.title)
         assertEquals(KatachiIntent.Search(""), empty?.actions?.single()?.intent)
-    }
-
-    @Test
-    fun `同期が古いときのエラーは同期する導線を出す`() {
-        val failure = LoadFailure.Gradle(GradleFailure.TaskNotFound(":arch:katachiInternalTemplatesJson", listOf("Task not found")))
-        val body = ui(KatachiScreenState(phase = ScreenPhase.LoadError(failure, emptyList()))).body.cast<BodyUi.Error>()
-        assertTrue(body.message.actions.any { it.intent == KatachiIntent.SyncGradle })
-        assertEquals(false, body.message.details?.isOpen)
-    }
-
-    @Test
-    fun `katachi が定義を読めなかったときの失敗は 専用の見出しと 誤りの文と 読み直す導線を出す`() {
-        val failure = LoadFailure.Gradle(GradleFailure.DefinitionRejected(emptyList(), listOf("`.template { }` is attached to a wildcard.")))
-        val message = ui(KatachiScreenState(phase = ScreenPhase.LoadError(failure, emptyList()))).body.cast<BodyUi.Error>().message
-
-        assertEquals(listOf("katachi が定義を読めませんでした。", "誤りのある行は定義ファイルに下線で示しています。メッセージは詳細にあります。"), message.body)
-        assertTrue(message.actions.any { it.intent == KatachiIntent.Reload })
-        assertEquals(listOf("`.template { }` is attached to a wildcard."), message.details?.lines)
-    }
-
-    @Test
-    fun `キャッシュがあるときの読み込み失敗と定義の変更と消えたテンプレートは帯で出す`() {
-        val state = ready(arch to listOf(service)).copy(
-            loadErrorBanner = LoadFailure.Cancelled,
-            removedTemplates = listOf(id(repository)),
-            view = ViewState(definitionChanged = true),
-        )
-        // `ready` is a templates-only (katachi 0.2.x) module, so the last band is T-8's.
-        assertEquals(listOf(BannerKind.Error, BannerKind.Info, BannerKind.Warning, BannerKind.Info), list(state).banners.map { it.kind })
-        assertEquals("Repository は定義から無くなりました（チェックを外しました）", list(state).banners[2].text)
-        assertEquals(KatachiIntent.DismissTooOld, list(state).banners.last().dismiss)
-    }
-
-    // katachi 0.2.x (design T-8): a module with the templates task only. `ready` builds exactly that.
-    private val tooOldBanner = { state: KatachiScreenState -> list(state).banners.firstOrNull { it.dismiss == KatachiIntent.DismissTooOld } }
-
-    @Test
-    fun `0_2 系の定義モジュールだけなら一覧の上に katachi 0_3 以降が必要という帯と更新手順を出す`() {
-        val banner = tooOldBanner(readyOn02(arch to listOf(service))) ?: error("no band")
-
-        assertEquals(BannerKind.Info, banner.kind)
-        assertEquals("ガターと違反の表示には katachi 0.3 以降が必要です（いま 0.2.1）", banner.text)
-        assertEquals(listOf(ActionUi("更新手順を見る", KatachiIntent.OpenDocs(DocsPage.Update))), banner.actions)
-    }
-
-    @Test
-    fun `帯の版は英語の IDE では英語で、版が分からなければ括弧ごと省く`() {
-        val unknown = ready(arch to listOf(service)).let { it.copy(snapshots = it.snapshots.map { snapshot -> snapshot.copy(katachiVersion = null) }) }
-        val banner = list(unknown).banners.single { it.dismiss == KatachiIntent.DismissTooOld }
-        val english = ((uiStateOf(unknown, EnglishKatachiStrings, now).body as BodyUi.Listing).list.banners).single { it.dismiss == KatachiIntent.DismissTooOld }
-
-        assertEquals("ガターと違反の表示には katachi 0.3 以降が必要です", banner.text)
-        assertEquals("The gutter and violation marks need katachi 0.3 or later", english.text)
-    }
-
-    @Test
-    fun `帯の ✕ のあとは同じプロジェクトの間は出さない`() {
-        val old = readyOn02(arch to listOf(service))
-        assertNotNull(tooOldBanner(old))
-        val dismissed = applyViewIntent(old.view, KatachiIntent.DismissTooOld) ?: error("not a view intent")
-
-        assertNull(tooOldBanner(old.copy(view = dismissed)))
-    }
-
-    @Test
-    fun `定義を読める 0_3 のモジュールが1つでもあれば帯を出さない`() {
-        val current = arch.copy(capabilities = setOf(me.tbsten.katachi.intellij.model.KatachiCapability.Definition, me.tbsten.katachi.intellij.model.KatachiCapability.Templates))
-        val state = ready(current to listOf(service), module(":legacy") to listOf(broken))
-        val withDefinition = state.copy(
-            snapshots = state.snapshots.map { snapshot ->
-                if (snapshot.module.id == current.id) snapshot.copy(definition = me.tbsten.katachi.intellij.testing.definitionModel()) else snapshot
-            },
-        )
-
-        assertNull(tooOldBanner(withDefinition))
     }
 }

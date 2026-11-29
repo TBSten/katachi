@@ -3,8 +3,6 @@ package me.tbsten.katachi.intellij.presentation.gutter
 import me.tbsten.katachi.intellij.model.DeclarationModel
 import me.tbsten.katachi.intellij.model.DeclarationSiteRef
 import me.tbsten.katachi.intellij.model.DeclarationVerdict
-import me.tbsten.katachi.intellij.model.RoleFileDeclarations
-import me.tbsten.katachi.intellij.model.RoleModel
 import me.tbsten.katachi.intellij.model.RuleRef
 import me.tbsten.katachi.intellij.model.SourceDeclarationKind
 import me.tbsten.katachi.intellij.model.TemplateId
@@ -12,14 +10,8 @@ import me.tbsten.katachi.intellij.testing.ALL_ACTIONS
 import me.tbsten.katachi.intellij.testing.DEFINITION_ROOT
 import me.tbsten.katachi.intellij.testing.GutterFixtures
 import me.tbsten.katachi.intellij.testing.declarationModel
-import me.tbsten.katachi.intellij.testing.englishGutter
-import me.tbsten.katachi.intellij.testing.fileDeclarations
-import me.tbsten.katachi.intellij.testing.fileRoles
 import me.tbsten.katachi.intellij.testing.layoutEntry
-import me.tbsten.katachi.intellij.testing.markOf
-import me.tbsten.katachi.intellij.testing.menuInputOf
 import me.tbsten.katachi.intellij.testing.module
-import me.tbsten.katachi.intellij.testing.roleFileDeclarations
 import me.tbsten.katachi.intellij.testing.roleModel
 import me.tbsten.katachi.intellij.testing.shown
 import me.tbsten.katachi.intellij.testing.templateRef
@@ -30,35 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The rows of the ◆ menu (design 2.3): their order, text, targets and when each can be chosen. */
-class MenuModelTest {
-    private val path = GutterFixtures.SERVICE_PATH
-    private val legacy = "src/main/kotlin/com/example/service/LegacyStatusService.kt"
-    private val service: RoleModel = roleModel("domain.Service", layoutEntry(path, matchedFiles = listOf(path, legacy))).withTemplates(templateRef(roleModel("domain.Service"), "service"))
-    private val serviceNoTemplate: RoleModel = roleModel("domain.Service", layoutEntry(path, matchedFiles = listOf(path, legacy)))
-    private val healthService = SourceDeclaration(SourceDeclarationKind.Class, "HealthService", 7)
-    private val healthCache = SourceDeclaration(SourceDeclarationKind.Class, "HealthCache", 13)
-    private val module = module(":arch")
-
-    private fun explained(role: RoleModel, vararg declarations: DeclarationModel, missing: List<RuleRef> = emptyList(), constraintAt: DeclarationSiteRef? = DeclarationSiteRef("ServiceRole.kt", 73)): RoleFileDeclarations =
-        roleFileDeclarations(role, fileDeclarations(path, *declarations, missing = missing)).let { it.copy(constraint = it.constraint.copy(declaredAt = constraintAt)) }
-
-    private val allowedHealthService = declarationModel(SourceDeclarationKind.Class, "HealthService", 7, rules = listOf(GutterFixtures.SERVICE_RULE))
-
-    private fun menu(
-        role: RoleModel = service,
-        declarations: List<DeclarationModel> = listOf(allowedHealthService),
-        sources: List<SourceDeclaration> = listOf(healthService),
-        stale: Boolean = false,
-        missing: List<RuleRef> = emptyList(),
-        unresolved: Map<DeclarationSiteRef, String> = emptyMap(),
-        availability: MenuAvailability = ALL_ACTIONS,
-        index: Int = 0,
-    ): MenuModel {
-        val roles = fileRoles(path, role)
-        val mark = markOf(roles, sources, listOf(explained(role, *declarations.toTypedArray(), missing = missing)), stale, index)
-        return MenuModel.of(menuInputOf(mark, roles, unresolved), availability, englishGutter)
-    }
-
+class MenuModelTest : MenuModelTestBase() {
     @Test
     fun `許可された宣言のメニューは 許可元 Role 兄弟 次のファイル 検査 更新 の順`() {
         assertEquals(
@@ -196,36 +160,5 @@ class MenuModelTest {
         val runCheck = menu(availability = ALL_ACTIONS.copy(refresh = false)).rows()
         assertTrue(runCheck.first { it.target == MenuTarget.RunCheck }.enabled)
         assertFalse(runCheck.first { it.target == MenuTarget.Refresh }.enabled)
-    }
-
-    @Test
-    fun `ファイルに 1 つの ◆ には許可元の行が無く Role の行から始まる`() {
-        val roles = fileRoles(GutterFixtures.REPOSITORY_PATH, roleModel("data.Repository", layoutEntry(GutterFixtures.REPOSITORY_PATH)))
-        val mark = markOf(roles, listOf(SourceDeclaration(SourceDeclarationKind.Class, "HealthRepository", 5)))
-        val menu = MenuModel.of(menuInputOf(mark, roles), ALL_ACTIONS, englishGutter)
-        assertEquals("◇ Role data.Repository | RepositoryRole.kt:1", menu.shown().first())
-        assertEquals("HealthRepository.kt — data.Repository", menu.title)
-        assertEquals(setOf(MenuTarget.Site(module.id, DeclarationSiteRef("RepositoryRole.kt", 1))), menu.sites)
-    }
-
-    @Test
-    fun `Role が 2 つ当たれば Role ごとの節に分け 検査と更新は 1 度だけ`() {
-        val handler = roleModel("api.Handler", layoutEntry(path, matchedFiles = listOf(path, "src/api/Other.kt")))
-        val roles = fileRoles(path, service, handler)
-        val mark = markOf(roles, listOf(healthService), listOf(explained(service, allowedHealthService), explained(handler, allowedHealthService)))
-        val shown = MenuModel.of(menuInputOf(mark, roles), ALL_ACTIONS, englishGutter).shown()
-        assertEquals(listOf("== domain.Service", "== api.Handler"), shown.filter { it.startsWith("== ") && !it.startsWith("== Other") })
-        assertEquals(1, shown.count { it.startsWith("▶ Run") })
-        assertEquals(1, shown.count { it == "⟳ Reload Definition" })
-        assertEquals(1, shown.count { it.startsWith("+ New domain.Service") })
-    }
-
-    @Test
-    fun `押せる行の飛び先の宣言元は 組み立てる前に分かる`() {
-        val sites = menu(missing = listOf(RuleRef("class X", DeclarationSiteRef("ServiceRole.kt", 82)))).sites.map { it.site }
-        assertEquals(
-            setOf(GutterFixtures.SERVICE_RULE.declaredAt, DeclarationSiteRef("ServiceRole.kt", 82), DeclarationSiteRef("ServiceRole.kt", 1)),
-            sites.toSet(),
-        )
     }
 }
