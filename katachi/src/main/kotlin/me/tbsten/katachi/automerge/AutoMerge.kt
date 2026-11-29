@@ -70,3 +70,4 @@ public var GroupScope.autoMerge: Boolean? by AutoMerge
  */
 @ExperimentalKatachiApi
 public var RoleScope.autoMerge: Boolean? by AutoMerge
+// KATACHI-518 test: flip step 2
