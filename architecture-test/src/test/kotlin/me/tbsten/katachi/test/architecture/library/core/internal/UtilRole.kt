@@ -10,12 +10,16 @@ import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.*
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.util() = "Util".role {
     title = "内部の汎用ツール"
     summary = "ライブラリの中でだけ使う、標準ライブラリだけで書かれたツール"
     example("RunCatchingScoped.kt", "失敗を記録しながら最後まで進める runCatchingScoped")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CoreDsl, ScopeOfImpactComponent.CoreCheck)
     layout {
         "katachi" {
             mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "util" / "internal" / "*".ktFile()

@@ -6,12 +6,16 @@ import me.tbsten.katachi.dsl.gradle.sourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.benchmarks() = "Benchmarks".role {
     title = "性能ベンチマーク"
     summary = "JMH で walk・ロール照合・layout 評価・Konsist 解析・ktFileContent・Konture・初回の assert() を測る、公開しないモジュール。実プロジェクトでの計測と gradle-profiler のシナリオも置く"
     example("WalkBench.kt", "ファイル数 × ロール数 × モジュール数を振って、メモリ上の木で検査全体を測る")
     example("util/ProjectFixtures.kt", "ベンチマークが共有する準備（プロジェクトの生成と書き出し、測る前の確かめ）")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         "benchmark" {
             description = "JMH のベンチマークと、実プロジェクトでの計測。どちらも check には入らない"

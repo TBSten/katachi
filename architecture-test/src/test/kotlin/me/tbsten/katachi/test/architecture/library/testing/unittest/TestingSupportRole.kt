@@ -7,6 +7,9 @@ import me.tbsten.katachi.dsl.gradle.testSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 private const val KATACHI_TEST_PACKAGE: String = "me/tbsten/katachi/test"
 
@@ -21,6 +24,7 @@ fun DeclarationContainerScope.testingSupport() = "TestingSupport".role {
     example("LayoutSpecSupport.kt", "layout の宣言を読み戻す共通の組み立て")
     example("FixtureProject.kt", "Konsist に読ませる実ファイルを一時ディレクトリに書き出す")
     example("SyntheticProject.kt", "性能を測るための大きな合成プロジェクトを種から決定的に作る")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         "katachi" {
             description = "スペックが使うツールのうち、:katachi だけで組み立てられるもの。偽のファイルシステムや DSL の下ごしらえ"
