@@ -238,8 +238,10 @@ Testing.GroupDefinition	architecture-test/src/test/kotlin	Directory	optional
 Testing.GroupDefinition	architecture-test/src/test/kotlin/com	Directory	optional
 Testing.GroupDefinition	architecture-test/src/test/kotlin/com/example	Directory	optional
 Testing.GroupDefinition	architecture-test/src/test/kotlin/com/example/kmp	Directory	optional
+Testing.GroupDefinition	architecture-test/src/test/kotlin/com/example/kmp/*	Directory	optional
 Testing.GroupDefinition	architecture-test/src/test/kotlin/com/example/kmp/**	Directory	optional
 Testing.GroupDefinition	architecture-test/src/test/kotlin/com/example/kmp/**/*Group.kt	File	optional
+Testing.GroupDefinition	architecture-test/src/test/kotlin/com/example/kmp/*/*Group.kt	File	optional
 Testing.LayoutSnapshot	snapshots	Directory	optional
 Testing.LayoutSnapshot	snapshots/layout.txt	File	required
 Testing.ProcessorMetadata	architecture-test	Directory	optional
@@ -283,8 +285,10 @@ Testing.RoleDefinition	architecture-test/src/test/kotlin	Directory	optional
 Testing.RoleDefinition	architecture-test/src/test/kotlin/com	Directory	optional
 Testing.RoleDefinition	architecture-test/src/test/kotlin/com/example	Directory	optional
 Testing.RoleDefinition	architecture-test/src/test/kotlin/com/example/kmp	Directory	optional
+Testing.RoleDefinition	architecture-test/src/test/kotlin/com/example/kmp/*	Directory	optional
 Testing.RoleDefinition	architecture-test/src/test/kotlin/com/example/kmp/**	Directory	optional
 Testing.RoleDefinition	architecture-test/src/test/kotlin/com/example/kmp/**/*Role.kt	File	optional
+Testing.RoleDefinition	architecture-test/src/test/kotlin/com/example/kmp/*/*Role.kt	File	optional
 Testing.Test	app	Directory	optional
 Testing.Test	app/android	Directory	optional
 Testing.Test	app/android/src	Directory	optional

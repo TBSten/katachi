@@ -27,6 +27,31 @@ line back.
 |---|---|
 | `architecture-test/src/test/kotlin/com/example/kmp/ProjectArchitecture.kt` |  |
 
+## Constraints
+
+- [ktFileContent](#kotlin-file-content)
+
+## Kotlin file content
+
+Example: `ProjectArchitecture.kt`
+
+| Package |
+|---|
+| `com.example.kmp` |
+
+| Import | |
+|---|---|
+| `**` | optional |
+
+| File annotation | |
+|---|---|
+| `@file:OptIn` | optional |
+| `@file:Suppress` | optional |
+
+| Declaration | |
+|---|---|
+| `val projectArchitecture: Architecture` | required |
+
 ## Examples
 
 - `ProjectArchitecture.kt` ... The entry point of the definition

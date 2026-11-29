@@ -28,6 +28,42 @@ group says something.
 | `architecture-test/src/test/kotlin/com/example/sample/**/*Group.kt` |  |
 | `architecture-test/src/test/kotlin/com/example/sample/*/*Group.kt` |  |
 
+## Constraints
+
+- [ktFileContent](#kotlin-file-content)
+
+## Kotlin file content
+
+Example: `UiGroup.kt`
+
+| Package |
+|---|
+| (the file's directory) |
+
+| Import | |
+|---|---|
+| `**` | optional |
+
+| File annotation | |
+|---|---|
+| `@file:OptIn` | optional |
+| `@file:Suppress` | optional |
+
+| Declaration | |
+|---|---|
+| `fun DeclarationContainerScope.ui*Group()` | required |
+| `(val or var) *` | optional |
+| `private` (anything) | optional |
+| `internal fun *(...)` | optional |
+| `enum class *` | optional |
+
+### Members of `enum class *`
+
+| Member | |
+|---|---|
+| `entry *` | optional |
+| `val *` | optional |
+
 ## Examples
 
 - `ui/UiGroup.kt` ... The declaration of the Ui group

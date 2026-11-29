@@ -25,6 +25,31 @@ violations, `./gradlew :architecture-test:test -Dkatachi.maxViolations=all` show
 |---|---|
 | `architecture-test/src/test/kotlin/com/example/kmp/*Test.kt` |  |
 
+## Constraints
+
+- [ktFileContent](#kotlin-file-content)
+
+## Kotlin file content
+
+Example: `ProjectArchitectureTest.kt`
+
+| Package |
+|---|
+| (the file's directory) |
+
+| Import | |
+|---|---|
+| `**` | optional |
+
+| File annotation | |
+|---|---|
+| `@file:OptIn` | optional |
+| `@file:Suppress` | optional |
+
+| Declaration | |
+|---|---|
+| (anything) | optional |
+
 ## Examples
 
 - `ProjectArchitectureTest` ... The only test a user writes

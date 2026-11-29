@@ -20,6 +20,31 @@ definition helper cannot be placed next to the test.
 |---|---|
 | `architecture-test/src/test/kotlin/com/example/sample/*Test.kt` |  |
 
+## Constraints
+
+- [ktFileContent](#kotlin-file-content)
+
+## Kotlin file content
+
+Example: `ProjectArchitectureTest.kt`
+
+| Package |
+|---|
+| (the file's directory) |
+
+| Import | |
+|---|---|
+| `**` | optional |
+
+| File annotation | |
+|---|---|
+| `@file:OptIn` | optional |
+| `@file:Suppress` | optional |
+
+| Declaration | |
+|---|---|
+| (anything) | optional |
+
 ## Examples
 
 - `ProjectArchitectureTest` ... The only test a user writes

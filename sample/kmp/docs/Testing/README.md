@@ -60,6 +60,9 @@ architecture-test/src/test/kotlin/com/example/kmp/
   **/
     *Group.kt                                                    Group definition
     *Role.kt                                                     Role definition
+  */
+    *Group.kt                                                    Group definition
+    *Role.kt                                                     Role definition
   *Test.kt                                                       Architecture test
   *Spec.kt                                                       Architecture spec
   processors/

@@ -21,6 +21,34 @@ anything.
 | Path | When to use |
 |---|---|
 | `architecture-test/src/test/kotlin/com/example/kmp/**/*Group.kt` |  |
+| `architecture-test/src/test/kotlin/com/example/kmp/*/*Group.kt` |  |
+
+## Constraints
+
+- [ktFileContent](#kotlin-file-content)
+
+## Kotlin file content
+
+Example: `UiGroup.kt`
+
+| Package |
+|---|
+| (the file's directory) |
+
+| Import | |
+|---|---|
+| `**` | optional |
+
+| File annotation | |
+|---|---|
+| `@file:OptIn` | optional |
+| `@file:Suppress` | optional |
+
+| Declaration | |
+|---|---|
+| `fun DeclarationContainerScope.ui*Group()` | required |
+| `(val or var) *` | optional |
+| `private` (anything) | optional |
 
 ## Examples
 

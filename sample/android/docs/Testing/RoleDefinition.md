@@ -26,6 +26,32 @@ once it says something.
 | `architecture-test/src/test/kotlin/com/example/sample/**/*Role.kt` |  |
 | `architecture-test/src/test/kotlin/com/example/sample/*/*Role.kt` |  |
 
+## Constraints
+
+- [ktFileContent](#kotlin-file-content)
+
+## Kotlin file content
+
+Example: `ScreenRole.kt`
+
+| Package |
+|---|
+| (the file's directory) |
+
+| Import | |
+|---|---|
+| `**` | optional |
+
+| File annotation | |
+|---|---|
+| `@file:OptIn` | optional |
+| `@file:Suppress` | optional |
+
+| Declaration | |
+|---|---|
+| `fun DeclarationContainerScope.screen*()` | required |
+| `private` (anything) | optional |
+
 ## Examples
 
 - `feature/ScreenRole.kt` ... The declaration of the Screen role
