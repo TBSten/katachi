@@ -4,6 +4,7 @@ import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.GroupScope
+import me.tbsten.katachi.konsist.katachi.internal.DEFINITION_DIFF_WEIGHT
 import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionConfigImpl
 import me.tbsten.katachi.konsist.katachi.internal.KatachiDefinitionRoleConfigImpl
 import me.tbsten.katachi.konsist.katachi.internal.architectureDefinitionEntry
@@ -119,6 +120,3 @@ public fun DeclarationContainerScope.katachiDefinition(
         context(config) { additional() }
     }
 }
-
-/** A change to the definition changes what every check and page says, so katachiDiff puts the definition files at the top. */
-internal const val DEFINITION_DIFF_WEIGHT: Double = 10.0
