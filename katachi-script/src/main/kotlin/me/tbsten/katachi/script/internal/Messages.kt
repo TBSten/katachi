@@ -283,6 +283,26 @@ internal object Messages {
             en = "Split each constraint into a function such as private fun RoleScope.<role>KtFileContent() and only call it in the Role (step 3-3 of the katachi skill's setup).",
         )
 
+        val definitionBorrowedOneByOne: Msg = Msg(
+            ja = "katachiDefinition.entry / group / role / architectureTest を 4 つとも個別に借りています（エラー）:",
+            en = "katachiDefinition.entry / group / role / architectureTest are all borrowed one by one (error):",
+        )
+
+        fun borrowedAt(uri: Any?, line: Any?, member: Any?): Msg = Msg(
+            ja = "  $uri:$line katachiDefinition.$member(...)",
+            en = "  $uri:$line katachiDefinition.$member(...)",
+        )
+
+        val mergeIntoKatachiDefinition: Msg = Msg(
+            ja = "katachiDefinition(...) 1 回にまとめられます。rootPackage・moduleDir・名前が 1 か所に揃います。引数が違う借り方は、まとめたあとで hook の中に移してください。",
+            en = "katachiDefinition(...) declares the same in one call, with rootPackage, moduleDir and the names in one place. If the four calls take different arguments, move them into the hook after merging.",
+        )
+
+        val definitionBorrowedOneByOneFails: Msg = Msg(
+            ja = "lint: katachiDefinition の 4 つの役割を個別に借りています。katachiDefinition(...) にまとめるまで終了コード 1 になります。",
+            en = "lint: all four roles of katachiDefinition are borrowed one by one. It exits 1 until they are merged into katachiDefinition(...).",
+        )
+
         fun constraintAtLine(call: Any?, line: Any?): Msg = Msg(
             ja = "$call（$line 行目）",
             en = "$call (line $line)",

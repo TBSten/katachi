@@ -8,7 +8,8 @@ import kotlin.streams.asSequence
 
 // `lint`: lists the Roles that seem to hold files of different kinds, and the other checks of the
 // guide's step 3 (flat groups, files not split, documented = false candidates). Reads the definition
-// as Gradle evaluated it (DefinitionModel), never the source text. Findings never fail it.
+// as Gradle evaluated it (DefinitionModel), never the source text. Findings never fail it, except one:
+// the four roles of katachiDefinition borrowed one by one (KATACHI-491), which exits 1.
 
 /** `lint`. */
 internal fun ScriptContext.runLint(args: List<String>): Int {
@@ -126,10 +127,18 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
     fun documentedSomewhere(role: DefinedRole): Boolean =
         role.documented != null || (1..role.groupPath.size).any { groupsByPath[role.groupPath.take(it)]?.documented != null }
 
-    // Parsed once per file, and only for the files a Role is declared in.
-    val roleCallsByFile = HashMap<Path, List<RoleCall>>()
+    // Every definition file is parsed once, with one parser: the Role calls for the inline constraints, and
+    // the katachiDefinition borrows for the whole project (KATACHI-491).
+    val definitionFiles = Files.walk(definitionDir).use { stream ->
+        stream.asSequence().filter { it.isRegularFile() && it.name.endsWith(".kt") }
+            .sortedWith(compareBy({ it.parent.toString() }, { it.name })).toList()
+    }
+    val parsedByFile: Map<Path, ParsedDefinition> = definitionFiles
+        .zip(parseDefinitions(definitionFiles.map { it.name to String(Files.readAllBytes(it), Charsets.UTF_8) }))
+        .toMap()
+    val roleCallsByFile = parsedByFile.mapValues { it.value.roleCalls }
     fun inlineConstraintsOf(role: DefinedRole, path: Path, line: Int): List<InlineConstraint> {
-        val calls = roleCallsByFile.getOrPut(path) { parseRoleCalls(path.name, String(Files.readAllBytes(path), Charsets.UTF_8)) }
+        val calls = roleCallsByFile[path].orEmpty()
         // The JSON's line is the one the Role call was on; fall back to a name that is the only one in the file.
         val call = calls.firstOrNull { it.line == line } ?: calls.filter { it.name == role.name }.singleOrNull()
         return call?.inlineConstraints.orEmpty()
@@ -213,9 +222,26 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
         "version catalog" to "versionCatalog { }",
     )
 
+    // All four roles of katachiDefinition borrowed one by one anywhere in the project: katachiDefinition(...) says the same in one call.
+    val borrowSites = definitionFiles.flatMap { path -> parsedByFile[path]?.borrows.orEmpty().map { path to it } }
+    val borrowsOneByOne = BORROWED_DEFINITION_ROLES.all { member -> borrowSites.any { it.second.member == member } }
+
+    /** The one finding that fails the command (exit 1): it is printed after the rest of the report. */
+    fun failOnBorrowedOneByOne() {
+        if (!borrowsOneByOne) return
+        say("")
+        say(Messages.Lint.definitionBorrowedOneByOne)
+        for ((path, borrow) in borrowSites.filter { it.second.member in BORROWED_DEFINITION_ROLES }) {
+            say(Messages.Lint.borrowedAt(uri(path), borrow.line, borrow.member))
+        }
+        say(Messages.Lint.mergeIntoKatachiDefinition)
+        die(Messages.Lint.definitionBorrowedOneByOneFails)
+    }
+
     val inlineConstraintRoles = roles.filter { it.inlineConstraints.isNotEmpty() }
     if (warnings.isEmpty() && inlineConstraintRoles.isEmpty() && gradleHand.isEmpty() && gradleConstrained.isEmpty() && flatGroups.isEmpty() && lowercaseNames.isEmpty() && unsplitFiles.isEmpty() && documentedCandidates.isEmpty()) {
         say(Messages.Lint.roleCheckNoRole(roles.size))
+        failOnBorrowedOneByOne()
         return
     }
     say("")
@@ -283,4 +309,5 @@ internal fun ScriptContext.lintRoles(moduleDirArg: String?) {
         say(Messages.Lint.setDocumentedFalseGenerated)
     }
     say("==================================================================")
+    failOnBorrowedOneByOne()
 }
