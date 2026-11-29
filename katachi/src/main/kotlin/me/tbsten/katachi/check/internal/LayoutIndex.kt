@@ -36,6 +36,15 @@ internal class LayoutIndex(entries: List<LayoutEntry>) {
 
     fun isIgnored(directory: String): Boolean = ignoredDirectories.anyMatches(directory)
 
+    /** The roles whose `ignore()` leaves out a directory above [file], in declaration order. */
+    fun ignoringRolesOf(file: String): List<Role> {
+        val segments = file.split('/')
+        return (1 until segments.size)
+            .flatMap { ignoredDirectories.matching(segments.take(it).joinToString("/")) }
+            .map { it.role }
+            .distinct()
+    }
+
     fun isKnown(directory: String): Boolean = knownDirectories.anyMatches(directory)
 
     fun rolesOf(file: String): List<Role> = matchesOn(file, allowedFiles, openDirectories).keys.toList()
