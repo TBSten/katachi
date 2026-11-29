@@ -8,13 +8,17 @@
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.DeclarationContainerScope   // when splitting the definition into functions
 import me.tbsten.katachi.dsl.FileConstraintFailure       // when writing fileConstraint (an experimental API)
+import me.tbsten.katachi.dsl.title                       // title / summary / description / documented are extensions: import the ones you write
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.documented
 import me.tbsten.katachi.dsl.gradle.*                    // mainSourceSet / testSourceSet / kotlin / gradle()
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.kotlin.ktsFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent   // when writing ktFileContent { } (an experimental API)
 ```
 
-`fileConstraint` itself needs no import (it is a member of the scopes you call it in); the `FileConstraintFailure` its check returns does. Give it the reasons, the allowed entries and the fixes as plain values (`reasons = listOf("Missing" to text)`, `allowed = "Allowed here" to listOf(entry)`, `howToFix = listOf("sentence")`), so nothing else needs an import; `FileConstraintFix` from the same package is only for a fix that also shows code to paste. To read a covered file, call `subject.textOf(file)`, and `subject.lineOf(file, regex)` for the line a failure points at. For a check that looks at one file at a time and skips the ones that are fine, write `buildList { for (file in subject.files) { … continue … add(FileConstraintFailure(…)) } }` rather than `mapNotNull` with `return@mapNotNull null`.
+`title`, `summary`, `description` and `documented` are extension properties of a group block and a role block, so each one you write needs its own import (or `import me.tbsten.katachi.dsl.*`); a file that writes `summary = "…"` without it fails to compile with an unresolved reference. `fileConstraint` itself needs no import (it is a member of the scopes you call it in); the `FileConstraintFailure` its check returns does. Give it the reasons, the allowed entries and the fixes as plain values (`reasons = listOf("Missing" to text)`, `allowed = "Allowed here" to listOf(entry)`, `howToFix = listOf("sentence")`), so nothing else needs an import; `FileConstraintFix` from the same package is only for a fix that also shows code to paste. To read a covered file, call `subject.textOf(file)`, and `subject.lineOf(file, regex)` for the line a failure points at. For a check that looks at one file at a time and skips the ones that are fine, write `buildList { for (file in subject.files) { … continue … add(FileConstraintFailure(…)) } }` rather than `mapNotNull` with `return@mapNotNull null`.
 
 **Star-import `me.tbsten.katachi.dsl.gradle`:** one line brings `mainSourceSet`, `testSourceSet`, `kotlin` and `gradle()`. Importing them one by one also works (`/` needs no import).
 

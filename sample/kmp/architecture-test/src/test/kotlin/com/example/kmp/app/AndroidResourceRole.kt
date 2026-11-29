@@ -3,7 +3,10 @@ package com.example.kmp.app
 import com.example.kmp.forbiddenContents
 import com.example.kmp.ui.theme
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.androidResource() = "AndroidResource".role {
     title = "Android resources"

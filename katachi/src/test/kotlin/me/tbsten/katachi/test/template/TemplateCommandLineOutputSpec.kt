@@ -5,6 +5,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import me.tbsten.katachi.dsl.pascalCase
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
 import me.tbsten.katachi.processor.process
 import me.tbsten.katachi.template.DescribeTemplates

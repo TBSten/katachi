@@ -3,9 +3,12 @@ package me.tbsten.katachi.test.architecture.library.integrations
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.LayoutScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.kotlin.ktFile
-import me.tbsten.katachi.konsist.konsist
 import me.tbsten.katachi.dsl.kotlin.ktsFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.konsist.konsist
 
 fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
     title = "IDE プラグイン (katachi-intellij-plugin)"

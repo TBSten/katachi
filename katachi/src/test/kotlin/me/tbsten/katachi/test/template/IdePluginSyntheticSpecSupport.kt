@@ -2,7 +2,9 @@ package me.tbsten.katachi.test.template
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.dsl.title
 
 internal enum class SyntheticMode { Compact, Expanded }
 

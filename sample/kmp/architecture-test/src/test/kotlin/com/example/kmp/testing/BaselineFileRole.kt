@@ -2,6 +2,9 @@ package com.example.kmp.testing
 
 import com.example.kmp.forbiddenContents
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.baselineFile() = "BaselineFile".role {
     title = "Baseline (ledger of held-back violations)"

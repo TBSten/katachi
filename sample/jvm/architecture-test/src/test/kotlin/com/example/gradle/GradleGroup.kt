@@ -5,6 +5,7 @@ package com.example.gradle
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.FileConstraintFailure
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.gradle
 
 private const val WARNINGS_AS_ERRORS = "allWarningsAsErrors.set(true)"

@@ -1,6 +1,8 @@
 package me.tbsten.katachi.test.architecture.docs.docsite
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.docsScript() = "DocsScript".role {
     title = "ドキュメントサイトのビルド結果を扱うスクリプト"

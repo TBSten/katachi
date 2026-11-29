@@ -32,7 +32,7 @@ The `How to fix:` of an `[UnexpectedFile]` suggests a Role named after the file 
 
 ## What the Role says
 
-The example leaves out the file's `package` and `import` lines, which the definition file already has.
+The example leaves out the file's `package` and `import` lines. `summary`, `description` and the like are extension properties, so the file needs `import me.tbsten.katachi.dsl.summary` (and `description`, `title`, `documented` for the ones you write) unless it already imports `me.tbsten.katachi.dsl.*`.
 
 ```kt
 "Worker".role {

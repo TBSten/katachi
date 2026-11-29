@@ -1,6 +1,7 @@
 package me.tbsten.katachi.dsl
 
 import me.tbsten.katachi.ExperimentalKatachiApi
+import org.intellij.lang.annotations.Language
 
 /**
  * One concrete example of a role, as `example("GetUserUseCase", "Fetches a user")`.
@@ -54,6 +55,43 @@ public data class RoleExample(
 @ExperimentalKatachiApi
 public val Title: MetadataKey<String> = metadata()
 
+
+/**
+ * Sets [Title] on a group: its display name. `null` when it was not written; the generated
+ * documentation then shows the group name.
+ *
+ * ## Example 1: give a group a display name
+ * ```kt
+ * import me.tbsten.katachi.dsl.title
+ *
+ * "domain".group {
+ *     title = "Domain"
+ * }
+ * ```
+ */
+@get:Language("markdown")
+@set:Language("markdown")
+@OptIn(ExperimentalKatachiApi::class)
+public var GroupScope.title: String? by Title
+
+/**
+ * Sets [Title] on a role: its display name. `null` when it was not written; the generated
+ * documentation then shows the role name.
+ *
+ * ## Example 1: give a role a display name
+ * ```kt
+ * import me.tbsten.katachi.dsl.title
+ *
+ * "UseCase".role {
+ *     title = "Use case"
+ * }
+ * ```
+ */
+@get:Language("markdown")
+@set:Language("markdown")
+@OptIn(ExperimentalKatachiApi::class)
+public var RoleScope.title: String? by Title
+
 /**
  * One paragraph describing what a role is for.
  *
@@ -69,6 +107,41 @@ public val Title: MetadataKey<String> = metadata()
  */
 @ExperimentalKatachiApi
 public val Summary: MetadataKey<String> = metadata()
+
+
+/**
+ * Sets [Summary] on a group: one paragraph describing what the group is for.
+ *
+ * ## Example 1: describe a group in one line
+ * ```kt
+ * import me.tbsten.katachi.dsl.summary
+ *
+ * "domain".group {
+ *     summary = "The rules of the product, with nothing about how they are delivered"
+ * }
+ * ```
+ */
+@get:Language("markdown")
+@set:Language("markdown")
+@OptIn(ExperimentalKatachiApi::class)
+public var GroupScope.summary: String? by Summary
+
+/**
+ * Sets [Summary] on a role: one paragraph describing what the role is for.
+ *
+ * ## Example 1: describe a role in one line
+ * ```kt
+ * import me.tbsten.katachi.dsl.summary
+ *
+ * "UseCase".role {
+ *     summary = "A single app-specific behavior that happens on a screen"
+ * }
+ * ```
+ */
+@get:Language("markdown")
+@set:Language("markdown")
+@OptIn(ExperimentalKatachiApi::class)
+public var RoleScope.summary: String? by Summary
 
 /**
  * Free-form Markdown about a role: what it is, what it may do, what it may not.
@@ -104,6 +177,53 @@ public val Summary: MetadataKey<String> = metadata()
 @ExperimentalKatachiApi
 public val Description: MetadataKey<String> = metadata()
 
+
+/**
+ * Sets [Description] on a group: free-form Markdown about what it is, what belongs in it, and
+ * what does not.
+ *
+ * Write [summary] for the one line, and this for everything that needs more room. The text is
+ * kept exactly as written, newlines included, and katachi adds no structure of its own.
+ *
+ * ## Example 1: write what does not belong in a group
+ * ```kt
+ * import me.tbsten.katachi.dsl.description
+ *
+ * "domain".group {
+ *     description = """
+ *         ### What does not belong here
+ *         - Anything about how the product is delivered
+ *     """.trimIndent()
+ * }
+ * ```
+ */
+@get:Language("markdown")
+@set:Language("markdown")
+@OptIn(ExperimentalKatachiApi::class)
+public var GroupScope.description: String? by Description
+
+/**
+ * Sets [Description] on a role: free-form Markdown about what it is, what it may do, and what
+ * it may not.
+ *
+ * Write [summary] for the one line that lands in a table cell, and this for everything that
+ * needs more room. The text is kept exactly as written, newlines included, and katachi adds no
+ * structure of its own: the headings inside are yours to choose.
+ *
+ * ## Example 1: write the free-form body of a role
+ * ```kt
+ * import me.tbsten.katachi.dsl.description
+ *
+ * "UseCase".role {
+ *     description = "The UI calls use cases only; it never touches a repository directly."
+ * }
+ * ```
+ */
+@get:Language("markdown")
+@set:Language("markdown")
+@OptIn(ExperimentalKatachiApi::class)
+public var RoleScope.description: String? by Description
+
 /**
  * Whether a group or a role is rendered into the generated documentation.
  *
@@ -126,6 +246,44 @@ public val Description: MetadataKey<String> = metadata()
  */
 @ExperimentalKatachiApi
 public val Documented: MetadataKey<Boolean> = metadata()
+
+
+/**
+ * Sets [Documented] on a group: `false` keeps the group out of the generated documentation. It
+ * still takes part in the check. `null` when it was not written, which reads as `true`.
+ *
+ * The generated documentation leaves out everything inside the group with it: its roles and
+ * nested groups, whatever they wrote themselves. The value itself is not copied onto them
+ * (each keeps what it wrote, as all metadata does), so a processor of your own that reads it
+ * walks up [Role.groupPath].
+ *
+ * ## Example 1: keep a group out of the documentation
+ * ```kt
+ * import me.tbsten.katachi.dsl.documented
+ *
+ * "build".group {
+ *     documented = false
+ * }
+ * ```
+ */
+@OptIn(ExperimentalKatachiApi::class)
+public var GroupScope.documented: Boolean? by Documented
+
+/**
+ * Sets [Documented] on a role: `false` keeps the role out of the generated documentation. It
+ * still takes part in the check. `null` when it was not written, which reads as `true`.
+ *
+ * ## Example 1: keep a role out of the documentation
+ * ```kt
+ * import me.tbsten.katachi.dsl.documented
+ *
+ * "Generated".role {
+ *     documented = false
+ * }
+ * ```
+ */
+@OptIn(ExperimentalKatachiApi::class)
+public var RoleScope.documented: Boolean? by Documented
 
 /**
  * The examples of a role, in the order `example()` added them.

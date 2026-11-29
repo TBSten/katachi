@@ -1,6 +1,9 @@
 package me.tbsten.katachi.test.architecture.library.integrations.githubactions
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.compositeAction() = "CompositeAction".role {
     title = "配布する GitHub Action"

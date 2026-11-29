@@ -5,9 +5,12 @@ package com.example.sample.testing
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.diffWeight
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.roleDefinition() = "RoleDefinition".role {
     title = "Role definition"
