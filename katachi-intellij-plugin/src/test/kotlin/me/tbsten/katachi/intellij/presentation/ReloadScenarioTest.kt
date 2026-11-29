@@ -16,45 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Reloads, syncs and definition changes mixed into generations (spec 04, E-41, E-44, E-45). */
-class ReloadScenarioTest {
-    private val base = ContractFixtures.json("arch-a")
-
-    /** arch-a with a required `entity` parameter added to Repository. */
-    private val withEntity = base
-        .replaceFirst("\"parameterNames\": [", "\"parameterNames\": [\"entity\", ")
-        .replaceFirst(
-            "\"parameters\": [",
-            "\"parameters\": [{\"name\": \"entity\", \"kind\": \"StringParameter\", \"typeName\": \"String\", \"default\": null, " +
-                "\"acceptedValues\": [], \"isRequired\": true, \"previewValue\": \"\${entity}\", \"previewValueSource\": \"Placeholder\"}, ",
-        )
-
-    /** arch-a with a template `misc.Added` at the end of the list. */
-    private val withAdded = base
-        .replaceFirst(
-            "\"templates\": [",
-            "\"templates\": [{\"template\": \"misc.Added\", \"id\": null, \"title\": \"Added\", \"roleName\": \"misc.Added\", \"summary\": null, \"parameterNames\": [], \"conflict\": false}, ",
-        )
-        .replaceFirst(
-            "\"details\": [",
-            "\"details\": [{\"template\": \"misc.Added\", \"id\": null, \"title\": \"Added\", \"roleName\": \"misc.Added\", \"summary\": null, \"parameters\": [], " +
-                "\"files\": [{\"pattern\": \"Added.kt\", \"fileName\": \"Added.kt\", \"path\": \"Added.kt\", \"captures\": [], \"parameters\": [], \"content\": \"\"}], \"branches\": [], \"exampleCommand\": \"x\"}, ",
-        )
-
-    /** arch-a where `misc.Broken`'s preview works now. */
-    private val brokenFixed = base
-        .replace("\"conflict\": true", "\"conflict\": false")
-        .replaceFirst(
-            "\"details\": [",
-            "\"details\": [{\"template\": \"misc.Broken\", \"id\": null, \"title\": \"Broken\", \"roleName\": \"misc.Broken\", \"summary\": null, \"parameters\": [{\"name\": \"name\", \"kind\": \"StringParameter\", " +
-                "\"typeName\": \"String\", \"default\": null, \"acceptedValues\": [], \"isRequired\": true, \"previewValue\": \"\${name}\", \"previewValueSource\": \"Placeholder\"}], " +
-                "\"files\": [{\"pattern\": \"misc/\${name}Broken.kt\", \"fileName\": \"\${name}Broken.kt\", \"path\": \"misc/\${name}Broken.kt\", \"captures\": [], \"parameters\": [\"name\"], \"content\": \"\"}], \"branches\": [], \"exampleCommand\": \"x\"}, ",
-        )
-
-    private fun ScenarioHarness.fillRepository() {
-        check(repository)
-        input(repository, "name", "User")
-    }
-
+class ReloadScenarioTest : ReloadScenarioTestBase() {
     @Test
     fun `結果を出している間に再読み込みしても結果は出したままで続けて生成すると新しい定義のフォームに戻る`() = runBlocking {
         val s = ScenarioHarness(this)
@@ -203,7 +165,4 @@ class ReloadScenarioTest {
         assertTrue(s.row(broken).body is RowBodyUi.Form)
         assertNull(s.state.view.causes[broken])
     }
-
-    /** The fixture module is katachi 0.2.x, so the list always carries T-8's band; this scenario is about the others. */
-    private fun ScenarioHarness.bandsOfThisScenario() = ui().banners.filterNot { it.dismiss == KatachiIntent.DismissTooOld }
 }

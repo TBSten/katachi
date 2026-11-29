@@ -9,6 +9,9 @@ import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 import me.tbsten.katachi.test.architecture.konsist.KDOC_TAG_ORDER_RULE
 import me.tbsten.katachi.test.architecture.konsist.keepsBlockTagsLast
 import me.tbsten.katachi.test.architecture.konsist.publicDeclarationsOf
@@ -26,6 +29,7 @@ fun DeclarationContainerScope.dokkaPlugin() = "DokkaPlugin".role {
     example("FeaturedTagTransformer.kt", "@featured の付いた宣言に印を付ける")
     example("ModuleFragmentStrategy.kt", "モジュールごとの run が残した断片を、束ねる run で回収する")
     example("LlmsModuleInstaller.kt", "モジュールの出力に llms.txt と llms-full.txt を足す")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         "tool/dokka" {
             mainSourceSet / kotlin / DOKKA_MAIN_PACKAGE / "*".ktFile()

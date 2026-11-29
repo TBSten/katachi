@@ -3,6 +3,9 @@ package me.tbsten.katachi.test.architecture.devsupport.versioncontrol.github
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.githubActions() = "GithubActions".role {
     title = "CI"
@@ -12,6 +15,7 @@ fun DeclarationContainerScope.githubActions() = "GithubActions".role {
     example("benchmark-pr.yml", "perf ラベルの付いた pull request を base と同じランナーで比べる")
     example("diff-report.yml", "pull request ごとに katachiDiff の Markdown をコメントとして貼る（中身は actions/ の action）")
     example("pr-labels.yml", "pull request に規模のラベルを付け、labels.json のラベルを GitHub にそろえる")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         ".github" {
             "workflows" / "*.yml".file()

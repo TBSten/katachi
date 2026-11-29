@@ -13,12 +13,6 @@ kotlin {
 
     compilerOptions {
         optIn.add("me.tbsten.katachi.ExperimentalKatachiApi")
-        // `internal/KontureParsing.kt` is the one file that reaches Konture's `internal` parser
-        // (`PsiParser`, `MapSymbolLookup`) through `@file:Suppress("INVISIBLE_MEMBER",
-        // "INVISIBLE_REFERENCE")`. Without this flag the compiler warns that suppressing those
-        // errors is unspecified behaviour, and `allWarningsAsErrors` turns the warning into a
-        // failed build. See `.local/v0.3/konture/design.md` 2.1 for the two alternatives
-        // (`-Xfriend-paths`, reflection) should Kotlin ever stop honouring the suppression.
         freeCompilerArgs.add("-Xdont-warn-on-error-suppression")
     }
 }

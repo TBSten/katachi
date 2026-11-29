@@ -6,12 +6,8 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
-import kotlin.random.Random
-import me.tbsten.katachi.test.pbt.PBT_SEED
 import me.tbsten.katachi.test.pbt.chance
-import me.tbsten.katachi.test.pbt.checkTrials
 import me.tbsten.katachi.test.pbt.inserting
-import me.tbsten.katachi.test.pbt.pbtTrials
 import me.tbsten.katachi.test.pbt.pick
 import me.tbsten.katachi.test.pbt.pickOrNull
 
@@ -177,120 +173,4 @@ class KtFileContentPropertySpec : FreeSpec({
             withClue(clueOf("imported $path", changed)) { judgedCase(changed).map(::keyOf) shouldBe expected }
         }
     }
-
-    "どの許可の行にも当たらない import を足すと 1 件。import の行を書いていなくても 1 件" {
-        checkCases("unlisted import", seedOffset = 7) { case, random ->
-            val path = random.pick(listOf("org.other.Thing", "com.exampleplus.Thing", "kotlin.time.Duration"))
-            if (case.imports.any { it.path == path }) return@checkCases
-            val changed = case.copy(imports = random.inserting(case.imports, GenImport(path)))
-            val expected = if (importAllowed(case.importLines, path)) emptyList() else listOf("import $path")
-            withClue(clueOf("imported $path", changed)) { judgedCase(changed).map(::keyOf) shouldBe expected }
-        }
-    }
-
-    "* の無い import の行に当たる import を消しても 0 件。import の行は許すだけ" {
-        val generate: Random.() -> GenCase = { generateSequence { genCase() }.first { case -> case.imports.any { it.path == EXACT_IMPORT } } }
-        checkCases("removed import", seedOffset = 8, generate = generate) { case, _ ->
-            if (case.imports.none { it.path == EXACT_IMPORT }) return@checkCases
-            val changed = case.copy(imports = case.imports.filterNot { it.path == EXACT_IMPORT })
-            withClue(clueOf("removed import $EXACT_IMPORT", changed)) { judgedCase(changed).shouldBeEmpty() }
-        }
-    }
-
-    "package を変えると、許可の行に当たらないか禁止の行に当たれば 1 件。消すと 1 件" {
-        val generate: Random.() -> GenCase = { generateSequence { genCase() }.first { it.packageLines.isNotEmpty() } }
-        checkCases("package", seedOffset = 9, generate = generate) { case, random ->
-            if (case.packageLines.isEmpty()) return@checkCases
-            val packageName = random.pickOrNull(PACKAGE_TABLE.keys.filter { it != case.packageName }.takeIf { random.chance(80) }.orEmpty())
-            val expected = when {
-                packageName == null -> listOf("package (none)")
-                packageAllowed(case.packageLines, packageName) -> emptyList()
-                else -> listOf("package $packageName")
-            }
-            val changed = case.copy(packageName = packageName)
-            withClue(clueOf("changed the package to ${packageName ?: "none"}", changed)) { judgedCase(changed).map(::keyOf) shouldBe expected }
-        }
-    }
-
-    "宣言・メンバ・import の順を入れ替え、空行やコメントを入れても、行番号のほかは同じ結果" {
-        checkCases("order and noise", seedOffset = 10) { case, random ->
-            val changed = random.changeSome(case)
-            val plain = judgedCase(changed).map(::withoutLineNumbers).sorted()
-            val reordered = changed.shuffled(random)
-            val noisy = sourceOf(reordered, noise = Random(random.nextLong()))
-            withClue("the source before:\n${sourceOf(changed)}\nreordered, with comments:\n$noisy") {
-                judged(noisy, reordered.path) { writeCase(reordered) }.map(::withoutLineNumbers).sorted() shouldBe plain
-            }
-        }
-    }
 })
-
-/** Trials per judging property unless `-Pkatachi.pbt.scale` says otherwise: each parses one or two files. */
-private const val DEFAULT_TRIALS: Int = 300
-
-/** One trial: a case, and the seed of the choices a property makes on it (what to add, remove or change). */
-private data class Trial(val case: GenCase, val choices: Long)
-
-private fun checkCases(
-    property: String,
-    seedOffset: Long,
-    generate: Random.() -> GenCase = { genCase() },
-    check: (GenCase, Random) -> Unit,
-) = checkTrials(
-    property = property,
-    trials = pbtTrials(DEFAULT_TRIALS),
-    seed = PBT_SEED + seedOffset,
-    generate = { random -> Trial(random.generate(), random.nextLong()) },
-    shrinks = { trial -> trial.case.shrinks().map { Trial(it, trial.choices) } },
-    describe = { trial -> "choices: ${trial.choices}\n" + describeCase(trial.case) },
-    check = { trial -> check(trial.case, Random(trial.choices)) },
-)
-
-private fun clueOf(what: String, changed: GenCase): String = "$what\nthe source judged:\n${sourceOf(changed)}"
-
-/**
- * The declarations, with their lists, that a required line named in full was made for: the one
- * declaration of that name. A required line with `*` may have several, see [requiredPatternLinesOf].
- */
-private fun requiredInstancesOf(case: GenCase): List<Pair<ListRef, Int>> = case.lists().flatMap { list ->
-    list.declarations.indices.filter { index ->
-        list.lineOf(list.declarations[index])?.let { it.isRequired && '*' !in it.name } == true
-    }.map { list to it }
-}
-
-/** The required lines with `*` in their name, with their lists and their index among the list's lines. */
-private fun requiredPatternLinesOf(case: GenCase): List<Pair<ListRef, Int>> = case.lists().flatMap { list ->
-    list.rules?.lines.orEmpty().withIndex().filter { (_, line) -> line.isRequired && '*' in line.name }.map { list to it.index }
-}
-
-/** Whether the package lines allow [packageName] in a file whose directory names another package. */
-private fun packageAllowed(lines: List<GenPackageLine>, packageName: String): Boolean {
-    val matching = PACKAGE_TABLE.getValue(packageName)
-    if (lines.any { it.prohibited && it.pattern in matching }) return false
-    return lines.any { !it.prohibited && it.pattern != null && it.pattern in matching }
-}
-
-/** [case] with up to three of the changes the properties above make, so that the judging has something to say. */
-private fun Random.changeSome(case: GenCase): GenCase {
-    var changed = case
-    repeat(nextInt(0, 4)) {
-        changed = when (nextInt(3)) {
-            0 -> {
-                val list = pick(changed.lists())
-                val kind = pick(if (list.path.isEmpty()) GenKind.entries else GenKind.entries - GenKind.TypeAlias)
-                changed.updateList(list.path) { inserting(it, extraDeclaration(kind, nextInt(1000))) }
-            }
-            1 -> pickOrNull(requiredInstancesOf(changed))?.let { (list, index) ->
-                changed.updateList(list.path) { it.filterIndexed { i, _ -> i != index } }
-            } ?: changed
-            else -> pickOrNull(requiredInstancesOf(changed))?.let { (list, index) ->
-                val declaration = list.declarations[index]
-                val line = list.lineOf(declaration)
-                val placement = if (list.path.isEmpty()) GenPlacement.File else GenPlacement.ClassBody
-                line?.let { pickOrNull(aspectChangesOf(it, declaration, changed.fileName, placement)) }
-                    ?.let { changed.replaceDeclaration(list.path, index, it.changed) }
-            } ?: changed
-        }
-    }
-    return changed
-}

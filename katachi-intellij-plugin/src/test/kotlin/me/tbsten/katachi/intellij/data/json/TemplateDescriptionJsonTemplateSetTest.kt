@@ -1,18 +1,11 @@
 package me.tbsten.katachi.intellij.data.json
 
 import me.tbsten.katachi.intellij.model.ParameterModel
-import me.tbsten.katachi.intellij.model.SetArgModel
-import me.tbsten.katachi.intellij.model.TemplateModel
 import me.tbsten.katachi.intellij.model.TemplateUnavailability
-import me.tbsten.katachi.intellij.model.groupOrderOf
-import me.tbsten.katachi.intellij.testing.ContractFixtures
-import me.tbsten.katachi.intellij.testing.DefinitionFixtures
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.nio.file.Paths
 
 /**
  * `templateSets[]` / `templateSetDetails[]` of `templateDescription.json` (katachi's own
@@ -22,18 +15,7 @@ import java.nio.file.Paths
  * katachi 0.3 wrote it, when `ui.Screen` was below `":feature:${capture("feature")}" { }`. katachi 0.4 removed that key,
  * so it no longer writes `modulePlacements`; the copy is kept by hand so that the plugin still reads them.
  */
-class TemplateDescriptionJsonTemplateSetTest {
-    private val rows = ContractFixtures.templates("synthetic-template-set")
-    private val sets = rows.filter { it.set != null }
-
-    private val moduleRows = ContractFixtures.templates(MODULE_TEMPLATE_SET)
-
-    private fun row(specifier: String): TemplateModel = rows.single { it.template == specifier }
-
-    private fun moduleRow(specifier: String): TemplateModel = moduleRows.single { it.template == specifier }
-
-    private fun parse(json: String) = parseTemplateDescriptionJson(json, Paths.get("/inline.json"))
-
+class TemplateDescriptionJsonTemplateSetTest : TemplateDescriptionJsonTemplateSetTestBase() {
     @Test
     fun `組の行はテンプレートの行の後ろに組の宣言の順で並ぶ`() {
         assertEquals(
@@ -108,8 +90,6 @@ class TemplateDescriptionJsonTemplateSetTest {
         assertEquals(listOf("feature/home/src/main/kotlin/${'$'}{name}Page.kt", "feature/settings/src/main/kotlin/${'$'}{name}Page.kt"), placement.modules.map { it.path })
     }
 
-    private fun capture(name: String, value: String, parameter: String?) = SetArgModel(name, true, value, parameter)
-
     @Test
     fun `組のパラメータ名が違えば生成先のcapture名とプレースホルダを組の名前に置き換える`() {
         val placement = requireNotNull(moduleRow("ui.Screen").detail!!.files.single().modulePlacement)
@@ -137,21 +117,6 @@ class TemplateDescriptionJsonTemplateSetTest {
         )
         assertEquals("feature/home/src/main/kotlin/${'$'}{feature}Page.kt", swapped.modules.first().path)
     }
-
-    private fun moduleSetJson(args: String): String {
-        val file = """{"pattern":"feature/${'$'}{feature}/${'$'}{name}Page.kt","fileName":"${'$'}{name}Page.kt","path":null,"captures":["feature","name"],"parameters":[],"content":""}"""
-        return """{"templates":[],"details":[],
-            "modulePlacements":[{"template":"m.M","modulePattern":":feature:*","captureNames":["feature"],"modules":[
-              {"values":["home"],"modulePath":":feature:home","directory":"feature/home","path":"feature/home/${'$'}{name}Page.kt"}]}],
-            "templateSets":[{"templateSet":"S","name":"S","title":"S","summary":null,"groupName":null,"parameterNames":["module","title"],"members":["m.M"],"conflict":false}],
-            "templateSetDetails":[{"templateSet":"S","name":"S","title":"S","summary":null,"groupName":null,
-              "parameters":[],
-              "members":[{"template":"m.M","title":"M","args":[$args],"files":[$file]}],
-              "exampleCommand":"x"}]}"""
-    }
-
-    private fun arg(name: String, value: String, parameter: String?) =
-        """{"name":"$name","kind":"Capture","previewValue":"$value","parameter":${parameter?.let { "\"$it\"" } ?: "null"}}"""
 
     @Test
     fun `鍵の名前が組のパラメータ名と違っても生成先は組の名前で組み立つ`() {
@@ -193,50 +158,4 @@ class TemplateDescriptionJsonTemplateSetTest {
         assertEquals(TemplateUnavailability.PreviewFailed, broken.unavailability)
         assertEquals("Broken", broken.set?.name)
     }
-
-    @Test
-    fun `templateSetsの無いJSONは組が0行で他は今のまま`() {
-        for (name in listOf("arch-a", "arch-b", "capture", "sample-jvm", "sample-android-with-captures", "sample-kmp")) {
-            assertTrue(name, ContractFixtures.templates(name).none { it.set != null })
-        }
-        val text = ContractFixtures.json("synthetic-template-set")
-        val without = text.substring(0, text.indexOf("\"templateSets\"")).trimEnd().removeSuffix(",") + "\n}"
-        assertEquals(rows.take(4), parse(without))
-    }
-
-    @Test
-    fun `templateSetDetailsの型違いは位置つきの版の不一致にする`() {
-        val json = """{"templates":[],"details":[],"templateSets":[],
-            "templateSetDetails":[{"templateSet":"A","parameters":[],"members":"x","exampleCommand":""}]}"""
-        val failure = assertThrows(KatachiIncompatibleTemplateJsonException::class.java) { parse(json) }
-        assertTrue(failure.message, failure.message!!.contains("templateSetDetails[0].members"))
-    }
-
-    @Test
-    fun `定義JSONのtemplatesの中の組も読める`() {
-        val definition = DefinitionFixtures.parsed("synthetic-definition-template-set")
-        assertEquals(listOf("Starter", "feature.NewFeature", "feature.Broken"), definition.templates.filter { it.set != null }.map { it.template })
-    }
-
-    @Test
-    fun `定義JSONのtemplatesの中のtemplateSetDetailsの型違いはtemplates配下の位置で報告される`() {
-        val text = DefinitionFixtures.definitionText("synthetic-definition-template-set")
-        val from = text.indexOf("\"templateSetDetails\"")
-        val broken = text.substring(0, from) + text.substring(from).replaceFirst("\"members\": [", "\"members\": \"x\", \"ignored\": [")
-        val failure = assertThrows(KatachiIncompatibleDefinitionJsonException::class.java) {
-            parseDefinitionJson(broken, DefinitionFixtures.path("synthetic-definition-template-set"))
-        }
-        assertTrue(failure.location, failure.location.contains("templates.templateSetDetails[0].members"))
-    }
-
-    @Test
-    fun `組の行はgroupの見出しの下でテンプレートの後に宣言の順で並ぶ`() {
-        val ordered = groupOrderOf(rows).map { it.template }
-        assertEquals(
-            listOf("Starter", "feature.FeatureScreen", "feature.FeatureViewModel", "feature.NewFeature", "feature.Broken", "shared.Logger", "ui.Screen"),
-            ordered,
-        )
-    }
 }
-
-private const val MODULE_TEMPLATE_SET = "handwritten-module-template-set"
