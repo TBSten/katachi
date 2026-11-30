@@ -8,9 +8,12 @@ fun DeclarationContainerScope.integrationsGroup() = "Integrations".group {
     title = "連携"
 
     konsistModule()
+    konsistInternalModule()
     kontureModule()
+    kontureInternalModule()
     gradlePluginModule()
     cliModule()
+    cliInternalModule()
     idePluginModule()
     agentSkillModule()
     gitHubActionsGroup()

@@ -27,7 +27,6 @@ fun DeclarationContainerScope.kontureModule() = "Konture".role {
     layout {
         "katachi-konture" {
             mainSourceSet / kotlin / KONTURE_MAIN_PACKAGE / "*".ktFile()
-            mainSourceSet / kotlin / KONTURE_MAIN_PACKAGE / "internal" / "*".ktFile()
         }
     }
     packageMatchesDirectory()

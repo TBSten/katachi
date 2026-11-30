@@ -35,7 +35,6 @@ fun DeclarationContainerScope.cliModule() = "Cli".role {
             mainSourceSet / kotlin / SCRIPT_MAIN_PACKAGE / "command" / "*".ktFile()
             mainSourceSet / kotlin / SCRIPT_MAIN_PACKAGE / "error" / "*".ktFile()
             mainSourceSet / kotlin / SCRIPT_MAIN_PACKAGE / "option" / "*".ktFile()
-            mainSourceSet / kotlin / SCRIPT_MAIN_PACKAGE / "internal" / "*".ktFile()
             // What `katachi --version` prints. Written as `version=${katachiVersion}` and expanded by `processResources`.
             mainSourceSet / "resources" / "META-INF" / "katachi-script" / "version.properties".file()
             // Empty; its name tells `kotlin -cp` and the IDE which class is the `*.katachi.kts` script definition.
