@@ -3,46 +3,11 @@ package me.tbsten.katachi.intellij.ide
 import com.intellij.ui.TitledSeparator
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.util.ui.UIUtil
-import me.tbsten.katachi.intellij.AnalysisTestBase
-import com.intellij.testFramework.PlatformTestUtil
-import me.tbsten.katachi.intellij.ide.gutter.HighlightingRefresher
-import java.nio.file.Path
-import javax.swing.JComponent
 import javax.swing.JEditorPane
 import javax.swing.JLabel
 import javax.swing.JRadioButton
 
-internal class KatachiConfigurableTest : AnalysisTestBase() {
-    private lateinit var configurable: KatachiConfigurable
-    private lateinit var panel: JComponent
-
-    override fun setUp() {
-        super.setUp()
-        configurable = KatachiConfigurable(project)
-        panel = configurable.createComponent()
-        configurable.reset()
-    }
-
-    override fun tearDown() {
-        try {
-            configurable.disposeUIResources()
-        } finally {
-            super.tearDown()
-        }
-    }
-
-    private fun box(key: String): JBCheckBox {
-        val text = KatachiBundle.message(key)
-        return UIUtil.findComponentsOfType(panel, JBCheckBox::class.java).single { it.text == text }
-    }
-
-    private val enabledBox get() = box("settings.editorNotification.enabled")
-    private val emptyBox get() = box("settings.editorNotification.empty")
-    private val contentBox get() = box("settings.editorNotification.content")
-    private val onceBox get() = box("settings.editorNotification.contentOnce")
-    private val autoLoadBox get() = box("settings.editorNotification.autoLoad")
-    private val noRoleBox get() = box("settings.rules.noRole")
-
+internal class KatachiConfigurableTest : KatachiConfigurableTestBase() {
     // covers: 論点14
     fun `test 新しい5項目の文言のチェックボックスがそれぞれ1つ見える`() {
         listOf(
@@ -74,16 +39,6 @@ internal class KatachiConfigurableTest : AnalysisTestBase() {
             listOf("settings.group.definition", "settings.group.editor", "settings.group.generation").map(KatachiBundle::message),
             titles,
         )
-    }
-
-    /** The page's parts in tree order: a heading by its title, a checkbox or radio by its text. */
-    private fun flatten(c: java.awt.Component): List<String> = buildList {
-        when (c) {
-            is TitledSeparator -> add("# ${c.text}")
-            is JBCheckBox -> add("[x] ${c.text}")
-            is JRadioButton -> add("(o) ${c.text}")
-        }
-        if (c is java.awt.Container) c.components.forEach { addAll(flatten(it)) }
     }
 
     fun `test 項目は見出しごとに設計の図のとおりの並びで並ぶ`() {
@@ -211,82 +166,5 @@ internal class KatachiConfigurableTest : AnalysisTestBase() {
 
         assertTrue(contentBox.isEnabled)
         assertFalse(onceBox.isEnabled)
-    }
-
-    // covers: 論点14
-    fun `test 変更を適用すると設定に書かれ、元に戻すと画面も戻る`() {
-        val settings = KatachiSettings.getInstance(project)
-        try {
-            enabledBox.doClick()
-            autoLoadBox.doClick()
-            assertTrue(configurable.isModified)
-
-            configurable.apply()
-
-            assertFalse(settings.editorNotificationEnabled)
-            assertFalse(settings.autoLoadTemplates)
-            assertTrue(settings.notifyOnEmptyFile)
-            assertFalse(configurable.isModified)
-
-            configurable.reset()
-            assertFalse(enabledBox.isSelected)
-        } finally {
-            settings.editorNotificationEnabled = true
-            settings.autoLoadTemplates = true
-        }
-    }
-
-    fun `test 違反を表示するチェックボックスが 1 つ見え 既定で選ばれている`() {
-        val box = box("settings.showViolations")
-        assertTrue(box.isSelected)
-        assertTrue(box.isEnabled)
-    }
-
-    fun `test 違反の表示を替えて適用すると 開いているファイルの描き直しを頼み 関係ない設定だけなら頼まない`() {
-        val settings = KatachiSettings.getInstance(project)
-        val refresher = HighlightingRefresher.getInstance(project)
-        val before = refresher.restarter
-        val redraws = mutableListOf<Pair<String, List<Path>>>()
-        refresher.restarter = { reason, roots -> redraws += reason to roots }
-        try {
-            autoLoadBox.doClick()
-            configurable.apply()
-            // A negative stays a window: a draw that never comes cannot be waited for.
-            val window = System.currentTimeMillis() + HighlightingRefresher.SETTLE_MILLIS + 200
-            PlatformTestUtil.waitWithEventsDispatching("a window for a draw that must not come", { System.currentTimeMillis() > window && !refresher.isBusy }, 10)
-            assertEquals("a setting the annotations do not read draws nothing", emptyList<Pair<String, List<Path>>>(), redraws)
-
-            box("settings.showViolations").doClick()
-            configurable.apply()
-            // redrawNow draws on its own coroutine: wait for the refresher's record, not for a time.
-            PlatformTestUtil.waitWithEventsDispatching("the draw of the setting reached the restarter", { redraws.isNotEmpty() && !refresher.isBusy }, 10)
-
-            assertFalse(settings.showViolationsInEditor)
-            assertEquals("every open file is drawn again", 1, redraws.size)
-            assertEquals("no root: any open file may hold an annotation", emptyList<Path>(), redraws.single().second)
-        } finally {
-            refresher.restarter = before
-            settings.showViolationsInEditor = true
-            settings.autoLoadTemplates = true
-        }
-    }
-
-    fun `test MCP の生成の許可は既定でオフで 入れて適用すると設定に書かれる`() {
-        val settings = KatachiSettings.getInstance(project)
-        val box = box("settings.mcpAllowGenerate")
-        try {
-            assertFalse(box.isSelected)
-            assertFalse(settings.mcpAllowGenerate)
-
-            box.doClick()
-            assertTrue(configurable.isModified)
-            configurable.apply()
-
-            assertTrue(settings.mcpAllowGenerate)
-            configurable.reset()
-            assertTrue(box.isSelected)
-        } finally {
-            settings.mcpAllowGenerate = false
-        }
     }
 }

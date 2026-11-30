@@ -2,12 +2,8 @@ package me.tbsten.katachi.intellij.ide.gutter
 
 import com.intellij.testFramework.PlatformTestUtil
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import me.tbsten.katachi.intellij.AnalysisTestBase
 import me.tbsten.katachi.intellij.ide.definition.FakeDefinitionModelService
 import me.tbsten.katachi.intellij.ide.sarif.FakeViolationsService
 import me.tbsten.katachi.intellij.model.DefinitionState
@@ -18,50 +14,9 @@ import me.tbsten.katachi.intellij.testing.DEFINITION_INSTANT
 import me.tbsten.katachi.intellij.testing.DefinitionStateScripts
 import me.tbsten.katachi.intellij.testing.definitionModel
 import me.tbsten.katachi.intellij.testing.definitionSnapshot
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.CyclicBarrier
-import java.util.concurrent.TimeUnit
 
 /** [HighlightingRefresher] (design 2.6, U-13) over the fakes' state sequences: what it restarts, and when not. */
-internal class HighlightingRefresherTest : AnalysisTestBase() {
-    private lateinit var scope: CoroutineScope
-    private lateinit var refresher: HighlightingRefresher
-    private val restarts = CopyOnWriteArrayList<String>()
-    private val definitions = FakeDefinitionModelService()
-    private val violations = FakeViolationsService()
-    private val snapshot = definitionSnapshot(definitionModel())
-
-    override fun setUp() {
-        super.setUp()
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        refresher = HighlightingRefresher(project, scope)
-        refresher.restarter = { reason, roots -> restarts += "$reason @ ${roots.joinToString()}" }
-    }
-
-    override fun tearDown() {
-        try {
-            scope.cancel()
-        } finally {
-            super.tearDown()
-        }
-    }
-
-    /** Waits past the settling time and returns the restarts made meanwhile. */
-    private fun settled(): List<String> {
-        // A draw that is owed ends on the refresher's own record (isBusy); the window is only for "nothing is drawn".
-        val deadline = System.currentTimeMillis() + HighlightingRefresher.SETTLE_MILLIS * 3
-        PlatformTestUtil.waitWithEventsDispatching("settle", { System.currentTimeMillis() > deadline && !refresher.isBusy }, 5)
-        return restarts.toList().also { restarts.clear() }
-    }
-
-    private fun seq() = redrawSeq(project, refresher)
-
-    /** For a change that is owed a draw: waits for the refresher's own record of it (no clock), then the window shows no second one. */
-    private fun settledAfter(since: Long): List<String> {
-        awaitRedraw(since, definitions, refresher)
-        return settled()
-    }
-
+internal class HighlightingRefresherTest : HighlightingRefresherTestBase() {
     fun `test 状態の列で 答えが替わるたびに 1 回 Loading へ移っただけでは描き直さない`() {
         refresher.follow(definitions, violations)
         var since = seq()
@@ -199,31 +154,5 @@ internal class HighlightingRefresherTest : AnalysisTestBase() {
         awaitRedraw(since, definitions, refresher) { it is DefinitionState.Ready }
         val made = restarts.single()
         assertTrue("the root drawn before the cancelled draw is covered by the next: $made", made.contains("/w/repo") && made.contains("/w/other"))
-    }
-
-    fun `test 設定の描き直しと定義の描き直しが同時に終わっても 記録は番号順に並び lastRedraw は最後の番号`() {
-        var together = CyclicBarrier(2)
-        // Blocks the thread, not the coroutine: both draws leave their restart at the same moment and race to record.
-        refresher.restarter = { _, _ -> runCatching { together.await(5, TimeUnit.SECONDS) } }
-        refresher.follow(definitions, violations)
-        repeat(RACE_ROUNDS) { round ->
-            together = CyclicBarrier(2)
-            val since = seq()
-            definitions.emit(if (round % 2 == 0) DefinitionState.Ready(listOf(snapshot), Freshness.Fresh) else DefinitionState.Unavailable(DefinitionUnavailableReason.NotSynced, null))
-            refresher.redrawNow("the setting changed")
-            PlatformTestUtil.waitWithEventsDispatching(
-                { "round $round: two draws after #$since: ${refresher.redraws.filter { it.seq > since }} isBusy=${refresher.isBusy}" },
-                { refresher.redraws.count { it.seq > since } == 2 && !refresher.isBusy },
-                10,
-            )
-            val seqs = refresher.redraws.map { it.seq }
-            assertEquals("round $round: the records are in the order of their numbers", seqs.sorted(), seqs)
-            assertEquals("round $round: lastRedraw is the newest record", seqs.last(), refresher.lastRedraw.value?.seq)
-        }
-    }
-
-    private companion object {
-        // One round in a few dozen inverts the records without the lock, so a run without it fails most of the time.
-        const val RACE_ROUNDS = 60
     }
 }
