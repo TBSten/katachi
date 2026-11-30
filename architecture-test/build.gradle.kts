@@ -1,6 +1,7 @@
 plugins {
     id("buildsrc.convention.kotlin-jvm")
     id("buildsrc.convention.warnings-as-errors")
+    alias(libs.plugins.kotlinPluginSerialization)
 }
 
 kotlin {
@@ -39,35 +40,45 @@ tasks.test {
 dependencies {
     testImplementation(project(":katachi"))
     testImplementation(project(":katachi-konsist"))
+    testImplementation(libs.kotlinxSerializationJson)
     testImplementation(libs.kotestRunnerJunit5)
     testImplementation(libs.kotestAssertionsCore)
 }
 
-abstract class KatachiDiffTask : JavaExec() {
+// What the Gradle plugin registers for each processor, written by hand: this module cannot apply the
+// plugin of the build it belongs to.
+abstract class KatachiProcessorTask : JavaExec() {
     @get:Input
     @get:Option(
         option = "arg",
-        description = "Argument of DiffReport.Args as key=value, e.g. before=origin/main. Repeatable."
+        description = "Argument of the processor's Args as key=value, e.g. before=origin/main. Repeatable."
     )
     abstract val processorArgs: ListProperty<String>
 }
 
-tasks.register<KatachiDiffTask>("katachiDiff") {
-    group = "katachi"
-    description = "Runs katachi's DiffReport on this repository's own definition. Pass arguments with --arg key=value."
-    classpath = sourceSets["test"].runtimeClasspath
-    mainClass = "me.tbsten.katachi.processor.internal.MainKt"
-    workingDir = projectDir
-    argumentProviders.add(
-        CommandLineArgumentProvider {
-            listOf(
-                "--entry-point=me.tbsten.katachi.test.architecture.ProjectArchitectureEntryPoint",
-                "--processor=diff",
-            ) + processorArgs.get().map { "--arg=$it" }
-        },
-    )
-    outputs.upToDateWhen { false }
-}
+fun registerKatachiProcessorTask(key: String, taskDescription: String) =
+    tasks.register<KatachiProcessorTask>("katachi" + key.replaceFirstChar { it.uppercase() }) {
+        group = "katachi"
+        description = "$taskDescription Pass arguments with --arg key=value."
+        classpath = sourceSets["test"].runtimeClasspath
+        mainClass = "me.tbsten.katachi.processor.internal.MainKt"
+        workingDir = projectDir
+        argumentProviders.add(
+            CommandLineArgumentProvider {
+                listOf(
+                    "--entry-point=me.tbsten.katachi.test.architecture.ProjectArchitectureEntryPoint",
+                    "--processor=$key",
+                ) + processorArgs.get().map { "--arg=$it" }
+            },
+        )
+        outputs.upToDateWhen { false }
+    }
+
+registerKatachiProcessorTask("diff", "Runs katachi's DiffReport on this repository's own definition.")
+registerKatachiProcessorTask(
+    "reviewLevel",
+    "Runs this repository's own ReviewLevelJudge (not shipped with katachi) on the JSON katachiDiff wrote: how closely the change needs a review.",
+)
 
 tasks.register<JavaExec>("katachiInternalDefinitionJson") {
     description =

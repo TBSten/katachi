@@ -9,4 +9,5 @@ fun DeclarationContainerScope.architectureTestGroup() = "ArchitectureTest".group
     konsist()
     layerImportSnapshot()
     definitionEntryPoint()
+    customProcessors()
 }

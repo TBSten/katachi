@@ -3,9 +3,10 @@
 
     pr-labels.py sync                  labels.json のラベルを作る。あるものは色と説明をそろえる
     pr-labels.py size <PR 番号>         PR の変更行数から「規模:〜」を 1 つ付け、ほかの「規模:〜」を外す
+    pr-labels.py set <PR 番号> <ラベル>  labels.json のラベルを 1 つ付け、同じ接頭辞（「:」まで）のほかのラベルを外す
     pr-labels.py count <files.tsv>     （手元の確認用）「行数<TAB>パス」の行から数えた行数と規模を出す
 
-sync と size は gh を使う（GH_TOKEN と GH_REPO または GITHUB_REPOSITORY が要る）。
+sync・size・set は gh を使う（GH_TOKEN と GH_REPO または GITHUB_REPOSITORY が要る）。
 どのファイルを数えないかと、規模の分け方は CONTRIBUTING.ja.md の「PR のラベル」。
 """
 
@@ -107,10 +108,23 @@ def size(number: str) -> None:
     files = pr_files(number)
     lines = count_lines(files)
     target = size_label(lines, labels)
+    print(f"PR #{number}: {lines} lines counted out of {sum(c for c, _ in files)} → {target['name']}")
+    put_exclusive(number, target, SIZE_PREFIX)
+
+
+def set_label(number: str, name: str) -> None:
+    labels = {label["name"]: label for label in load_labels()}
+    if name not in labels or ":" not in name:
+        sys.exit(f"{name} は labels.json に無いか、「:」の付いた接頭辞が無い。labels.json にあるもの: {', '.join(labels)}")
+    print(f"PR #{number}: {name}")
+    put_exclusive(number, labels[name], name.split(":", 1)[0] + ":")
+
+
+def put_exclusive(number: str, target: dict, prefix: str) -> None:
+    """target を PR に付け、prefix で始まるほかのラベルを外す。"""
     issue = f"repos/{repo()}/issues/{number}/labels"
     current = gh("api", issue, "--jq", ".[].name").splitlines()
-    stale = [name for name in current if name.startswith(SIZE_PREFIX) and name != target["name"]]
-    print(f"PR #{number}: {lines} lines counted out of {sum(c for c, _ in files)} → {target['name']}")
+    stale = [name for name in current if name.startswith(prefix) and name != target["name"]]
     if target["name"] in current and not stale:
         return
     # gh pr edit ではなく REST を使う（gh pr edit は GITHUB_TOKEN で読めない projects まで読みに行くことがある）
@@ -133,6 +147,8 @@ def main(argv: list[str]) -> None:
             sync()
         case ["size", number]:
             size(number)
+        case ["set", number, name]:
+            set_label(number, name)
         case ["count", path]:
             count(path)
         case _:
