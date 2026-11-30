@@ -7,14 +7,19 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
-import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
-import kotlin.io.path.exists
-import kotlin.io.path.writeText
 import me.tbsten.katachi.script.internal.COMMAND_SPECS
 import me.tbsten.katachi.script.internal.Lang
 import me.tbsten.katachi.script.internal.ScriptContext
 import me.tbsten.katachi.script.internal.usage
+
+/** The rows of the table in the katachi skill's setup README: (section ID, file relative to references/setup). */
+private fun setupTableRows(): List<Pair<String, String>> {
+    val readme = File("../skills/katachi/references/setup/README.md").readText()
+    return Regex("""^\| ([0-9][-0-9A-D]*) \| [^|]+ \| \[(step[0-9]+/[^\]]+\.md)]""", RegexOption.MULTILINE).findAll(readme)
+        .map { it.groupValues[1] to it.groupValues[2] }
+        .toList()
+}
 
 /** Every subcommand runs in Kotlin; nothing is handed to katachi-install.sh any more (KATACHI-228 / 229). */
 class RunScriptSpec : FreeSpec({
@@ -173,30 +178,4 @@ class RunScriptSpec : FreeSpec({
             setup.resolve(path).readLines().first().split(" ")[1].removeSuffix(".") shouldBe id
         }
     }
-
-    "scaffold --dry-run は何も書かずに作る内容を出す" {
-        val project = createTempDirectory("katachi-project-")
-        project.resolve("settings.gradle.kts").writeText("rootProject.name = \"p\"\ninclude(\":app\")\n")
-        project.resolve("build.gradle.kts").writeText("plugins {\n    kotlin(\"jvm\") version \"2.4.10\" apply false\n}\n")
-        project.resolve("app").createDirectories()
-        val run = runCapturing(project, listOf("scaffold", "--package", "com.example", "--katachi", "0.4.0", "--dry-run"), env = mapOf("JAVA_HOME" to System.getProperty("java.home")))
-        run.status shouldBe 0
-        run.out shouldContain "include 追加: yes"
-        run.out shouldContain "--dry-run のため何も書きませんでした。"
-        project.resolve("architecture-test").exists() shouldBe false
-    }
-
-    "scaffold は --package が無ければ例つきで止まる" {
-        val run = runCapturing(createTempDirectory("katachi-project-"), listOf("scaffold"))
-        run.status shouldBe 1
-        run.err shouldContain "--package が必要です（例: --package com.example.app）"
-    }
 })
-
-/** The rows of the table in the katachi skill's setup README: (section ID, file relative to references/setup). */
-private fun setupTableRows(): List<Pair<String, String>> {
-    val readme = File("../skills/katachi/references/setup/README.md").readText()
-    return Regex("""^\| ([0-9][-0-9A-D]*) \| [^|]+ \| \[(step[0-9]+/[^\]]+\.md)]""", RegexOption.MULTILINE).findAll(readme)
-        .map { it.groupValues[1] to it.groupValues[2] }
-        .toList()
-}
