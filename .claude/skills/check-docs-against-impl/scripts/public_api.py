@@ -382,7 +382,6 @@ DOC_GLOBS = (
     "docs/src/content/docs/ja/**/*.md",
     "README.ja.md",
     "sample/**/README.md",
-    "docs/public/install/ja/index.md",
 )
 _SKIP_DIRS = {"build", "node_modules", ".gradle", ".kotlin", ".idea"}
 # 凍結したドキュメントの版の写し（starlight-versions が作る docs/src/content/docs/ja/0.2/ など）。
