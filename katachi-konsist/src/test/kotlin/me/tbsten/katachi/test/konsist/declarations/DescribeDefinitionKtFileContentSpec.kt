@@ -7,21 +7,15 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
-import java.io.File
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
-import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.architecture
-import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.gradle.kotlin
-import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.konsist.declarations.KtFileContentScope
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.processor.internal.process
-import me.tbsten.katachi.test.konsist.fixtureProject
 
 /*
  * `DescribeDefinition` over a real `ktFileContent { }` and real files: the paths the definition
@@ -34,66 +28,11 @@ private const val SERVICE_DIRECTORY: String = "src/main/kotlin/com/example"
 
 private fun kt(body: String): String = "package com.example\n\n" + body.trimIndent() + "\n"
 
-/** One role whose directory holds `.kt` files and a `.txt` next to them, under one `ktFileContent { }`. */
-private fun serviceArchitecture(block: KtFileContentScope.() -> Unit): Architecture = architecture {
-    files = wholeTree()
-    "Service".role {
-        layout {
-            "gradlew".file()
-            SERVICE_DIRECTORY {
-                "*".ktFile()
-                "*.txt".file()
-                ktFileContent(block)
-            }
-        }
-    }
-}
-
-/** A role per wildcard module, whose block covers the module's `build.gradle.kts` before its sources. */
-private fun moduleArchitecture(): Architecture = architecture {
-    files = wholeTree()
-    "Screen".role {
-        layout {
-            "gradlew".file()
-            "feature/*" {
-                "build.gradle.kts".file()
-                mainSourceSet / kotlin / "*Screen".ktFile()
-                ktFileContent { required(`class`, fileName) }
-            }
-        }
-    }
-}
-
-/** What `DescribeDefinition` writes for [architecture] over [sources], with the arguments [args] given the output path. */
-private fun describedJson(
-    architecture: Architecture,
-    vararg sources: Pair<String, String>,
-    args: (String) -> DescribeDefinition.Args = { DescribeDefinition.Args(output = it) },
-): String = fixtureProject(*sources) { root ->
-    val output = File(root, "out/definition.json")
-    architecture.process(DescribeDefinition, args(output.path), RealFileSystem(root)).getOrThrow()
-    output.readText()
-}
-
-/** Each explained declaration of [json] as `<kind> <name> <line> <verdict>`, in the order written. */
-private fun declarationsIn(json: String): List<String> =
-    Regex(""""kind": "(\w+)",\s*"name": "([^"]*)",\s*"line": (\d+),\s*"verdict": "(\w+)"""")
-        .findAll(json.substringAfter("\"fileDeclarations\": [", missingDelimiterValue = ""))
-        .map { match ->
-            val (kind, name, line, verdict) = match.destructured
-            "$kind $name $line $verdict"
-        }
-        .toList()
-
 /** The `problems` of [json] about explanations, by kind. */
 private fun explanationProblemsIn(json: String): List<String> =
     Regex(""""kind": "(Explanation\w+)"""").findAll(json).map { it.groupValues[1] }.toList()
 
 class DescribeDefinitionKtFileContentSpec : FreeSpec({
-    val healthService = "$SERVICE_DIRECTORY/HealthService.kt" to kt("class HealthService\nfun stray() {}")
-    val userService = "$SERVICE_DIRECTORY/UserService.kt" to kt("object UserService")
-    val notes = "$SERVICE_DIRECTORY/notes.txt" to "not Kotlin"
-
     "fileDeclarations" - {
         "書かれた JSON は explainDeclarations の答えと同じ宣言・行・verdict で、.txt は読まれない" {
             val block: KtFileContentScope.() -> Unit = {

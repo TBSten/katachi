@@ -4,7 +4,7 @@
 
 ## このまま: gh skill install が非対話だと Claude Code が読まない場所に入る
 - decision: このまま
-- file: docs/public/install/*/index.md
+- file: docs/src/content/docs/ja/get-started/first-architecture.mdx
 - quote: gh skill install TBSten/katachi katachi
 - rule: 手順 9-2 の手順書のレビュー（非対話の既定は scope=project・agent=github-copilot）
 - decided: 2026-11-11 261110-01 KATACHI-354

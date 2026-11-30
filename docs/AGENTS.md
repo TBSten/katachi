@@ -74,8 +74,8 @@ title: ...
 ```
 - はじめる
     - モチベーション                    ［ページタイトルは「モチベーションと katachi の立ち位置」］
-    - 初めての定義                      ［ページタイトルは「初めてのアーキテクチャ定義」。AI Agent（katachi CLI と Agent Skill）で導入する手順］
-    - 手動インストール                  （AI Agent を使わずに :architecture-test モジュールを自分で作る手順）
+    - 初めての定義                      ［ページタイトルは「初めてのアーキテクチャ定義」。AI Assistant（katachi CLI と Agent Skill）で導入する手順］
+    - 手動インストール                  （AI Assistant を使わずに :architecture-test モジュールを自分で作る手順）
     - FAQ                              （思想・考え方の FAQ。ハウツーは書かない）
     - 他ツールとの比較                  （Konsist / detekt / ArchUnit などとの守備範囲）
 - ガイド                                （もとはコンセプトとガイドの2節。1つにまとめた）
@@ -99,7 +99,7 @@ title: ...
     - 一覧                              （`/recipes/`。カードはビルド時に自動収集する）
     - Android の3層アーキテクチャ
     - Gradle                           （`gradle()` と、composite build / buildSrc を自分で宣言する範囲）
-    - AI Agent
+    - AI Assistant
     - ktlint
     - detekt
     - Git
@@ -112,7 +112,7 @@ title: ...
 
 決まっている判断:
 
-- **導入の手順は 2 ページに分ける。** 「初めてのアーキテクチャ定義」は AI Agent（katachi CLI と Agent Skill）で導入する手順、
+- **導入の手順は 2 ページに分ける。** 「初めてのアーキテクチャ定義」は AI Assistant（katachi CLI と Agent Skill）で導入する手順、
   「手動インストール」は :architecture-test モジュールを自分で作る手順を持つ（2026-11-17、利用者が書き直して分けた。KATACHI-373）。
   それまでは「初めてのアーキテクチャ定義」が 2 つをタブで持ち、インストール専用ページは作らない決まりだった。
   手動で進めるときのエッジケース（下の一覧）は「手動インストール」へ入れる
@@ -226,9 +226,9 @@ docs.yml は 2 つを別々にビルドして 1 つの Pages に合成する。�
 
 写しを切るのは、その版の内容を書き終えてから、次の版の変更を入れる前にする。写しはビルドした時点の docs をそのまま写すので、次の版の変更が混ざると戻せない。
 
-## `public/install/` — AI エージェント向けの入口
+## `public/install/` — 「初めてのアーキテクチャ定義」の見本
 
-ドキュメントサイトのページではなく、**AI エージェント向けの入口**を置く場所。
+ドキュメントサイトのページではなく、「初めてのアーキテクチャ定義」が iframe・画像で見せる見本を置く場所。
 Astro は `public/` を加工せずそのままコピーするので、`<base-url>/install/...` で生のまま配信される。
 **手順書そのものはリポジトリ直下の katachi skill（`skills/katachi/`、英語だけ）にある**（KATACHI-318）。利用者は
 `gh skill install TBSten/katachi katachi` で入れる。手順は brew で入る `katachi` コマンド（`brew install tbsten/tap/katachi`、実装は `katachi-script`）で進める。
@@ -237,7 +237,6 @@ Astro は `public/` を加工せずそのままコピーするので、`<base-ur
 
 | ファイル | 役割 |
 |---|---|
-| `index.md`・`<lang>/index.md` | katachi skill への入口だけの短いページ（skill の入れ方と、skill を使えないエージェント向けの raw URL）。手順は書かない |
 | `<lang>/check-list-sample.html` | 「初めてのアーキテクチャ定義」が iframe で見せるインストールチェックリストの例（ダミーのプロジェクト example-app を調べ終えて、人の回答を待っている状態）。skill の `assets/<lang>/check-list.html` に `checklist`・`report` の JSON を差し込んだもの。チェックリストのフィードバックモードが localStorage に使うキーの接頭辞 `katachi-feedback` は `install-sample-feedback` に置き換えてある（`scripts/check-no-dev-tools-in-dist.sh` が dist の中の `katachi-feedback` を dev 専用の痕跡として止めるため）。テンプレートの見た目や JSON の形が変わったら作り直し、ページの画像（`src/assets/install-check-list-example.png`・`.en.png`）と、フィードバックモードの操作の GIF（`<lang>/check-list-feedback-demo.gif`。sample を開いて「フィードバック」→ 項目を選んでコメント 2 件 →「まとめてコピー」を撮ったもの）も撮り直す |
 
 守ること:
@@ -269,7 +268,7 @@ CI で毎回回っている。解説 + サンプルの該当箇所へのリン�
 |---|---|---|
 | Android の3層アーキテクチャ | 層による分割、`ktFileContent { }` での命名と中身の規約 | `sample/android`（モジュールを分けた構成なので、レシピそのものではない） |
 | **Gradle** | `gradle()` の1行、`documented = false`、composite build / buildSrc を自分で宣言する範囲 | 3サンプルの `GradleGroup.kt`（`gradle()` の1行） |
-| AI Agent | ツールごとの group と、設定ファイルの種類ごとの Role | 無い |
+| AI Assistant | ツールごとの group と、設定ファイルの種類ごとの Role | 無い |
 | ktlint | linter の設定ファイルとベースラインの Role | 無い |
 | detekt | 同上 | 無い |
 | Git | 1種類のファイルにつき1つの Role | 各サンプルの `GitRole.kt`（`.gitignore` だけ） |
@@ -304,7 +303,7 @@ nova ではどれも起きない（本文は 792px、splash も素直に出る�
 ## 言い換え（避ける語 → 使う語）
 
 言い換えは `docs/prh.yml` が**唯一の置き場**。新しく見つけたらそこに足す（`expected`・`pattern`・`specs` と、理由のコメント）。
-文章を書いたら `pnpm run lint:text` を回す（日本語のページと `README.ja.md`・`public/install/ja/index.md`（入口）が対象。CI でも回る）。
+文章を書いたら `pnpm run lint:text` を回す（日本語のページと `README.ja.md`が対象。CI でも回る）。
 
 辞書に入れないもの: 文脈で正しくも誤りにもなる言い換え。katachi の概念としての「役割」は「Role」と書く
 （一般語としての「役割」は可）。そうした判断の要るものは、次の「文章の方針」に書く。
