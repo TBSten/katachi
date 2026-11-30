@@ -11,16 +11,16 @@ tags:
 
 import { Aside, Tabs, TabItem, Steps, Badge, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-このページでは AI Agent を用いて katachi を Gradle プロジェクトに入れ、最初の `architecture { }` 定義を書いて、テストが成功するところまでを説明します。
+このページでは AI Assistant を用いて katachi を Gradle プロジェクトに入れ、最初の `architecture { }` 定義を書いて、テストが成功するところまでを説明します。
 
 katachi が必要かどうか迷う場合は、先に [モチベーション](/katachi/ja/get-started/motivation/) を読むことをおすすめします。
 
-## AI Agent と katachi をプロジェクトに導入する
+## AI Assistant と katachi をプロジェクトに導入する
 
 katachi を導入してテストを成功させるには、プロジェクト内に存在するすべてのファイルの種類を洗い出す必要があります。
 katachi を導入するプロジェクトが大きければ大きいほど、この洗い出し作業は大変でしょう。
 
-そこで AI Agent にこの作業を任せてみましょう。katachi には AI Agent driven で katachi のセットアップを支援する CLI, Agent Skill が用意されています。
+そこで AI Assistant にこの作業を任せてみましょう。katachi には AI Assistant driven で katachi のセットアップを支援する CLI, Agent Skill が用意されています。
 
 手動でインストールが必要な場合は [手動インストール](/katachi/ja/get-started/manual-install/) を参照してください。
 
@@ -59,11 +59,11 @@ Agent Skill は gh skills か npx skills でインストールできます。
 
 - **追加のドキュメンテーション**
 
-  アーキテクチャに関するドキュメントがコードベースの外にある場合（例: Notion で管理しているなど）、そのリンクを用意して AI Agent がアクセスできるようにしておいてください。
+  アーキテクチャに関するドキュメントがコードベースの外にある場合（例: Notion で管理しているなど）、そのリンクを用意して AI Assistant がアクセスできるようにしておいてください。
 
 - **モジュールなどの構成情報**
 
-  AI Agent は、デフォルトでは `architecture-test` モジュールを作り、そこにアーキテクチャ定義を書こうとします。別のモジュールに作成したい場合は `テストは <module> に作成してください` のようなプロンプトを追加してください。
+  AI Assistant は、デフォルトでは `architecture-test` モジュールを作り、そこにアーキテクチャ定義を書こうとします。別のモジュールに作成したい場合は `テストは <module> に作成してください` のようなプロンプトを追加してください。
 
 - **セッション**
 
@@ -71,7 +71,7 @@ Agent Skill は gh skills か npx skills でインストールできます。
 
 </details>
 
-### 2. AI Agent にプロジェクトアーキテクチャの収集を指示する
+### 2. AI Assistant にプロジェクトアーキテクチャの収集を指示する
 
 ```md
 このプロジェクトに katachi を導入してください。
@@ -81,11 +81,11 @@ Agent Skill は gh skills か npx skills でインストールできます。
 
 Agent が収集した情報は インストールチェックリストと呼ばれる HTML ファイル に出力されるため、その内容がプロジェクトで想定されているアーキテクチャと一致しているかレビューしてください。
 
-![AI Agent が出力したインストールチェックリストの例](../../../../assets/install-check-list-example.png)
+![AI Assistant が出力したインストールチェックリストの例](../../../../assets/install-check-list-example.png)
 
-- インストールチェックリスト内には AI Agent が判断に迷った箇所を **質問形式で掲載** する場合があります。フォームに従って回答を入力してください。
+- インストールチェックリスト内には AI Assistant が判断に迷った箇所を **質問形式で掲載** する場合があります。フォームに従って回答を入力してください。
 - 右下のフロートボタンから **フィードバックモード** を開始して、気になる箇所・アーキテクチャの指摘をピンポイントで記入できます。
-- 1つ以上回答を入力するとフローティングメニューが表示されます。フローティングメニュー内のコピーボタンを押下して AI Agent に回答を返却しましょう。
+- 1つ以上回答を入力するとフローティングメニューが表示されます。フローティングメニュー内のコピーボタンを押下して AI Assistant に回答を返却しましょう。
 
 <details>
   <summary>インストールチェックリストの例</summary>
@@ -104,11 +104,11 @@ Agent が収集した情報は インストールチェックリストと呼ば�
 <details>
   <summary>フィードバックモードの操作例</summary>
 
-  項目を選ぶ → コメントを書く（2 件）→ まとめてコピーして AI Agent に渡す、までの流れです。
+  項目を選ぶ → コメントを書く（2 件）→ まとめてコピーして AI Assistant に渡す、までの流れです。
 
   <img
     src="/katachi/install/ja/check-list-feedback-demo.gif"
-    alt="インストールチェックリストのフィードバックモードの操作。右下の「フィードバック」を押し、項目を選んでコメントを 2 件書き、「まとめてコピー」で AI Agent に渡す内容をコピーする"
+    alt="インストールチェックリストのフィードバックモードの操作。右下の「フィードバック」を押し、項目を選んでコメントを 2 件書き、「まとめてコピー」で AI Assistant に渡す内容をコピーする"
     loading="lazy"
     style="width: 100%; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem;"
   />
@@ -117,7 +117,7 @@ Agent が収集した情報は インストールチェックリストと呼ば�
 
 ### 3. アーキテクチャ定義をレビューする
 
-AI Agent が生成したらアーキテクチャ定義をレビューして、最終的にプロジェクトに取り込んで良いものかよく吟味してください。
+AI Assistant が生成したらアーキテクチャ定義をレビューして、最終的にプロジェクトに取り込んで良いものかよく吟味してください。
 
 注目すべき点:
 

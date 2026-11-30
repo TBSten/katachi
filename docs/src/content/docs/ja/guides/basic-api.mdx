@@ -172,7 +172,7 @@ architecture {
 
 Deny by default の原則により、`layout { }` で宣言していない場所にはファイルを置けません。
 
-たとえば AI Agent が、新しい UseCase ファイルを `src/main/kotlin/com/example/GetItemUseCase.kt` に置こうとしたとします。本来は useCase パッケージの中に置くべきファイルです。
+たとえば AI Assistant が、新しい UseCase ファイルを `src/main/kotlin/com/example/GetItemUseCase.kt` に置こうとしたとします。本来は useCase パッケージの中に置くべきファイルです。
 `assert()` が呼び出された時点で、katachi はこのパスに一致する Role が無いことを検知し、テストが失敗します。
 
 <FileTree>
