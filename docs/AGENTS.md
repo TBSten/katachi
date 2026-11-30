@@ -226,9 +226,9 @@ docs.yml は 2 つを別々にビルドして 1 つの Pages に合成する。�
 
 写しを切るのは、その版の内容を書き終えてから、次の版の変更を入れる前にする。写しはビルドした時点の docs をそのまま写すので、次の版の変更が混ざると戻せない。
 
-## `public/install/` — AI エージェント向けの入口
+## `public/install/` — 「初めてのアーキテクチャ定義」の見本
 
-ドキュメントサイトのページではなく、**AI エージェント向けの入口**を置く場所。
+ドキュメントサイトのページではなく、「初めてのアーキテクチャ定義」が iframe・画像で見せる見本を置く場所。
 Astro は `public/` を加工せずそのままコピーするので、`<base-url>/install/...` で生のまま配信される。
 **手順書そのものはリポジトリ直下の katachi skill（`skills/katachi/`、英語だけ）にある**（KATACHI-318）。利用者は
 `gh skill install TBSten/katachi katachi` で入れる。手順は brew で入る `katachi` コマンド（`brew install tbsten/tap/katachi`、実装は `katachi-script`）で進める。
@@ -237,7 +237,6 @@ Astro は `public/` を加工せずそのままコピーするので、`<base-ur
 
 | ファイル | 役割 |
 |---|---|
-| `index.md`・`<lang>/index.md` | katachi skill への入口だけの短いページ（skill の入れ方と、skill を使えないエージェント向けの raw URL）。手順は書かない |
 | `<lang>/check-list-sample.html` | 「初めてのアーキテクチャ定義」が iframe で見せるインストールチェックリストの例（ダミーのプロジェクト example-app を調べ終えて、人の回答を待っている状態）。skill の `assets/<lang>/check-list.html` に `checklist`・`report` の JSON を差し込んだもの。チェックリストのフィードバックモードが localStorage に使うキーの接頭辞 `katachi-feedback` は `install-sample-feedback` に置き換えてある（`scripts/check-no-dev-tools-in-dist.sh` が dist の中の `katachi-feedback` を dev 専用の痕跡として止めるため）。テンプレートの見た目や JSON の形が変わったら作り直し、ページの画像（`src/assets/install-check-list-example.png`・`.en.png`）と、フィードバックモードの操作の GIF（`<lang>/check-list-feedback-demo.gif`。sample を開いて「フィードバック」→ 項目を選んでコメント 2 件 →「まとめてコピー」を撮ったもの）も撮り直す |
 
 守ること:
@@ -304,7 +303,7 @@ nova ではどれも起きない（本文は 792px、splash も素直に出る�
 ## 言い換え（避ける語 → 使う語）
 
 言い換えは `docs/prh.yml` が**唯一の置き場**。新しく見つけたらそこに足す（`expected`・`pattern`・`specs` と、理由のコメント）。
-文章を書いたら `pnpm run lint:text` を回す（日本語のページと `README.ja.md`・`public/install/ja/index.md`（入口）が対象。CI でも回る）。
+文章を書いたら `pnpm run lint:text` を回す（日本語のページと `README.ja.md`が対象。CI でも回る）。
 
 辞書に入れないもの: 文脈で正しくも誤りにもなる言い換え。katachi の概念としての「役割」は「Role」と書く
 （一般語としての「役割」は可）。そうした判断の要るものは、次の「文章の方針」に書く。
