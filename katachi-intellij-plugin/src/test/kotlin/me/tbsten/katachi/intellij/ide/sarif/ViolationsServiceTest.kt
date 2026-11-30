@@ -1,84 +1,24 @@
 package me.tbsten.katachi.intellij.ide.sarif
 
-import com.intellij.notification.Notification
-import com.intellij.notification.Notifications
-import com.intellij.openapi.actionSystem.ActionManager
-import com.intellij.openapi.actionSystem.CommonDataKeys
-import com.intellij.openapi.actionSystem.impl.SimpleDataContext
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VfsUtil
-import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.PlatformTestUtil
-import com.intellij.testFramework.TestActionEvent
 import com.intellij.testFramework.replaceService
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import me.tbsten.katachi.intellij.data.NioProjectFileSystem
 import me.tbsten.katachi.intellij.data.gradle.GradleRunOutcome
-import me.tbsten.katachi.intellij.data.sarif.ViolationsStore
 import me.tbsten.katachi.intellij.data.watch.FileChanges
-import me.tbsten.katachi.intellij.ide.KatachiBundle
-import me.tbsten.katachi.intellij.ide.KatachiNotifications
 import me.tbsten.katachi.intellij.ide.PlannedCheck
-import me.tbsten.katachi.intellij.ide.definition.DefinitionServiceTestBase
 import me.tbsten.katachi.intellij.ide.definition.KatachiDefinitionService
 import me.tbsten.katachi.intellij.model.ViolationsState
-import me.tbsten.katachi.intellij.testing.SarifResult
-import me.tbsten.katachi.intellij.testing.sarifText
 import java.nio.file.Files
-import java.nio.file.Path
 
 /**
  * V4 of the violations (design 4.7): SARIF written behind the IDE reaches the service through the VFS, the
  * project's changes make it stale, and `katachi.RunCheck` runs the check through the project's Gradle.
  */
-internal class ViolationsServiceTest : DefinitionServiceTestBase() {
-    private lateinit var violations: KatachiViolationsService
-    private val missing = mutableListOf<String>()
-
-    private val reports: Path get() = root.resolve("arch/build/reports/katachi")
-
-    private fun installViolations() {
-        install()
-        loaded()
-        val store = ViolationsStore(
-            scope = scope,
-            runner = projectService.gradleRunner,
-            fileSystem = NioProjectFileSystem,
-            modules = { projectService.viewModel.definitionModules },
-            retryDelayMillis = 100,
-            onSarifMissing = { missing += it.gradlePath },
-        )
-        violations = KatachiViolationsService(project, store)
-        project.replaceService(KatachiViolationsService::class.java, violations, testRootDisposable)
-    }
-
-    private fun idle(millis: Long) {
-        val until = System.currentTimeMillis() + millis
-        PlatformTestUtil.waitWithEventsDispatching({ "" }, { System.currentTimeMillis() >= until }, 10)
-    }
-
-    private fun sarif(vararg uris: String) = sarifText(root, uris.map { SarifResult("UnexpectedFile", it) })
-
-    /**
-     * Gradle writes [text] behind the IDE's back; the VFS refresh delivers the event, as ExternalSystem's refresh does.
-     * The directory is known to the VFS first, as an IDE that shows `build/` has it: the VFS reports a new child only
-     * of a directory whose children it has loaded.
-     */
-    private fun gradleWrites(relative: String, text: String) {
-        val path = reports.resolve(relative)
-        Files.createDirectories(path.parent)
-        LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path.parent)?.children
-        Files.writeString(path, text)
-        LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path)?.let { VfsUtil.markDirtyAndRefresh(false, false, false, it) }
-    }
-
-    private fun waitViolations(what: String, condition: (ViolationsState) -> Boolean): ViolationsState {
-        PlatformTestUtil.waitWithEventsDispatching({ "$what: ${violations.state.value}" }, { condition(violations.state.value) }, 10)
-        return violations.state.value
-    }
-
+internal class ViolationsServiceTest : ViolationsServiceTestBase() {
     fun `test SARIF が書かれると VFS 経由で読み forFile が違反を答え katachi-2 も併せて読む`() {
         installViolations()
         assertEquals(ViolationsState.NotRun, waitViolations("not run") { it == ViolationsState.NotRun })
@@ -208,72 +148,5 @@ internal class ViolationsServiceTest : DefinitionServiceTestBase() {
         Files.writeString(reports.resolve("katachi.sarif"), sarif("src/service/Stray.kt"))
         VfsUtil.markDirtyAndRefresh(false, false, true, build!!)
         waitViolations("ready") { it is ViolationsState.Ready }
-    }
-
-    private fun installForActions() {
-        install()
-        project.replaceService(KatachiDefinitionService::class.java, definition, testRootDisposable)
-        violations = KatachiViolationsService(project, scope)
-        project.replaceService(KatachiViolationsService::class.java, violations, testRootDisposable)
-    }
-
-    /** Find Action's `katachi.RunCheck`, with [file] selected in the editor if any. */
-    private fun runCheckAction(file: VirtualFile? = null) {
-        val action = ActionManager.getInstance().getAction(RunCheckAction.ID)
-        val context = SimpleDataContext.builder().add(CommonDataKeys.PROJECT, project).apply { file?.let { add(CommonDataKeys.VIRTUAL_FILE, it) } }.build()
-        action.actionPerformed(TestActionEvent.createTestEvent(action, context))
-    }
-
-    private fun waitUntil(what: String, condition: () -> Boolean) {
-        PlatformTestUtil.waitWithEventsDispatching({ what }, condition, 10)
-    }
-
-    fun `test 何も検出も読み込みもしていない状態から RunCheck を実行しても唯一の定義モジュールの検査を走らせる`() {
-        installForActions()
-        assertTrue(projectService.viewModel.definitionModules.isEmpty())
-        gradle.checks += PlannedCheck(sarif = sarif("src/service/Stray.kt"), fails = true)
-
-        runCheckAction()
-
-        waitUntil("the check ran") { gradle.checkRequests.size == 1 }
-        assertEquals(listOf(":arch:test"), gradle.checkRequests.single().taskNames)
-        waitViolations("ready") { it is ViolationsState.Ready }
-    }
-
-    fun `test 定義モジュールが複数あってもファイルの置き場所から検査する対象を決める`() {
-        synced = syncedWithDefinition(":arch", ":arch-b")
-        installForActions()
-        val file = writeFile("arch-b/src/test/kotlin/Rules.kt", "// rules\n")
-
-        runCheckAction(file)
-
-        waitUntil("the check ran") { gradle.checkRequests.size == 1 }
-        assertEquals(listOf(":arch-b:test"), gradle.checkRequests.single().taskNames)
-    }
-
-    fun `test 対象を決められなければ balloon で伝え検査は走らせない`() {
-        synced = syncedWithDefinition(":arch", ":arch-b")
-        val notifications = java.util.Collections.synchronizedList(mutableListOf<Notification>())
-        project.messageBus.connect(testRootDisposable).subscribe(
-            Notifications.TOPIC,
-            object : Notifications {
-                override fun notify(notification: Notification) {
-                    notifications += notification
-                }
-            },
-        )
-        installForActions()
-
-        runCheckAction()
-
-        waitUntil("a balloon") { notifications.any { it.groupId == KatachiNotifications.GROUP_ID } }
-        assertEquals(KatachiBundle.message("violations.checkTargetUnknown"), notifications.first { it.groupId == KatachiNotifications.GROUP_ID }.content)
-        idle(300)
-        assertEquals(0, gradle.checkRequests.size)
-    }
-
-    fun `test 2 つのアクションが登録されている`() {
-        assertNotNull(ActionManager.getInstance().getAction(RunCheckAction.ID))
-        assertNotNull(ActionManager.getInstance().getAction(me.tbsten.katachi.intellij.ide.RefreshDefinitionAction.ID))
     }
 }

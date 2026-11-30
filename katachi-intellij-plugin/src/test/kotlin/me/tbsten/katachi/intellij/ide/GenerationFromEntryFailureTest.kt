@@ -1,35 +1,23 @@
 package me.tbsten.katachi.intellij.ide
 
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.command.WriteCommandAction
-import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.progress.ProcessCanceledException
 import com.intellij.openapi.vfs.LocalFileSystem
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.cancel
 import me.tbsten.katachi.intellij.data.generate.EntryGenerationFailure
 import me.tbsten.katachi.intellij.data.generate.EntryGenerationRefusal
 import me.tbsten.katachi.intellij.data.generate.EntryIdeAction
 import me.tbsten.katachi.intellij.data.generate.SingleFileGenerationResult
-import me.tbsten.katachi.intellij.data.gradle.GradleRunListener
-import me.tbsten.katachi.intellij.data.gradle.GradleRunOutcome
-import me.tbsten.katachi.intellij.data.gradle.GradleRunRequest
-import me.tbsten.katachi.intellij.data.gradle.GradleTaskRunner
-import me.tbsten.katachi.intellij.model.ModuleTemplate
-import me.tbsten.katachi.intellij.model.templatesOf
 import me.tbsten.katachi.intellij.presentation.entry.LedgerEntry
 import me.tbsten.katachi.intellij.testing.ContractFixtures
 import java.nio.file.Files
-import java.nio.file.Path
 
 /**
  * How a generation from an entry refuses and fails in the IDE (issues 6, 16, decisions 2, 12, 14, 18):
  * nothing written over content, Gradle kept from a provisional file that changed, the reason as a
  * balloon, the IDE failing, and the project closing.
  */
-internal class GenerationFromEntryFailureTest : GenerationFromEntryTestBase() {
+internal class GenerationFromEntryFailureTest : GenerationFromEntryFailureTestBase() {
     // covers: 論点6
     fun `test 中身のあるファイルには何も書かず理由を出す`() {
         loaded()
@@ -171,42 +159,5 @@ internal class GenerationFromEntryFailureTest : GenerationFromEntryTestBase() {
         val thrown = running.getCompletionExceptionOrNull()
         assertTrue(thrown.toString(), generateSequence(thrown) { it.cause }.any { it is ProcessCanceledException })
         assertEmpty(balloons)
-    }
-
-    fun `test 生成中にプロジェクトを閉じると Gradle にキャンセルが届き仮の中身が残る`() {
-        loaded()
-        val gate = CompletableDeferred<Unit>()
-        val plan = writes(gate = gate)
-        gradle.plans += plan
-        service.generateFromEntry(request())
-        waitUntil("the build waits") { plan.reachedGate.isCompleted }
-
-        // What closing the project does to the service: its scope is cancelled.
-        scope.cancel()
-
-        waitUntil("the build is cancelled") { gradle.cancelled }
-        assertTrue(Files.readString(target).contains("katachiTemplate"))
-        waitUntil("the ledger says failed") { service.ledger.entryOf(target) is LedgerEntry.Failed }
-    }
-
-    /** [spec] as the service loaded it. */
-    private fun templateOf(spec: String): ModuleTemplate =
-        templatesOf(service.viewModel.state.value.snapshots).first { it.template.template == spec }
-
-    /** Types [text] at the end of [path]'s Document on the EDT, without saving: the user editing meanwhile. */
-    private fun typeInto(path: Path, text: String) {
-        ApplicationManager.getApplication().invokeAndWait {
-            val file = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path) ?: throw AssertionError("not in VFS: $path")
-            val document = FileDocumentManager.getInstance().getDocument(file) ?: throw AssertionError("no document: $path")
-            WriteCommandAction.runWriteCommandAction(project) { document.insertString(document.textLength, text) }
-        }
-    }
-
-    /** Runs [meanwhile] before the second load (the reload for the generation) reaches [delegate]. */
-    private class DuringReload(private val delegate: DiskGradleRunner, private val meanwhile: () -> Unit) : GradleTaskRunner {
-        override suspend fun run(request: GradleRunRequest, listener: GradleRunListener): GradleRunOutcome {
-            if (delegate.loadRequests.size == 1 && !request.tasks.single().taskPath.endsWith(":katachiTemplate")) meanwhile()
-            return delegate.run(request, listener)
-        }
     }
 }

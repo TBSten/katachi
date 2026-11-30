@@ -3,16 +3,10 @@ package me.tbsten.katachi.intellij.ide.authoring.errors
 import com.intellij.openapi.extensions.impl.ExtensionPointImpl
 import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.fileEditor.TextEditor
-import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.testFramework.EditorTestUtil
 import com.intellij.testFramework.PlatformTestUtil
-import com.intellij.ui.EditorNotificationPanel
 import com.intellij.ui.EditorNotificationProvider
 import com.intellij.ui.EditorNotifications
 import com.intellij.ui.EditorNotificationsImpl
-import com.intellij.ui.HyperlinkLabel
-import com.intellij.util.ui.UIUtil
 import me.tbsten.katachi.intellij.ide.KatachiBundle
 import me.tbsten.katachi.intellij.ide.definition.RefreshReason
 import me.tbsten.katachi.intellij.model.DeclarationSiteRef
@@ -20,39 +14,9 @@ import me.tbsten.katachi.intellij.model.DefinitionErrorsEvent
 import me.tbsten.katachi.intellij.model.DefinitionState
 import me.tbsten.katachi.intellij.model.Freshness
 import me.tbsten.katachi.intellij.model.StaleReason
-import me.tbsten.katachi.intellij.testing.AnnotationFixtures
 
 /** F-9 of ide-authoring: the banner "katachi could not read the definition" in the test sources of the definition module. */
-internal class DefinitionErrorNotificationTest : DefinitionErrorTestBase() {
-    private lateinit var banner: DefinitionErrorNotificationProvider
-    private val details: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
-
-    override fun setUp() {
-        super.setUp()
-        banner = DefinitionErrorNotificationProvider({ ports() }) { _, text -> details += text }
-    }
-
-    private fun editorOf(file: VirtualFile): FileEditor {
-        val editor = FileEditorManager.getInstance(project).openFile(file, true).single()
-        EditorTestUtil.waitForLoading((editor as TextEditor).editor)
-        return editor
-    }
-
-    /** A second test source of the definition module, open in an editor. */
-    private fun otherSource(): Pair<VirtualFile, FileEditor> {
-        val file = myFixture.addFileToProject("Other.kt", "// other\n").virtualFile
-        definitions.holdDefinitionFile(file, AnnotationFixtures.MODULE)
-        return file to editorOf(file)
-    }
-
-    private fun panelOf(file: VirtualFile, editor: FileEditor): EditorNotificationPanel? =
-        banner.collectNotificationData(project, file)?.apply(editor) as EditorNotificationPanel?
-
-    private val EditorNotificationPanel.links: List<HyperlinkLabel> get() = UIUtil.findComponentsOfType(this, HyperlinkLabel::class.java)
-
-    private fun EditorNotificationPanel.link(key: String): HyperlinkLabel =
-        links.firstOrNull { it.text == KatachiBundle.message(key) } ?: throw AssertionError("No link ${KatachiBundle.message(key)} among ${links.map { it.text }}")
-
+internal class DefinitionErrorNotificationTest : DefinitionErrorNotificationTestBase() {
     fun `test 誤りがあると 定義モジュールの test ソースの通知に 最初の誤りの 1 行目と 3 つのリンクが出る`() {
         openDefinition()
         rejected(mistake(4, "first line\nsecond line"), mistake(null, "other"))
@@ -179,29 +143,6 @@ internal class DefinitionErrorNotificationTest : DefinitionErrorTestBase() {
         refresherWatch.settle()
 
         assertFalse("the refresher asked the platform to compute the banner again", shown(editor))
-    }
-
-    /** The platform's own notification machinery over [banner], with a rejected definition shown in [otherSource]'s editor. */
-    private fun bannerShownAfter(change: () -> Unit): Boolean {
-        @Suppress("UNCHECKED_CAST")
-        (EditorNotificationProvider.EP_NAME.getPoint(project) as ExtensionPointImpl<EditorNotificationProvider>).maskAll(listOf(banner), testRootDisposable, true)
-        val notifications = EditorNotifications.getInstance(project) as EditorNotificationsImpl
-        openDefinition()
-        val (_, editor) = otherSource()
-        rejected(mistake(4))
-        refresherWatch.reset()
-        notifications.updateAllNotifications()
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        notifications.completeAsyncTasks()
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        assertTrue("the banner is shown once the mistake is known", notifications.getNotificationPanels(editor).keys.any { it == DefinitionErrorNotificationProvider::class.java })
-
-        change()
-        refresherWatch.settle()
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        notifications.completeAsyncTasks()
-        PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        return notifications.getNotificationPanels(editor).keys.any { it == DefinitionErrorNotificationProvider::class.java }
     }
 
     fun `test 定義の状態と誤りが同じ瞬間に変わっても 描き直しの理由に関わらず 帯は消える`() {
