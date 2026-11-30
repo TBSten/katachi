@@ -1,0 +1,84 @@
+package me.tbsten.katachi.processor
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.KatachiCheckException
+import me.tbsten.katachi.KatachiDeclarationException
+
+/**
+ * The processor JVM runs an older Java than the one the test classes were compiled for, so it could not load them.
+ *
+ * The entry point the Gradle plugin generates is compiled with the module's tests, for the module's Java toolchain,
+ * and a JVM refuses a class compiled for a newer Java than its own: the definition is never read. The plugin's
+ * `katachi<Key>` tasks start on that toolchain, so this is raised when a processor JVM was started on another Java
+ * anyway -- by hand, by a build script that gives the task a `javaLauncher` of its own, or by a plugin older than
+ * this library, which on Gradle 8 started the task on the JVM running Gradle.
+ *
+ * ## Example 1: a processor started by hand on an older Java
+ * ```sh
+ * # The tests were compiled with kotlin { jvmToolchain(21) }; this java is 17.
+ * /usr/lib/jvm/java-17-openjdk/bin/java -cp "$TEST_RUNTIME_CLASSPATH" me.tbsten.katachi.processor.internal.MainKt \
+ *     --entry-point=me.tbsten.katachi.generated.GeneratedKatachiEntryPoint --processor=docs
+ * ```
+ *
+ * @property className the class the JVM refused to load: the entry point, or a class loading it needed.
+ * @property classFileJavaVersion the Java version [className][KatachiProcessorJvmTooOldException.className] was
+ *   compiled for, such as `21`, or `null` when it could not be read.
+ * @property runtimeJavaVersion the Java version the processor JVM runs, such as `17`.
+ */
+@ExperimentalKatachiApi
+public class KatachiProcessorJvmTooOldException internal constructor(
+    public val className: String,
+    public val classFileJavaVersion: Int?,
+    public val runtimeJavaVersion: Int,
+    cause: Throwable,
+) : KatachiCheckException(
+    message = buildString {
+        val compiledFor = classFileJavaVersion?.let { "Java $it" } ?: "a newer Java"
+        appendLine(
+            "Could not load $className: it was compiled for $compiledFor, but the processor runs on " +
+                "Java $runtimeJavaVersion.",
+        )
+        appendLine("A JVM cannot load a class compiled for a newer Java than its own, so the definition could not be read.")
+        append(
+            "Run the processor on ${classFileJavaVersion?.let { "Java $it or newer" } ?: "the Java the tests were compiled for"}. " +
+                "katachi's Gradle plugin starts the katachi<Key> tasks on the module's Java toolchain, the one the " +
+                "tests are compiled with: use the plugin of the same version as this library, and do not point the " +
+                "task's javaLauncher or executable at an older Java.",
+        )
+    },
+    cause = cause,
+)
+
+/**
+ * A processor of the run was not run, because another one could not say which `--arg` names it takes.
+ *
+ * Every `--arg` is checked against what all processors of the run accept before any of them runs.
+ * When one processor's [ArchitectureProcessor.undeclaredArgNames] throws, that check has no
+ * answer, so the others are not run. The failing processor is reported with what it threw; the
+ * others with this.
+ *
+ * ## Example 1: two processors, one of which cannot read its template
+ * ```sh
+ * ./gradlew :architecture-test:katachiProcessors --processor docs --processor template --arg template=Broken
+ * # [FAILED] docs
+ * #   Processor "docs" was not run: template failed before any processor ran, ...
+ * # [FAILED] template
+ * #   (what template's undeclaredArgNames threw)
+ * ```
+ *
+ * @property key the processor that was not run.
+ * @property failed the processors whose `undeclaredArgNames` threw, in the order they were selected.
+ */
+@ExperimentalKatachiApi
+public class KatachiProcessorNotRunException internal constructor(
+    public val key: String,
+    public val failed: List<String>,
+) : KatachiDeclarationException(
+    message = buildString {
+        appendLine(
+            "Processor \"$key\" was not run: ${failed.joinToString(", ")} failed before any processor ran, " +
+                "so the --arg names of this run could not be checked.",
+        )
+        append("Fix what ${failed.joinToString(", ")} reported, and run again.")
+    },
+)
