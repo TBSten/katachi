@@ -74,8 +74,8 @@ title: ...
 ```
 - はじめる
     - モチベーション                    ［ページタイトルは「モチベーションと katachi の立ち位置」］
-    - 初めての定義                      ［ページタイトルは「初めてのアーキテクチャ定義」。AI Agent（katachi CLI と Agent Skill）で導入する手順］
-    - 手動インストール                  （AI Agent を使わずに :architecture-test モジュールを自分で作る手順）
+    - 初めての定義                      ［ページタイトルは「初めてのアーキテクチャ定義」。AI Assistant（katachi CLI と Agent Skill）で導入する手順］
+    - 手動インストール                  （AI Assistant を使わずに :architecture-test モジュールを自分で作る手順）
     - FAQ                              （思想・考え方の FAQ。ハウツーは書かない）
     - 他ツールとの比較                  （Konsist / detekt / ArchUnit などとの守備範囲）
 - ガイド                                （もとはコンセプトとガイドの2節。1つにまとめた）
@@ -99,7 +99,7 @@ title: ...
     - 一覧                              （`/recipes/`。カードはビルド時に自動収集する）
     - Android の3層アーキテクチャ
     - Gradle                           （`gradle()` と、composite build / buildSrc を自分で宣言する範囲）
-    - AI Agent
+    - AI Assistant
     - ktlint
     - detekt
     - Git
@@ -112,7 +112,7 @@ title: ...
 
 決まっている判断:
 
-- **導入の手順は 2 ページに分ける。** 「初めてのアーキテクチャ定義」は AI Agent（katachi CLI と Agent Skill）で導入する手順、
+- **導入の手順は 2 ページに分ける。** 「初めてのアーキテクチャ定義」は AI Assistant（katachi CLI と Agent Skill）で導入する手順、
   「手動インストール」は :architecture-test モジュールを自分で作る手順を持つ（2026-11-17、利用者が書き直して分けた。KATACHI-373）。
   それまでは「初めてのアーキテクチャ定義」が 2 つをタブで持ち、インストール専用ページは作らない決まりだった。
   手動で進めるときのエッジケース（下の一覧）は「手動インストール」へ入れる
@@ -268,7 +268,7 @@ CI で毎回回っている。解説 + サンプルの該当箇所へのリン�
 |---|---|---|
 | Android の3層アーキテクチャ | 層による分割、`ktFileContent { }` での命名と中身の規約 | `sample/android`（モジュールを分けた構成なので、レシピそのものではない） |
 | **Gradle** | `gradle()` の1行、`documented = false`、composite build / buildSrc を自分で宣言する範囲 | 3サンプルの `GradleGroup.kt`（`gradle()` の1行） |
-| AI Agent | ツールごとの group と、設定ファイルの種類ごとの Role | 無い |
+| AI Assistant | ツールごとの group と、設定ファイルの種類ごとの Role | 無い |
 | ktlint | linter の設定ファイルとベースラインの Role | 無い |
 | detekt | 同上 | 無い |
 | Git | 1種類のファイルにつき1つの Role | 各サンプルの `GitRole.kt`（`.gitignore` だけ） |

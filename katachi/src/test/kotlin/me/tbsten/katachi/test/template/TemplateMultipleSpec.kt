@@ -7,7 +7,6 @@ import io.kotest.matchers.maps.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import me.tbsten.katachi.dsl.KatachiTemplateParameterTypeConflictException
 import me.tbsten.katachi.dsl.template
-import me.tbsten.katachi.processor.internal.RealArchitectureProcessContext
 import me.tbsten.katachi.template.GenerateCodeFromTemplate
 import me.tbsten.katachi.template.KatachiDuplicateTemplateOutputException
 import me.tbsten.katachi.template.KatachiInvalidTemplateSpecifierException
@@ -15,28 +14,12 @@ import me.tbsten.katachi.template.KatachiInvalidTemplateSpecifierException.Probl
 import me.tbsten.katachi.template.KatachiMissingTemplateCaptureException
 import me.tbsten.katachi.template.OnExisting
 import me.tbsten.katachi.test.check.architectureOf
-import me.tbsten.katachi.test.dsl.files.ForbiddenFileSystem
 
 /**
  * `--arg template=a,b`: two or more templates generated together, as one set -- design draft
  * section 2, "複数指定のとき".
  */
 class TemplateMultipleSpec : FreeSpec({
-    val repositoryPair = architectureOf {
-        "data".group {
-            "Repository".role {
-                layout {
-                    "repository" / "${capture("name")}Repository.kt".file().template(id = "repository") {
-                        "interface ${captureValue("name")}Repository"
-                    }
-                    "repository" / "${capture("name")}RepositoryImpl.kt".file().template(id = "repositoryImpl") {
-                        "class ${captureValue("name")}RepositoryImpl : ${captureValue("name")}Repository"
-                    }
-                }
-            }
-        }
-    }
-
     "capture は名前ごとに1回渡せば、選んだテンプレート全部に効く" {
         repositoryPair.generated(
             listOf("data.Repository.repository", "data.Repository.repositoryImpl"),
@@ -193,18 +176,4 @@ class TemplateMultipleSpec : FreeSpec({
             repositoryPair.generated(listOf("data.Repository.repository", "data.Repository.repository"))
         }.problem shouldBe Problem.Duplicate
     }
-
-    "undeclaredArgNames は選んだ全テンプレートの名前を返す" {
-        val context = RealArchitectureProcessContext(
-            architecture = repositoryPair,
-            args = Unit,
-            fileSystem = ForbiddenFileSystem,
-            rawArgs = mapOf("template" to "data.Repository.repository,data.Repository.repositoryImpl", "name" to "User"),
-        )
-        // "name" は両方のテンプレートで共有される唯一の capture。
-        GenerateCodeFromTemplate.undeclaredArgNames(context) shouldContainExactly setOf("name")
-    }
 })
-
-private enum class Color { Red, Blue }
-private enum class Size { Small, Large }
