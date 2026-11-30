@@ -7,9 +7,7 @@ import me.tbsten.katachi.check.CaptureOccurrence
 import me.tbsten.katachi.check.Violation
 import me.tbsten.katachi.check.internal.report
 import me.tbsten.katachi.check.validate
-import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.DeclarationSite
-import me.tbsten.katachi.dsl.LayoutScope
 import me.tbsten.katachi.dsl.camelCase
 import me.tbsten.katachi.dsl.files.FsPath
 import me.tbsten.katachi.dsl.flatCase
@@ -17,23 +15,19 @@ import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.pascalCase
 
+private fun List<Violation>.mismatchSite(): DeclarationSite = filterIsInstance<CaptureMismatch>().single().declaredAt
+
+/** The lines under `How to fix:` of the report, without their indent. */
+private fun List<Violation>.howToFix(): List<String> =
+    report().lines().dropWhile { it.trim() != "How to fix:" }.drop(1).map { it.trim() }
+
 /** The `[CaptureMismatch]` block, pinned line for line the way [ViolationReportSpec] pins the others. */
 class CaptureMismatchReportSpec : FreeSpec({
-    val definition = architectureOf {
-        "feature".group {
-            "Component".role {
-                layout {
-                    "feature" / capture("feature") / "src" / capture("feature") / "component" / capture("name").ktFile()
-                }
-            }
-        }
-    }
-
     "ブロックに Pattern と出現ごとの値と期待値が出る" {
         val tree = repositoryOf { "feature/home/src/settings/component" { "HomeUserCard.kt"() } }
-        val site = definition.allRoles.single().layouts.single().declaredAt
+        val site = captureMismatchReportDefinition.allRoles.single().layouts.single().declaredAt
 
-        definition.validate(tree).report() shouldBe
+        captureMismatchReportDefinition.validate(tree).report() shouldBe
             """
             Katachi check failed: 1 violation (Unexpected: 1)
 
@@ -53,7 +47,7 @@ class CaptureMismatchReportSpec : FreeSpec({
 
     "How to fix に元の値で埋め直したパスが file:// で出る" {
         val tree = repositoryOf { "feature/home/src/settings/component" { "HomeUserCard.kt"() } }
-        val report = definition.validate(tree).report(projectRoot = FsPath.of("/repo"))
+        val report = captureMismatchReportDefinition.validate(tree).report(projectRoot = FsPath.of("/repo"))
 
         report.lines().filter { it.contains("file://") } shouldBe listOf(
             "[CaptureMismatch] file:///repo/feature/home/src/settings/component/HomeUserCard.kt",
@@ -94,7 +88,7 @@ class CaptureMismatchReportSpec : FreeSpec({
     "期待値が決まらないときは移動先を書かない" {
         val violation = CaptureMismatch(
             path = "feature/home/src/settings/A.kt",
-            role = definition.allRoles.single(),
+            role = captureMismatchReportDefinition.allRoles.single(),
             declaredAt = DeclarationSite("ComponentRole.kt", 12),
             pattern = "feature/\${feature}/src/\${feature}/*.kt",
             occurrences = listOf(
@@ -194,61 +188,4 @@ class CaptureMismatchReportSpec : FreeSpec({
             )
         }
     }
-
-    "package のディレクトリへ移す案" - {
-        "変換で説明できない食い違いは、今までどおり移す案になる" {
-            val tree = repositoryOf { "feature/home/api/src/main/kotlin/com/example/feature/settings/api" { "HomeApi.kt"() } }
-            val violations = featureApi { capture("feature") }.validate(tree)
-            val site = violations.mismatchSite()
-
-            violations.howToFix() shouldBe listOf(
-                "- Move it so that every level named feature reads \"home\":",
-                "feature/home/api/src/main/kotlin/com/example/feature/home/api/HomeApi.kt",
-                "- Delete it if it is not needed",
-                "- If the two levels may differ, give them different names in the layout at $site",
-            )
-        }
-
-        "変換で説明できなくても、Kotlin の package にならない名前へは移す案を出さない" {
-            val tree = repositoryOf { "feature/user-profile/api/src/main/kotlin/com/example/feature/profile/api" { "UserProfileApi.kt"() } }
-            val violations = featureApi { capture("feature") }.validate(tree)
-            val site = violations.mismatchSite()
-
-            violations.howToFix() shouldBe listOf(
-                "- Delete it if it is not needed",
-                "- If the two levels may differ, give them different names in the layout at $site",
-            )
-        }
-
-        "src/main/java の下も package のディレクトリとして見る" {
-            val tree = repositoryOf { "feature/user-profile/api/src/main/java/com/example/feature/profile/api" { "UserProfileApi.kt"() } }
-            val violations = featureApi(sourceRoot = "java") { capture("feature") }.validate(tree)
-            val site = violations.mismatchSite()
-
-            violations.howToFix() shouldBe listOf(
-                "- Delete it if it is not needed",
-                "- If the two levels may differ, give them different names in the layout at $site",
-            )
-        }
-    }
 })
-
-/** A feature module's API, with the package level below `com/example/feature` written by [packageLevel]. */
-private fun featureApi(sourceRoot: String = "kotlin", packageLevel: LayoutScope.() -> String): Architecture = architectureOf {
-    "Feature".group {
-        "FeatureApi".role {
-            layout {
-                "feature" / capture("feature") / "api" {
-                    mainSourceSet / sourceRoot / "com/example/feature" / packageLevel() / "api" /
-                        "${capture("feature").pascalCase}Api".ktFile()
-                }
-            }
-        }
-    }
-}
-
-private fun List<Violation>.mismatchSite(): DeclarationSite = filterIsInstance<CaptureMismatch>().single().declaredAt
-
-/** The lines under `How to fix:` of the report, without their indent. */
-private fun List<Violation>.howToFix(): List<String> =
-    report().lines().dropWhile { it.trim() != "How to fix:" }.drop(1).map { it.trim() }
