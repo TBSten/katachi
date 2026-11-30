@@ -15,6 +15,8 @@ import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactCompone
 import me.tbsten.katachi.test.architecture.konsist.KDOC_TAG_ORDER_RULE
 import me.tbsten.katachi.test.architecture.konsist.keepsBlockTagsLast
 import me.tbsten.katachi.test.architecture.konsist.publicDeclarationsOf
+import me.tbsten.katachi.test.architecture.processor.reviewlevel.ReviewLevel
+import me.tbsten.katachi.test.architecture.processor.reviewlevel.reviewLevel
 
 private const val DOKKA_MAIN_PACKAGE: String = "me/tbsten/katachi/dokka"
 
@@ -30,6 +32,7 @@ fun DeclarationContainerScope.dokkaPlugin() = "DokkaPlugin".role {
     example("ModuleFragmentStrategy.kt", "モジュールごとの run が残した断片を、束ねる run で回収する")
     example("LlmsModuleInstaller.kt", "モジュールの出力に llms.txt と llms-full.txt を足す")
     scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
+    reviewLevel = ReviewLevel.Required
     layout {
         "tool/dokka" {
             mainSourceSet / kotlin / DOKKA_MAIN_PACKAGE / "*".ktFile()

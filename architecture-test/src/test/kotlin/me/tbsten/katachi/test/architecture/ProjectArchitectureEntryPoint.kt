@@ -5,6 +5,7 @@ import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.processor.internal.KatachiEntryPoint
+import me.tbsten.katachi.test.architecture.processor.reviewlevel.ReviewLevelJudge
 
 /**
  * What the Gradle plugin would generate from a `katachi { }` block, written by hand: this module
@@ -18,5 +19,6 @@ object ProjectArchitectureEntryPoint : KatachiEntryPoint {
     override val processors: Map<String, Class<*>> = mapOf(
         "diff" to DiffReport::class.java,
         "internalDefinitionJson" to DescribeDefinition::class.java,
+        "reviewLevel" to ReviewLevelJudge::class.java,
     )
 }
