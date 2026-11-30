@@ -5,8 +5,13 @@ import me.tbsten.katachi.dsl.RoleScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.testSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.ARCHITECTURE_TEST_PACKAGE
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.konsist() = "Konsist".role {
     title = "Konsist の規則"
@@ -14,6 +19,7 @@ fun DeclarationContainerScope.konsist() = "Konsist".role {
     example("KdocExamples.kt", "公開する宣言の KDoc に例が付いていることを確かめる規則")
     example("LayerDependency.kt", "層の順序（後ろの層を import しない）を Konsist で確かめる")
     example("InternalPackages.kt", "internal の宣言が internal パッケージにあることを確かめる規則")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         "architecture-test" / testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "konsist" {
             // None holds a wildcard, so all of them are required: a new shared file is a decision

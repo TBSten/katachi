@@ -7,8 +7,11 @@ import com.example.data.repository
 import com.example.forbiddenContents
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.model() = "Model".role {
@@ -49,7 +52,7 @@ fun DeclarationContainerScope.model() = "Model".role {
         `import`("kotlinx.serialization.**")
 
         required(data or enum or value, `class`, fileName) { // @Serializable data class Health(...)
-            allow(`val`, "*")                                // status, version
+            allow(`val`, "*").count(max = 10)                // status, version; ten at most, or split the model
             allow(`fun`, "*")
         }
     }

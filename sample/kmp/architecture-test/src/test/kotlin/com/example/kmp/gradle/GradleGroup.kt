@@ -6,6 +6,7 @@ import com.example.kmp.processors.owner
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.FileConstraintFailure
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.gradle
 
 private const val NAMESPACE_ROOT = "com.example.kmp"

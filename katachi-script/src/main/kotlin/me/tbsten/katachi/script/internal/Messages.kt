@@ -218,8 +218,8 @@ internal object Messages {
         )
 
         fun flatGroupsMoreRoles(flatGroupsSize: Any?): Msg = Msg(
-            ja = "平たい group（直下に Role が 8 個以上あり、group を含まない）が $flatGroupsSize 件あります（preferences.nestedGroups = yes）。",
-            en = "Flat groups (8 or more Roles directly inside, no nested group): $flatGroupsSize (preferences.nestedGroups = yes).",
+            ja = "平たい group（直下に Role が 6 個以上あり、group を含まない）が $flatGroupsSize 件あります（preferences.nestedGroups = yes）。",
+            en = "Flat groups (6 or more Roles directly inside, no nested group): $flatGroupsSize (preferences.nestedGroups = yes).",
         )
 
         fun groupRoles(uriG: Any?, gLine: Any?, gName: Any?, gDirectRoles: Any?): Msg = Msg(
@@ -227,9 +227,24 @@ internal object Messages {
             en = "  $uriG:$gLine group \"$gName\" ($gDirectRoles Roles)",
         )
 
-        val nestGroupsOrderModule: Msg = Msg(
-            ja = "group は「モジュール → 層 → 種類」の順で入れ子にし、1 つの group に Role を 8 個以上並べないでください（並ぶなら group を切る）。",
-            en = "Nest groups in the order module -> layer -> kind, and do not put 8 or more Roles in one group (split it when they pile up).",
+        fun nestGroupsOrderModule(limit: Any?): Msg = Msg(
+            ja = "group は「モジュール → 層 → 種類」の順で入れ子にし、1 つの group に Role を $limit 個以上並べないでください（並ぶなら group を切る）。",
+            en = "Nest groups in the order module -> layer -> kind, and do not put $limit or more Roles in one group (split it when they pile up).",
+        )
+
+        fun sameWordGroups(size: Any?, limit: Any?): Msg = Msg(
+            ja = "同じ語で始まる・終わる Role が $limit 個以上並ぶ group が $size 件あります（preferences.nestedGroups = yes）。",
+            en = "Groups with $limit or more Roles that start or end with the same word: $size (preferences.nestedGroups = yes).",
+        )
+
+        fun sharedWord(position: Any?, word: Any?, names: Any?): Msg = Msg(
+            ja = "    ${if (position == "prefix") "接頭辞" else "接尾辞"} \"$word\": $names",
+            en = "    $position \"$word\": $names",
+        )
+
+        val gatherSameWord: Msg = Msg(
+            ja = "同じ語の Role は、その語を名前にした group にまとめ、Role の名前からその語を外してください（例: FooTest・BarTest → Test group の Foo・Bar）。偶然同じ語になっただけなら、そのままで構いません。",
+            en = "Gather Roles that share a word into a group named after that word and drop the word from the Role names (for example FooTest and BarTest become Foo and Bar in a Test group). If the word is only a coincidence, leave them as they are.",
         )
 
         fun lowercaseNames(size: Any?): Msg = Msg(
@@ -281,6 +296,26 @@ internal object Messages {
         val splitConstraintsIntoFunctions: Msg = Msg(
             ja = "制約は private fun RoleScope.<role>KtFileContent() のような関数に切り出し、Role の中では呼ぶだけにしてください（katachi skill の setup 3-3）。",
             en = "Split each constraint into a function such as private fun RoleScope.<role>KtFileContent() and only call it in the Role (step 3-3 of the katachi skill's setup).",
+        )
+
+        val definitionBorrowedOneByOne: Msg = Msg(
+            ja = "katachiDefinition.entry / group / role / architectureTest を 4 つとも個別に借りています（エラー）:",
+            en = "katachiDefinition.entry / group / role / architectureTest are all borrowed one by one (error):",
+        )
+
+        fun borrowedAt(uri: Any?, line: Any?, member: Any?): Msg = Msg(
+            ja = "  $uri:$line katachiDefinition.$member(...)",
+            en = "  $uri:$line katachiDefinition.$member(...)",
+        )
+
+        val mergeIntoKatachiDefinition: Msg = Msg(
+            ja = "katachiDefinition(...) 1 回にまとめられます。rootPackage・moduleDir・名前が 1 か所に揃います。引数が違う借り方は、まとめたあとで hook の中に移してください。",
+            en = "katachiDefinition(...) declares the same in one call, with rootPackage, moduleDir and the names in one place. If the four calls take different arguments, move them into the hook after merging.",
+        )
+
+        val definitionBorrowedOneByOneFails: Msg = Msg(
+            ja = "lint: katachiDefinition の 4 つの役割を個別に借りています。katachiDefinition(...) にまとめるまで終了コード 1 になります。",
+            en = "lint: all four roles of katachiDefinition are borrowed one by one. It exits 1 until they are merged into katachiDefinition(...).",
         )
 
         fun constraintAtLine(call: Any?, line: Any?): Msg = Msg(

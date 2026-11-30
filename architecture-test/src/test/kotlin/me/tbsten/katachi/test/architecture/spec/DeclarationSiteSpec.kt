@@ -21,7 +21,7 @@ class DeclarationSiteSpec : FreeSpec({
     }
 
     "役割ごとに、その役割の名前から決まるファイルで宣言されている" {
-        projectArchitecture.allRoles.filterNot { it.qualifiedName in gradleOwnDeclarations }.forEach { role ->
+        projectArchitecture.allRoles.filterNot { it.qualifiedName in libraryDeclaredRoles }.forEach { role ->
             role.declaredAt.fileName shouldBe "${role.name.pascalCase}Role.kt"
         }
     }
@@ -49,7 +49,7 @@ class DeclarationSiteSpec : FreeSpec({
                 it.getOrNull(group.declaredAt.lineNumber - 1)?.contains("\"${group.name}\"") == true
             } shouldBe true
         }
-        projectArchitecture.allRoles.filterNot { it.qualifiedName in gradleOwnDeclarations }.forEach { role ->
+        projectArchitecture.allRoles.filterNot { it.qualifiedName in libraryDeclaredRoles }.forEach { role ->
             sourceLinesOf(role.declaredAt.fileName).any {
                 it.getOrNull(role.declaredAt.lineNumber - 1)?.contains("\"${role.name}\"") == true
             } shouldBe true
@@ -71,6 +71,18 @@ class DeclarationSiteSpec : FreeSpec({
         sourceLinesOf(gradleGroup.declaredAt.fileName).any {
             it.getOrNull(gradleGroup.declaredAt.lineNumber - 1)?.contains("gradle {") == true
         } shouldBe true
+    }
+
+    "katachi 自身の定義の役割は katachiDefinition() を呼んだ1箇所にまとめて宣言されている" {
+        // katachi-konsist の katachiDefinition() が group の中に宣言する役割は、gradle() と同じく
+        // katachi のフレームを飛ばした先、つまり呼び出しの行が宣言位置になる。group 自身は
+        // ArchitectureDefinitionGroup.kt の、名前を書いたその行。
+        val group = projectArchitecture.allGroups.single { it.qualifiedName == KATACHI_DEFINITION_GROUP }
+        group.declaredAt.fileName shouldBe "ArchitectureDefinitionGroup.kt"
+
+        val sites = projectArchitecture.allRoles.filter { it.qualifiedName in katachiDefinitionOwnRoles }.map { it.declaredAt }
+        sites.size shouldBe katachiDefinitionOwnRoles.size
+        sites.distinct() shouldBe listOf(group.declaredAt)
     }
 
     "BuildSystem の BuildLogic は gradle() の内側から buildLogic() で足されるが、宣言位置は自分のファイル" {
@@ -97,6 +109,19 @@ internal val gradleOwnDeclarations = setOf(
     "$GRADLE_GROUP.VersionCatalog",
     "$GRADLE_GROUP.DaemonJvmProperties",
 )
+
+internal const val KATACHI_DEFINITION_GROUP: String = "Library.Testing.ArchitectureTest.ArchitectureDefinition"
+
+/** The roles katachi-konsist's `katachiDefinition()` declares at its call in `ArchitectureDefinitionGroup.kt`. */
+private val katachiDefinitionOwnRoles = setOf(
+    "$KATACHI_DEFINITION_GROUP.KatachiDefinition",
+    "$KATACHI_DEFINITION_GROUP.GroupDefinition",
+    "$KATACHI_DEFINITION_GROUP.RoleDefinition",
+    "$KATACHI_DEFINITION_GROUP.KatachiDefinitionSpec",
+)
+
+/** Roles whose declaration site is a library call rather than a `<Name>Role.kt` of their own. */
+private val libraryDeclaredRoles = gradleOwnDeclarations + katachiDefinitionOwnRoles
 
 private val sourceLineCache = mutableMapOf<String, List<List<String>>>()
 

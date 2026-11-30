@@ -1,6 +1,12 @@
 package me.tbsten.katachi.test.architecture.library.testing.architecturetest.architecturetest
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.layerImportSnapshot() = "LayerImportSnapshot".role {
     title = "層の import スナップショット"
@@ -14,6 +20,7 @@ fun DeclarationContainerScope.layerImportSnapshot() = "LayerImportSnapshot".role
         `build/` の外にあるのは、diff としてレビューに出すためです。
     """.trimIndent()
     example("architecture-test/snapshots/layer-imports.txt", "processor と check の間の import の一覧")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         "architecture-test" / "snapshots" {
             // Named rather than `*.txt`, so the entry is `required` and a deleted snapshot is a

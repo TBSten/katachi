@@ -1,7 +1,5 @@
 package me.tbsten.katachi.intellij.data.definition
 
-import me.tbsten.katachi.intellij.model.LayoutEntryKind
-import me.tbsten.katachi.intellij.testing.definitionModel
 import me.tbsten.katachi.intellij.testing.layoutEntry
 import me.tbsten.katachi.intellij.testing.roleModel
 import org.junit.Assert.assertEquals
@@ -11,39 +9,7 @@ import org.junit.Test
  * `nearbyOf`: katachi's `NearbyCandidates` rule (design violations-output 2.2 / 2.3), case by case, the cases of 2.4 among
  * them. The property test `DefinitionMatcherPropertyTest` compares the same rule with a reference written without the cut-offs.
  */
-class DefinitionMatcherNearbyTest {
-    private val dir = LayoutEntryKind.Directory
-    private val any = LayoutEntryKind.AnyFile
-    private val ignore = LayoutEntryKind.Ignore
-
-    private fun nearby(vararg roles: me.tbsten.katachi.intellij.model.RoleModel, file: String) =
-        DefinitionMatcher(definitionModel(*roles)).nearbyOf(file).map { it.role.qualifiedName to it.directory }
-
-    private fun nearbyWithPattern(vararg roles: me.tbsten.katachi.intellij.model.RoleModel, file: String) =
-        DefinitionMatcher(definitionModel(*roles)).nearbyOf(file).map { Triple(it.role.qualifiedName, it.directory, it.filePattern) }
-
-    private val featureSources = "feature/*/src/main/kotlin/com/example/sample/feature/*"
-    private val featureScreen = roleModel("feature.Screen", layoutEntry("$featureSources/*Screen.kt"))
-    private val featureViewModel = roleModel("feature.ViewModel", layoutEntry("$featureSources/*ViewModel.kt"))
-    private val featureComponent = roleModel("feature.FeatureComponent", layoutEntry("$featureSources/component/*.kt"))
-    private val featureTest = roleModel(
-        "feature.FeatureTest",
-        layoutEntry("feature/home/src/test/kotlin/com/example/sample/feature/home/*Test.kt"),
-        layoutEntry("feature/settings/src/test/kotlin/com/example/sample/feature/settings/*Test.kt"),
-    )
-    private val diModule = roleModel("app.DiModule", layoutEntry("app/src/main/kotlin/com/example/sample/di/module/*Module.kt"))
-    private val activityEntrypoint = roleModel("app.ActivityEntrypoint", layoutEntry("app/src/main/kotlin/com/example/sample/MainActivity.kt"))
-    private val domainUseCase = roleModel("domain.UseCase", layoutEntry("core/domain/src/main/kotlin/com/example/sample/useCase/*UseCase.kt"))
-    private val domainRepository = roleModel("domain.Repository", layoutEntry("core/domain/src/main/kotlin/com/example/sample/repository/*Repository.kt"))
-    private val buildScript = roleModel(
-        "Gradle.BuildScript",
-        layoutEntry("feature/home/build.gradle.kts", synthetic = true),
-        layoutEntry("feature/settings/build.gradle.kts", synthetic = true),
-        layoutEntry("app/build.gradle.kts", synthetic = true),
-        layoutEntry("core/domain/build.gradle.kts", synthetic = true),
-    )
-    private val androidLike = arrayOf(featureScreen, featureViewModel, featureComponent, featureTest, diModule, activityEntrypoint, domainUseCase, domainRepository, buildScript)
-
+class DefinitionMatcherNearbyTest : DefinitionMatcherNearbyTestBase() {
     @Test
     fun `nearby はアスタリスクを含む置き場所をファイルのパスで具体化し 階層の編集距離と名前の一致の順に並べる`() {
         // Case 1 of design 2.4: `component2` is one replaced level away from FeatureComponent's `component` (name fits `*.kt`),
@@ -203,10 +169,5 @@ class DefinitionMatcherNearbyTest {
         val far = roleModel("r.Far", layoutEntry("core/domain/repository/*.kt"))
         // Both are one replaced level away with a fitting name; `useCase` is 1 character from `usecase`, `repository` is 10.
         assertEquals(listOf("r.Near" to "core/domain/useCase", "r.Far" to "core/domain/repository"), nearby(far, near, file = "core/domain/usecase/X.kt"))
-    }
-
-    @Test
-    fun `Matched のときは nearby が空`() {
-        assertEquals(emptyList<Any>(), DefinitionMatcher(definitionModel(domainUseCase)).matchFile("core/domain/src/main/kotlin/com/example/sample/useCase/GetUserUseCase.kt").nearby)
     }
 }

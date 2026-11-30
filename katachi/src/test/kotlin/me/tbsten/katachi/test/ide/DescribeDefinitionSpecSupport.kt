@@ -7,17 +7,20 @@ import me.tbsten.katachi.dsl.FileConstraintFailure
 import me.tbsten.katachi.dsl.FileConstraintRange
 import me.tbsten.katachi.dsl.FileConstraintSubject
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.documented
 import me.tbsten.katachi.dsl.files.KatachiFileSystem
 import me.tbsten.katachi.dsl.internal.DeclarationExplaining
 import me.tbsten.katachi.dsl.internal.DeclarationExplanation
 import me.tbsten.katachi.dsl.internal.DeclarationVerdict
 import me.tbsten.katachi.dsl.internal.FileDeclarationsExplanation
 import me.tbsten.katachi.dsl.internal.RuleExplanation
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.dsl.wholeTree
-import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.ide.internal.DefinitionJson
 import me.tbsten.katachi.ide.internal.DefinitionJsonOptions
+import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.ide.internal.definitionJsonOf
 import me.tbsten.katachi.processor.internal.FakeArchitectureProcessContext
 import me.tbsten.katachi.processor.internal.projectWalk
@@ -68,7 +71,7 @@ internal object ExplainByFileName : FileConstraint, DeclarationExplaining {
                     declarationsChecked = true,
                     declarations = listOf(DeclarationExplanation("class", name, 3, DeclarationVerdict.Allowed, listOf(rule), null)),
                     missing = emptyList(),
-                    unexplainedReason = null,
+                    unexplainedReason = null, packageLine = me.tbsten.katachi.dsl.internal.PackageExplanation("com.example", 1, DeclarationVerdict.Allowed, listOf(RuleExplanation("package(\"com.**\")", SITE))), imports = listOf(me.tbsten.katachi.dsl.internal.ImportExplanation("java.util.List", 2, DeclarationVerdict.Unexpected, emptyList())),
                 )
             }
         }

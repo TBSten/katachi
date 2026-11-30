@@ -18,7 +18,9 @@ behaves". Both live in `:architecture-test` and are told apart by file location 
 name (`ProjectArchitecture.kt` plus the `*Group.kt` and `*Role.kt` files in the group directories are the definition; the
 `*Spec.kt` and `*Test.kt` at the top of the package are tests). People who rewrite the
 definition and people who add tests are usually doing different things, so they are
-separate entries in the documentation too.
+separate entries in the documentation too. The roles of `ProjectArchitecture.kt`, the
+`*Group.kt` and `*Role.kt` files and `ProjectArchitectureTest.kt` are declared by
+katachi-konsist's `katachiDefinition()`, so they are in the `KatachiDefinition` group, not here.
 
 Only `:testing` is a module on the app side: it puts `Fake*` classes that satisfy the
 interfaces of `:data` in the `main` source set and exposes them to other modules'
@@ -44,12 +46,8 @@ sits here with the generated files.
 | Role | Summary |
 |---|---|
 | [Fake](./Fake.md) | A stand-in implementation kept in :testing, used by the tests of other modules |
-| [Architecture test](./ProjectArchitectureTest.md) | The single JUnit test that runs the definition, kept in src/test/kotlin of :architecture-test |
 | [Architecture spec](./ProjectArchitectureSpec.md) | Tests that verify the definition and katachi itself, kept in src/test/kotlin of :architecture-test |
-| [Definition entrypoint](./DefinitionEntry.md) | ProjectArchitecture.kt, which only calls the group functions and belongs to no layer |
 | [Definition sections](./DefinitionSections.md) | DocumentSections.kt, the section headings every group and role writes through |
-| [Group definition](./GroupDefinition.md) | <group>/<Name>Group.kt, one group of the definition, which lists its roles by calling their functions |
-| [Role definition](./RoleDefinition.md) | <group>/<Name>Role.kt, one role of the definition, with where its files live |
 | [Generated documentation](./GeneratedDocumentation.md) | Markdown written out from this definition and committed to the repository |
 | [Layout snapshot](./LayoutSnapshot.md) | A record of every line of this definition once flattened, so people can review changes to the definition as a diff |
 | [baseline (ledger of held-back violations)](./BaselineFile.md) | A ledger of the violations that already existed when katachi was adopted, held back so the test does not fail |
@@ -57,20 +55,13 @@ sits here with the generated files.
 ## Placement in this group
 
 ```
-testing/src/main/kotlin/com/example/sample/testing/Fake<repository>.kt  Fake
+testing/src/main/kotlin/com/example/sample/testing/Fake*.kt  Fake
 architecture-test/src/test/kotlin/com/example/sample/
-  *Test.kt                                                              Architecture test
-  *Spec.kt                                                              Architecture spec
-  ProjectArchitecture.kt                                                Definition entrypoint
-  DocumentSections.kt                                                   Definition sections
-  **/
-    *Group.kt                                                           Group definition
-    *Role.kt                                                            Role definition
-  <dir>/<name>Group.kt                                                  Group definition
-  <group>/<name>Role.kt                                                 Role definition
+  *Spec.kt                                                   Architecture spec
+  DocumentSections.kt                                        Definition sections
 docs/
-  README.md                                                             Generated documentation
-  **/*.md                                                               Generated documentation
-snapshots/layout.txt                                                    Layout snapshot
-katachi-baseline.json                                                   baseline (ledger of held-back violations)
+  README.md                                                  Generated documentation
+  **/*.md                                                    Generated documentation
+snapshots/layout.txt                                         Layout snapshot
+katachi-baseline.json                                        baseline (ledger of held-back violations)
 ```

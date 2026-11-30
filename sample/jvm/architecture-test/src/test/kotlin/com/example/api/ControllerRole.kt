@@ -10,11 +10,14 @@ import com.example.forbiddenContents
 import com.example.testing.test
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.pascalCase
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.controller() = "Controller".role {
@@ -110,7 +113,7 @@ fun DeclarationContainerScope.controller() = "Controller".role {
 
         required(`class`, fileName) {
             allow(private, `val`, "*").type("*Service")      // the Services it calls, swappable from a test
-            required(`fun`, "register")("route: Route") // the one function plugin/Routing.kt calls
+            required(`fun`, "register")("route: Route").count(1..1) // the one function plugin/Routing.kt calls, exactly one
         }
     }
 }

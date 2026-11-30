@@ -1,0 +1,183 @@
+package me.tbsten.katachi.test.script
+
+import io.kotest.core.spec.style.FreeSpec
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.createTempDirectory
+import kotlin.io.path.writeText
+
+/** `KATACHI_WORKDIR` pointing at a working directory whose check list records [project] and [preferences]. */
+private fun preferences(project: Path, preferences: String): Map<String, String> {
+    val workdir = workdirWith("""{"meta": {"projectRoot": "$project"}, "preferences": {$preferences}, "steps": []}""")
+    return mapOf("KATACHI_WORKDIR" to workdir.toString())
+}
+
+/** Continues [LintCommandSpec]. */
+class LintCommandPart3Spec : FreeSpec({
+    "小文字で始まる Role・group の名前を UpperCamelCase の案と一緒に指摘する（KATACHI-362）" {
+        val project = gradleProject("MetaGroup.kt" to "// Meta")
+        val gradle = FakeGradle(
+            json = definitionJson(
+                groups = listOf(groupJson("meta", "MetaGroup.kt")),
+                roles = listOf(
+                    roleJson("License", "MetaGroup.kt", line = 2, groupPath = listOf("meta"), layout = listOf(layoutFile("LICENSE"))),
+                    roleJson("gitIgnore", "MetaGroup.kt", line = 3, groupPath = listOf("meta"), layout = listOf(layoutFile(".gitignore"))),
+                ),
+            ),
+        )
+        val run = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\""))
+        run.status shouldBe 0
+        run.out shouldContain "小文字で始まる Role・group の名前が 2 件あります。"
+        run.out shouldContain "MetaGroup.kt:1 group \"meta\"（→ \"Meta\"）"
+        run.out shouldContain "MetaGroup.kt:3 Role \"gitIgnore\"（→ \"GitIgnore\"）"
+        run.out shouldNotContain "Role \"License\"（→"
+    }
+
+    "1 ファイルに Role が 2 つあれば分けていないと指摘し、oneRolePerFile = no なら黙る" {
+        val project = gradleProject("Both.kt" to "// Both")
+        val gradle = FakeGradle(
+            json = definitionJson(
+                roles = listOf(
+                    roleJson("B", "Both.kt", line = 2, layout = listOf(layoutFile("src/B.kt"))),
+                    roleJson("A", "Both.kt", line = 1, layout = listOf(layoutFile("src/A.kt"))),
+                ),
+            ),
+        )
+        val run = runCapturing(project, listOf("lint"), gradle = gradle)
+        run.out shouldContain "分けていないファイル（1 ファイルに Role か group が 2 つ以上）が 1 件あります"
+        run.out shouldContain "Both.kt: Role \"A\", Role \"B\""
+
+        val quiet = runCapturing(project, listOf("lint"), gradle = gradle, env = preferences(project, "\"oneRolePerFile\": \"no\""))
+        quiet.out shouldContain "見つかりませんでした（2 件を走査）"
+    }
+
+    "補助ファイルだけの Role と ignore() だけの Role は documented = false の候補にし、書いてあれば外す" {
+        val project = gradleProject("ReadmeRole.kt" to "// Readme", "BuildOutputRole.kt" to "// BuildOutput")
+        fun gradle(readmeDocumented: Boolean?) = FakeGradle(
+            json = definitionJson(
+                roles = listOf(
+                    roleJson("Readme", "ReadmeRole.kt", documented = readmeDocumented, layout = listOf(layoutFile("README.md"))),
+                    roleJson("BuildOutput", "BuildOutputRole.kt", documented = false, layout = listOf(layoutIgnore("build"))),
+                    roleJson("Sources", "BuildOutputRole.kt", line = 2, layout = listOf(layoutIgnore("generated"))),
+                ),
+            ),
+        )
+        val run = runCapturing(project, listOf("lint"), gradle = gradle(null), env = preferences(project, "\"oneRolePerFile\": \"no\""))
+        run.out shouldContain "documented = false の候補が 2 件あります"
+        run.out shouldContain "Role \"Readme\"（README）"
+        run.out shouldContain "Role \"Sources\"（ignore()）"
+        run.out shouldNotContain "Role \"BuildOutput\"（"
+
+        val written = runCapturing(project, listOf("lint"), gradle = gradle(false), env = preferences(project, "\"oneRolePerFile\": \"no\""))
+        written.out shouldNotContain "Role \"Readme\"（README）"
+    }
+
+    "1 Role 1 ファイルに分けた定義でも、group の documented = false と group 直下の Role 数を見る" {
+        val project = gradleProject("meta/MetaGroup.kt" to "// Meta", *(1..8).map { "meta/Doc${it}Role.kt" to "// Doc$it" }.toTypedArray())
+        val gradle = FakeGradle(
+            json = definitionJson(
+                groups = listOf(groupJson("Meta", "MetaGroup.kt", documented = false)),
+                roles = (1..8).map { roleJson("Doc$it", "Doc${it}Role.kt", groupPath = listOf("Meta"), layout = listOf(layoutFile("README$it.md"))) },
+            ),
+        )
+        val run = runCapturing(project, listOf("lint"), gradle = gradle)
+        run.status shouldBe 0
+        run.out shouldNotContain "documented = false の候補"
+        run.out shouldContain "MetaGroup.kt:1 group \"Meta\"（Role 8 個）"
+    }
+
+    "init が記録した moduleDir と言語で、その検査用モジュールのタスクを回す" {
+        val project = createTempDirectory("katachi-project-")
+        Files.createFile(project.resolve("gradlew"))
+        project.resolve("static-analysis/katachi/src/test/kotlin").createDirectories().resolve("MixedRole.kt").writeText("// Mixed")
+        val workdir = workdirWith(
+            """{"meta": {"projectRoot": "$project", "moduleDir": "static-analysis/katachi"}, "preferences": {}, "steps": []}""",
+            lang = "en",
+        )
+        val gradle = FakeGradle(
+            moduleDir = "static-analysis/katachi",
+            json = definitionJson(roles = listOf(roleJson("Mixed", "MixedRole.kt", layout = listOf(layoutFile("README.md"), layoutFile("LICENSE"))))),
+        )
+        val run = runCapturing(project, listOf("lint"), env = mapOf("KATACHI_WORKDIR" to workdir.toString()), gradle = gradle)
+        run.status shouldBe 0
+        gradle.calls.single().arguments[2] shouldBe ":static-analysis:katachi:katachiInternalDefinitionJson"
+        run.out shouldContain "Roles that seem to hold files of different kinds: 1 (1 scanned)."
+        run.out shouldContain "static-analysis/katachi/src/test/kotlin"
+    }
+
+    "--module-dir の定義を読む。チェックリストが無くても、meta.moduleDir と違っても（KATACHI-420）" {
+        val project = createTempDirectory("katachi-project-")
+        Files.createFile(project.resolve("gradlew"))
+        project.resolve("static-analysis/katachi/src/test/kotlin").createDirectories().resolve("MixedRole.kt").writeText("// Mixed")
+        val recordingOther = workdirWith("""{"meta": {"projectRoot": "$project", "moduleDir": "static-analysis/old"}, "steps": []}""")
+
+        for (env in listOf(emptyMap(), mapOf("KATACHI_WORKDIR" to recordingOther.toString()))) {
+            val gradle = FakeGradle(
+                moduleDir = "static-analysis/katachi",
+                json = definitionJson(roles = listOf(roleJson("Mixed", "MixedRole.kt", layout = listOf(layoutFile("README.md"), layoutFile("LICENSE"))))),
+            )
+            val run = runCapturing(project, listOf("lint", "--module-dir", "static-analysis/katachi"), env = env, gradle = gradle)
+
+            run.status shouldBe 0
+            run.out shouldContain "種類の違うファイルを1つの Role に抱えていそうなものが 1 件あります（1 件を走査）。"
+            run.out shouldContain "定義: file://${project.resolve("static-analysis/katachi/src/test/kotlin")}"
+        }
+    }
+
+    "定義のディレクトリが無ければ、--module-dir でも指定できると言って 1 で止まる" {
+        val run = runCapturing(createTempDirectory("katachi-project-"), listOf("lint"))
+
+        run.status shouldBe 1
+        run.err shouldContain "違うなら --module-dir <パス> で指定するか、チェックリストの meta.moduleDir を直す"
+    }
+
+    "定義がコンパイルできなければ、点検せずコンパイルエラーを出して 1 で止まる" {
+        val project = gradleProject("BrokenRole.kt" to "// Broken")
+        val errors = (1..12).joinToString("\n") { "e: file:///p/architecture-test/src/test/kotlin/BrokenRole.kt:$it:5 Unresolved reference 'x$it'." }
+        val run = runCapturing(project, listOf("lint"), gradle = FakeGradle(status = 1, failure = "> Task :architecture-test:compileTestKotlin FAILED\n$errors\n\nFAILURE: Build failed"))
+
+        run.status shouldBe 1
+        run.err shouldContain "[x] lint: 定義を Gradle で評価できなかったので、点検していません"
+        run.err shouldContain "終了コード 1"
+        run.err shouldContain "コンパイルエラー（12 件）:"
+        run.err shouldContain "BrokenRole.kt:1:5 Unresolved reference 'x1'."
+        run.err shouldContain "ほか 2 件"
+        run.err shouldContain "定義を直してから、もう一度 katachi lint を実行してください。"
+        run.out shouldNotContain "Role の点検"
+    }
+
+    "コンパイルエラーの行が無い失敗は、Gradle の出力の末尾を出す" {
+        val project = gradleProject("CleanRole.kt" to "// Clean")
+        val run = runCapturing(project, listOf("lint"), gradle = FakeGradle(status = 1, failure = (1..30).joinToString("\n") { "line $it" }), env = mapOf("KATACHI_LANG" to "en"))
+
+        run.status shouldBe 1
+        run.err shouldContain "the definition could not be evaluated by Gradle, so nothing was checked"
+        run.err shouldContain "The end of Gradle's output:"
+        run.err shouldContain "line 30"
+        run.err shouldNotContain "line 15\n"
+    }
+
+    "検査用モジュールに katachiInternalDefinitionJson が無ければ、プラグインを案内して 1 で止まる" {
+        val project = gradleProject("CleanRole.kt" to "// Clean")
+        val failure = "* What went wrong:\nCannot locate tasks that match ':architecture-test:katachiInternalDefinitionJson' as task " +
+            "'katachiInternalDefinitionJson' not found in project ':architecture-test'."
+        val run = runCapturing(project, listOf("lint"), gradle = FakeGradle(status = 1, failure = failure))
+
+        run.status shouldBe 1
+        run.err shouldContain "[x] lint: :architecture-test に katachiInternalDefinitionJson のタスクがありません"
+        run.err shouldContain "me.tbsten.katachi"
+    }
+
+    "gradlew が無ければ、Gradle を起動せずに言って 1 で止まる" {
+        val project = createTempDirectory("katachi-project-")
+        project.resolve("architecture-test/src/test/kotlin").createDirectories().resolve("CleanRole.kt").writeText("// Clean")
+        val run = runCapturing(project, listOf("lint"))
+
+        run.status shouldBe 1
+        run.err shouldContain "[x] lint: プロジェクトのルートに gradlew がありません"
+    }
+})

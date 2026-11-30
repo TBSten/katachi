@@ -6,7 +6,7 @@
   "architecture": {
     "declaredAt": {
       "fileName": "DescribeDefinitionSpecSupport.kt",
-      "line": 177
+      "line": 180
     },
     "files": "wholeTree",
     "baseline": null
@@ -22,7 +22,7 @@
       "documented": null,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 179
+        "line": 182
       },
       "layout": [
         {
@@ -33,7 +33,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 181
+            "line": 184
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -54,7 +54,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 181
+            "line": 184
           },
           "modulePath": null,
           "pathInModule": "src/service",
@@ -75,7 +75,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 182
+            "line": 185
           },
           "modulePath": null,
           "pathInModule": "src/service/*.kt",
@@ -96,7 +96,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 183
+            "line": 186
           },
           "modulePath": null,
           "pathInModule": "src/service/*.md",
@@ -118,7 +118,7 @@
           "range": "Subtree",
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 184
+            "line": 187
           },
           "layoutPath": "src/service",
           "anchors": ["src/service"],
@@ -133,7 +133,9 @@
               "declarationsChecked": false,
               "declarations": [],
               "missing": [],
-              "unexplainedReason": "IllegalStateException: no rules for Broken"
+              "unexplainedReason": "IllegalStateException: no rules for Broken",
+              "packageLine": null,
+              "imports": null
             },
             {
               "file": "src/service/HealthService.kt",
@@ -158,7 +160,29 @@
                 }
               ],
               "missing": [],
-              "unexplainedReason": null
+              "unexplainedReason": null,
+              "packageLine": {
+                "name": "com.example",
+                "line": 1,
+                "verdict": "Allowed",
+                "rules": [
+                  {
+                    "text": "package(\"com.**\")",
+                    "declaredAt": {
+                      "fileName": "ExplainingRole.kt",
+                      "line": 21
+                    }
+                  }
+                ]
+              },
+              "imports": [
+                {
+                  "path": "java.util.List",
+                  "line": 2,
+                  "verdict": "Unexpected",
+                  "rules": []
+                }
+              ]
             },
             {
               "file": "src/service/UserServiceBad.kt",
@@ -183,7 +207,9 @@
                   }
                 }
               ],
-              "unexplainedReason": null
+              "unexplainedReason": null,
+              "packageLine": null,
+              "imports": null
             }
           ]
         },
@@ -194,7 +220,7 @@
           "range": "Subtree",
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 185
+            "line": 188
           },
           "layoutPath": "src/service",
           "anchors": ["src/service"],
@@ -217,7 +243,7 @@
       "documented": null,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 189
+        "line": 192
       },
       "layout": [
         {
@@ -228,7 +254,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 191
+            "line": 194
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -249,7 +275,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 191
+            "line": 194
           },
           "modulePath": null,
           "pathInModule": "src/thrower",
@@ -270,7 +296,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 191
+            "line": 194
           },
           "modulePath": null,
           "pathInModule": "src/thrower/*.kt",
@@ -292,7 +318,7 @@
           "range": "Subtree",
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 193
+            "line": 196
           },
           "layoutPath": null,
           "anchors": ["src/thrower"],
@@ -316,11 +342,11 @@
   "problems": [
     {
       "kind": "ExplanationFailed",
-      "message": "The constraint declared at DescribeDefinitionSpecSupport.kt:193 could not explain its declarations: IllegalStateException: cannot explain Thrower",
+      "message": "The constraint declared at DescribeDefinitionSpecSupport.kt:196 could not explain its declarations: IllegalStateException: cannot explain Thrower",
       "detail": "Thrower",
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 82
+        "line": 85
       },
       "exception": "java.lang.IllegalStateException"
     }

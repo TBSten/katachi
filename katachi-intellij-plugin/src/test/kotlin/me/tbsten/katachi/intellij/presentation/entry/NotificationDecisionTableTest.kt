@@ -1,42 +1,15 @@
 package me.tbsten.katachi.intellij.presentation.entry
 
-import me.tbsten.katachi.intellij.model.TemplateId
 import me.tbsten.katachi.intellij.testing.expectedNotification
 import me.tbsten.katachi.intellij.testing.module
 import me.tbsten.katachi.intellij.testing.notificationInput
-import me.tbsten.katachi.intellij.testing.placementMatch
-import me.tbsten.katachi.intellij.testing.template
-import me.tbsten.katachi.intellij.testing.underRoot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The editor notification as tables: named rows first, then every combination of its inputs against [expectedNotification]. */
-class NotificationDecisionTableTest {
-    private val one = placementMatch()
-    private val several = listOf(
-        placementMatch(template("data.Repository", id = "impl")),
-        placementMatch(template("data.Repository", id = "fake")),
-        placementMatch(template("ui.Screen")),
-    )
-    private val twoDefinitions = listOf(one, placementMatch(template("data.Repository"), definition = module(":arch-b")))
-    private val ledgerTemplate = TemplateId(module().id, "data.Repository")
-    private val fileA = underRoot("src/A.kt")
-    private val fileB = underRoot("src/B.kt")
-    private val hidden = NotificationDecision.Hidden
-
-    private fun decide(
-        content: FileContentState = FileContentState.Empty,
-        matches: List<PlacementMatch> = listOf(one),
-        settings: EntrySettings = EntrySettings(),
-        memory: EditorNotificationMemory = EditorNotificationMemory.EMPTY,
-        ledger: LedgerEntry? = null,
-        availability: EntryAvailability = EntryAvailability.Ready,
-        commentable: Boolean = true,
-        file: java.nio.file.Path = fileA,
-    ) = decideNotification(notificationInput(file, content, availability, matches, settings, memory, ledger, commentable))
-
+class NotificationDecisionTableTest : NotificationDecisionTableTestBase() {
     // covers: 論点3
     @Test
     fun `空のファイルに当たれば作成を出し当たらなければ出さない`() {
@@ -190,21 +163,5 @@ class NotificationDecisionTableTest {
     @Test
     fun `Hiddenは同じ値を返す`() {
         assertSame(NotificationDecision.Hidden, decide(matches = emptyList()))
-    }
-
-    @Test
-    fun `当たりが1件なら title を持ち2件以上なら件数だけで title は無い`() {
-        val titled = placementMatch(template("data.Repository", title = "Repository"))
-        val untitled = placementMatch(template("data.Fake", title = " "))
-        for (content in FileContentState.entries) {
-            val single = decide(content, matches = listOf(titled)) as NotificationDecision.Matched
-            assertEquals("Repository", single.title)
-            assertEquals(1, single.count)
-            val blank = decide(content, matches = listOf(untitled)) as NotificationDecision.Matched
-            assertEquals("title が空なら Role の名前", "data.Fake", blank.title)
-            val many = decide(content, matches = several + titled) as NotificationDecision.Matched
-            assertEquals(null, many.title)
-            assertEquals(4, many.count)
-        }
     }
 }

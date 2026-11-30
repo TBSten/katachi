@@ -1,6 +1,12 @@
 package me.tbsten.katachi.test.architecture.library.integrations
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.agentSkillModule() = "AgentSkill".role {
     title = "katachi skill"
@@ -14,6 +20,7 @@ fun DeclarationContainerScope.agentSkillModule() = "AgentSkill".role {
     example("katachi/references/add-and-update/add-a-role.md", "導入のあと、新しい種類のファイルに Role を足す手順")
     example("katachi/assets/ja/check-list.html", "導入の進み具合と、利用者への質問を持つチェックリスト")
     example("katachi/assets/en/check-list.html", "英語のチェックリスト。手順 1 で書き込むコードベース レポートも同じページに持つ")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.AgentSkill)
     layout {
         "skills" / "katachi" {
             "SKILL.md".file()

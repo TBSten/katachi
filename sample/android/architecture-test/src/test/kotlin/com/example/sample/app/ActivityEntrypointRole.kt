@@ -3,8 +3,11 @@ package com.example.sample.app
 import com.example.sample.forbiddenContents
 import com.example.sample.ui.navigation
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.activityEntrypoint() = "ActivityEntrypoint".role {
     title = "Activity entrypoint"

@@ -2,11 +2,17 @@ package me.tbsten.katachi.test.architecture.library.core.api.processor
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.KATACHI_MAIN_PACKAGE
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 import me.tbsten.katachi.test.architecture.konsist.LayerDependency
 
 fun DeclarationContainerScope.core() = "Core".role {
@@ -17,6 +23,7 @@ fun DeclarationContainerScope.core() = "Core".role {
         検査・ドキュメント生成・テンプレート生成も、この土台の上に載った processor です。
     """.trimIndent()
 
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CoreProcessorApi)
     layout {
         "katachi" {
             mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "processor" / "*".ktFile()

@@ -3,6 +3,9 @@ package com.example.kmp.tool
 import com.example.kmp.forbiddenContents
 import com.example.kmp.processors.owner
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
 
 fun DeclarationContainerScope.git() = "Git".role {
     summary = ".gitignore. Keeps build outputs and Xcode working files out of Git"

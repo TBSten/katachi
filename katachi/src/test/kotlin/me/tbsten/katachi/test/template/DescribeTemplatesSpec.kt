@@ -4,7 +4,9 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.processor.process
 import me.tbsten.katachi.template.DescribeTemplates
 import me.tbsten.katachi.template.KatachiAmbiguousTemplateException

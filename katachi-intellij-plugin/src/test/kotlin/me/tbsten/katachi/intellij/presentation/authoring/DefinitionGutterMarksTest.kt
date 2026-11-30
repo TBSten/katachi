@@ -1,52 +1,17 @@
 package me.tbsten.katachi.intellij.presentation.authoring
 
 import me.tbsten.katachi.intellij.model.TemplateId
-import me.tbsten.katachi.intellij.model.declarations
 import me.tbsten.katachi.intellij.testing.declaredAt
-import me.tbsten.katachi.intellij.testing.definitionModel
 import me.tbsten.katachi.intellij.testing.englishAuthoring
 import me.tbsten.katachi.intellij.testing.layoutEntry
-import me.tbsten.katachi.intellij.testing.module
 import me.tbsten.katachi.intellij.testing.roleModel
 import me.tbsten.katachi.intellij.testing.withTemplate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.nio.file.Paths
 
 /** What the ◆ of a role and of a `.template { }` say and open (ide-authoring design 4.3). */
-class DefinitionGutterMarksTest {
-    private val arch = module(":arch").id
-    private val file = "ServiceRole.kt"
-    private val root = Paths.get("/w/repo")
-    private val definitionFile = root.resolve("arch/src/test/kotlin/ServiceRole.kt")
-    private val both = DefinitionMenuAvailability(runCheck = true, refresh = true)
-
-    private fun files(n: Int) = (1..n).map { "core/service/Service$it.kt" }
-
-    private fun role(matched: List<String> = files(3), templated: Boolean = true, truncated: Boolean = false, count: Int? = null) = roleModel(
-        "domain.Service",
-        layoutEntry("core/service/*.kt", matchedFiles = matched).declaredAt(file, 3).let { entry ->
-            val sized = entry.copy(truncated = truncated, matchedCount = count ?: entry.matchedCount)
-            if (templated) sized.copy(template = me.tbsten.katachi.intellij.model.TemplateRef("domain.Service.service", "service", "Service", me.tbsten.katachi.intellij.model.DeclarationSiteRef(file, 4))) else sized
-        },
-    ).declaredAt(file, 2)
-
-    private fun bound(kind: AnchorKind, name: String, line: Int, vararg roles: me.tbsten.katachi.intellij.model.RoleModel): BoundAnchor =
-        AnchorBinding.bind(listOf(Anchor(kind, name, line)), definitionModel(*roles).declarations(arch)).single()
-
-    private fun mark(role: me.tbsten.katachi.intellij.model.RoleModel = role(), stale: Boolean = false) =
-        DefinitionGutterMarks.of(bound(AnchorKind.Role, "Service", 2, role), definitionFile, root, stale, englishAuthoring)!!
-
-    private fun shown(model: DefinitionMenuModel) = model.items.map {
-        when (it) {
-            is DefinitionMenuItem.Row -> it.text + (it.trailing?.let { t -> " | $t" } ?: "") + if (it.enabled) "" else " (disabled)"
-            is DefinitionMenuItem.Section -> "== ${it.title}"
-            is DefinitionMenuItem.Submenu -> "${it.text} > ${it.rows.map { r -> r.text }}"
-            DefinitionMenuItem.Separator -> "---"
-        }
-    }
-
+class DefinitionGutterMarksTest : DefinitionGutterMarksTestBase() {
     @Test
     fun `役割の ◆ は 役割の名前と ファイルの数を言う`() {
         assertEquals("katachi: domain.Service — 3 files", mark().tooltip)
@@ -191,40 +156,5 @@ class DefinitionGutterMarksTest {
         val both2 = DefinitionGutterMarks.of(bound(AnchorKind.Role, "Service", 2, known, unknown), definitionFile, root, false, englishAuthoring)!!
 
         assertEquals("katachi: a.Service, b.Service — ? files", both2.tooltip)
-    }
-
-    // The same helper function called for two groups: two roles, written at the same lines of the definition file.
-    private fun twoRolesOfOneHelper() = listOf("a", "b").map { group ->
-        roleModel("$group.Service", layoutEntry("$group/*Service.kt", matchedFiles = listOf("$group/X.kt")).declaredAt(file, 3).withTemplate("$group.Service.service", file, 4, title = "Service")).declaredAt(file, 2)
-    }.toTypedArray()
-
-    @Test
-    fun `同じ template の行に 2つの役割が結ばれたら 両方の template を サブメニューで選べ ツールウィンドウでも両方見られる`() {
-        val roles = twoRolesOfOneHelper()
-
-        val template = DefinitionGutterMarks.of(bound(AnchorKind.Template, "*Service.kt", 4, *roles), definitionFile, root, stale = false, englishAuthoring)!!
-
-        assertEquals("katachi: generate from a.Service, b.Service", template.tooltip)
-        val menu = template.menu(both, englishAuthoring)
-        val submenus = menu.items.filterIsInstance<DefinitionMenuItem.Submenu>()
-        assertEquals(listOf("+ Generate from this template…", "⊞ Show in the tool window"), submenus.map { it.text })
-        assertEquals(listOf("a.Service: Service", "b.Service: Service"), submenus[0].rows.map { it.text })
-        assertEquals(
-            listOf("a.Service.service", "b.Service.service").map { DefinitionMenuTarget.Generate(TemplateId(arch, it), definitionFile) },
-            submenus[0].rows.map { it.target },
-        )
-        assertEquals(
-            listOf("a.Service.service", "b.Service.service").map { DefinitionMenuTarget.Reveal(TemplateId(arch, it)) },
-            submenus[1].rows.map { it.target },
-        )
-    }
-
-    @Test
-    fun `役割の ◆ に2つの役割が結ばれたら それぞれの template だけを それぞれの節に出す`() {
-        val role = DefinitionGutterMarks.of(bound(AnchorKind.Role, "Service", 2, *twoRolesOfOneHelper()), definitionFile, root, stale = false, englishAuthoring)!!
-
-        assertEquals("katachi: a.Service, b.Service — 2 files", role.tooltip)
-        assertEquals(listOf("a.Service.service"), role.roles[0].templates.map { it.id.template })
-        assertEquals(listOf("b.Service.service"), role.roles[1].templates.map { it.id.template })
     }
 }

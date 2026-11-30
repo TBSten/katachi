@@ -4,6 +4,7 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import me.tbsten.katachi.dsl.Documented
 import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.documented
 
 class DocumentedSpec : FreeSpec({
     "documented を省略した group には Documented が入らない" {

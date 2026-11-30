@@ -3,9 +3,15 @@ package me.tbsten.katachi.test.architecture.library.integrations
 import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.LayoutScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.kotlin.ktFile
-import me.tbsten.katachi.konsist.konsist
 import me.tbsten.katachi.dsl.kotlin.ktsFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
     title = "IDE プラグイン (katachi-intellij-plugin)"
@@ -28,6 +34,7 @@ fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
     example("katachi-intellij-plugin/snapshots/preview", "updatePreview が書き、verifyPreview が比べる golden")
     example("NotoSansJP-Regular.ttf", "build_font.sh が切り詰め、行の高さを Inter に合わせたもの")
     example("build_font.sh", "文字を集めてからフォントを作り直す入口")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.IdePlugin)
     layout {
         "katachi-intellij-plugin" / "src" {
             "main" / "kotlin" / "me/tbsten/katachi/intellij" {
@@ -147,6 +154,8 @@ private val FILES_WITHOUT_SDK_CALLS: Map<String, String> = mapOf(
     "DefinitionErrorAnnotation" to "types that hold a PsiFile, a VirtualFile and a TextRange; no SDK call",
     "KatachiCodeVisionGroup" to "returns constant strings for the settings page; no SDK call",
     "NoRolePanels" to "a weak map of editors to panels; no SDK call, only SDK types as keys",
+    "KatachiScriptRunConfiguration" to "the Run framework's own callbacks: an ExecutionException (no CLI, no script) must reach the framework, which shows it in the Run tool window, so sdkCall would swallow it; the one SDK lookup that is not an exception, KatachiCliEnvironment, wraps its calls in sdkCall",
+    "KatachiDraftSource" to "reads the definition service and the role's files for the live template macros; its only callers, the katachiDraft*() macros of KatachiDraftMacros, wrap the call in sdkCall",
     "KatachiMcpToolset" to "the MCP Server's entry: its `call` catches every failure of the tools itself and turns it into mcpFail (which must reach the server, so sdkCall would swallow it); the SDK calls behind it are in KatachiMcpTools' collaborators, inside sdkCall",
 )
 

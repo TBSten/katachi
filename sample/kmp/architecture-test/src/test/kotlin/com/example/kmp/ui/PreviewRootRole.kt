@@ -3,8 +3,11 @@ package com.example.kmp.ui
 import com.example.kmp.feature.screenPreview
 import com.example.kmp.testing.test
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.*
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 
 fun DeclarationContainerScope.previewRoot() = "PreviewRoot".role {
     title = "Preview root"

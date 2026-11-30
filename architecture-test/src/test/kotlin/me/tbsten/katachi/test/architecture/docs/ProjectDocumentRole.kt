@@ -1,6 +1,12 @@
 package me.tbsten.katachi.test.architecture.docs
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 fun DeclarationContainerScope.projectDocument() = "ProjectDocument".role {
     title = "プロジェクト文書"
@@ -13,6 +19,7 @@ fun DeclarationContainerScope.projectDocument() = "ProjectDocument".role {
     example("README.md", "katachi が何で、どう入れるか")
     example("CONTRIBUTING.md", "katachi 自体を直す人向けの案内")
     example("LICENSE", "ライセンス")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Docs, ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         // None of them holds a wildcard, so all of them are required: deleting one is reported
         // as `[MissingFile]` instead of quietly passing. Writing the Japanese README out
@@ -24,7 +31,5 @@ fun DeclarationContainerScope.projectDocument() = "ProjectDocument".role {
         "CONTRIBUTING.md".file()
         "CONTRIBUTING.ja.md".file()
         "LICENSE".file()
-        // A draft script that is wired to nothing. An unexpected file cannot be held back by `baseline()`, so it is listed here until it is deleted.
-        "install-katachi.main.kts".file()
     }
 }

@@ -24,17 +24,19 @@ import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.UnexpectedFile
 import me.tbsten.katachi.check.validate
 import me.tbsten.katachi.dsl.Architecture
+import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.Documented
 import me.tbsten.katachi.dsl.Examples
 import me.tbsten.katachi.dsl.Title
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.pascalCase
+import me.tbsten.katachi.konsist.katachi.katachiDefinition
 
 @OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
 class ProjectArchitectureSpec : FreeSpec({
     "every declared group is in the model, in declaration order" {
         projectArchitecture.allGroups.map { it.qualifiedName } shouldContainExactly
-            listOf("Feature", "Ui", "Data", "App", "Testing", "Gradle", "Gradle.GradleWrapper", "Tool")
+            listOf("KatachiDefinition", "Feature", "Ui", "Data", "App", "Testing", "Gradle", "Gradle.GradleWrapper", "Tool")
     }
 
     "every declared role is in the model under the right group" {
@@ -57,12 +59,8 @@ class ProjectArchitectureSpec : FreeSpec({
             "App.ProguardRules",
             "App.AndroidResource",
             "Testing.Fake",
-            "Testing.ProjectArchitectureTest",
             "Testing.ProjectArchitectureSpec",
-            "Testing.DefinitionEntry",
             "Testing.DefinitionSections",
-            "Testing.GroupDefinition",
-            "Testing.RoleDefinition",
             "Testing.GeneratedDocumentation",
             "Testing.LayoutSnapshot",
             "Testing.BaselineFile",
@@ -76,6 +74,10 @@ class ProjectArchitectureSpec : FreeSpec({
             "Gradle.GradleWrapper.WrapperProperties",
             "Tool.Git",
             "Tool.Documentation",
+            "KatachiDefinition.ArchitectureDefinitionEntry",
+            "KatachiDefinition.GroupDefinition",
+            "KatachiDefinition.RoleDefinition",
+            "KatachiDefinition.ProjectArchitectureTest",
         )
     }
 
@@ -94,13 +96,13 @@ class ProjectArchitectureSpec : FreeSpec({
         //
         // `Gradle` and everything nested under it are left out: they are declared by
         // katachi's own `gradle()`, not by this convention — see the dedicated test below.
-        projectArchitecture.allGroups.filterNot { it.qualifiedName.isGradleGroupSubtree() }.forEach { group ->
+        projectArchitecture.allGroups.filterNot { it.qualifiedName.isDeclaredByLibraryCall() }.forEach { group ->
             group.declaredAt.fileName shouldBe "${group.name.pascalCase}Group.kt"
         }
     }
 
     "each role is declared in the file its name determines" {
-        projectArchitecture.allRoles.filterNot { it.qualifiedName.isGradleGroupSubtree() }.forEach { role ->
+        projectArchitecture.allRoles.filterNot { it.qualifiedName.isDeclaredByLibraryCall() }.forEach { role ->
             role.declaredAt.fileName shouldBe "${role.name.pascalCase}Role.kt"
         }
     }
@@ -123,14 +125,29 @@ class ProjectArchitectureSpec : FreeSpec({
         sites shouldBe listOf(gradleGroup.declaredAt)
     }
 
+    "KatachiDefinition and its roles are declared at the single place that calls katachiDefinition()" {
+        // The utility declares four roles, but a violation or a page names the one line that
+        // called it, the same way as for `gradle()`: that line is where to allow or change them.
+        val group = projectArchitecture.allGroups.single { it.qualifiedName == "KatachiDefinition" }
+        group.declaredAt.fileName shouldBe "ProjectArchitecture.kt"
+
+        val sites = (
+            projectArchitecture.allGroups.filter { it.qualifiedName.isKatachiDefinitionSubtree() }.map { it.declaredAt } +
+                projectArchitecture.allRoles.filter { it.qualifiedName.isKatachiDefinitionSubtree() }.map { it.declaredAt }
+            ).distinct()
+        sites shouldBe listOf(group.declaredAt)
+
+        declarationSourceLines().getValue(group.declaredAt.fileName)[group.declaredAt.lineNumber - 1] shouldContain "katachiDefinition("
+    }
+
     "declaration sites point at the declaring file, not at ProjectArchitecture.kt" {
         // The point of the split: neither `architecture { }` nor the extension functions are
         // `inline`, so the captured frame is the declaration's own and never the `uiGroup()`
         // call in ProjectArchitecture.kt. If katachi captured the frame one level out, every
         // declaration would collapse onto that one file.
         val fileNames = (
-            projectArchitecture.allGroups.map { it.declaredAt.fileName } +
-                projectArchitecture.allRoles.map { it.declaredAt.fileName }
+            projectArchitecture.allGroups.filterNot { it.qualifiedName.isKatachiDefinitionSubtree() }.map { it.declaredAt.fileName } +
+                projectArchitecture.allRoles.filterNot { it.qualifiedName.isKatachiDefinitionSubtree() }.map { it.declaredAt.fileName }
             ).distinct()
 
         fileNames shouldNotContain "ProjectArchitecture.kt"
@@ -150,11 +167,11 @@ class ProjectArchitectureSpec : FreeSpec({
         // hard-coded, so editing the declaration files does not break it.
         val sources = declarationSourceLines()
 
-        projectArchitecture.allGroups.filterNot { it.qualifiedName.isGradleGroupSubtree() }.forEach { group ->
+        projectArchitecture.allGroups.filterNot { it.qualifiedName.isDeclaredByLibraryCall() }.forEach { group ->
             val source = sources.getValue(group.declaredAt.fileName)
             source[group.declaredAt.lineNumber - 1] shouldContain "\"${group.name}\""
         }
-        projectArchitecture.allRoles.filterNot { it.qualifiedName.isGradleGroupSubtree() }.forEach { role ->
+        projectArchitecture.allRoles.filterNot { it.qualifiedName.isDeclaredByLibraryCall() }.forEach { role ->
             val source = sources.getValue(role.declaredAt.fileName)
             source[role.declaredAt.lineNumber - 1] shouldContain "\"${role.name}\""
         }
@@ -165,6 +182,7 @@ class ProjectArchitectureSpec : FreeSpec({
         val documentedByGroup =
             projectArchitecture.allGroups.associate { it.qualifiedName to (it[Documented] ?: true) }
         documentedByGroup shouldBe mapOf(
+            "KatachiDefinition" to true,
             "Feature" to true,
             "Ui" to true,
             "Data" to true,
@@ -239,6 +257,7 @@ class ProjectArchitectureSpec : FreeSpec({
 private const val HOME_SOURCES = "feature/home/src/main/kotlin/com/example/sample/feature/home"
 
 private val architectureWithoutScreenRole: Architecture = architecture {
+    sameKatachiDefinitionAsProject()
     "Feature".group {
         // screen() — omitted on purpose. `HomeScreen.kt` and `SettingsScreen.kt` lose their role.
         viewModel()
@@ -255,6 +274,7 @@ private val architectureWithoutScreenRole: Architecture = architecture {
 }
 
 private val architectureWithoutToolRoles: Architecture = architecture {
+    sameKatachiDefinitionAsProject()
     featureGroup()
     uiGroup()
     dataGroup()
@@ -264,12 +284,33 @@ private val architectureWithoutToolRoles: Architecture = architecture {
     // toolGroup() — omitted on purpose. `.gitignore` and `README.md` lose their role.
 }
 
+// The same call as in `ProjectArchitecture.kt`: the entry file holds only `projectArchitecture`, so it cannot be shared from there.
+@OptIn(ExperimentalKatachiApi::class)
+private fun DeclarationContainerScope.sameKatachiDefinitionAsProject() = katachiDefinition(
+    rootPackage = "com.example.sample",
+    architectureTest = { name = "ProjectArchitectureTest" },
+    group = {
+        content {
+            allow(internal, `fun`, "*")
+            allow(enum, `class`, "*") {
+                allow(entry, "*")
+                allow(`val`, "*")
+            }
+        }
+    },
+)
+
 private val violationsHeldBackByBaseline: List<String> = listOf(
     "[UnexpectedDirectory] data/src/main/kotlin/com/example/sample/data/legacy",
     "[UnexpectedFile] feature/home/src/main/kotlin/com/example/sample/feature/home/HomeFormatter.kt",
 )
 
 private fun String.isGradleGroupSubtree(): Boolean = this == "Gradle" || startsWith("Gradle.")
+
+private fun String.isKatachiDefinitionSubtree(): Boolean = this == "KatachiDefinition" || startsWith("KatachiDefinition.")
+
+// What `gradle()` and `katachiDefinition()` declare is declared at the one line that calls them, not in a file named after each declaration.
+private fun String.isDeclaredByLibraryCall(): Boolean = isGradleGroupSubtree() || isKatachiDefinitionSubtree()
 
 private fun declarationSourceLines(): Map<String, List<String>> {
     val relativePath = "src/test/kotlin/com/example/sample"

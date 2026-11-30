@@ -8,10 +8,13 @@ import com.example.forbiddenContents
 import com.example.testing.test
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.service() = "Service".role {
@@ -72,7 +75,7 @@ fun DeclarationContainerScope.service() = "Service".role {
         `import`("com.example.repository.**")
 
         required(public, `class`, fileName) {              // class HealthService; `internal` fails here
-            allow(private, `val`, "*").type("*Repository")      // the Repositories it is built from
+            allow(private, `val`, "*").type("*Repository").count(max = 3) // the Repositories it is built from, at most three
             allow(`fun`, "*")                              // the behaviour a Controller calls
         }
     }

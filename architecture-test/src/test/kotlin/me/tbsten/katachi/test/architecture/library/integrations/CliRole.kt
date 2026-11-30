@@ -2,10 +2,16 @@ package me.tbsten.katachi.test.architecture.library.integrations
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.description
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
+import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
+import me.tbsten.katachi.test.architecture.architectureutil.plus
+import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
 
 private const val SCRIPT_MAIN_PACKAGE: String = "me/tbsten/katachi/script"
 
@@ -22,6 +28,7 @@ fun DeclarationContainerScope.cliModule() = "Cli".role {
     example("katachi.main.kts", "@file:DependsOn で katachi-script を引いて main(args) を呼ぶ")
     example("bin/katachi", "KATACHI_HOME を決めて kotlin katachi.main.kts を exec する")
     example("bin/katachi.cmd", "Windows 用。kotlin.bat を呼ぶ（CRLF のまま保つ）")
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CliAndScript)
     layout {
         "katachi-script" {
             mainSourceSet / kotlin / SCRIPT_MAIN_PACKAGE / "*".ktFile()
