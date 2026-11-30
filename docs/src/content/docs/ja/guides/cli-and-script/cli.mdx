@@ -9,7 +9,7 @@ prev: CLI と script
 
 import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-katachi CLI (`katachi`) は、katachi の導入・運用を AI Agent に任せるために作られたコマンドラインツールです。
+katachi CLI (`katachi`) は、katachi の導入・運用を AI Assistant に任せるために作られたコマンドラインツールです。
 
 ## インストール
 
@@ -26,7 +26,7 @@ katachi --version
 |---| --- |
 | [`doctor`](#doctor) | katachi が利用する環境が整っているか チェックする。 |
 | [`scaffold`](#scaffold) | アーキテクチャテスト用のモジュール (`architecture-test`) を追加する。 |
-| [`agent`](#agent) | AI Agent 向けのサブコマンド。  |
+| [`agent`](#agent) | AI Assistant 向けのサブコマンド。  |
 
 ## doctor
 
@@ -194,7 +194,7 @@ architecture-test/
 
 ## agent
 
-`agent` コマンドは AI Agent 向けのサブコマンド群です。
+`agent` コマンドは AI Assistant 向けのサブコマンド群です。
 
 `agent` コマンドの詳細については `katachi agent --help` で確認してください。
 
@@ -203,7 +203,7 @@ architecture-test/
 - `katachi` は Homebrew で入れる、katachi と同じバージョンのコマンドラインツールです
 - `doctor` で Gradle の JDK・Kotlin のバージョン・Git がそろっているかを確かめます
 - `scaffold --package <package>` で検査用モジュール `:architecture-test` を作り、ビルドに組み込みます。`--dry-run` で先に中身を確かめられます
-- `agent` の下のサブコマンドは AI Agent が導入の手順書に沿って使います
+- `agent` の下のサブコマンドは AI Assistant が導入の手順書に沿って使います
 
 ## 次のステップ
 
@@ -219,8 +219,8 @@ architecture-test/
     description="ここで見たコマンドを *.katachi.kts に並べて、1 コマンドで実行する方法を学びましょう。"
   />
   <LinkCard
-    title="AI Agent"
+    title="AI Assistant"
     href="/katachi/ja/recipes/ai-agent/"
-    description="AI Agent の設定ファイルを Role として宣言するレシピです。"
+    description="AI Assistant の設定ファイルを Role として宣言するレシピです。"
   />
 </CardGrid>

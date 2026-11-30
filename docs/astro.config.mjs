@@ -70,7 +70,7 @@ const sidebar = (() => {
 			item('recipes', { en: 'All recipes', ja: '一覧' }),
 			item('recipes/android-three-layer', { en: 'Android three layers architecture', ja: 'Android の3層アーキテクチャ' }),
 			item('recipes/gradle', { en: 'Gradle', ja: 'Gradle' }),
-			item('recipes/ai-agent', { en: 'AI agents', ja: 'AI Agent' }),
+			item('recipes/ai-agent', { en: 'AI agents', ja: 'AI Assistant' }),
 			item('recipes/ktlint', { en: 'ktlint', ja: 'ktlint' }),
 			item('recipes/detekt', { en: 'detekt', ja: 'detekt' }),
 			item('recipes/git', { en: 'Git', ja: 'Git' }),

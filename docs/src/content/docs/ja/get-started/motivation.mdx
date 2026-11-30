@@ -27,7 +27,7 @@ katachi の全体像を掴むための、5分で読めるスライドもあり�
 
 優秀なあなたのことですから、プロジェクトには `/docs` ディレクトリがあり、プロジェクト全体の構造や各コンポーネントのルールが詳しく書かれていることでしょう。
 
-しかし、ドキュメントに書かれた「UseCase はこう書く」という文言には、何の強制力もありません。プロジェクトのルールを知らない新規参入者や、振る舞いに不確実さのある AI Agent は、そのルールを容易に無視します。
+しかし、ドキュメントに書かれた「UseCase はこう書く」という文言には、何の強制力もありません。プロジェクトのルールを知らない新規参入者や、振る舞いに不確実さのある AI Assistant は、そのルールを容易に無視します。
 
 ## Konsist だけでは足りない
 
@@ -82,13 +82,13 @@ katachi では次の2つを宣言します。
 
 katachi が採用している Deny by default の原則により、**`projectArchitecture` に宣言されていないファイルは存在が許されません**。
 
-AI Agent がルールに背くコードを書いたとしても、katachi はそのファイルを許さず、違反として報告します。
+AI Assistant がルールに背くコードを書いたとしても、katachi はそのファイルを許さず、違反として報告します。
 </Aside>
 
 <details>
 <summary>このルールによって検知される例</summary>
 
-もし AI Agent が `com.example.project.GetUserUseCase` という名前のファイルを配置した場合:
+もし AI Assistant が `com.example.project.GetUserUseCase` という名前のファイルを配置した場合:
 
 ```kt
 // com/example/project/GetUserUseCase.kt
@@ -193,7 +193,7 @@ Gradle plugin の `katachi { architecture = "..." }` で定義の場所を指定
   </CodeComparison.Panel>
 </CodeComparison>
 
-katachi で定義したプロジェクト構造を SSoT にして、人間も AI Agent も読めるドキュメントを生成しましょう。
+katachi で定義したプロジェクト構造を SSoT にして、人間も AI Assistant も読めるドキュメントを生成しましょう。
 
 詳しくは [ドキュメント生成](/katachi/ja/guides/document-generation/) をご覧ください。
 
