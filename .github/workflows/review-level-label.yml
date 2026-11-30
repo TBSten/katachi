@@ -1,0 +1,113 @@
+name: Review level label (PR)
+
+# Judges how closely a pull request needs a human review (KATACHI-518) and labels it `レビュー:不要` or
+# `レビュー:必要`. It only labels: it neither approves nor merges, and a reviewer reads the label
+# to decide how closely to look.
+#
+# `katachiReviewLevel` is this repository's own ReviewLevelJudge in architecture-test, not a processor
+# katachi ships: it reads the JSON `katachiDiff` writes for the pull request and answers from
+# `reviewLevel` written on the groups and roles of the definition.
+# It is its own workflow, apart from diff-report.yml, so that a branch protection rule can require
+# the report and the judge separately, and a failure of one does not hide the other. The price is a
+# second build.
+#
+# Two jobs, so that the token that writes the label never meets the build: `judge` builds with a
+# read-only token and hands the verdict over as an artifact; `label` builds nothing, reads the level
+# from it and sets the label with `.github/scripts/pr-labels.py set`, which also takes the other
+# `レビュー:` label off.
+# `pull_request` rather than `pull_request_target`, as in diff-report.yml: a pull request from a
+# fork has a read-only token, so `label` is skipped for it.
+
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+
+# A push while a judge is running cancels it: only the newest head is worth judging.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    name: katachiReviewLevel
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # The head itself, with its whole history: `katachiDiff` compares `base...head`.
+      - name: Checkout head
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Judge whether a review is needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./gradlew :architecture-test:katachiDiff --arg "pr=${{ github.event.pull_request.number }}" --arg markdown=false --arg html=false --arg yaml=false --stacktrace
+          ./gradlew :architecture-test:katachiReviewLevel --stacktrace
+
+      - name: Upload the verdict
+        uses: actions/upload-artifact@v7
+        with:
+          name: katachi-review-level-verdict
+          path: architecture-test/build/katachi/reviewLevel/verdict.json
+          if-no-files-found: error
+          retention-days: 14
+
+  label:
+    name: label the pull request
+    needs: judge
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Download the verdict
+        uses: actions/download-artifact@v8
+        with:
+          name: katachi-review-level-verdict
+          path: ${{ runner.temp }}/katachi-review-level
+
+      # The label script and labels.json from the head, as diff-report.yml takes its action: a
+      # pull request from a fork never gets here, so the head is as trusted as this workflow.
+      - name: Checkout the label script
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: |
+            .github/scripts
+            .github/labels.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Set the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VERDICT: ${{ runner.temp }}/katachi-review-level/verdict.json
+        run: |
+          set -euo pipefail
+          case "$(jq -r '.level' "${VERDICT}")" in
+            Skip) label='レビュー:不要' ;;
+            Required) label='レビュー:必要' ;;
+            *) echo "::error::Unknown review level in ${VERDICT}"; exit 1 ;;
+          esac
+          python3 .github/scripts/pr-labels.py set "${PR_NUMBER}" "${label}"
+          jq -r '.reasons[]? | "- " + .' "${VERDICT}" >> "${GITHUB_STEP_SUMMARY}"

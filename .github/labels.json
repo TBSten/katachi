@@ -16,6 +16,8 @@
   { "name": "影響:docs", "color": "e4762b", "description": "ドキュメントサイト・README" },
   { "name": "影響:CI・開発 (ユーザ影響無し)", "color": "bfbfbf", "description": "workflow・PR テンプレート・CONTRIBUTING・architecture-test・benchmark・tool/" },
   { "name": "影響:sample", "color": "8b5a2b", "description": "サンプル（sample/）" },
+  { "name": "レビュー:不要", "color": "0e8a16", "description": "変わった Role がすべて reviewLevel = Skip（review-level-label の workflow が付ける。マージはしない）" },
+  { "name": "レビュー:必要", "color": "d93f0b", "description": "Required の Role・Role に入らないファイルがある（review-level-label の workflow が付ける）" },
   { "name": "規模:小", "color": "c2e0c6", "description": "数えた変更行数が 100 行未満（PR では workflow が付ける）", "maxLines": 99 },
   { "name": "規模:中", "color": "fef2c0", "description": "数えた変更行数が 100〜499 行（PR では workflow が付ける）", "maxLines": 499 },
   { "name": "規模:大", "color": "f9d0c4", "description": "数えた変更行数が 500 行以上（PR では workflow が付ける）" }

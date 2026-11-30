@@ -196,6 +196,7 @@ Every pull request gets `影響:〜` (impact) and `規模:〜` (size) labels, so
 |---|---|---|
 | `影響:<component>` | Whoever opens the pull request (agents too) | One per component written under "Main changes" in the impact. Several are fine |
 | `規模:小`・`規模:中`・`規模:大` | The workflow | Re-set to exactly one on every push, from the counted changed lines. No need to add it by hand |
+| `レビュー:不要`・`レビュー:必要` | The workflow ([Review level label](.github/workflows/review-level-label.yml)) | Re-set to exactly one on every push, from the verdict of `katachiReviewLevel`. It only labels; it neither approves nor merges. No need to add it by hand |
 
 ### Impact labels
 
