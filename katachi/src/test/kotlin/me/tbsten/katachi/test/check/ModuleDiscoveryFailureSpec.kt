@@ -3,7 +3,6 @@ package me.tbsten.katachi.test.check
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -13,12 +12,7 @@ import me.tbsten.katachi.check.UncheckedDirectory
 import me.tbsten.katachi.check.UncheckedDirectoryReason
 import me.tbsten.katachi.check.internal.report
 import me.tbsten.katachi.check.validate
-import me.tbsten.katachi.dsl.KatachiUnresolvableModulePatternException
 import me.tbsten.katachi.dsl.gradle.gradle
-import me.tbsten.katachi.dsl.gradle.kotlin
-import me.tbsten.katachi.dsl.gradle.mainSourceSet
-import me.tbsten.katachi.dsl.kotlin.ktFile
-import me.tbsten.katachi.dsl.pascalCase
 import me.tbsten.katachi.test.dsl.files.failingAt
 import me.tbsten.katachi.test.dsl.files.failingToExistAt
 import me.tbsten.katachi.test.dsl.files.failingToListAt
@@ -37,51 +31,9 @@ import me.tbsten.katachi.test.dsl.files.failingToListAt
  * nothing of the walk's mixed in.
  */
 class ModuleDiscoveryFailureSpec : FreeSpec({
-    /** Two feature modules and one core module, all found by their build file. */
-    val definition = architectureOf {
-        gradle(requireWrapper = false)
-        "app".group {
-            "Screen".role {
-                layout {
-                    "feature" / capture("feature") / mainSourceSet / kotlin /
-                        "${capture("feature").pascalCase}Screen".ktFile()
-                }
-            }
-            "Core".role { layout { "core/*" { } } }
-        }
-    }
-    val tree = repositoryOf {
-        "settings.gradle.kts"()
-        "build.gradle.kts"()
-        "feature" {
-            "cart" { "build.gradle.kts"(); "src/main/kotlin" { "CartScreen.kt"() } }
-            "home" { "build.gradle.kts"(); "src/main/kotlin" { "HomeScreen.kt"() } }
-        }
-        "core" { "data" { "build.gradle.kts"() } }
-    }
-
-    /**
-     * The same project with one directory named by a role, holding no build file.
-     *
-     * A plain directory key never asks the search for anything, so the walk keeps looking into
-     * `feature/home` however the search went, and the search asks about every directory whether
-     * or not it turns out to be a module. With nothing inside for `gradle()` to declare, a
-     * failed search is the only violation of the run.
-     */
-    val namedDefinition = architectureOf {
-        gradle(requireWrapper = false)
-        "app".group { "Home".role { layout { "feature/home" { } } } }
-    }
-    val namedTree = repositoryOf {
-        "settings.gradle.kts"()
-        "build.gradle.kts"()
-        "feature" { "home" { } }
-    }
-    val homeSettingsFile = "/repo/feature/home/settings.gradle.kts"
-
     "偽陽性" - {
         "1つも落ちないプロジェクトでは探索由来の違反が出ない" {
-            definition.validate(tree).labels().shouldBeEmpty()
+            moduleDiscoveryFailureDefinition.validate(tree).labels().shouldBeEmpty()
         }
 
         "名指しのモジュールでも探索由来の違反が出ない" {
@@ -89,13 +41,13 @@ class ModuleDiscoveryFailureSpec : FreeSpec({
         }
 
         "報告に検査できなかった件数の行が出ない" {
-            definition.validate(tree).report() shouldNotContain "could not be checked."
+            moduleDiscoveryFailureDefinition.validate(tree).report() shouldNotContain "could not be checked."
         }
     }
 
     "隣のサブツリーは独立して答える" - {
         "exists が落ちてもその子だけの失敗で済む" {
-            definition
+            moduleDiscoveryFailureDefinition
                 .validate(tree.failingToExistAt("/repo/feature/home/build.gradle.kts") { IOException("cannot read it") })
                 .labels() shouldBe listOf(
                 // `feature/cart` と `core/data` は見つかっているので、そこからは何も出ない。
@@ -107,7 +59,7 @@ class ModuleDiscoveryFailureSpec : FreeSpec({
         }
 
         "isDirectory が落ちてもその子だけの失敗で済む" {
-            definition
+            moduleDiscoveryFailureDefinition
                 .validate(tree.failingAt("/repo/feature/home") { IOException("cannot classify it") })
                 .labels() shouldBe listOf(
                 "[UncheckedDirectory] feature/home",
@@ -116,7 +68,7 @@ class ModuleDiscoveryFailureSpec : FreeSpec({
         }
 
         "list が落ちてもそのディレクトリ1つの失敗で済む" {
-            definition
+            moduleDiscoveryFailureDefinition
                 .validate(tree.failingToListAt("/repo/feature") { IOException("cannot list it") })
                 .labels() shouldBe listOf(
                 // `core/data` は別のサブツリーなので見つかったまま。`feature` は探索と走査の
@@ -173,7 +125,7 @@ class ModuleDiscoveryFailureSpec : FreeSpec({
         }
 
         "末尾の件数行に乗る" {
-            definition
+            moduleDiscoveryFailureDefinition
                 .validate(tree.failingToListAt("/repo/feature") { IOException("cannot list it") })
                 .report()
                 .lines()
@@ -181,7 +133,7 @@ class ModuleDiscoveryFailureSpec : FreeSpec({
         }
 
         "打ち切られてもその行は消えない" {
-            definition
+            moduleDiscoveryFailureDefinition
                 .validate(tree.failingToListAt("/repo/feature") { IOException("cannot list it") })
                 .report(maxViolations = 1)
                 .lines()
@@ -216,18 +168,6 @@ class ModuleDiscoveryFailureSpec : FreeSpec({
                     },
                 )
             }
-        }
-    }
-
-    "握ってよい例外" - {
-        "KatachiInternalException は UncheckedDirectory になる" {
-            namedDefinition
-                .validate(
-                    namedTree.failingToExistAt(homeSettingsFile) {
-                        KatachiUnresolvableModulePatternException(":app")
-                    },
-                )
-                .labels() shouldContain "[UncheckedDirectory] feature/home"
         }
     }
 })

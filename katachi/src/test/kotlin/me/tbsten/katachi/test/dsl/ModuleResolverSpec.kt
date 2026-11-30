@@ -5,54 +5,12 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import me.tbsten.katachi.check.internal.discoverModules
 import me.tbsten.katachi.check.internal.moduleIndex
-import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.ModulePath
 import me.tbsten.katachi.dsl.ModuleResolver
 import me.tbsten.katachi.dsl.files.FsPath
-import me.tbsten.katachi.dsl.internal.ModuleIndex
-import me.tbsten.katachi.dsl.internal.ModulePattern
 import me.tbsten.katachi.test.dsl.files.fakeFileSystem
 
 class ModuleResolverSpec : FreeSpec({
-    /**
-     * A build shaped like the KMP sample: nested modules, a `feature/` that grows, a
-     * directory Gradle knows nothing about (`app/ios`), and an included build.
-     */
-    fun sampleTree() = fakeFileSystem(workingDirectory = "/repo") {
-        "/repo" {
-            "settings.gradle.kts"()
-            "build.gradle.kts"()
-            "gradlew"()
-            ".git" { "HEAD"() }
-            "app" {
-                "android" { "build.gradle.kts"(); "src/commonMain" { "App.kt"() } }
-                "ios" { "iosApp" { "Info.plist"() } }
-            }
-            "core" {
-                "data" {
-                    "build.gradle.kts"()
-                    "remoteApi" { "build.gradle.kts"() }
-                }
-            }
-            "feature" {
-                "home" { "build.gradle.kts"() }
-                "settings" { "build.gradle"() }
-                "debug-menu" { "build.gradle.kts"() }
-            }
-            "buildLogic" {
-                "settings.gradle.kts"()
-                "convention" { "build.gradle.kts"() }
-            }
-            "docs" { "README.md"() }
-        }
-    }
-
-    val root = FsPath.of("/repo")
-
-    fun index(): ModuleIndex = moduleIndex(sampleTree(), root)
-
-    fun expand(key: String) = index().expand(ModulePattern.compile(key, DeclarationSite.Unknown))
-
     "規約ベースの解決" - {
         "\":core:data\" は core/data になる" {
             ModuleResolver.Conventional.directoryOf(ModulePath.of(":core:data")) shouldBe "core/data"
