@@ -45,10 +45,15 @@ private val group: KatachiDefinitionRoleConfig.Scope.() -> Unit = {
 private val role: KatachiDefinitionRoleConfig.Scope.() -> Unit = {
     diffWeight = null
     // What several roles share sits next to the entry; the Konsist rules in `konsist` are shared by every
-    // layer's role; a role of another group is not one of those.
+    // layer's role; the metadata of this repository's own processors (`processor/<name>/`, CustomProcessors)
+    // is written on roles; a role of another group is not one of those.
     content {
         not.`import`("me.tbsten.katachi.test.architecture.*.*.**")
-            .except("me.tbsten.katachi.test.architecture.konsist.*", "me.tbsten.katachi.test.architecture.architectureutil.*")
+            .except(
+                "me.tbsten.katachi.test.architecture.konsist.*",
+                "me.tbsten.katachi.test.architecture.architectureutil.*",
+                "me.tbsten.katachi.test.architecture.processor.*.*",
+            )
     }
     additional {
         title = "役割の定義"
