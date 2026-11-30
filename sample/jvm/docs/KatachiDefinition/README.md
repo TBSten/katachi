@@ -19,8 +19,7 @@ architecture-test/src/test/kotlin/com/example/
   **/
     *Group.kt             Group definition
     *Role.kt              Role definition
-  */
-    *Group.kt             Group definition
-    *Role.kt              Role definition
+  <dir>/<name>Group.kt    Group definition
+  <group>/<name>Role.kt   Role definition
   *Test.kt                Architecture test
 ```
