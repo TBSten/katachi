@@ -15,7 +15,7 @@ declaration site from the stack, and an inlined frame would point at a line nobo
 | Path | When to use |
 |---|---|
 | `architecture-test/src/test/kotlin/com/example/kmp/**/*Role.kt` |  |
-| `architecture-test/src/test/kotlin/com/example/kmp/*/*Role.kt` |  |
+| `architecture-test/src/test/kotlin/com/example/kmp/<group>/<name>Role.kt` |  |
 
 ## Constraints
 

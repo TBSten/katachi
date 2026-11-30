@@ -15,7 +15,7 @@ A property such as a document section the group fills in may sit beside it.
 | Path | When to use |
 |---|---|
 | `architecture-test/src/test/kotlin/com/example/**/*Group.kt` |  |
-| `architecture-test/src/test/kotlin/com/example/*/*Group.kt` |  |
+| `architecture-test/src/test/kotlin/com/example/<dir>/<name>Group.kt` |  |
 
 ## Constraints
 
