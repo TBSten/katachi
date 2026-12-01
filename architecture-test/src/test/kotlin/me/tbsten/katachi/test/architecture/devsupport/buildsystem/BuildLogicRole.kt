@@ -20,10 +20,9 @@ fun DeclarationContainerScope.buildLogic() = "BuildLogic".role {
     scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CiAndDevSupport)
     layout {
         // buildSrc is a build of its own, not a subproject of this one, so no module path
-        // resolves to it and `gradle()` does not declare its build script. Its `build` directory
-        // and `build.gradle.kts` are spelled out here.
+        // resolves to it and `gradle()` does not declare its build script. Its `build.gradle.kts`
+        // is spelled out here.
         "buildSrc" {
-            "build".ignore()
             "build.gradle".ktsFile()
             "settings.gradle".ktsFile()
             "src" / "main" / "kotlin" / "*.gradle".ktsFile()
