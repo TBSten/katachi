@@ -8,4 +8,5 @@ fun DeclarationContainerScope.aiAgentGroup() = "AiAgent".group {
 
     agentRule()
     agentSkill()
+    agentSkillSymLink()
 }
