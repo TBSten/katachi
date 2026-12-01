@@ -2,10 +2,12 @@ package me.tbsten.katachi.test.architecture.library.testing.unittest
 
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.TemplateScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.testSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.dsl.template
 import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.test.architecture.ARCHITECTURE_TEST_PACKAGE
@@ -27,18 +29,31 @@ fun DeclarationContainerScope.spec() = "Spec".role {
         "katachi" {
             description = "ライブラリ本体の振る舞い。偽のファイルシステムで完結し、Konsist も Gradle も要らないもの"
             testSourceSet / kotlin / "**" / "*Spec".ktFile()
+            // A new spec goes into a package one level below `test`, named by `--arg area=`.
+            testSourceSet / kotlin / "me/tbsten/katachi/test" / capture("area") / "${capture("name")}Spec".ktFile().template(id = "katachi", title = "katachi の Spec") {
+                specSkeleton("me.tbsten.katachi.test." + captureValue("area"))
+            }
         }
         "katachi-konsist" {
             description = "Konsist 連携の振る舞い。実ファイルを書き出して Konsist に読ませる必要があるもの"
             testSourceSet / kotlin / "**" / "*Spec".ktFile()
+            testSourceSet / kotlin / "me/tbsten/katachi/test/konsist" / "${capture("name")}Spec".ktFile().template(id = "katachi-konsist", title = "katachi-konsist の Spec") {
+                specSkeleton("me.tbsten.katachi.test.konsist")
+            }
         }
         "katachi-konture" {
             description = "Konture 連携の振る舞い。実ファイルを書き出して Konture に読ませる必要があるもの"
             testSourceSet / kotlin / "**" / "*Spec".ktFile()
+            testSourceSet / kotlin / "me/tbsten/katachi/test/konture" / "${capture("name")}Spec".ktFile().template(id = "katachi-konture", title = "katachi-konture の Spec") {
+                specSkeleton("me.tbsten.katachi.test.konture")
+            }
         }
         "katachi-script" {
             description = "katachi コマンドの振る舞い。一時ディレクトリに作業用ディレクトリを作って確かめるもの"
             testSourceSet / kotlin / "**" / "*Spec".ktFile()
+            testSourceSet / kotlin / "me/tbsten/katachi/test/script" / "${capture("name")}Spec".ktFile().template(id = "katachi-script", title = "katachi-script の Spec") {
+                specSkeleton("me.tbsten.katachi.test.script")
+            }
         }
         "architecture-test" {
             description = "katachi を利用者として使う側。このリポジトリ自身の定義について確かめるもの（定義の検査そのものの ProjectArchitectureSpec は除く）"
@@ -55,6 +70,9 @@ fun DeclarationContainerScope.spec() = "Spec".role {
         "tool/dokka" {
             description = "API リファレンス用の Dokka プラグインの振る舞い。インラインのソースから Dokka を実際に走らせて確かめるもの"
             testSourceSet / kotlin / "**" / "*Spec".ktFile()
+            testSourceSet / kotlin / "me/tbsten/katachi/test/dokka" / "${capture("name")}Spec".ktFile().template(id = "tool-dokka", title = "tool/dokka の Spec") {
+                specSkeleton("me.tbsten.katachi.test.dokka")
+            }
         }
     }
     specIsOneFreeSpec()
@@ -76,3 +94,18 @@ private fun RoleScope.specIsOneFreeSpec() =
         allow(private, anythingElse)
         allow(internal, anythingElse)
     }
+
+// The skeleton `specIsOneFreeSpec()` accepts as it is: the package of the directory it lands in,
+// and one FreeSpec named after the file. What it checks is left as TODO().
+private fun TemplateScope.specSkeleton(packageName: String): String {
+    val name = captureValue("name")
+    return """
+        package $packageName
+
+        import io.kotest.core.spec.style.FreeSpec
+
+        class ${name}Spec : FreeSpec({
+            TODO()
+        })
+    """.trimIndent() + "\n"
+}
