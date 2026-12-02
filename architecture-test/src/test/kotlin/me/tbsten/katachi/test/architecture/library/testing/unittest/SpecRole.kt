@@ -46,11 +46,13 @@ fun DeclarationContainerScope.spec() = "Spec".role {
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "ReviewLevelJudgeSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "DeclarationSiteSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "DocumentationGenerationSpec".ktFile()
+            testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "ImplSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "InternalDeclarationSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "LayerDependencySpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "LayerImportSnapshotSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "PublicDeclarationSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "RoleCoverageSpec".ktFile()
+            testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "ScopeSpec".ktFile()
         }
         "tool/dokka" {
             description = "API リファレンス用の Dokka プラグインの振る舞い。インラインのソースから Dokka を実際に走らせて確かめるもの"
