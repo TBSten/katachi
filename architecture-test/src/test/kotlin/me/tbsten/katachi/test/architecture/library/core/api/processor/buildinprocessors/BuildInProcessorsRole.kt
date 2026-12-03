@@ -46,6 +46,8 @@ fun DeclarationContainerScope.buildInProcessors() = "BuildInProcessors".role {
 
 private fun RoleScope.buildInProcessorsFileContent() = ktFileContent {
     `package`(matchingDirectory)
+    fileAnnotation("JvmName(\"AssertKt\")")
+    fileAnnotation("JvmMultifileClass")
     LayerDependency.import()
     allow(anythingElse)
 }
