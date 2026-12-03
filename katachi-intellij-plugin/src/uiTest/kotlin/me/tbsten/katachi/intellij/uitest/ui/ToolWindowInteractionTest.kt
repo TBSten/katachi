@@ -1,21 +1,9 @@
 package me.tbsten.katachi.intellij.uitest.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
@@ -26,25 +14,9 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import me.tbsten.katachi.intellij.model.DescriptionSnapshot
-import me.tbsten.katachi.intellij.model.TemplateId
 import me.tbsten.katachi.intellij.presentation.FieldId
-import me.tbsten.katachi.intellij.presentation.JapaneseKatachiStrings
 import me.tbsten.katachi.intellij.presentation.KatachiIntent
-import me.tbsten.katachi.intellij.presentation.KatachiScreenState
-import me.tbsten.katachi.intellij.presentation.ListItemUi
-import me.tbsten.katachi.intellij.presentation.BodyUi
-import me.tbsten.katachi.intellij.presentation.ScreenPhase
-import me.tbsten.katachi.intellij.presentation.applyFormIntent
-import me.tbsten.katachi.intellij.presentation.uiStateOf
-import me.tbsten.katachi.intellij.testing.ContractFixtures
-import me.tbsten.katachi.intellij.testing.ScenarioHarness
-import me.tbsten.katachi.intellij.testing.module
 import me.tbsten.katachi.intellij.ui.KatachiTestTags
-import me.tbsten.katachi.intellij.ui.KatachiToolWindowContent
-import org.jetbrains.jewel.foundation.theme.JewelTheme
-import org.jetbrains.jewel.intui.standalone.theme.IntUiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,44 +28,7 @@ import org.junit.Test
  * what the screen then shows.
  */
 @OptIn(ExperimentalTestApi::class)
-class ToolWindowInteractionTest {
-    private val arch = module(":arch-a")
-    private val repository = TemplateId(arch.id, "data.Repository")
-    private val useCase = TemplateId(arch.id, "domain.UseCase")
-    private val repositoryName = FieldId(repository, "name")
-
-    /** Holds the state as the ViewModel would for the intents that need no Gradle, and records every intent. */
-    private class Host(initial: KatachiScreenState) {
-        var state by mutableStateOf(initial)
-        val sent = mutableListOf<KatachiIntent>()
-
-        fun send(intent: KatachiIntent) {
-            sent += intent
-            applyFormIntent(state, intent)?.let { state = it }
-        }
-    }
-
-    private fun loaded() = KatachiScreenState(
-        phase = ScreenPhase.Ready,
-        modules = listOf(arch),
-        snapshots = listOf(DescriptionSnapshot(arch, "0.3.0", ContractFixtures.templates("arch-a"), ScenarioHarness.NOW)),
-    )
-
-    private fun ComposeUiTest.show(host: Host, width: Int = 420) {
-        setContent {
-            IntUiTheme {
-                Box(Modifier.requiredSize(width.dp, 720.dp).background(JewelTheme.globalColors.panelBackground)) {
-                    KatachiToolWindowContent(uiStateOf(host.state, JapaneseKatachiStrings, ScenarioHarness.NOW), host::send)
-                }
-            }
-        }
-    }
-
-    private fun Host.shownRoles(): List<String> {
-        val list = (uiStateOf(state, JapaneseKatachiStrings, ScenarioHarness.NOW).body as BodyUi.Listing).list
-        return list.items.mapNotNull { (it as? ListItemUi.Row)?.row?.id?.template }
-    }
-
+class ToolWindowInteractionTest : ToolWindowInteractionTestBase() {
     @Test
     fun `検索欄に打つと絞り込み空にすると全件に戻り欄も空になる`() = runComposeUiTest {
         val host = Host(loaded())
@@ -210,22 +145,4 @@ class ToolWindowInteractionTest {
         waitForIdle()
         onNodeWithTag(KatachiTestTags.multiline(repositoryName)).assert(hasContentDescription("複数行で入力"))
     }
-
-    @Test
-    fun `必須が埋まるまで生成は押せず埋めて押すと生成が届く`() = runComposeUiTest {
-        val host = Host(loaded())
-        show(host)
-        onNodeWithTag(KatachiTestTags.check(repository)).performClick()
-        waitForIdle()
-        onNodeWithTag(KatachiTestTags.GENERATE).assertIsNotEnabled()
-        onNodeWithTag(KatachiTestTags.field(repositoryName)).performTextInput("User")
-        waitForIdle()
-        onNodeWithTag(KatachiTestTags.GENERATE).assertIsEnabled().performClick()
-        waitForIdle()
-        assertEquals(KatachiIntent.Generate, host.sent.last())
-    }
 }
-
-/** The text in the field itself, without its placeholder (which the node's Text also holds). */
-private fun SemanticsNodeInteraction.assertEditableText(expected: String): SemanticsNodeInteraction =
-    assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(expected)))

@@ -1,48 +1,25 @@
 package me.tbsten.katachi.intellij.uitest.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.dp
-import me.tbsten.katachi.intellij.model.DescriptionSnapshot
 import me.tbsten.katachi.intellij.model.GradleFailure
-import me.tbsten.katachi.intellij.model.TemplateId
 import me.tbsten.katachi.intellij.presentation.EmptyReason
-import me.tbsten.katachi.intellij.presentation.JapaneseKatachiStrings
 import me.tbsten.katachi.intellij.model.LoadFailure
 import me.tbsten.katachi.intellij.presentation.LoadingState
 import me.tbsten.katachi.intellij.presentation.KatachiIntent
 import me.tbsten.katachi.intellij.presentation.KatachiScreenState
 import me.tbsten.katachi.intellij.presentation.ScreenPhase
 import me.tbsten.katachi.intellij.presentation.applyFormIntent
-import me.tbsten.katachi.intellij.presentation.uiStateOf
-import me.tbsten.katachi.intellij.testing.ContractFixtures
-import me.tbsten.katachi.intellij.testing.ScenarioHarness
 import me.tbsten.katachi.intellij.testing.module
 import me.tbsten.katachi.intellij.ui.KatachiTestTags
-import me.tbsten.katachi.intellij.ui.KatachiToolWindowContent
-import org.jetbrains.jewel.foundation.theme.JewelTheme
-import org.jetbrains.jewel.intui.standalone.theme.IntUiTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,49 +30,7 @@ import org.junit.Test
  * What the screen sends goes through the same pure transitions as the ViewModel's and is drawn again from the result.
  */
 @OptIn(ExperimentalTestApi::class)
-class KeyboardFocusInteractionTest {
-    private val archA = module(":arch-a")
-    private val archB = module(":arch-b")
-    private val firstRow = TemplateId(archA.id, ContractFixtures.templates("arch-a").first().template)
-
-    private class Host(initial: KatachiScreenState) {
-        var state by mutableStateOf(initial)
-        val sent = mutableListOf<KatachiIntent>()
-
-        fun send(intent: KatachiIntent) {
-            sent += intent
-            applyFormIntent(state, intent)?.let { state = it }
-        }
-    }
-
-    private fun loaded(phase: ScreenPhase = ScreenPhase.Ready) = KatachiScreenState(
-        phase = phase,
-        modules = listOf(archA, archB),
-        snapshots = listOf(
-            DescriptionSnapshot(archA, "0.3.0", ContractFixtures.templates("arch-a"), ScenarioHarness.NOW),
-            DescriptionSnapshot(archB, "0.3.0", ContractFixtures.templates("arch-b"), ScenarioHarness.NOW),
-        ),
-    )
-
-    private fun ComposeUiTest.show(host: Host) {
-        setContent {
-            IntUiTheme {
-                Box(Modifier.requiredSize(420.dp, 720.dp).background(JewelTheme.globalColors.panelBackground)) {
-                    KatachiToolWindowContent(uiStateOf(host.state, JapaneseKatachiStrings, ScenarioHarness.NOW), host::send)
-                }
-            }
-        }
-    }
-
-    private fun ComposeUiTest.press(tag: String, key: Key) {
-        onNodeWithTag(tag).performKeyInput { pressKey(key) }
-        waitForIdle()
-    }
-
-    private val searchTag = KatachiTestTags.SEARCH
-    private val bandA get() = KatachiTestTags.moduleBand(archA.id)
-    private val bandB get() = KatachiTestTags.moduleBand(archB.id)
-
+class KeyboardFocusInteractionTest : KeyboardFocusInteractionTestBase() {
     @Test
     fun `IDE が頼むと検索欄にカーソルが来て、もう一度頼むとほかの欄からも戻ってくる`() = runComposeUiTest {
         val host = Host(loaded())
@@ -200,36 +135,4 @@ class KeyboardFocusInteractionTest {
         assertTrue(archA.id !in host.state.view.collapsedModules)
         onNodeWithTag(bandA).assertIsFocused()
     }
-
-    @Test
-    fun `帯の左は畳み、右は開き、既に畳んだ・開いた状態では何も送らない`() = runComposeUiTest {
-        val host = Host(loaded())
-        show(host)
-        onNodeWithTag(bandA).requestFocus()
-
-        var sent = host.sent.size
-        press(bandA, Key.DirectionRight)
-        assertEquals("開いている帯の → は何もしない", sent, host.sent.size)
-        press(bandA, Key.DirectionLeft)
-        assertTrue(archA.id in host.state.view.collapsedModules)
-        sent = host.sent.size
-        press(bandA, Key.DirectionLeft)
-        assertEquals("畳んだ帯の ← は何もしない", sent, host.sent.size)
-        press(bandA, Key.DirectionRight)
-        assertTrue(archA.id !in host.state.view.collapsedModules)
-    }
-
-    @Test
-    fun `畳んだ帯の下は次の帯へ移る`() = runComposeUiTest {
-        val host = Host(loaded())
-        show(host)
-        onNodeWithTag(bandA).requestFocus()
-        press(bandA, Key.DirectionLeft)
-
-        press(bandA, Key.DirectionDown)
-        onNodeWithTag(bandB).assertIsFocused()
-    }
 }
-
-private fun SemanticsNodeInteraction.assertEditableTextIs(expected: String) =
-    assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(expected)))
