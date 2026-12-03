@@ -1,13 +1,10 @@
 package me.tbsten.katachi.intellij.uitest.pbt.placement
 
 import io.kotest.property.Arb
-import io.kotest.property.PropTest
-import io.kotest.property.toPropTestConfig
 import io.kotest.property.arbitrary.arbitrary
 import io.kotest.property.arbitrary.element
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.list
-import io.kotest.property.arbitrary.map
 import io.kotest.property.checkAll
 import kotlinx.coroutines.runBlocking
 import me.tbsten.katachi.intellij.data.gradle.GradleTaskInvocation
@@ -32,33 +29,7 @@ import org.junit.Test
  * its comments and is empty; the command splits back into the arguments it came from; and the
  * scan of a big input stops at the first content line.
  */
-class ProvisionalContentPropertyTest {
-    private val seed = System.getProperty("katachi.pbt.seed")?.toLong() ?: 20260929L
-    private val scale = System.getProperty("katachi.pbt.scale")?.toDouble() ?: 1.0
-    private fun config() = PropTest(seed = seed, iterations = (300 * scale).toInt().coerceAtLeast(1)).toPropTestConfig()
-
-    private val tokens = listOf(
-        "*/", "/*", "//", "-->", "--", "<!--", "--!>", "#", "'", "\"", "$", "`", " ", "\t", "\n", "\r\n", "\r", "\u2028",
-        "日本語", "\\", "\\u000a", "package a", "import x", "a", "Z", "0", "-", "<", ">", "!", ";", "{", "}",
-    )
-    private val valueArb: Arb<String> = Arb.list(Arb.element(tokens), 0..12).map { it.joinToString("") }
-
-    private val extensions = listOf("kt", "kts", "java", "gradle", "properties", "yaml", "yml", "toml", "sh", "xml", "md", "html", "KT", "Md")
-    private val silentNames = listOf("a.json", "a.JSON", "a.abc", "Makefile", "a.")
-    private val fileNameArb: Arb<String> = Arb.element(extensions.map { "File.$it" } + silentNames)
-
-    private val packageArb: Arb<String?> = Arb.element(
-        listOf(null, "a", "a.b.c", "app_1.feature", "a..b", "a b", "1a", "a;", "", "a\nimport x", "日本語.x"),
-    )
-
-    /** The oracle's own table, apart from CommentSyntax: which marker a file name's comments use. */
-    private fun markerOf(fileName: String): String? = when (fileName.substringAfterLast('.', "").lowercase()) {
-        "kt", "kts", "java", "gradle" -> "//"
-        "properties", "yaml", "yml", "toml", "sh" -> "#"
-        "xml", "md", "html" -> "<!--"
-        else -> null
-    }
-
+class ProvisionalContentPropertyTest : ProvisionalContentPropertyTestBase() {
     @Test
     fun `どの値でもコメントを書ける拡張子の仮の中身はコメントとpackage行だけで空に当たる`() {
         runBlocking {
@@ -141,30 +112,6 @@ class ProvisionalContentPropertyTest {
         }
     }
 
-    private sealed interface Piece {
-        val text: String
-        data class Empty(override val text: String) : Piece
-        data class Content(override val text: String) : Piece
-    }
-
-    /** Whole-line pieces that are empty (or content) for [marker]'s syntax, joined by line breaks. */
-    private fun piecesArb(marker: String): Arb<List<Piece>> {
-        val empties = when (marker) {
-            "//" -> listOf("", "   ", "package a.b", "package a.b;", "  package `x`", "// note", "//", "/* one */", "/* a\n b\n */ /* c */", "\t// t")
-            "#" -> listOf("", "  ", "# note", "#", "   # deep", "#!/bin/sh")
-            else -> listOf("", "  ", "<!-- note -->", "<!-- a\n b -->", "<!----> <!-- x -->")
-        }
-        val contents = when (marker) {
-            "//" -> listOf("import a.b.C", "class A", "val x = 1", "x", "package a.b; import c", "/* a */ fun f() {}", "@Anno", "; ")
-            "#" -> listOf("key=value", "a: b", "x", "package a", "// c")
-            else -> listOf("<html>", "text", "# title", "<?xml version=\"1.0\"?>", "<a/> <!-- c -->")
-        }
-        return arbitrary {
-            val n = Arb.int(0..8).bind()
-            List(n) { if (Arb.int(0..3).bind() == 0) Piece.Content(Arb.element(contents).bind()) else Piece.Empty(Arb.element(empties).bind()) }
-        }
-    }
-
     @Test
     fun `空白改行BOMとpackageとコメントの組み合わせは空で識別子やimportが1つあれば中身あり`() {
         runBlocking {
@@ -179,19 +126,6 @@ class ProvisionalContentPropertyTest {
                 }
             }
         }
-    }
-
-    /** A CharSequence over [inner] that remembers the highest index it was asked for. */
-    private class CountingChars(private val inner: String) : CharSequence {
-        var maxIndex = -1
-            private set
-        override val length: Int get() = inner.length
-        override fun get(index: Int): Char {
-            if (index > maxIndex) maxIndex = index
-            return inner[index]
-        }
-        override fun subSequence(startIndex: Int, endIndex: Int): CharSequence = throw AssertionError("the rule reads by index only")
-        override fun toString(): String = throw AssertionError("the rule must not copy the text")
     }
 
     @Test
@@ -213,45 +147,5 @@ class ProvisionalContentPropertyTest {
                 assertTrue("read ${chars.maxIndex} of ${head.length}", chars.maxIndex <= head.length)
             }
         }
-    }
-
-    /** POSIX shell word splitting for the words [generateCommandOf] quotes; an unquoted char the shell would expand is rejected. */
-    private fun posixSplit(command: String): List<String> {
-        val words = mutableListOf<String>()
-        val word = StringBuilder()
-        var inWord = false
-        var i = 0
-        while (i < command.length) {
-            val c = command[i]
-            when {
-                c == '\'' -> {
-                    val end = command.indexOf('\'', i + 1)
-                    require(end >= 0) { "unterminated quote in $command" }
-                    word.append(command, i + 1, end)
-                    inWord = true
-                    i = end + 1
-                }
-                c == ' ' -> {
-                    if (inWord) words += word.toString()
-                    word.clear()
-                    inWord = false
-                    i++
-                }
-                c == '\\' -> {
-                    require(i + 1 < command.length) { "dangling backslash in $command" }
-                    word.append(command[i + 1])
-                    inWord = true
-                    i += 2
-                }
-                c.isLetterOrDigit() && c.code < 128 || c in "_./:=@%+,-" -> {
-                    word.append(c)
-                    inWord = true
-                    i++
-                }
-                else -> throw AssertionError("unquoted '$c' would be interpreted by the shell in $command")
-            }
-        }
-        if (inWord) words += word.toString()
-        return words
     }
 }

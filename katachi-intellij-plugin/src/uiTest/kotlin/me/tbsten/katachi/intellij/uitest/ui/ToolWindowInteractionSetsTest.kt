@@ -1,56 +1,29 @@
 package me.tbsten.katachi.intellij.uitest.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runComposeUiTest
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import me.tbsten.katachi.intellij.model.TemplateId
 import me.tbsten.katachi.intellij.presentation.BodyUi
 import me.tbsten.katachi.intellij.presentation.FieldId
 import me.tbsten.katachi.intellij.presentation.GenerationState
 import me.tbsten.katachi.intellij.presentation.JapaneseKatachiStrings
-import me.tbsten.katachi.intellij.presentation.KatachiIntent
 import me.tbsten.katachi.intellij.presentation.ListItemUi
 import me.tbsten.katachi.intellij.presentation.RowBodyUi
 import me.tbsten.katachi.intellij.presentation.uiStateOf
-import me.tbsten.katachi.intellij.testing.ContractFixtures
-import me.tbsten.katachi.intellij.testing.ManualDispatcher
 import me.tbsten.katachi.intellij.testing.ScenarioHarness
 import me.tbsten.katachi.intellij.ui.KatachiTestTags
-import me.tbsten.katachi.intellij.ui.KatachiToolWindowContent
-import org.jetbrains.jewel.foundation.theme.JewelTheme
-import org.jetbrains.jewel.intui.standalone.theme.IntUiTheme
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,67 +34,7 @@ import org.junit.Test
  * the fake Gradle (`harness.katachi.runs`), what it wrote from the fake file system.
  */
 @OptIn(ExperimentalTestApi::class)
-class ToolWindowInteractionSetsTest {
-    private val dispatcher = ManualDispatcher()
-    private val scope = CoroutineScope(dispatcher + SupervisorJob())
-    private val harness = ScenarioHarness(scope, ioDispatcher = dispatcher).also { it.loadJson = ContractFixtures.json("synthetic-template-set") }
-    private val arch = harness.arch
-
-    private fun idOf(template: String) = TemplateId(arch.id, template)
-    private val starter = idOf("Starter")
-    private val newFeature = idOf("feature.NewFeature")
-    private val broken = idOf("feature.Broken")
-    private val screen = idOf("feature.FeatureScreen")
-    private val viewModel = idOf("feature.FeatureViewModel")
-    private val logger = idOf("shared.Logger")
-
-    @After
-    fun tearDown() = scope.cancel()
-
-    /** Lets the composition and the ViewModel's coroutines (parked on the manual dispatcher) run until neither has more to do. */
-    private fun ComposeUiTest.settle() {
-        repeat(3) {
-            waitForIdle()
-            dispatcher.runAll()
-        }
-        waitForIdle()
-    }
-
-    private fun ComposeUiTest.openToolWindow() {
-        setContent {
-            IntUiTheme {
-                Box(Modifier.requiredSize(420.dp, 740.dp).background(JewelTheme.globalColors.panelBackground)) {
-                    val state by harness.vm.state.collectAsState()
-                    KatachiToolWindowContent(uiStateOf(state, JapaneseKatachiStrings, ScenarioHarness.NOW), harness.vm::dispatch)
-                }
-            }
-        }
-        harness.vm.dispatch(KatachiIntent.Opened)
-        settle()
-    }
-
-    private fun ComposeUiTest.check(id: TemplateId) {
-        onNodeWithTag(KatachiTestTags.check(id)).performClick()
-        settle()
-    }
-
-    private fun ComposeUiTest.type(id: TemplateId, parameter: String, text: String) {
-        inputOf(KatachiTestTags.field(FieldId(id, parameter))).performTextInput(text)
-        settle()
-    }
-
-    private fun ComposeUiTest.fieldShown(id: TemplateId, parameter: String): Boolean =
-        onAllNodes(hasTestTag(KatachiTestTags.field(FieldId(id, parameter)))).fetchSemanticsNodes().isNotEmpty()
-
-    private fun ComposeUiTest.generate() {
-        onNodeWithTag(KatachiTestTags.GENERATE).assertIsEnabled().performClick()
-        settle()
-    }
-
-    private fun shownRowIds(): List<TemplateId> =
-        ((uiStateOf(harness.state, JapaneseKatachiStrings, ScenarioHarness.NOW).body as BodyUi.Listing).list.items)
-            .mapNotNull { (it as? ListItemUi.Row)?.row?.id }
-
+class ToolWindowInteractionSetsTest : ToolWindowInteractionSetsTestBase() {
     @Test
     fun `組の行を押してチェックし組のパラメータだけを埋めて生成すると組の1回が組の指定とそのパラメータで届き結果に組の1行が出る`() = runComposeUiTest {
         openToolWindow()
@@ -219,51 +132,4 @@ class ToolWindowInteractionSetsTest {
         settle()
         assertEquals(all, shownRowIds())
     }
-
-    @Test
-    fun `衝突した組の行はチェックできず理由が表示される`() = runComposeUiTest {
-        openToolWindow()
-        onNodeWithTag(KatachiTestTags.check(broken)).assertIsNotEnabled()
-
-        onNodeWithTag(KatachiTestTags.check(broken)).performClick()
-        settle()
-        onNodeWithTag(KatachiTestTags.check(broken)).assertIsOff()
-        assertTrue(broken !in harness.state.form.selected)
-
-        onNodeWithTag(KatachiTestTags.moreMenu(broken)).performClick()
-        settle()
-        onNodeWithText(JapaneseKatachiStrings.showCause).performClick()
-        settle()
-        onNodeWithText("[FAILED] misc/Broken").assertExists()
-    }
-
-    @Test
-    fun `キーボードだけで組の行へ移りスペースでチェックし左で畳み右で開く`() = runComposeUiTest {
-        openToolWindow()
-        val order = shownRowIds()
-        onNodeWithTag(KatachiTestTags.SEARCH).requestFocus()
-        var focused = KatachiTestTags.SEARCH
-        for (id in order.take(order.indexOf(starter) + 1)) {
-            onNodeWithTag(focused).performKeyInput { pressKey(Key.DirectionDown) }
-            settle()
-            focused = KatachiTestTags.check(id)
-        }
-        onNodeWithTag(KatachiTestTags.check(starter)).assertIsFocused()
-
-        onNodeWithTag(KatachiTestTags.check(starter)).performKeyInput { pressKey(Key.Spacebar) }
-        settle()
-        onNodeWithTag(KatachiTestTags.check(starter)).assertIsOn()
-        assertTrue(fieldShown(starter, "name"))
-
-        onNodeWithTag(KatachiTestTags.check(starter)).performKeyInput { pressKey(Key.DirectionLeft) }
-        settle()
-        assertTrue("左で畳む", !fieldShown(starter, "name"))
-        onNodeWithTag(KatachiTestTags.check(starter)).performKeyInput { pressKey(Key.DirectionRight) }
-        settle()
-        assertTrue("右で開く", fieldShown(starter, "name"))
-        onNode(hasTestTag(KatachiTestTags.setBadge(starter)), useUnmergedTree = true).assert(hasText("set"))
-    }
 }
-
-private fun SemanticsNodeInteraction.assertEditableTextIs(expected: String) =
-    assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(expected)))

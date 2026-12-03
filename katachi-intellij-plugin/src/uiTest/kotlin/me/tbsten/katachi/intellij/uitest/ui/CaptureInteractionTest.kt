@@ -146,5 +146,5 @@ class CaptureInteractionTest {
 private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertTextIs(expected: String) =
     assert(SemanticsMatcher.expectValue(SemanticsProperties.Text, listOf(AnnotatedString(expected))))
 
-private fun androidx.compose.ui.test.SemanticsNodeInteraction.assertEditableTextIs(expected: String) =
+internal fun androidx.compose.ui.test.SemanticsNodeInteraction.assertEditableTextIs(expected: String) =
     assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(expected)))
