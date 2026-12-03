@@ -3,6 +3,7 @@ package me.tbsten.katachi.docs.internal
 import me.tbsten.katachi.docs.KatachiBrokenDocumentLinkException
 import me.tbsten.katachi.docs.KatachiDocumentPathCaseCollisionException
 import me.tbsten.katachi.docs.KatachiDocumentPathCollisionException
+import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.Description
 import me.tbsten.katachi.dsl.Group
@@ -12,9 +13,21 @@ import me.tbsten.katachi.dsl.internal.ModuleIndex
 import me.tbsten.katachi.dsl.internal.evaluateLayout
 import me.tbsten.katachi.processor.ArchitectureProcessContext
 
-internal fun roleReferenceDocuments(
-    context: ArchitectureProcessContext<*>,
-): Map<String, String> {
+// What every format is written from: one evaluation of the layout, and the names decided once.
+internal class Reference(
+    val architecture: Architecture,
+    val placements: Map<Role, List<Placement>>,
+    // Asked per page rather than up front: a constraint's section is only worked out for a role
+    // that gets a page, and working it out may list the project's files (see
+    // `constraintSectionsOf`).
+    val constraintSections: (Role) -> ConstraintDocumentation,
+    // Decided once and handed to both the page and every breadcrumb that points back at it. A
+    // reader who saw `# myapp documentation` and then `[Architecture](../README.md)` two clicks
+    // later has to work out that the two are the same page.
+    val rootName: String,
+)
+
+internal fun referenceOf(context: ArchitectureProcessContext<*>): Reference {
     val architecture = context.architecture
     // One evaluation, not `context.declaredEntries` plus a second one for the constraints. The
     // entries of a `layout { }` and the constraints written inside it come out of the same run of
@@ -23,19 +36,25 @@ internal fun roleReferenceDocuments(
     // `declaredEntries` answers with -- both go through an unresolved module index, so nothing
     // here reads the project.
     val evaluation = architecture.evaluateLayout(ModuleIndex.unresolved(architecture.moduleResolver))
-    val placements = placementsOf(evaluation.entries)
-    // Asked per page rather than up front: a constraint's section is only worked out for a role
-    // that gets a page, and working it out may list the project's files (see
-    // `constraintSectionsOf`).
     val constraintsByRole = evaluation.fileConstraints.groupBy { it.role }
-    val constraintSections: (Role) -> ConstraintDocumentation = { role ->
-        constraintSectionsOf(context, role, constraintsByRole[role].orEmpty())
-    }
+    return Reference(
+        architecture = architecture,
+        placements = placementsOf(evaluation.entries),
+        constraintSections = { role ->
+            constraintSectionsOf(context, role, constraintsByRole[role].orEmpty())
+        },
+        rootName = architecture.metadata[Title].orBlank() ?: ROOT_TITLE,
+    )
+}
 
-    // Decided once and handed to both the page and every breadcrumb that points back at it. A
-    // reader who saw `# myapp documentation` and then `[Architecture](../README.md)` two clicks
-    // later has to work out that the two are the same page.
-    val rootName = architecture.metadata[Title].orBlank() ?: ROOT_TITLE
+internal fun roleReferenceDocuments(
+    context: ArchitectureProcessContext<*>,
+): Map<String, String> {
+    val reference = referenceOf(context)
+    val architecture = reference.architecture
+    val placements = reference.placements
+    val constraintSections = reference.constraintSections
+    val rootName = reference.rootName
 
     val documents = Documents()
     documents.put(
@@ -67,7 +86,7 @@ internal fun roleReferenceDocuments(
     return documents.pages().also(::checkDocumentLinks)
 }
 
-private fun String?.orBlank(): String? = this?.takeIf { it.isNotBlank() }
+internal fun String?.orBlank(): String? = this?.takeIf { it.isNotBlank() }
 
 private fun Documents.putGroup(
     group: Group,

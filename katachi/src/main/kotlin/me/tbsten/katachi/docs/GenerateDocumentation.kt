@@ -4,8 +4,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.docs.internal.compareDocuments
+import me.tbsten.katachi.docs.internal.documentsOf
+import me.tbsten.katachi.docs.internal.extensionOf
 import me.tbsten.katachi.docs.internal.outputRootOf
-import me.tbsten.katachi.docs.internal.roleReferenceDocuments
 import me.tbsten.katachi.docs.internal.writeDocuments
 import me.tbsten.katachi.internal.absolutePathOf
 import me.tbsten.katachi.internal.fileUri
@@ -14,7 +15,7 @@ import me.tbsten.katachi.processor.ArchitectureProcessContext
 import me.tbsten.katachi.processor.ArchitectureProcessor
 
 /**
- * Writes the role reference of a definition to disk, as Markdown.
+ * Writes the role reference of a definition to disk, as Markdown pages, HTML pages or one JSON file.
  *
  * Registered under the key `docs`, so a module that applies the Gradle plugin can run
  * `./gradlew katachiDocs` without registering anything.
@@ -75,8 +76,15 @@ import me.tbsten.katachi.processor.ArchitectureProcessor
  * ./gradlew :architecture-test:katachiDocs --arg mode=check
  * ```
  *
+ * ## Example 4: write HTML pages, or one JSON file for a tool to read
+ * ```sh
+ * ./gradlew :architecture-test:katachiDocs --arg format=html
+ * ./gradlew :architecture-test:katachiDocs --arg format=json
+ * ```
+ *
  * @see Args
  * @see DocumentationMode
+ * @see DocumentationFormat
  * @see KatachiStaleDocumentationException
  * @see KatachiEmptyDocumentationOutputDirException
  */
@@ -88,18 +96,20 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
         runProcessorCatching {
             val outputDir = context.args.outputDir
             if (outputDir.isEmpty()) throw KatachiEmptyDocumentationOutputDirException()
-            val pages = roleReferenceDocuments(context)
+            val format = context.args.format
+            val extension = extensionOf(format)
+            val pages = documentsOf(context, format)
             val outputRoot = outputRootOf(outputDir)
             val outputUri = fileUri(absolutePathOf(outputDir))
             when (context.args.mode) {
                 DocumentationMode.Write -> {
                     context.log("Writing ${pages.size} pages to $outputUri")
-                    writeDocuments(outputRoot, pages) { message -> context.log(message) }
+                    writeDocuments(outputRoot, pages, extension) { message -> context.log(message) }
                 }
 
                 DocumentationMode.Check -> {
                     context.log("Comparing ${pages.size} pages against $outputUri")
-                    val difference = compareDocuments(outputRoot, pages)
+                    val difference = compareDocuments(outputRoot, pages, extension)
                     if (!difference.isUpToDate) {
                         throw KatachiStaleDocumentationException(
                             outputDir = outputDir,
@@ -114,9 +124,9 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
         }
 
     /**
-     * Where the pages go, and whether they are written at all.
+     * Where the pages go, whether they are written at all, and what they are written as.
      *
-     * The same two values can be given three ways: from code, as `--arg` on the command line, or
+     * The same values can be given three ways: from code, as `--arg` on the command line, or
      * as the module's default in the Gradle plugin's `docs { }` block. A `--arg` wins over the
      * block, so one run can differ without the build file being touched.
      *
@@ -131,7 +141,7 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
      * ## Example 2: from the command line
      * ```sh
      * ./gradlew :architecture-test:katachiDocs \
-     *     --arg outputDir=docs/architecture --arg mode=check
+     *     --arg outputDir=docs/architecture --arg mode=check --arg format=html
      * ```
      *
      * ## Example 3: as the module's default
@@ -149,7 +159,7 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
      * }
      * ```
      *
-     * @constructor Takes where the pages go and whether to write them or only compare.
+     * @constructor Takes where the pages go, whether to write them or only compare, and what they are written as.
      */
     @Serializable
     public data class Args(
@@ -165,6 +175,8 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
         val outputDir: String = DEFAULT_OUTPUT_DIR,
         /** Whether to write the pages or to compare them against what is already there. */
         val mode: DocumentationMode = DocumentationMode.Write,
+        /** What the output is written as. See [DocumentationFormat]. */
+        val format: DocumentationFormat = DocumentationFormat.Markdown,
     )
 }
 
