@@ -23,8 +23,8 @@ import me.tbsten.katachi.internal.displayExistingPath
 internal fun outputRootOf(outputDir: String): Path = catchingIo(".", outputDir) { Path.of(outputDir) }
 
 // Removes pages in outputRoot that this run did not produce: the directory must belong to katachi alone.
-internal fun writeDocuments(outputRoot: Path, pages: Map<String, String>, log: (String) -> Unit) {
-    for (stale in stalePagesOf(outputRoot, existingPagesOf(outputRoot, pages.keys), pages.keys)) {
+internal fun writeDocuments(outputRoot: Path, pages: Map<String, String>, extension: String = PAGE_EXTENSION, log: (String) -> Unit) {
+    for (stale in stalePagesOf(outputRoot, existingPagesOf(outputRoot, pages.keys, extension), pages.keys)) {
         catchingIo(stale, outputRoot) { outputRoot.pageAt(stale).deleteExisting() }
         log("Removed ${displayExistingPath(absolutePathOf(outputRoot.toString()), stale)}, which this definition no longer produces.")
     }
@@ -45,8 +45,8 @@ internal fun writeDocuments(outputRoot: Path, pages: Map<String, String>, log: (
     outputTreeLines(pages.keys).forEach(log)
 }
 
-internal fun compareDocuments(outputRoot: Path, pages: Map<String, String>): DocumentDifference {
-    val existing = existingPagesOf(outputRoot, pages.keys)
+internal fun compareDocuments(outputRoot: Path, pages: Map<String, String>, extension: String = PAGE_EXTENSION): DocumentDifference {
+    val existing = existingPagesOf(outputRoot, pages.keys, extension)
     // By the names the directory lists: a case insensitive file system also opens `API.md` when
     // only `Api.md` is there.
     val listed = existing.toSet()
@@ -96,7 +96,7 @@ private fun isSameFile(outputRoot: Path, existing: String, generated: String): B
 // are not katachi's to count or remove. Past one, only a page generated there is looked for: writing
 // it goes through the link, and it must not be missing right after the writing. A link to a page is
 // listed like the page, since removing the link leaves the file it leads to.
-private fun existingPagesOf(outputRoot: Path, generated: Set<String>): List<String> {
+private fun existingPagesOf(outputRoot: Path, generated: Set<String>, extension: String): List<String> {
     val directory = outputRoot.listedDirectory() ?: return emptyList()
     val generatedDirectories = generated.flatMapTo(mutableSetOf()) { page ->
         page.split('/').dropLast(1).runningReduce { parent, name -> "$parent/$name" }
@@ -111,7 +111,7 @@ private fun existingPagesOf(outputRoot: Path, generated: Set<String>): List<Stri
                     path in generatedDirectories -> collect(entry, "$path/", pastLink = true)
                 }
 
-                entry.isRegularFile() && entry.name.endsWith(PAGE_EXTENSION) ->
+                entry.isRegularFile() && entry.name.endsWith(extension) ->
                     if (!pastLink || path in generated) pages += path
             }
         }

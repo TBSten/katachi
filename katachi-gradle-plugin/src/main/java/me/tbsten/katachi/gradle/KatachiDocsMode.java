@@ -12,7 +12,7 @@ package me.tbsten.katachi.gradle;
  */
 public enum KatachiDocsMode {
 
-    /** Write the pages, removing any {@code *.md} this run did not produce. */
+    /** Write the pages, removing any page of the same format ({@code *.md} by default) this run did not produce. */
     WRITE("write"),
 
     /** Write nothing, and fail when the pages on disk are not what this definition produces. */
