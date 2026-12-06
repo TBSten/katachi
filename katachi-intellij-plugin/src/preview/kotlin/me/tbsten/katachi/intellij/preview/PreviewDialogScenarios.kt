@@ -2,7 +2,6 @@ package me.tbsten.katachi.intellij.preview
 
 import me.tbsten.katachi.intellij.presentation.FieldId
 import me.tbsten.katachi.intellij.presentation.FieldUi
-import me.tbsten.katachi.intellij.presentation.LinkUi
 import me.tbsten.katachi.intellij.presentation.SuggestionsUi
 import me.tbsten.katachi.intellij.ui.dialog.GenerateDialogUiState
 import me.tbsten.katachi.intellij.ui.dialog.ListNoticeUi
@@ -38,28 +37,8 @@ internal data class DialogScenario(
 )
 
 internal val japaneseDialogStrings by lazy { PropertiesGenerateDialogStrings.japanese() }
+
 internal val englishDialogStrings by lazy { PropertiesGenerateDialogStrings.english() }
-
-private val forComponent = idOf(arch, component)
-
-private fun fieldId(name: String) = FieldId(forComponent, name)
-
-private fun text(
-    name: String,
-    value: String = "",
-    required: Boolean = false,
-    placeholder: String? = null,
-    error: String? = null,
-    number: Boolean = false,
-    hint: String? = null,
-) = FieldUi.Text(fieldId(name), name, required, value, placeholder, number, error, LinkUi.None, isMultiline = null, multilineTooltip = null, hint = hint)
-
-private fun flag(name: String, checked: Boolean = true) = FieldUi.Bool(fieldId(name), name, checked, LinkUi.None)
-
-private fun choice(name: String, options: List<String>, selected: Int = -1, error: String? = null) =
-    FieldUi.Choice(fieldId(name), name, isRequired = true, options, selected, "選んでください", error, LinkUi.None)
-
-private val templateTitles = listOf("画面の部品", "画面", "リポジトリ", "ユースケース", "サービス", "ナビゲーション")
 
 /** What the select box shows for the templates of sample/android: `role › title`. */
 private val sampleAndroidTemplates = listOf(
@@ -75,8 +54,6 @@ private val sampleAndroidTemplates = listOf(
     "testing.ArchitectureDefinition › group",
     "testing.ArchitectureDefinition › role",
 )
-
-private val basePath = "ui/src/main/kotlin/com/example/ui/user"
 
 private fun state(
     fields: List<FieldUi> = listOf(text("name", required = true)),
@@ -102,22 +79,6 @@ private fun state(
     canGenerate = canGenerate,
 )
 
-/** Twelve parameters, one of every kind, the first one still empty (the cursor starts there). */
-private val manyFields = listOf(
-    text("name", required = true),
-    text("label", placeholder = "\${name}"),
-    text("columns", value = "2", number = true),
-    choice("kind", listOf("Compose", "View", "Internal")),
-    flag("preview"),
-    text("item", placeholder = "String"),
-    text("implSuffix", placeholder = "Impl"),
-    flag("withImpl", checked = false),
-    text("description", placeholder = "画面の説明"),
-    text("packageSuffix", placeholder = "\${name}"),
-    text("tag", placeholder = "ui"),
-    text("owner", placeholder = "team-a"),
-)
-
 private val filledMany = manyFields.map { field ->
     when (field.id.parameterName) {
         "name" -> (field as FieldUi.Text).copy(value = "UserProfile")
@@ -127,8 +88,6 @@ private val filledMany = manyFields.map { field ->
 }
 
 private val filledPath = "$basePath/UserProfileComponent.kt"
-
-private const val LONG_ROOT = "feature/notification-settings/src/commonMain/kotlin/com/example/katachi/sample/feature/notificationsettings/presentation/detail/component"
 
 private val longPath = "$LONG_ROOT/\${name}NotificationSettingsDetailComponent.kt"
 
