@@ -1,5 +1,6 @@
 package me.tbsten.katachi.konsist.declarations
 
+import me.tbsten.katachi.konsist.declarations.internal.writeKDoc
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.konsist.declarations.internal.DeclarationKindName
 import me.tbsten.katachi.konsist.declarations.internal.DeclarationLineBuilder
