@@ -1,5 +1,14 @@
 package me.tbsten.katachi.konsist.declarations
 
+import me.tbsten.katachi.konsist.declarations.internal.writePrimaryConstructor
+import me.tbsten.katachi.konsist.declarations.internal.writeBackingField
+import me.tbsten.katachi.konsist.declarations.internal.writeDelegate
+import me.tbsten.katachi.konsist.declarations.internal.writeSetter
+import me.tbsten.katachi.konsist.declarations.internal.writeGetter
+import me.tbsten.katachi.konsist.declarations.internal.writeBodyKind
+import me.tbsten.katachi.konsist.declarations.internal.writeKDoc
+import me.tbsten.katachi.konsist.declarations.internal.writeTypeParameters
+import me.tbsten.katachi.konsist.declarations.internal.writeContext
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.konsist.declarations.internal.BodyKind
 import me.tbsten.katachi.konsist.declarations.internal.DeclarationLineBuilder

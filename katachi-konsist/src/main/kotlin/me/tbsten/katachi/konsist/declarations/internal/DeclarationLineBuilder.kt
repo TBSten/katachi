@@ -78,14 +78,6 @@ internal class DeclarationLineBuilder(
     fun detailProblem(problem: KtFileContentLineProblem, call: String): KatachiKtFileContentLineException =
         KatachiKtFileContentLineException(problem, text, declaredAt, parameter = call)
 
-    fun writeContext(parameters: List<String>) =
-        addDetail("context") { ContextRule(parameters.map { detailParameterRule(it.trim(), "context") }) }
-
-    fun writeTypeParameters(parameters: List<String>) =
-        addDetail("typeParameters") { TypeParametersRule(parameters.map { typeParameterRule(it) }) }
-
-    fun writeKDoc() = addDetail("kdoc") { KDocRule }
-
     // A count is a fact about the whole list, not about one declaration, so it is not a detail.
     fun writeCount(range: IntRange) {
         if (range.isEmpty()) throw countProblem(KtFileContentLineProblem.CountOutOfRange, "${range.first}..${range.last}")
@@ -110,27 +102,6 @@ internal class DeclarationLineBuilder(
 
     private fun countProblem(problem: KtFileContentLineProblem, written: String): KatachiKtFileContentLineException =
         KatachiKtFileContentLineException(problem, text, declaredAt, parameter = written)
-
-    fun writeBodyKind(kind: BodyKind) = addDetail("body") { BodyRule(kind) }
-
-    fun writeGetter() = addDetail("getter") { GetterRule }
-
-    fun writeSetter(modifiers: Modifiers?) = addDetail("setter", setOf(DeclarationKindName.Var)) {
-        SetterRule(modifiers?.let { detailModifiers("setter", it) }.orEmpty())
-    }
-
-    fun writeDelegate(name: String) = addDetail("delegatedBy") { DelegateRule(detailNameRule(name)) }
-
-    fun writeBackingField(type: String?) = addDetail("backingField") { BackingFieldRule(type?.let(::detailTypeRule)) }
-
-    // parameters: null is `anyArgs()`.
-    fun writePrimaryConstructor(modifiers: Modifiers?, parameters: List<String>?) =
-        addDetail("primaryConstructor", setOf(DeclarationKindName.Class)) {
-            PrimaryConstructorRule(
-                modifiers = modifiers?.let { detailModifiers("primaryConstructor", it) }.orEmpty(),
-                parameters = parameters?.map { detailParameterRule(it.trim(), "primaryConstructor") },
-            )
-        }
 
     fun addSuperclasses(names: List<String>) {
         ensureOpen()
