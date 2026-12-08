@@ -1,0 +1,98 @@
+package me.tbsten.katachi.konsist.declarations
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.konsist.declarations.internal.allowWriter
+
+/**
+ * The overloads of [TypeAllow] that come after its first ones, kept in a file of their own to stay short.
+ *
+ * They are written exactly as the others are: the `allow(...)` lines with more modifiers in front.
+ *
+ * ## Example 1: the same line, with more modifiers
+ * ```kt
+ * ktFileContent {
+ *     `package`("com.example.**")
+ *     allow(public, final, `class`, fileName)
+ * }
+ * ```
+ */
+@ExperimentalKatachiApi
+public sealed interface TypeAllowPart2 {
+    /**
+     * Writes the line for a class, interface or object named [name], with [modifier1] to [modifier8] in front.
+     *
+     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
+     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
+     * @throws KatachiKtFileContentLineException when a value comes from another block, or for a [body] on a line
+     *   after `not.`.
+     */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        kind: TypeKind,
+        name: String,
+        body: (ClassBodyScope.() -> Unit)? = null,
+    ): TypeLine = allowWriter.type(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8),
+        kind, name, body,
+    )
+
+    /**
+     * Writes the line for a class, interface or object named [name], with [modifier1] to [modifier9] in front.
+     *
+     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
+     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
+     * @throws KatachiKtFileContentLineException when a value comes from another block, or for a [body] on a line
+     *   after `not.`.
+     */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        kind: TypeKind,
+        name: String,
+        body: (ClassBodyScope.() -> Unit)? = null,
+    ): TypeLine = allowWriter.type(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9),
+        kind, name, body,
+    )
+
+    /**
+     * Writes the line for a class, interface or object named [name], with [modifier1] to [modifier10] in front.
+     *
+     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
+     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
+     * @throws KatachiKtFileContentLineException when a value comes from another block, or for a [body] on a line
+     *   after `not.`.
+     */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        modifier10: Modifiers,
+        kind: TypeKind,
+        name: String,
+        body: (ClassBodyScope.() -> Unit)? = null,
+    ): TypeLine = allowWriter.type(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9, modifier10),
+        kind, name, body,
+    )
+}
