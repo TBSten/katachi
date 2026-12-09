@@ -121,7 +121,7 @@ internal class AllowWriter(
 
 // Kotlin has no internal member in an interface, so the overloads reach the writer through these.
 
-private fun writerOf(target: DeclarationAllow): AllowWriter = when (target) {
+internal fun writerOf(target: DeclarationAllow): AllowWriter = when (target) {
     is DeclarationListScopeImpl -> target.writer
     is FileProhibition -> target.writer
     is MemberProhibition -> target.writer
@@ -162,7 +162,7 @@ internal val MemberAllow.allowWriter: AllowWriter
         is ClassBodyScopeImpl -> writer
     }
 
-private fun requiredWriterOf(target: DeclarationRequired): AllowWriter = when (target) {
+internal fun requiredWriterOf(target: DeclarationRequired): AllowWriter = when (target) {
     is DeclarationListScopeImpl -> target.requiredWriter
 }
 
