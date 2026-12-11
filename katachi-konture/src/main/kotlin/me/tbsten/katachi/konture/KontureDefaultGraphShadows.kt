@@ -5,42 +5,19 @@ import io.github.baole.konture.FilesRuleBuilder
 import io.github.baole.konture.FunctionsRuleBuilder
 import io.github.baole.konture.Konture
 import io.github.baole.konture.KontureContext
-import io.github.baole.konture.LayeredArchitectureDsl
-import io.github.baole.konture.ModulesRuleBuilder
 import io.github.baole.konture.ProjectGraph
 import io.github.baole.konture.PropertiesRuleBuilder
 import io.github.baole.konture.RuleBuilder
 import io.github.baole.konture.RuleSetBuilder
-import io.github.baole.konture.SlicesRuleBuilder
 import io.github.baole.konture.SourceSetSelector
-
-private fun refuse(spelling: String): Nothing =
-    throw KatachiKontureDefaultGraphException(spelling = spelling, cause = null)
-
-// The deprecation messages, one per family. `const` so that the annotations below stay one line each.
-private const val ARCHITECTURE_MESSAGE: String =
-    "architecture { } runs against Konture's default graph, which katachi does not build, and throws its " +
-        "violations as prose. Write files { } / classes { } / functions { } / properties { } directly in the " +
-        "konture { } block."
-private const val RULE_MESSAGE: String =
-    "rule(id) { } binds its rules to Konture's default graph, which katachi does not build, and its id and " +
-        "severity never reach katachi's report. Write files { } / classes { } / functions { } / properties { } " +
-        "directly in the konture { } block; the constraint's name is what the report shows."
-private const val RULE_SET_MESSAGE: String =
-    "architectureRules { } builds a RuleSet whose check() runs against Konture's default graph, which katachi " +
-        "does not build. Write files { } / classes { } / functions { } / properties { } directly in the " +
-        "konture { } block."
-private const val FILES_MESSAGE: String =
-    "Konture.files reads Konture's default graph, which katachi does not build. Use files { }."
-private const val CLASSES_MESSAGE: String =
-    "Konture.classes reads Konture's default graph, which katachi does not build. Use classes { }."
-private const val FUNCTIONS_MESSAGE: String =
-    "Konture.functions reads Konture's default graph, which katachi does not build. Use functions { }."
-private const val PROPERTIES_MESSAGE: String =
-    "Konture.properties reads Konture's default graph, which katachi does not build. Use properties { }."
-private const val MODULE_GRAPH_MESSAGE: String =
-    "Module graph rules need Konture's Gradle plugin and build graph, which katachi does not provide. " +
-        "Use Konture directly in a test module of its own."
+import me.tbsten.katachi.konture.internal.ARCHITECTURE_MESSAGE
+import me.tbsten.katachi.konture.internal.RULE_MESSAGE
+import me.tbsten.katachi.konture.internal.RULE_SET_MESSAGE
+import me.tbsten.katachi.konture.internal.FILES_MESSAGE
+import me.tbsten.katachi.konture.internal.CLASSES_MESSAGE
+import me.tbsten.katachi.konture.internal.FUNCTIONS_MESSAGE
+import me.tbsten.katachi.konture.internal.PROPERTIES_MESSAGE
+import me.tbsten.katachi.konture.internal.refuse
 
 /**
  * Konture's entry points to its default project graph, declared as compile errors inside a
@@ -69,7 +46,7 @@ private const val MODULE_GRAPH_MESSAGE: String =
  * }
  * ```
  */
-public interface KontureDefaultGraphShadows {
+public interface KontureDefaultGraphShadows : KontureModuleGraphShadows {
     /**
      * Konture's top level `architecture { }`. Not usable here: it runs against Konture's default graph and
      * throws its violations as one `AssertionError`, so katachi could neither point it at the covered files
@@ -173,61 +150,6 @@ public interface KontureDefaultGraphShadows {
     @Deprecated(PROPERTIES_MESSAGE, ReplaceWith("properties { }"), level = DeprecationLevel.ERROR)
     public fun Konture.properties(sourceSets: SourceSetSelector, block: PropertiesRuleBuilder.() -> Unit): Nothing =
         refuse("Konture.properties(sourceSets) { }")
-
-    /**
-     * Konture's `Konture.modules()`. Not usable here, and has no replacement: module rules need Gradle's
-     * build graph, which katachi's layout does not describe. Use Konture itself, with its Gradle plugin, in a
-     * test module of its own.
-     */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.modules(): Nothing = refuse("Konture.modules()")
-
-    /** Konture's `Konture.modules(sourceSets)`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.modules(sourceSets: SourceSetSelector): Nothing = refuse("Konture.modules(sourceSets)")
-
-    /** Konture's `Konture.modules { }`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.modules(block: ModulesRuleBuilder.() -> Unit): Nothing = refuse("Konture.modules { }")
-
-    /** Konture's `Konture.modules(sourceSets) { }`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.modules(sourceSets: SourceSetSelector, block: ModulesRuleBuilder.() -> Unit): Nothing =
-        refuse("Konture.modules(sourceSets) { }")
-
-    /** Konture's `Konture.slices()`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.slices(): Nothing = refuse("Konture.slices()")
-
-    /** Konture's `Konture.slices(sourceSets)`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.slices(sourceSets: SourceSetSelector): Nothing = refuse("Konture.slices(sourceSets)")
-
-    /** Konture's `Konture.slices { }`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.slices(block: SlicesRuleBuilder.() -> Unit): Nothing = refuse("Konture.slices { }")
-
-    /** Konture's `Konture.slices(sourceSets) { }`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.slices(sourceSets: SourceSetSelector, block: SlicesRuleBuilder.() -> Unit): Nothing =
-        refuse("Konture.slices(sourceSets) { }")
-
-    /** Konture's `Konture.layeredArchitecture()`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.layeredArchitecture(): Nothing = refuse("Konture.layeredArchitecture()")
-
-    /** Konture's `Konture.layered { }`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.layered(block: LayeredArchitectureDsl.() -> Unit): Nothing = refuse("Konture.layered { }")
-
-    /** Konture's `Konture.assertNoCycles()`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.assertNoCycles(): Nothing = refuse("Konture.assertNoCycles()")
-
-    /** Konture's `Konture.assertNoCycles(includeTestConfigurations)`. Not usable here — see [modules]. */
-    @Deprecated(MODULE_GRAPH_MESSAGE, level = DeprecationLevel.ERROR)
-    public fun Konture.assertNoCycles(includeTestConfigurations: Boolean): Nothing =
-        refuse("Konture.assertNoCycles(includeTestConfigurations)")
 
     /**
      * Konture's top level `rule(id) { }`. Not usable here: its `RuleBuilder` reads Konture's default graph the

@@ -28,7 +28,7 @@ import me.tbsten.katachi.konture.KontureDefaultGraphShadows
 
 /** Continues [KontureAssumptionsSpec]. */
 class KontureAssumptionsPart3Spec : FreeSpec({
-    "(11) 既定の graph への入口は、KontureDefaultGraphShadows の @Deprecated(ERROR) メンバと名前と引数の型で 1 対 1" {
+    "(11) 既定の graph への入口は、KontureDefaultGraphShadows の @Deprecated(ERROR) メンバ（継承したものを含む）と名前と引数の型で 1 対 1" {
         // Konture's entry points to the default graph, read out of every file facade class
         // (`*Kt`) of the `io.github.baole.konture` package in Konture's jar: the `Konture.*`
         // extensions that return a rule builder, a `RuleSet` or `Unit` (`assertNoCycles`, the
@@ -77,7 +77,8 @@ class KontureAssumptionsPart3Spec : FreeSpec({
         // parameter, which is exactly what the top level extension does too -- so `(name,
         // parameter types)` is directly comparable between the two. `Nothing` compiles to
         // `java.lang.Void`, which is what tells a shadow from a real member.
-        val shadowed = KontureDefaultGraphShadows::class.java.declaredMethods
+        // The module graph rules are declared in KontureModuleGraphShadows and inherited, so the inherited members count too.
+        val shadowed = KontureDefaultGraphShadows::class.java.methods
             // The compiler's `access$...$jd` bridges for default bodies are not declarations.
             .filterNot { it.isSynthetic || it.name.contains('$') }
             .filter { it.returnType == Void::class.java }
