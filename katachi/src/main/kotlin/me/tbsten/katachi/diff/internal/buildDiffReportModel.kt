@@ -3,6 +3,7 @@ package me.tbsten.katachi.diff.internal
 import me.tbsten.katachi.check.internal.BaselineKey
 import me.tbsten.katachi.check.internal.LAYOUT_CHECK_NAME
 import me.tbsten.katachi.check.internal.LayoutIndex
+import me.tbsten.katachi.check.internal.ledgerIn
 import me.tbsten.katachi.diff.DiffWeight
 import me.tbsten.katachi.diff.KatachiInvalidDefinitionDiffWeightException
 import me.tbsten.katachi.diff.KatachiInvalidDiffWeightException
@@ -11,6 +12,8 @@ import me.tbsten.katachi.dsl.Group
 import me.tbsten.katachi.dsl.LayoutEntry
 import me.tbsten.katachi.dsl.LayoutEntryKind
 import me.tbsten.katachi.dsl.Role
+import me.tbsten.katachi.dsl.files.FsPath
+import me.tbsten.katachi.diff.DiffReport
 
 internal fun buildDiffReportModel(
     architecture: Architecture,
@@ -152,4 +155,25 @@ private fun shortPathOf(path: String, roleEntries: List<LayoutEntry>): String {
             }
         }
     }.joinToString("/")
+}
+
+// The model of the change between range's refs, weighed as args asks.
+internal fun diffReportModelOf(
+    architecture: Architecture,
+    entries: List<LayoutEntry>,
+    root: FsPath,
+    range: DiffRange,
+    args: DiffReport.Args,
+): DiffReportModel {
+    val changes = changedFiles(root, range)
+    return buildDiffReportModel(
+        architecture = architecture,
+        entries = entries,
+        range = range,
+        changes = changes,
+        weights = args.weights,
+        maxFiles = args.maxFiles,
+        fullImportanceLines = args.fullImportanceLines,
+        baseline = architecture.baseline?.ledgerIn(root)?.entries?.keys.orEmpty(),
+    )
 }

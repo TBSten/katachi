@@ -29,7 +29,7 @@ internal fun renderDiffMarkdown(model: DiffReportModel, names: MarkdownFileNames
     return mapOf(names.summary to summary(model, touched = roles.size, listings = listings.keys, names)) + listings
 }
 
-private fun summary(model: DiffReportModel, touched: Int, listings: Set<String>, names: MarkdownFileNames): String = buildString {
+internal fun summary(model: DiffReportModel, touched: Int, listings: Set<String>, names: MarkdownFileNames): String = buildString {
     val unassigned = if (model.unassigned.isEmpty()) "" else ", ${files(model.unassigned.size)} in no role"
     val baselined = if (model.baselined.isEmpty()) "" else ", ${files(model.baselined.size)} held back by the baseline"
     val removed = if (model.removed.isEmpty()) "" else ", ${files(model.removed.size)} in no role deleted"
@@ -98,7 +98,7 @@ private fun summary(model: DiffReportModel, touched: Int, listings: Set<String>,
 
 // A pull request's files are all on GitHub, so its rows carry the link alone. Any other range keeps
 // the command: its commits may be unpushed, and the link then leads nowhere.
-private fun showsGitDiffCommand(range: DiffRange): Boolean = range.pullRequest == null || range.github == null
+internal fun showsGitDiffCommand(range: DiffRange): Boolean = range.pullRequest == null || range.github == null
 
 private fun howToSeeLabel(range: DiffRange): String =
     if (showsGitDiffCommand(range)) "GitHub links and `git diff` commands" else "GitHub links"
@@ -128,21 +128,8 @@ private fun StringBuilder.looseRows(label: String, changes: List<FileChange>, mo
     moreSummaryRow(changes.size - shown.size, depth = 1)
 }
 
-// Files no layout { } allows are changes no role owns: keep them in view rather than folded away.
-private fun filesInNoRole(model: DiffReportModel, names: MarkdownFileNames): String = buildString {
-    appendLine("# Files in no role: ${model.range.label}")
-    appendLine()
-    listingPreamble(model, names)
-    noRoleAlert(model.unassigned.size)
-    appendLine("<details open><summary><b>No role</b> ${files(model.unassigned.size)}</summary>")
-    appendLine()
-    val shown = model.unassigned.filter { it in model.shown }
-    fileTable(shown.map { fileRow(it.path, it, model.range) }, hidden = model.unassigned.size - shown.size)
-    appendLine("</details>")
-}
-
 // A file no layout { } allows is not just listed: the architecture test reports it, so say so loudly.
-private fun StringBuilder.noRoleAlert(count: Int) {
+internal fun StringBuilder.noRoleAlert(count: Int) {
     appendLine("> [!WARNING]")
     appendLine(
         "> ${if (count == 1) "1 file is" else "$count files are"} in no role: no layout { } allows " +
@@ -150,36 +137,6 @@ private fun StringBuilder.noRoleAlert(count: Int) {
             "${if (count == 1) "it" else "them"}.",
     )
     appendLine()
-}
-
-private fun StringBuilder.listingPreamble(model: DiffReportModel, names: MarkdownFileNames) {
-    appendLine("Back to the [summary](${names.summary}).")
-    appendLine()
-    if (model.hiddenCount > 0) {
-        appendLine(
-            "Showing ${model.shown.size} of ${model.changes.size} files across the file listings " +
-                "(maxFiles=${model.maxFiles}). Raise maxFiles to see all.",
-        )
-        appendLine()
-    }
-    if (showsGitDiffCommand(model.range)) {
-        appendLine("_Run the `git diff` commands from the repository root._")
-        appendLine()
-    }
-}
-
-
-private fun StringBuilder.fileTable(rows: List<String>, hidden: Int) {
-    if (rows.isNotEmpty()) {
-        appendLine("| File | Diff&nbsp;lines | How to see |")
-        appendLine("|---|---:|---|")
-        for (row in rows) appendLine(row)
-        appendLine()
-    }
-    if (hidden > 0) {
-        appendLine("…and ${if (hidden == 1) "1 more file" else "$hidden more files"}")
-        appendLine()
-    }
 }
 
 // A group shows up only for the unchanged roles under it, so a changed group keeps just those.
@@ -223,33 +180,9 @@ private fun StringBuilder.moreSummaryRow(hidden: Int, depth: Int) {
 
 private fun indent(depth: Int): String = "&nbsp;&nbsp;".repeat(depth) + if (depth > 0) "└ " else ""
 
-private fun fileRow(display: String, change: FileChange, range: DiffRange): String {
-    val lines = if (change.binary) "binary" else diffLines(change.added, change.deleted)
-    val links = listOfNotNull(
-        range.githubUrl(change.path)?.let { "[GitHub]($it)" },
-        cellCode(range.gitDiffCommand(change)).takeIf { showsGitDiffCommand(range) },
-    ).joinToString(" ")
-    val status = if (change.status == ChangeStatus.Modified) "" else " _(${change.status.label})_"
-    return "| ${cellCode(display)}$status | $lines | $links |"
-}
-
-// A table cell ends at the first `|` even inside a code span, and a backtick in a file name would end a
-// single backtick span early, so both are escaped the way GitHub's tables expect.
-private fun cellCode(text: String): String {
-    val escaped = text.replace("|", "\\|").replace('\r', ' ').replace('\n', ' ')
-    val fence = "`".repeat((Regex("`+").findAll(escaped).maxOfOrNull { it.value.length } ?: 0) + 1)
-    // A code span drops one space at each end when the text both starts and ends with one, so such a name
-    // gets a space of padding too, or it would show without its own spaces.
-    val spacedBothEnds = escaped.startsWith(" ") && escaped.endsWith(" ") && escaped.isNotBlank()
-    val pad = if (escaped.startsWith("`") || escaped.endsWith("`") || spacedBothEnds) " " else ""
-    return "$fence$pad$escaped$pad$fence"
-}
-
 // A no-break space keeps "+25 -26" on one line: GitHub narrows the table's columns to their
 // widest unbreakable text, and a cell that can break is the one that gives way.
-private fun diffLines(added: Int, deleted: Int): String = "+$added&nbsp;-$deleted"
-
-private fun files(count: Int): String = if (count == 1) "1 file" else "$count files"
+internal fun diffLines(added: Int, deleted: Int): String = "+$added&nbsp;-$deleted"
 
 // One square per level, up to five, yellow to red. A word joiner between the squares keeps them on
 // one line: GitHub narrows a table's columns down to their widest unbreakable text, and the

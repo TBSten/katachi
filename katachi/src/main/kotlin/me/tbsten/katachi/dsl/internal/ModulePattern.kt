@@ -70,3 +70,33 @@ internal class ModulePattern private constructor(
         private const val RECURSIVE_WILDCARD: String = "**"
     }
 }
+
+// Layout blocks are deferred, so the stack no longer points at the key; attach where the module path was written.
+internal fun compileModulePath(key: String, declaredAt: DeclarationSite): ModulePattern =
+    try {
+        ModulePattern.compile(key, declaredAt)
+    } catch (cause: KatachiGlobSyntaxException) {
+        throw KatachiGlobSyntaxException(
+            pattern = cause.pattern,
+            problem = cause.problem,
+            context = GlobContext.LayoutModulePath(key = key, declaredAt = declaredAt),
+        )
+    }
+
+// The directory a module path's block declares into: the module's own, or the layout root for the root project.
+internal fun moduleDirectoryOf(container: LayoutNode, target: ModuleTarget, declaredAt: DeclarationSite, expansionGroup: Any): LayoutNode {
+    val directory = target.directory
+    return if (directory.isEmpty()) {
+        container
+    } else {
+        chainUnder(container, directory, isFile = false, declaredAt = declaredAt).leaf
+            // One of the places this role may live in. Not the root project: it has no
+            // directory of its own, so `description = "..."` written in its block would
+            // land on the layout root that every other block shares.
+            .also {
+                it.place = true
+                it.modulePath = target.modulePath
+                it.moduleExpansionGroup = expansionGroup
+            }
+    }
+}

@@ -61,7 +61,7 @@ class KontureFailurePart6Spec : FreeSpec({
                         "UseCase".role {
                             // 規則を書かないので必ず落ちる。役割直下 (anchor = null) に書いて
                             // いるのが本題: path はここでは実在する "src" ディレクトリに解決
-                            // されるはずで、"." にはならない (anchorsOf, FlattenLayout.kt)。
+                            // されるはずで、"." にはならない (anchorsOf, LayoutFileConstraints.kt)。
                             "規約".konture { }
                             layout {
                                 "gradlew".file()
