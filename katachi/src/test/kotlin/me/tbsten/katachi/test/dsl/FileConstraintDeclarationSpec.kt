@@ -1,30 +1,17 @@
 package me.tbsten.katachi.test.dsl
-import io.kotest.assertions.throwables.shouldThrow
+
 import io.kotest.core.spec.style.FreeSpec
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import me.tbsten.katachi.dsl.FileConstraintFailure
-import me.tbsten.katachi.dsl.FileConstraintSubject
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.FileConstraint
-import me.tbsten.katachi.dsl.KatachiFileConstraintNameException
-import me.tbsten.katachi.dsl.KatachiFileConstraintWithoutLayoutException
-import me.tbsten.katachi.dsl.internal.ModuleIndex
+import me.tbsten.katachi.dsl.FileConstraintFailure
+import me.tbsten.katachi.dsl.FileConstraintSubject
 import me.tbsten.katachi.dsl.ModuleResolver
 import me.tbsten.katachi.dsl.architecture
-import me.tbsten.katachi.dsl.internal.flattenLayout
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.internal.ModuleIndex
+import me.tbsten.katachi.dsl.internal.flattenLayout
 import me.tbsten.katachi.dsl.kotlin.ktFile
-
-/**
- * Where a constraint was written, and what refuses to be written at all.
- *
- * What a constraint ends up *covering* is [FileConstraintCoverageSpec]'s.
- *
- * NOTE: このファイルのパッケージを `me.tbsten.katachi.dsl` にしてはいけない。
- * captureDeclarationSite() がライブラリ自身のフレームとして読み飛ばしてしまい、
- * 宣言位置が kotest 内部を指すようになる。
- */
 
 /** Records how often it was evaluated. Nothing in step 4 evaluates one, which is the point. */
 private class CountingFileConstraint : FileConstraint {
@@ -39,6 +26,16 @@ private class CountingFileConstraint : FileConstraint {
 /** The `kotlin` source directory, written out so that this spec needs no module package. */
 private const val KOTLIN_DIRECTORY: String = "kotlin"
 
+/**
+ * Where a constraint was written, and that declaring one evaluates nothing.
+ *
+ * What a constraint ends up *covering* is [FileConstraintCoverageSpec]'s; what refuses to be written
+ * at all is [FileConstraintRefusalSpec]'s.
+ *
+ * NOTE: このファイルのパッケージを `me.tbsten.katachi.dsl` にしてはいけない。
+ * captureDeclarationSite() がライブラリ自身のフレームとして読み飛ばしてしまい、
+ * 宣言位置が kotest 内部を指すようになる。
+ */
 class FileConstraintDeclarationSpec : FreeSpec({
     "宣言位置" - {
         "名前を省略しても利用者の行を指す" {
@@ -53,7 +50,7 @@ class FileConstraintDeclarationSpec : FreeSpec({
 
             // この行番号はファイル内の位置に依存する。上のブロックを動かしたら直すこと。
             arch.declaredFileConstraints().single().declaredAt shouldBe
-                DeclarationSite("FileConstraintDeclarationSpec.kt", 48)
+                DeclarationSite("FileConstraintDeclarationSpec.kt", 45)
         }
 
         "名前を付けても利用者の行を指す" {
@@ -73,7 +70,7 @@ class FileConstraintDeclarationSpec : FreeSpec({
             // この行番号はファイル内の位置に依存する。
             val declared = arch.declaredFileConstraints().single()
             declared.name shouldBe "invoke を持つこと"
-            declared.declaredAt shouldBe DeclarationSite("FileConstraintDeclarationSpec.kt", 65)
+            declared.declaredAt shouldBe DeclarationSite("FileConstraintDeclarationSpec.kt", 62)
         }
 
         "declaredAt を明示で渡せる" {
@@ -112,78 +109,6 @@ class FileConstraintDeclarationSpec : FreeSpec({
             counting.invocations shouldBe 0
             arch.declaredFileConstraints().size shouldBe 2
             counting.invocations shouldBe 0
-        }
-    }
-
-    "制約名の検証" - {
-        "空白だけの名前は宣言時に落ちる" {
-            val thrown = shouldThrow<KatachiFileConstraintNameException> {
-                architecture {
-                    "domain".group {
-                        "UseCase".role {
-                            fileConstraint("   ", check = silent())
-                            layout { "useCase" / "*.kt".file() }
-                        }
-                    }
-                }
-            }
-
-            thrown.name shouldBe "   "
-            thrown.declaredAt.fileName shouldBe "FileConstraintDeclarationSpec.kt"
-        }
-
-        "改行を含む名前は宣言時に落ちる" {
-            val thrown = shouldThrow<KatachiFileConstraintNameException> {
-                architecture {
-                    "domain".group {
-                        "UseCase".role {
-                            fileConstraint("invoke を\n持つこと", check = silent())
-                            layout { "useCase" / "*.kt".file() }
-                        }
-                    }
-                }
-            }
-
-            thrown.name shouldBe "invoke を\n持つこと"
-            // 文面自体が1行に畳まれていないと、レポートの形が壊れる。
-            thrown.message.orEmpty().lines().first() shouldBe
-                "Invalid constraint name \"invoke を\\n持つこと\" declared at ${thrown.declaredAt}."
-        }
-
-        "layout { } の中の名前は、layout が評価されたときに落ちる" {
-            // layout ブロックは遅延されるので、中の値の誤りは平坦化が最初に見られる瞬間になる。
-            // 壊れた glob キーと同じ扱い。
-            val arch = architecture {
-                "domain".group {
-                    "UseCase".role {
-                        layout { "useCase" { fileConstraint("   ", check = silent()) } }
-                    }
-                }
-            }
-
-            shouldThrow<KatachiFileConstraintNameException> { arch.flattenLayout() }
-                .name shouldBe "   "
-        }
-    }
-
-    "layout を持たない役割" - {
-        "制約を書くと宣言時に落ちる" {
-            val thrown = shouldThrow<KatachiFileConstraintWithoutLayoutException> {
-                architecture {
-                    "domain".group {
-                        "UseCase".role { fileConstraint("invoke を持つこと", check = silent()) }
-                    }
-                }
-            }
-
-            thrown.role shouldBe "UseCase"
-            thrown.declaredAt.fileName shouldBe "FileConstraintDeclarationSpec.kt"
-        }
-
-        "制約を書かなければ落ちない" {
-            architecture {
-                "domain".group { "UseCase".role { } }
-            }.allRoles.single().layouts.shouldBeEmpty()
         }
     }
 
