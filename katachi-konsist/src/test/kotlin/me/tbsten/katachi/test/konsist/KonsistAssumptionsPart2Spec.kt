@@ -86,7 +86,7 @@ class KonsistAssumptionsPart2Spec : FreeSpec({
             )
     }
 
-    "(7b) その 12 本すべてが KonsistScope の宣言メンバとして shadow されている" {
+    "(7b) その 12 本すべてが KonsistScope のメンバ（KonsistAssertionShadows から継承）として shadow されている" {
         // The containment is only as good as its coverage: one spelling left unshadowed is a
         // way back to `assertTrue`, and nothing about the call site would look different. So
         // the two surfaces are compared as sets rather than counted.
@@ -100,7 +100,8 @@ class KonsistAssumptionsPart2Spec : FreeSpec({
             .map { "${it.name}(${it.parameterTypes.first().simpleName})" }
             .toSet()
 
-        val shadowed = KonsistScope::class.java.declaredMethods
+        // The shadows are declared in KonsistAssertionShadows and inherited, which keeps them members of the scope.
+        val shadowed = KonsistScope::class.java.methods
             .filterNot { it.name.endsWith("\$default") }
             .filter { it.parameterTypes.isNotEmpty() }
             .map { "${it.name}(${it.parameterTypes.first().simpleName})" }

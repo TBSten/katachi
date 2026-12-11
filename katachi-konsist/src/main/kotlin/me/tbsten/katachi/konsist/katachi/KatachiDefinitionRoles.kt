@@ -25,6 +25,20 @@ import me.tbsten.katachi.konsist.katachi.internal.roleDefinition
  * The role options are arguments with the recommended values as defaults, and the trailing
  * lambda is written inside the role, after its recommended description and layout.
  *
+ * ## Parameters
+ *
+ * Every function here takes these, besides the role's `name` and `fileName`:
+ *
+ * - `rootPackage`: the package of the architecture test module's source files, such as `com.example`.
+ * - `moduleDir`: the directory of that module, relative to the project root.
+ * - `diffWeight`: the role's `diffWeight`, or `null` to write none.
+ * - `recommendedContent`: whether the recommended `ktFileContent { }` is written. `content` is added to it.
+ * - `content`: lines added to the role's `ktFileContent { }`.
+ * - `block`: written inside the role, after its recommended description and layout.
+ *
+ * Each throws [KatachiInvalidDefinitionArgumentException] when `rootPackage`, `moduleDir` or `fileName` is not the
+ * shape its place in the layout needs. All of them are listed at once.
+ *
  * ## Example 1: borrow only the rules of role files, in a group of your own
  * ```kt
  * @file:OptIn(ExperimentalKatachiApi::class)
@@ -65,16 +79,8 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
      * Declares the role of the file that holds `val projectArchitecture` -- the
      * `ArchitectureDefinitionEntry` role of [katachiDefinition].
      *
-     * @param rootPackage the package of the architecture test module's source files, such as `com.example`.
-     * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the file, without `.kt`. The property it declares is named after it.
-     * @param diffWeight the role's `diffWeight`, or `null` to write none.
-     * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
-     * @param content lines added to the role's `ktFileContent { }`.
-     * @param block written inside the role, after its recommended description and layout.
-     * @throws KatachiInvalidDefinitionArgumentException when [rootPackage], [moduleDir] or
-     *   [fileName] is not the shape its place in the layout needs. All of them are listed at once.
      */
     public fun entry(
         rootPackage: String,
@@ -92,16 +98,8 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
     /**
      * Declares the role of the `<Name>Group.kt` files -- the `GroupDefinition` role of [katachiDefinition].
      *
-     * @param rootPackage the package of the architecture test module's source files, such as `com.example`.
-     * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the files, without `.kt`: `*Group` covers `DomainGroup.kt`. The function a file declares is named after it.
-     * @param diffWeight the role's `diffWeight`, or `null` to write none.
-     * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
-     * @param content lines added to the role's `ktFileContent { }`.
-     * @param block written inside the role, after its recommended description and layout.
-     * @throws KatachiInvalidDefinitionArgumentException when [rootPackage], [moduleDir] or
-     *   [fileName] is not the shape its place in the layout needs. All of them are listed at once.
      */
     public fun group(
         rootPackage: String,
@@ -119,16 +117,8 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
     /**
      * Declares the role of the `<Name>Role.kt` files -- the `RoleDefinition` role of [katachiDefinition].
      *
-     * @param rootPackage the package of the architecture test module's source files, such as `com.example`.
-     * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the files, without `.kt`: `*Role` covers `UseCaseRole.kt`. The function a file declares is named after it.
-     * @param diffWeight the role's `diffWeight`, or `null` to write none.
-     * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
-     * @param content lines added to the role's `ktFileContent { }`.
-     * @param block written inside the role, after its recommended description and layout.
-     * @throws KatachiInvalidDefinitionArgumentException when [rootPackage], [moduleDir] or
-     *   [fileName] is not the shape its place in the layout needs. All of them are listed at once.
      */
     public fun role(
         rootPackage: String,
@@ -146,16 +136,8 @@ public class KatachiDefinitionRoles internal constructor(private val scope: Decl
     /**
      * Declares the role of the test that asserts the definition -- the `ArchitectureTest` role of [katachiDefinition].
      *
-     * @param rootPackage the package of the architecture test module's source files, such as `com.example`.
-     * @param moduleDir the directory of that module, relative to the project root.
      * @param name the role name.
      * @param fileName the files, without `.kt`, such as `*Test`.
-     * @param diffWeight the role's `diffWeight`, or `null` to write none.
-     * @param recommendedContent whether the recommended `ktFileContent { }` is written. [content] is added to it.
-     * @param content lines added to the role's `ktFileContent { }`.
-     * @param block written inside the role, after its recommended description and layout.
-     * @throws KatachiInvalidDefinitionArgumentException when [rootPackage], [moduleDir] or
-     *   [fileName] is not the shape its place in the layout needs. All of them are listed at once.
      */
     public fun architectureTest(
         rootPackage: String,
