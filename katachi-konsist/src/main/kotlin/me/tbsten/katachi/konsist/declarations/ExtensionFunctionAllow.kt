@@ -1,0 +1,178 @@
+package me.tbsten.katachi.konsist.declarations
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.konsist.declarations.internal.allowWriter
+
+/**
+ * The `allow(...)` lines for an extension function: the receiver's type is written between `` `fun` `` and the name.
+ *
+ * They are written as the lines of [FunctionAllow] are, with the receiver added; the name is the part after the receiver.
+ *
+ * ## Errors
+ *
+ * Every `allow(...)` here throws:
+ *
+ * - [KatachiKtFileContentModifierException] when no declaration can have the modifiers here.
+ * - [KatachiKtFileContentPatternException] when `receiver` or `name` is not a pattern katachi reads.
+ * - [KatachiKtFileContentLineException] when a value comes from another block.
+ *
+ * ## Example 1: extension functions, by their receiver
+ * ```kt
+ * ktFileContent {
+ *     `package`("com.example.**")
+ *
+ *     allow(public, `fun`, "User", "to*")   // public fun User.toDto(), User.toEntity(), ...
+ *     allow(`fun`, "List<User>", "*")       // any extension of List<User>
+ *     not.allow(`fun`, "Context", "*")      // no extension of Context
+ * }
+ * ```
+ */
+@ExperimentalKatachiApi
+public sealed interface ExtensionFunctionAllow {
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], carrying no modifier (`public` and `final` aside). */
+    public fun allow(
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(emptyList(), kind, name, receiver)
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(listOf(modifier1), kind, name, receiver)
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] and [modifier2] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(listOf(modifier1, modifier2), kind, name, receiver)
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier3] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(listOf(modifier1, modifier2, modifier3), kind, name, receiver)
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier4] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(listOf(modifier1, modifier2, modifier3, modifier4), kind, name, receiver)
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier5] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(listOf(modifier1, modifier2, modifier3, modifier4, modifier5), kind, name, receiver)
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier6] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6),
+        kind, name, receiver,
+    )
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier7] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7),
+        kind, name, receiver,
+    )
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier8] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8),
+        kind, name, receiver,
+    )
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier9] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9),
+        kind, name, receiver,
+    )
+
+    /** Writes the line for an extension function named [name] on a receiver matching [receiver], with [modifier1] to [modifier10] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        modifier10: Modifiers,
+        kind: FunctionKind,
+        receiver: String,
+        name: String,
+    ): FunctionLine = allowWriter.function(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9, modifier10),
+        kind, name, receiver,
+    )
+}

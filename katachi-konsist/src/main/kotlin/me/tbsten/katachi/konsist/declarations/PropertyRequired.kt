@@ -7,9 +7,16 @@ import me.tbsten.katachi.konsist.declarations.internal.requiredWriter
  * The `required(...)` lines for a property that has to be there, written as `allow(...)` is.
  *
  * A name that is not a pattern asks for that property; a pattern asks for at least one matching
- * property. For an extension property, the receiver's type may be written between the kind and
- * the name, as for a function; a line without it asks nothing about the receiver. The type is
- * chained after it with [PropertyLine.type].
+ * property. A line here asks nothing about a receiver; [ExtensionPropertyRequired] holds the lines
+ * that write one. The type is chained after it with [PropertyLine.type].
+ *
+ * ## Errors
+ *
+ * Every `required(...)` here throws:
+ *
+ * - [KatachiKtFileContentModifierException] when no declaration can have the modifiers here.
+ * - [KatachiKtFileContentPatternException] when `name` is not a pattern katachi reads.
+ * - [KatachiKtFileContentLineException] when a value comes from another block.
  *
  * ## Example 1: the state a view model exposes
  * ```kt
@@ -23,50 +30,23 @@ import me.tbsten.katachi.konsist.declarations.internal.requiredWriter
  *     }
  * }
  * ```
- *
- * ## Example 2: an extension property of the type the file is named after
- * ```kt
- * ktFileContent {
- *     `package`("com.example.**")
- *
- *     required(public, `val`, fileName, "*")   // public val Xxx.yyy
- * }
- * ```
  */
 @ExperimentalKatachiApi
-public sealed interface PropertyRequired : PropertyRequiredPart2 {
-    /**
-     * Writes the required line for a property named [name], carrying no modifier (`public` and `final` aside).
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+public sealed interface PropertyRequired {
+    /** Writes the required line for a property named [name], carrying no modifier (`public` and `final` aside). */
     public fun required(
         kind: PropertyKind,
         name: String,
     ): PropertyLine = requiredWriter.property(emptyList(), kind, name)
 
-    /**
-     * Writes the required line for a property named [name], with [modifier1] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+    /** Writes the required line for a property named [name], with [modifier1] in front. */
     public fun required(
         modifier1: Modifiers,
         kind: PropertyKind,
         name: String,
     ): PropertyLine = requiredWriter.property(listOf(modifier1), kind, name)
 
-    /**
-     * Writes the required line for a property named [name], with [modifier1] and [modifier2] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+    /** Writes the required line for a property named [name], with [modifier1] and [modifier2] in front. */
     public fun required(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -74,13 +54,7 @@ public sealed interface PropertyRequired : PropertyRequiredPart2 {
         name: String,
     ): PropertyLine = requiredWriter.property(listOf(modifier1, modifier2), kind, name)
 
-    /**
-     * Writes the required line for a property named [name], with [modifier1] to [modifier3] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier3] in front. */
     public fun required(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -89,13 +63,7 @@ public sealed interface PropertyRequired : PropertyRequiredPart2 {
         name: String,
     ): PropertyLine = requiredWriter.property(listOf(modifier1, modifier2, modifier3), kind, name)
 
-    /**
-     * Writes the required line for a property named [name], with [modifier1] to [modifier4] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier4] in front. */
     public fun required(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -105,13 +73,7 @@ public sealed interface PropertyRequired : PropertyRequiredPart2 {
         name: String,
     ): PropertyLine = requiredWriter.property(listOf(modifier1, modifier2, modifier3, modifier4), kind, name)
 
-    /**
-     * Writes the required line for a property named [name], with [modifier1] to [modifier5] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier5] in front. */
     public fun required(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -125,13 +87,7 @@ public sealed interface PropertyRequired : PropertyRequiredPart2 {
         kind, name,
     )
 
-    /**
-     * Writes the required line for a property named [name], with [modifier1] to [modifier6] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier6] in front. */
     public fun required(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -146,13 +102,7 @@ public sealed interface PropertyRequired : PropertyRequiredPart2 {
         kind, name,
     )
 
-    /**
-     * Writes the required line for a property named [name], with [modifier1] to [modifier7] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when no declaration can have the modifiers here.
-     * @throws KatachiKtFileContentPatternException when [name] is not a pattern katachi reads.
-     * @throws KatachiKtFileContentLineException when a value comes from another block.
-     */
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier7] in front. */
     public fun required(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -165,6 +115,60 @@ public sealed interface PropertyRequired : PropertyRequiredPart2 {
         name: String,
     ): PropertyLine = requiredWriter.property(
         listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7),
+        kind, name,
+    )
+
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier8] in front. */
+    public fun required(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        kind: PropertyKind,
+        name: String,
+    ): PropertyLine = requiredWriter.property(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8),
+        kind, name,
+    )
+
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier9] in front. */
+    public fun required(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        kind: PropertyKind,
+        name: String,
+    ): PropertyLine = requiredWriter.property(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9),
+        kind, name,
+    )
+
+    /** Writes the required line for a property named [name], with [modifier1] to [modifier10] in front. */
+    public fun required(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        modifier10: Modifiers,
+        kind: PropertyKind,
+        name: String,
+    ): PropertyLine = requiredWriter.property(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9, modifier10),
         kind, name,
     )
 }
