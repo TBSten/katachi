@@ -89,16 +89,16 @@ internal fun detectJvmToolchain(root: Path, moduleDir: String): Toolchain {
         }
     }
     return when {
-        best != null -> Toolchain(best.first, Messages.Probe.toolchainFrom(best.first, best.second))
+        best != null -> Toolchain(best.first, Messages.ProbeJdk.toolchainFrom(best.first, best.second))
         old != null -> Toolchain(
             null,
-            Messages.Probe.notWrittenExistingToolchain(old.first, old.second),
+            Messages.ProbeJdk.notWrittenExistingToolchain(old.first, old.second),
         )
         unknown != null -> Toolchain(
             null,
-            Messages.Probe.notWrittenSetsToolchain(unknown),
+            Messages.ProbeJdk.notWrittenSetsToolchain(unknown),
         )
-        else -> Toolchain(null, Messages.Probe.notWrittenProjectSets)
+        else -> Toolchain(null, Messages.ProbeJdk.notWrittenProjectSets)
     }
 }
 
@@ -116,7 +116,7 @@ internal fun ScriptContext.requireKatachiVersion(version: String, source: Versio
     val (major, minor) = majorMinor(version) ?: return
     if (major < KATACHI_MIN_MAJOR || (major == KATACHI_MIN_MAJOR && minor < KATACHI_MIN_MINOR)) {
         val min = "$KATACHI_MIN_MAJOR.$KATACHI_MIN_MINOR.0"
-        die(Messages.Probe.katachiTooOldGuide(version, min))
+        die(Messages.ProbeJdk.katachiTooOldGuide(version, min))
     }
 }
 

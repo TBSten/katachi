@@ -117,7 +117,7 @@ internal fun javaMajorOf(java: Path): Int? {
 internal class GradleJdk(
     val major: Int?,
     val source: Msg?,
-    val notFound: Msg = Messages.Probe.couldNotFindJdk,
+    val notFound: Msg = Messages.ProbeJdk.couldNotFindJdk,
     val fromPath: Boolean = false,
     /** The shell's JAVA_HOME points where there is no `bin/java`: `./gradlew` stops there, so the check stops too. */
     val invalidJavaHome: Boolean = false,
