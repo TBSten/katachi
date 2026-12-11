@@ -42,30 +42,30 @@ private fun gradlewName(): String = if (System.getProperty("os.name").orEmpty().
  * Stops (1) with the reason when Gradle cannot run, the definition does not compile, or the JSON cannot be read.
  */
 internal fun ScriptContext.evaluateDefinition(projectRoot: Path, module: ModuleDir): DefinitionModel {
-    if (!projectRoot.resolve(gradlewName()).isRegularFile()) die(Messages.Lint.gradlewMissing(fileUri(projectRoot)))
+    if (!projectRoot.resolve(gradlewName()).isRegularFile()) die(Messages.LintDefinition.gradlewMissing(fileUri(projectRoot)))
     val task = "${module.gradlePath}:$DEFINITION_JSON_TASK"
     val arguments = listOf("-q", "--console=plain", task)
     val shown = "./${gradlewName()} $task"
-    err(pick(Messages.Lint.evaluatingDefinition(shown)))
+    err(pick(Messages.LintDefinition.evaluatingDefinition(shown)))
     val started = Instant.now()
     val run = gradle.run(projectRoot, arguments)
     if (run.status != 0) {
-        if (taskIsMissing(run.output)) die(Messages.Lint.definitionTaskMissing(module.gradlePath))
-        die(Messages.Lint.definitionNotEvaluated(shown, run.status, failureDetails(run.output)))
+        if (taskIsMissing(run.output)) die(Messages.LintDefinition.definitionTaskMissing(module.gradlePath))
+        die(Messages.LintDefinition.definitionNotEvaluated(shown, run.status, failureDetails(run.output)))
     }
     val json = projectRoot.resolve(module.dir).resolve(DEFINITION_JSON_PATH).normalize()
     // The task keeps the file of the last good run when the definition fails, so an old file is not an answer.
     if (!json.isRegularFile() || Files.getLastModifiedTime(json).toInstant().isBefore(started.minusSeconds(2))) {
-        die(Messages.Lint.definitionJsonUnreadable(fileUri(json), pick(Messages.Lint.jsonNotWritten)))
+        die(Messages.LintDefinition.definitionJsonUnreadable(fileUri(json), pick(Messages.LintDefinition.jsonNotWritten)))
     }
     return try {
         readDefinitionModel(String(Files.readAllBytes(json), Charsets.UTF_8))
     } catch (tooNew: DefinitionJsonTooNewException) {
-        die(Messages.Lint.definitionJsonTooNew(tooNew.version, SUPPORTED_DEFINITION_SCHEMA_VERSION))
+        die(Messages.LintDefinition.definitionJsonTooNew(tooNew.version, SUPPORTED_DEFINITION_SCHEMA_VERSION))
     } catch (broken: DefinitionJsonFormatException) {
-        die(Messages.Lint.definitionJsonUnreadable(fileUri(json), broken.message))
+        die(Messages.LintDefinition.definitionJsonUnreadable(fileUri(json), broken.message))
     } catch (io: IOException) {
-        die(Messages.Lint.definitionJsonUnreadable(fileUri(json), io.message))
+        die(Messages.LintDefinition.definitionJsonUnreadable(fileUri(json), io.message))
     }
 }
 
@@ -79,8 +79,8 @@ private fun ScriptContext.failureDetails(output: String): String {
     if (errors.isNotEmpty()) {
         val shown = errors.take(COMPILE_ERRORS_SHOWN).joinToString("\n") { "  $it" }
         val rest = errors.size - COMPILE_ERRORS_SHOWN
-        return pick(Messages.Lint.compileErrors(errors.size, if (rest > 0) shown + "\n" + pick(Messages.Lint.moreErrors(rest)) else shown))
+        return pick(Messages.LintDefinition.compileErrors(errors.size, if (rest > 0) shown + "\n" + pick(Messages.LintDefinition.moreErrors(rest)) else shown))
     }
     val tail = lines.filter { it.isNotBlank() }.takeLast(OUTPUT_TAIL_LINES).joinToString("\n") { "  $it" }
-    return pick(Messages.Lint.gradleOutputTail(tail))
+    return pick(Messages.LintDefinition.gradleOutputTail(tail))
 }

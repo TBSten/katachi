@@ -46,8 +46,8 @@ class MessagesSpec : FreeSpec({
             .shouldBeNone("The en side of these messages has Japanese in it:")
     }
 
-    "CLI の文言は Messages.kt の外に書かない（ASCII でない文字列リテラルが無い）" {
-        val sources = File("src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" && it.name != "Messages.kt" }.toList()
+    "CLI の文言は *Messages.kt の外に書かない（ASCII でない文字列リテラルが無い）" {
+        val sources = File("src/main/kotlin").walkTopDown().filter { it.isFile && it.extension == "kt" && !it.name.endsWith("Messages.kt") }.toList()
         sources.shouldNotBeEmpty()
         val found = sources.flatMap { file ->
             stringLiterals(file.readText())
@@ -63,13 +63,16 @@ private fun List<String>.shouldBeNone(what: String) {
 }
 
 /** Each message with a stand-in for every argument, so that the text around the arguments can be read. */
-private fun allMessages(): List<Pair<String, Msg>> = Messages::class.java.declaredClasses.flatMap { group ->
-    val instance = group.getField("INSTANCE").get(null)
+// Messages lists every group as a property (`Messages.Lint` is LintMessages, in LintMessages.kt).
+private fun allMessages(): List<Pair<String, Msg>> = Messages::class.java.declaredMethods.filter { it.name.startsWith("get") && it.parameterCount == 0 }.flatMap { getter ->
+    val instance = getter.invoke(Messages)
+    val group = instance.javaClass
+    val groupName = getter.name.removePrefix("get")
     group.declaredMethods
         .filter { it.returnType == Msg::class.java && Modifier.isPublic(it.modifiers) }
         .flatMap { method ->
             val name = if (method.parameterCount == 0) method.name.removePrefix("get").replaceFirstChar { it.lowercase() } else method.name
-            argumentSets(method).map { args -> "Messages.${group.simpleName}.$name" to method.invoke(instance, *args) as Msg }
+            argumentSets(method).map { args -> "Messages.$groupName.$name" to method.invoke(instance, *args) as Msg }
         }
 }
 

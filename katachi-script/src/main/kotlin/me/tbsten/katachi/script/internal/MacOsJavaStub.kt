@@ -43,31 +43,31 @@ internal fun ScriptContext.detectGradleJdk(root: Path): GradleJdk {
     // An empty SHELL_JAVA_HOME_ENV is a shell without JAVA_HOME, not a reason to read the JAVA_HOME `kotlin` filled in.
     val shellJavaHome = (env[SHELL_JAVA_HOME_ENV] ?: env["JAVA_HOME"])?.takeIf { it.isNotEmpty() }
     if (shellJavaHome != null && !javaIn(shellJavaHome).isExecutable()) {
-        return GradleJdk(null, null, Messages.Probe.invalidJavaHome(shellJavaHome), invalidJavaHome = true)
+        return GradleJdk(null, null, Messages.ProbeJdk.invalidJavaHome(shellJavaHome), invalidJavaHome = true)
     }
     val daemon = root.resolve("gradle/gradle-daemon-jvm.properties")
     if (daemon.isRegularFile()) {
         val pattern = Regex("^\\s*toolchainVersion\\s*=\\s*([0-9]+).*")
         daemon.readLines().firstNotNullOfOrNull { pattern.matchEntire(it)?.groupValues?.get(1) }?.let {
-            return GradleJdk(it.toInt(), Messages.Probe.toolchainversionGradleGradleDaemon)
+            return GradleJdk(it.toInt(), Messages.ProbeJdk.toolchainversionGradleGradleDaemon)
         }
     }
     val gradleHome = gradlePropertiesJavaHome(root)
     if (gradleHome != null && javaIn(gradleHome).isExecutable()) {
-        return GradleJdk(javaMajorOf(javaIn(gradleHome)), Messages.Probe.gradleJavaHome(gradleHome))
+        return GradleJdk(javaMajorOf(javaIn(gradleHome)), Messages.ProbeJdk.gradleJavaHome(gradleHome))
     }
     val javaHome = shellJavaHome
     if (javaHome != null && javaIn(javaHome).isExecutable()) {
-        return GradleJdk(javaMajorOf(javaIn(javaHome)), Messages.Probe.javaHome(javaHome))
+        return GradleJdk(javaMajorOf(javaIn(javaHome)), Messages.ProbeJdk.javaHome(javaHome))
     }
     val onPath = findOnPath("java") ?: return GradleJdk(null, null, fromPath = true)
     val macOs = macOsJavaStub
     if (macOs != null && macOs.isStub(onPath)) {
         val home = macOs.defaultJdkHome(root)
-            ?: return GradleJdk(null, null, Messages.Probe.couldNotFindJdkMacOs(onPath, macOs.javaHome), fromPath = true)
-        return GradleJdk(javaMajorOf(javaIn(home)), Messages.Probe.javaPathMacOs(onPath, macOs.javaHome, home), fromPath = true)
+            ?: return GradleJdk(null, null, Messages.ProbeJdk.couldNotFindJdkMacOs(onPath, macOs.javaHome), fromPath = true)
+        return GradleJdk(javaMajorOf(javaIn(home)), Messages.ProbeJdk.javaPathMacOs(onPath, macOs.javaHome, home), fromPath = true)
     }
-    return GradleJdk(javaMajorOf(onPath), Messages.Probe.javaPath(onPath), fromPath = true)
+    return GradleJdk(javaMajorOf(onPath), Messages.ProbeJdk.javaPath(onPath), fromPath = true)
 }
 
 /** The kit's `command -v`. */
@@ -100,13 +100,13 @@ internal fun ScriptContext.checkGradleJdk(root: Path, jdk: GradleJdk = detectGra
     }
     val from = pick(jdk.source)
     if (jdk.major == null) {
-        warn(Messages.Probe.couldNotReadVersion(from))
+        warn(Messages.ProbeJdk.couldNotReadVersion(from))
         return
     }
     if (jdk.major < JDK_MIN_MAJOR) {
-        die(withKatachiJdkHint(Messages.Probe.jdkRunsGradleKatachi(jdk.major, jdk.source), jdk))
+        die(withKatachiJdkHint(Messages.ProbeJdk.jdkRunsGradleKatachi(jdk.major, jdk.source), jdk))
     }
-    note(Messages.Probe.gradleSJdk(jdk.major, jdk.source))
+    note(Messages.ProbeJdk.gradleSJdk(jdk.major, jdk.source))
 }
 
 /**
@@ -118,7 +118,7 @@ private fun ScriptContext.withKatachiJdkHint(message: Msg, jdk: GradleJdk): Msg 
     if (!jdk.fromPath || env[SHELL_JAVA_HOME_ENV] != "") return message
     val home = env["JAVA_HOME"]?.takeIf { it.isNotEmpty() } ?: return message
     val major = javaMajorOf(javaIn(home))?.takeIf { it >= JDK_MIN_MAJOR } ?: return message
-    return Messages.Probe.katachiRunsOnJdk(message, major, home, shellQuote(home))
+    return Messages.ProbeJdk.katachiRunsOnJdk(message, major, home, shellQuote(home))
 }
 
 /** The leading number of `libs.versions.<accessor>` under `[versions]`; null when unreadable. The kit's `catalog_version_number`. */
