@@ -6,7 +6,7 @@
   "architecture": {
     "declaredAt": {
       "fileName": "DescribeDefinitionSpecSupport.kt",
-      "line": 148
+      "line": 81
     },
     "files": "wholeTree",
     "baseline": null
@@ -21,7 +21,7 @@
       "documented": null,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 150
+        "line": 83
       },
       "declaredByGradle": false
     }
@@ -36,7 +36,7 @@
       "documented": null,
       "declaredAt": {
         "fileName": "DescribeDefinitionSpecSupport.kt",
-        "line": 151
+        "line": 84
       },
       "layout": [
         {
@@ -47,7 +47,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 153
+            "line": 86
           },
           "modulePath": null,
           "pathInModule": "feature",
@@ -68,7 +68,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 153
+            "line": 86
           },
           "modulePath": null,
           "pathInModule": "feature/*",
@@ -96,7 +96,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 154
+            "line": 87
           },
           "modulePath": null,
           "pathInModule": "feature/*/src",
@@ -124,7 +124,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 154
+            "line": 87
           },
           "modulePath": null,
           "pathInModule": "feature/*/src/main",
@@ -152,7 +152,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 154
+            "line": 87
           },
           "modulePath": null,
           "pathInModule": "feature/*/src/main/kotlin",
@@ -180,7 +180,7 @@
           "description": null,
           "declaredAt": {
             "fileName": "DescribeDefinitionSpecSupport.kt",
-            "line": 154
+            "line": 87
           },
           "modulePath": null,
           "pathInModule": "feature/*/src/main/kotlin/*Screen.kt",
@@ -205,7 +205,7 @@
             "title": "Screen",
             "declaredAt": {
               "fileName": "DescribeDefinitionSpecSupport.kt",
-              "line": 154
+              "line": 87
             }
           },
           "matchedFiles": ["feature/home/src/main/kotlin/HomeScreen.kt", "feature/settings/src/main/kotlin/SettingsScreen.kt"],
