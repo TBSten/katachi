@@ -37,5 +37,7 @@ public sealed interface DeclarationRequired :
     TypeRequired,
     FunInterfaceRequired,
     FunctionRequired,
+    ExtensionFunctionRequired,
     PropertyRequired,
+    ExtensionPropertyRequired,
     TypeAliasRequired

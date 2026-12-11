@@ -43,6 +43,8 @@ public sealed interface DeclarationAllow :
     TypeAllow,
     FunInterfaceAllow,
     FunctionAllow,
+    ExtensionFunctionAllow,
     PropertyAllow,
+    ExtensionPropertyAllow,
     TypeAliasAllow,
     AnythingElseAllow

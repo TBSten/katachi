@@ -15,6 +15,14 @@ import me.tbsten.katachi.konsist.declarations.internal.allowWriter
  * then `allow(..., anythingElse)`, and anything left is a violation. `not.allow(..., anythingElse)`
  * is refused.
  *
+ * ## Errors
+ *
+ * Every `allow(...)` here throws:
+ *
+ * - [KatachiKtFileContentModifierException] when the modifiers cannot be on one declaration, or not here.
+ * - [KatachiKtFileContentLineException] when a value comes from another block, or when written after `not.`,
+ *   where it names nothing in particular to prohibit.
+ *
  * ## Example 1: one class named after the file, plus any private helper
  * ```kt
  * ktFileContent {
@@ -26,50 +34,26 @@ import me.tbsten.katachi.konsist.declarations.internal.allowWriter
  * ```
  */
 @ExperimentalKatachiApi
-public sealed interface AnythingElseAllow : AnythingElseAllowPart2 {
-    /**
-     * Allows what no other line matches, whatever its kind and name, asking for no modifier.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+public sealed interface AnythingElseAllow {
+    /** Allows what no other line matches, whatever its kind and name, asking for no modifier. */
     public fun allow(
         anything: AnythingElse,
     ): Unit = allowWriter.anythingElse(emptyList(), anything)
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] in front. */
     public fun allow(
         modifier1: Modifiers,
         anything: AnythingElse,
     ): Unit = allowWriter.anythingElse(listOf(modifier1), anything)
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] and [modifier2] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] and [modifier2] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
         anything: AnythingElse,
     ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2), anything)
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier3] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier3] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -77,13 +61,7 @@ public sealed interface AnythingElseAllow : AnythingElseAllowPart2 {
         anything: AnythingElse,
     ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3), anything)
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier4] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier4] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -92,13 +70,7 @@ public sealed interface AnythingElseAllow : AnythingElseAllowPart2 {
         anything: AnythingElse,
     ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3, modifier4), anything)
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier5] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier5] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -108,13 +80,7 @@ public sealed interface AnythingElseAllow : AnythingElseAllowPart2 {
         anything: AnythingElse,
     ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3, modifier4, modifier5), anything)
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier6] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier6] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -128,13 +94,7 @@ public sealed interface AnythingElseAllow : AnythingElseAllowPart2 {
         anything,
     )
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier7] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier7] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -149,13 +109,7 @@ public sealed interface AnythingElseAllow : AnythingElseAllowPart2 {
         anything,
     )
 
-    /**
-     * Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier8] in front.
-     *
-     * @throws KatachiKtFileContentModifierException when the modifiers cannot be on one declaration, or not here.
-     * @throws KatachiKtFileContentLineException when a value comes from another block, or when written after
-     *   `not.`, where it names nothing in particular to prohibit.
-     */
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier8] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
@@ -168,6 +122,41 @@ public sealed interface AnythingElseAllow : AnythingElseAllowPart2 {
         anything: AnythingElse,
     ): Unit = allowWriter.anythingElse(
         listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8),
+        anything,
+    )
+
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier9] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        anything: AnythingElse,
+    ): Unit = allowWriter.anythingElse(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9),
+        anything,
+    )
+
+    /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier10] in front. */
+    public fun allow(
+        modifier1: Modifiers,
+        modifier2: Modifiers,
+        modifier3: Modifiers,
+        modifier4: Modifiers,
+        modifier5: Modifiers,
+        modifier6: Modifiers,
+        modifier7: Modifiers,
+        modifier8: Modifiers,
+        modifier9: Modifiers,
+        modifier10: Modifiers,
+        anything: AnythingElse,
+    ): Unit = allowWriter.anythingElse(
+        listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9, modifier10),
         anything,
     )
 }
