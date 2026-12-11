@@ -2,12 +2,9 @@ package me.tbsten.katachi.template
 
 import java.io.File
 import kotlinx.serialization.KSerializer
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.files.internal.findProjectRoot
-import me.tbsten.katachi.dsl.internal.evaluateTemplate
-import me.tbsten.katachi.dsl.internal.templateParameterNames
 import me.tbsten.katachi.internal.absolutePathOf
 import me.tbsten.katachi.internal.fileUri
 import me.tbsten.katachi.internal.runProcessorCatching
@@ -16,14 +13,7 @@ import me.tbsten.katachi.processor.ArchitectureProcessContext
 import me.tbsten.katachi.processor.ArchitectureProcessor
 import me.tbsten.katachi.processor.internal.fileSystem
 import me.tbsten.katachi.dsl.internal.TEMPLATE_ARG
-import me.tbsten.katachi.template.internal.captureNamesOf
-import me.tbsten.katachi.template.internal.declaredTemplatesOf
-import me.tbsten.katachi.template.internal.missingCaptureException
-import me.tbsten.katachi.template.internal.requireNoConflicts
-import me.tbsten.katachi.template.internal.requireValidSpecifiers
-import me.tbsten.katachi.template.internal.TemplateTarget
-import me.tbsten.katachi.template.internal.resolveTemplateTarget
-import me.tbsten.katachi.template.internal.splitTemplateArg
+import me.tbsten.katachi.template.internal.templateArgNamesOf
 import me.tbsten.katachi.template.internal.templateRunFor
 import me.tbsten.katachi.template.internal.writeTemplateFiles
 
@@ -133,52 +123,7 @@ public object GenerateCodeFromTemplate : ArchitectureProcessor<GenerateCodeFromT
     /** The parameters and capture names of the templates `--arg template=` chose. */
     override fun undeclaredArgNames(context: ArchitectureDeclarationContext): Set<String> {
         val raw = context.rawArgs[TEMPLATE_ARG] ?: return emptySet()
-        // Deliberately not caught. A specifier no template answers to used to be swallowed here
-        // and turned into an empty set, which made the template's own parameters unknown
-        // arguments -- so a typo in `--arg template=` reported `name` as the misspelling and
-        // never mentioned the real one. The run cannot succeed either way, and the first thing
-        // wrong is the one worth saying.
-        val specifiers = requireValidSpecifiers(splitTemplateArg(raw))
-        val table = declaredTemplatesOf(context.declaredEntries)
-        val chosen = when (val target = resolveTemplateTarget(specifiers, table, context.architecture.allTemplateSets)) {
-            // The set's parameters were found when the definition was evaluated, so no member is
-            // run to learn them. A member's capture or parameter given straight to --arg is not a
-            // name of the set, and is refused as an unknown argument.
-            is TemplateTarget.Set -> return target.declaration.parameters.mapTo(linkedSetOf()) { it.name }
-            is TemplateTarget.Templates -> target.chosen
-        }
-        requireNoConflicts(chosen, context.rawArgs)
-
-        val names = linkedSetOf<String>()
-        for (template in chosen) {
-            val captureNames = captureNamesOf(template.entries)
-            val declared = templateParameterNames(
-                template.template,
-                template.role.qualifiedName,
-                context.rawArgs,
-                captureNames,
-                isPreview = false,
-            )
-            names += captureNames
-            if (declared.isUnreliable) {
-                // A value that decides a branch could not be read or was missing, so the names
-                // above may belong to a branch the real run does not take: judging by them would
-                // report a parameter of the real branch as unknown and never say what is wrong.
-                // The render of the same values is certain to fail with the real cause, and it
-                // touches no disk, so it is thrown here, before any processor runs.
-                evaluateTemplate(
-                    template.template,
-                    template.role.qualifiedName,
-                    context.rawArgs,
-                    captureNames,
-                    isPreview = false,
-                ) { missing, declaredAt, cause ->
-                    throw missingCaptureException(template.role, template.entries, missing, declaredAt, fileName = null, cause = cause)
-                }
-            }
-            names += declared.declared
-        }
-        return names
+        return templateArgNamesOf(raw, context)
     }
 
     /**
@@ -237,37 +182,4 @@ public object GenerateCodeFromTemplate : ArchitectureProcessor<GenerateCodeFromT
         /** What to do when any of the files these templates produce is already on disk. */
         val onExisting: OnExisting = OnExisting.Fail,
     )
-}
-
-/**
- * What [GenerateCodeFromTemplate] does when a file it would write is already there.
- *
- * **Every choice applies to the whole set, never to one file**, so a run never leaves a set
- * partly regenerated.
- *
- * ## Example 1: pick the answer
- * ```kt
- * GenerateCodeFromTemplate.Args(template = listOf("UseCase"), onExisting = OnExisting.Overwrite)
- * ```
- *
- * ```sh
- * ./gradlew :architecture-test:katachiTemplate --arg template=UseCase --arg onExisting=overwrite
- * ```
- *
- * @see GenerateCodeFromTemplate
- */
-@ExperimentalKatachiApi
-@Serializable
-public enum class OnExisting {
-    /** Write nothing and fail. The default: there is no undo below a generator. */
-    @SerialName("fail")
-    Fail,
-
-    /** Write nothing and succeed, which makes re-running a template harmless. */
-    @SerialName("skip")
-    Skip,
-
-    /** Replace what is there. */
-    @SerialName("overwrite")
-    Overwrite,
 }

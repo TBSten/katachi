@@ -1,24 +1,17 @@
 package me.tbsten.katachi.diff
 
-import java.io.File
-import java.io.IOException
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import me.tbsten.katachi.ExperimentalKatachiApi
-import me.tbsten.katachi.check.internal.ledgerIn
 import me.tbsten.katachi.diff.internal.DEFAULT_FULL_IMPORTANCE_LINES
-import me.tbsten.katachi.diff.internal.MarkdownFileNames
-import me.tbsten.katachi.diff.internal.buildDiffReportModel
-import me.tbsten.katachi.diff.internal.changedFiles
-import me.tbsten.katachi.diff.internal.commitHistory
-import me.tbsten.katachi.diff.internal.diffReportData
-import me.tbsten.katachi.diff.internal.renderDiffHtml
-import me.tbsten.katachi.diff.internal.renderDiffMarkdown
-import me.tbsten.katachi.diff.internal.renderJson
-import me.tbsten.katachi.diff.internal.renderYaml
+import me.tbsten.katachi.diff.internal.writeDiffReports
+import me.tbsten.katachi.diff.internal.DEFAULT_MARKDOWN_OUTPUT_FILE
+import me.tbsten.katachi.diff.internal.DEFAULT_HTML_OUTPUT_FILE
+import me.tbsten.katachi.diff.internal.DEFAULT_JSON_OUTPUT_FILE
+import me.tbsten.katachi.diff.internal.DEFAULT_YAML_OUTPUT_FILE
+import me.tbsten.katachi.diff.internal.DEFAULT_MAX_FILES
+import me.tbsten.katachi.diff.internal.diffReportModelOf
 import me.tbsten.katachi.diff.internal.resolveDiffRange
-import me.tbsten.katachi.internal.absolutePathOf
-import me.tbsten.katachi.internal.fileUri
 import me.tbsten.katachi.internal.runProcessorCatching
 import me.tbsten.katachi.processor.ArchitectureProcessContext
 import me.tbsten.katachi.processor.ArchitectureProcessor
@@ -93,43 +86,8 @@ public object DiffReport : ArchitectureProcessor<DiffReport.Args, Unit> {
         val root = walk.projectRoot
         val range = resolveDiffRange(root, before = args.before, after = args.after, pr = args.pr)
         context.log("Comparing ${range.label}")
-        val changes = changedFiles(root, range)
-        val model = buildDiffReportModel(
-            architecture = context.architecture,
-            entries = walk.resolvedEntries,
-            range = range,
-            changes = changes,
-            weights = args.weights,
-            maxFiles = args.maxFiles,
-            fullImportanceLines = args.fullImportanceLines,
-            baseline = context.architecture.baseline?.ledgerIn(root)?.entries?.keys.orEmpty(),
-        )
-        if (!args.markdown && !args.html && !args.json && !args.yaml) throw KatachiDiffReportNothingToWriteException()
-        val outputs = buildList {
-            if (args.html) add(File(args.htmlOutputFile) to renderDiffHtml(model, commitHistory(root, range)))
-            if (args.markdown) {
-                val summary = File(args.markdownOutputFile)
-                val names = MarkdownFileNames(summary.name)
-                val written = renderDiffMarkdown(model, names)
-                // A listing an earlier run wrote and this one has nothing for would otherwise be read as current.
-                for (name in names.all - written.keys) File(summary.absoluteFile.parentFile, name).delete()
-                for ((name, content) in written) add(File(summary.absoluteFile.parentFile, name) to content)
-            }
-            if (args.json || args.yaml) {
-                val data = diffReportData(model)
-                if (args.json) add(File(args.jsonOutputFile) to data.renderJson())
-                if (args.yaml) add(File(args.yamlOutputFile) to data.renderYaml())
-            }
-        }
-        for ((file, content) in outputs) {
-            try {
-                file.absoluteFile.parentFile.mkdirs()
-                file.writeText(content)
-            } catch (cause: IOException) {
-                throw KatachiDiffReportIoException(file.path, cause)
-            }
-            context.log("Wrote ${fileUri(absolutePathOf(file.path))} ")
-        }
+        val model = diffReportModelOf(context.architecture, walk.resolvedEntries, root, range, args)
+        writeDiffReports(model, root, range, args) { message -> context.log(message) }
     }
 
     /**
@@ -238,13 +196,3 @@ public object DiffReport : ArchitectureProcessor<DiffReport.Args, Unit> {
         val yamlOutputFile: String = DEFAULT_YAML_OUTPUT_FILE,
     )
 }
-
-private const val DEFAULT_MARKDOWN_OUTPUT_FILE: String = "build/katachi/diff/diff-report.md"
-
-private const val DEFAULT_HTML_OUTPUT_FILE: String = "build/katachi/diff/diff-report.html"
-
-private const val DEFAULT_JSON_OUTPUT_FILE: String = "build/katachi/diff/diff-report.json"
-
-private const val DEFAULT_YAML_OUTPUT_FILE: String = "build/katachi/diff/diff-report.yaml"
-
-private const val DEFAULT_MAX_FILES: Int = 100

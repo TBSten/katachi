@@ -36,6 +36,9 @@ fun DeclarationContainerScope.dsl() = "Dsl".role {
 
 private fun RoleScope.dslFileContent() = ktFileContent {
     `package`(matchingDirectory)
+    // The well-known metadata keys are split over several files but keep one JVM class, WellKnownMetadataKt.
+    fileAnnotation("JvmName(\"WellKnownMetadataKt\")")
+    fileAnnotation("JvmMultifileClass")
 
     LayerDependency.import()
 

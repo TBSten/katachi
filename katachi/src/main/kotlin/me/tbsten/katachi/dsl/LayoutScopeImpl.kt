@@ -2,14 +2,14 @@ package me.tbsten.katachi.dsl
 
 import me.tbsten.katachi.dsl.internal.FileConstraintDeclaration
 import me.tbsten.katachi.dsl.internal.FileConstraintSite
-import me.tbsten.katachi.dsl.internal.GlobContext
 import me.tbsten.katachi.dsl.internal.LayoutModule
 import me.tbsten.katachi.dsl.internal.LayoutNode
 import me.tbsten.katachi.dsl.internal.ModuleIndex
-import me.tbsten.katachi.dsl.internal.ModulePattern
 import me.tbsten.katachi.dsl.internal.captureDeclarationSite
 import me.tbsten.katachi.dsl.internal.captureToken
 import me.tbsten.katachi.dsl.internal.chainUnder
+import me.tbsten.katachi.dsl.internal.compileModulePath
+import me.tbsten.katachi.dsl.internal.moduleDirectoryOf
 import me.tbsten.katachi.dsl.internal.requireNoCaptureToken
 import me.tbsten.katachi.dsl.internal.fileConstraintDeclarationOf
 import me.tbsten.katachi.dsl.internal.markSynthetic
@@ -144,21 +144,8 @@ internal class LayoutScopeImpl(
         val declared = moduleIndex.targetsOf(pattern).flatMap { target ->
             // The root project resolves to the project root itself, which is this scope's
             // own container: an empty directory name would otherwise become an empty level.
-            val directory = target.directory
-            val isRootProject = directory.isEmpty()
-            val moduleDirectory = if (isRootProject) {
-                container
-            } else {
-                chainUnder(container, directory, isFile = false, declaredAt = declaredAt).leaf
-                    // One of the places this role may live in. Not the root project: it has no
-                    // directory of its own, so `description = "..."` written in its block would
-                    // land on the layout root that every other block shares.
-                    .also {
-                        it.place = true
-                        it.modulePath = target.modulePath
-                        it.moduleExpansionGroup = expansionGroup
-                    }
-            }
+            val isRootProject = target.directory.isEmpty()
+            val moduleDirectory = moduleDirectoryOf(container, target, declaredAt, expansionGroup)
             val before = moduleDirectory.children.size
             val scope = scopeAt(moduleDirectory)
             scope.expandModuleDefaults()
@@ -207,15 +194,3 @@ internal class LayoutScopeImpl(
 
     private fun siteHere(): DeclarationSite = pinnedSite ?: captureDeclarationSite()
 }
-
-// Layout blocks are deferred, so the stack no longer points at the key; attach where the module path was written.
-private fun compileModulePath(key: String, declaredAt: DeclarationSite): ModulePattern =
-    try {
-        ModulePattern.compile(key, declaredAt)
-    } catch (cause: KatachiGlobSyntaxException) {
-        throw KatachiGlobSyntaxException(
-            pattern = cause.pattern,
-            problem = cause.problem,
-            context = GlobContext.LayoutModulePath(key = key, declaredAt = declaredAt),
-        )
-    }

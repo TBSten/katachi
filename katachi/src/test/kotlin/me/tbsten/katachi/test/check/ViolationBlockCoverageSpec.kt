@@ -27,11 +27,11 @@ private fun checkSourceRoot(): File {
 }
 
 private fun violationReportFile(): File {
-    val fromModule = File("src/main/kotlin/me/tbsten/katachi/check/internal/ViolationReport.kt")
+    val fromModule = File("src/main/kotlin/me/tbsten/katachi/check/internal/ViolationBlocks.kt")
     return if (fromModule.isFile) {
         fromModule
     } else {
-        File("katachi/src/main/kotlin/me/tbsten/katachi/check/internal/ViolationReport.kt")
+        File("katachi/src/main/kotlin/me/tbsten/katachi/check/internal/ViolationBlocks.kt")
     }
 }
 
