@@ -7,7 +7,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,6 +58,8 @@ internal class ViolationsStore(
     private val checkLock = Any()
     private val checks = HashMap<ModuleId, Deferred<GradleRunOutcome>>()
 
+    private val fileReader = SarifFileReader(fileSystem, retries, retryDelayMillis)
+
     @Volatile private var index: Pair<ViolationsState.Ready, Map<Path, List<ViolationModel>>>? = null
 
     fun refresh(): Job = scope.launch {
@@ -91,14 +92,14 @@ internal class ViolationsStore(
                 continue
             }
             for (file in files) {
-                when (val read = readFile(file, module.id)) {
-                    is FileRead.Read -> {
+                when (val read = fileReader.read(file, module.id)) {
+                    is SarifFileRead.Read -> {
                         runs += read.violations
                         paths.add(file)
                         latest = listOfNotNull(latest, read.modifiedAt).maxOrNull()
                     }
-                    FileRead.Gone -> Unit
-                    is FileRead.Failed -> {
+                    SarifFileRead.Gone -> Unit
+                    is SarifFileRead.Failed -> {
                         mutableState.value = ViolationsState.Unreadable(file, read.reason, previous)
                         return@withLock
                     }
@@ -172,34 +173,8 @@ internal class ViolationsStore(
         return reachedTests && listSarif(module.directory).isEmpty()
     }
 
-    private suspend fun readFile(file: Path, module: ModuleId): FileRead {
-        var attempt = 0
-        while (true) {
-            val text = fileSystem.readText(file) ?: return FileRead.Gone
-            val modifiedAt = fileSystem.lastModified(file)
-            try {
-                return FileRead.Read(parseSarifJson(text, file, module), modifiedAt)
-            } catch (e: KatachiMalformedSarifException) {
-                // katachi writes the file in place: a read that races the write sees it cut off.
-                if (attempt >= retries) return FileRead.Failed(e.message.orEmpty())
-            } catch (e: KatachiSarifReadException) {
-                return FileRead.Failed(e.message.orEmpty())
-            }
-            attempt++
-            delay(retryDelayMillis)
-        }
-    }
-
     private fun indexOf(runs: List<ViolationModel>): Map<Path, List<ViolationModel>> =
         runs.mapNotNull { violation -> violation.location?.let { it.path.normalize() to violation } }.groupBy({ it.first }, { it.second })
-
-    private sealed interface FileRead {
-        data class Read(val violations: List<ViolationModel>, val modifiedAt: Instant?) : FileRead
-
-        data object Gone : FileRead
-
-        data class Failed(val reason: String) : FileRead
-    }
 
     companion object {
         const val CHECK_TASK: String = "test"

@@ -156,6 +156,9 @@ private val FILES_WITHOUT_SDK_CALLS: Map<String, String> = mapOf(
     "NoRolePanels" to "a weak map of editors to panels; no SDK call, only SDK types as keys",
     "KatachiScriptRunConfiguration" to "the Run framework's own callbacks: an ExecutionException (no CLI, no script) must reach the framework, which shows it in the Run tool window, so sdkCall would swallow it; the one SDK lookup that is not an exception, KatachiCliEnvironment, wraps its calls in sdkCall",
     "KatachiDraftSource" to "reads the definition service and the role's files for the live template macros; its only callers, the katachiDraft*() macros of KatachiDraftMacros, wrap the call in sdkCall",
+    "KatachiMcpTools" to "uses Project only as the type its factory takes; the VFS lookup lives in McpArguments, inside sdkCall",
+    "KatachiPorts" to "holds the service's ports; its factory only constructs them from a Project, no SDK call",
+    "DefinitionReload" to "hops to Dispatchers.EDT to start a reload; the service's own calls wrap their SDK use in sdkCall",
     "KatachiMcpToolset" to "the MCP Server's entry: its `call` catches every failure of the tools itself and turns it into mcpFail (which must reach the server, so sdkCall would swallow it); the SDK calls behind it are in KatachiMcpTools' collaborators, inside sdkCall",
 )
 

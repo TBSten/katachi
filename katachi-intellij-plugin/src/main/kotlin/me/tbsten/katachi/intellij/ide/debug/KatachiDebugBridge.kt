@@ -99,15 +99,15 @@ internal class KatachiDebugBridge(private val project: Project) {
 
     fun describeGutter(path: String): String = gutterReader().describeGutter(path)
 
-    fun describeHighlights(path: String): String = gutterReader().describeHighlights(path)
+    fun describeHighlights(path: String): String = highlightReader().describeHighlights(path)
 
     fun clickGutter(path: String, line: Int): String = gutterReader().clickGutter(path, line)
 
     fun chooseFromGutter(path: String, line: Int, row: String): String = gutterReader().chooseFromGutter(path, line, row)
 
-    fun describeBanners(path: String): String = gutterReader().describeBanners(path)
+    fun describeBanners(path: String): String = highlightReader().describeBanners(path)
 
-    fun applyFix(path: String, line: Int, prefix: String): String = gutterReader().applyFix(path, line, prefix)
+    fun applyFix(path: String, line: Int, prefix: String): String = highlightReader().applyFix(path, line, prefix)
 
     fun describeCaret(): String = gutterReader().describeCaret()
 
@@ -167,6 +167,8 @@ internal class KatachiDebugBridge(private val project: Project) {
         check(System.getProperty(ENABLED_PROPERTY) == "true") { "The katachi debug bridge is off; start the IDE with -D$ENABLED_PROPERTY=true." }
         return value
     }
+
+    private fun highlightReader(): HighlightDebugReader = HighlightDebugReader(project, onScreen).also { checked(it) }
 
     private fun gutterReader(): GutterDebugReader {
         check(System.getProperty(ENABLED_PROPERTY) == "true") { "The katachi debug bridge is off; start the IDE with -D$ENABLED_PROPERTY=true." }
