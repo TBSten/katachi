@@ -24,9 +24,20 @@ abstract class RealDefinitionContractTestBase {
         val fixture: String get() = "real-$name-definition"
         val definition: DefinitionModel get() = DefinitionFixtures.definition(fixture)
 
-        /** The checkout's copy of the sample the fixture was taken from. */
-        val directory: Path get() = Paths.get("../sample/$name").toAbsolutePath().normalize()
+        /** The checkout's own copy of the sample, as it is now (it moves on by itself: a Role moves, a file is renamed). */
+        val liveDirectory: Path get() = Paths.get("../sample/$name").toAbsolutePath().normalize()
+
+        /**
+         * The copy of the sample's files the fixture was taken with (`contract/gutter/sources/<name>`). The files a fixture names are looked
+         * up here, not in [liveDirectory]: a test that reads the live sample fails in the nightly each time the sample changes, with nothing
+         * wrong in the plugin. The fixtures and this copy are taken again together. The copy has no binary, no wrapper script, and no
+         * dot file ([notCopied]).
+         */
+        val directory: Path get() = Paths.get(RealDefinitionContractTestBase::class.java.getResource("/contract/gutter/sources/$name")!!.toURI())
     }
+
+    /** What the copy of a sample (`contract/gutter/sources/<name>`) leaves out though the definition names it. */
+    internal val notCopied = setOf("gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", ".gitignore")
 
     internal val samples = listOf(
         Sample(

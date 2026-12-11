@@ -21,10 +21,10 @@ import java.nio.file.Paths
  * Pins the plugin to what katachi really writes for `definition.json` (design 1.x): the fixtures
  * `contract/definition/real-{jvm,android,kmp}-definition.json` are the unedited outputs of
  * `:architecture-test:katachiInternalDefinitionJson` of `sample/{jvm,android,kmp}` (only `projectRoot`
- * is replaced by `/__ROOT__`). The files they name are looked up in the sample's own directory next to this
- * module, so a sample that moves a file fails here until the fixtures are taken again.
+ * is replaced by `/__ROOT__`). The files they name are looked up in the copy of the sample's files the fixtures were taken
+ * with (`contract/gutter/sources/<sample>`), not in the checkout's own `sample/`, which moves on by itself.
  *
- * Taking them again: copy the sample, point its `includeBuild` and version catalog at this checkout, `git init` + `git add -A`,
+ * Taking them again (together with `contract/gutter/sources/<sample>`, the copy of the sample's tracked files, and the gutter golden): copy the sample, point its `includeBuild` and version catalog at this checkout, `git init` + `git add -A`,
  * run `./gradlew :architecture-test:katachiInternalDefinitionJson`, and copy
  * `architecture-test/build/katachi/internalDefinitionJson/definition.json` over the fixture.
  */
@@ -78,7 +78,7 @@ class RealDefinitionContractTest : RealDefinitionContractTestBase() {
             val files = sample.definition.roles.flatMap { role -> role.layout.flatMap { entry -> entry.matchedFiles.map { role to entry to it } } }
             assertTrue("${sample.name} has matched files", files.size > 50)
             assertTrue("${sample.name}: nothing cut", sample.definition.roles.all { role -> role.layout.none { it.truncated } })
-            val missing = files.filter { (_, file) -> !Files.isRegularFile(sample.directory.resolve(file)) }
+            val missing = files.filter { (_, file) -> file !in notCopied && !Files.isRegularFile(sample.directory.resolve(file)) }
             assertEquals("${sample.name}: matchedFiles that are not in ${sample.directory}", emptyList<String>(), missing.map { (_, file) -> file })
         }
     }

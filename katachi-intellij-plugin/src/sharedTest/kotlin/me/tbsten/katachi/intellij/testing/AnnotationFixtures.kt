@@ -85,7 +85,7 @@ internal object AnnotationFixtures {
         related = related,
         properties = mapOf(
             "kind" to "FileConstraint", "severity" to "Error", "path" to path.toString(),
-            "role" to role, "constraint" to constraint, "declaration" to declaration, "declaredAt" to declaredAt,
+            "role" to role, "constraint" to constraint, "declaration" to declaration, "target" to "declaration", "declaredAt" to declaredAt,
         ),
     )
 

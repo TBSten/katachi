@@ -127,8 +127,17 @@ internal abstract class GutterWiringTestBase : DefinitionServiceTestBase() {
         return marks()
     }
 
+    /**
+     * The ◆ of the declarations. The `package` line has a ◆ of its own now (the definition judges it, `packageLine`), and these tests are
+     * about the ◆ of `class HealthService`, so the one on the `package` line is not counted.
+     */
     private fun katachiMarkers() = DaemonCodeAnalyzerImpl.getLineMarkers(myFixture.editor.document, project)
         .filter { it.lineMarkerTooltip?.startsWith("katachi:") == true }
+        .filterNot { marker ->
+            val line = myFixture.editor.document.getLineNumber(marker.startOffset)
+            val text = myFixture.editor.document.let { it.getText(com.intellij.openapi.util.TextRange(it.getLineStartOffset(line), it.getLineEndOffset(line))) }
+            text.trimStart().let { it.startsWith("package ") || it.startsWith("import ") }
+        }
         .sortedBy { it.startOffset }
 
     protected fun marks(): List<DrawnMark> = katachiMarkers().map {
