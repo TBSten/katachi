@@ -19,8 +19,8 @@ private fun projectWithBuildSrc(buildSrcBuild: String): Path {
     return root
 }
 
-/** Continues [GradleFilesSpec]. */
-class GradleFilesPart2Spec : FreeSpec({
+/** Where the Kotlin plugin goes, which runtime dependencies are declared and which catalog entries to add. */
+class GradleBuildEditsSpec : FreeSpec({
     "kotlinPluginPlacement" - {
         "ルートが Kotlin プラグインを持っていれば root" {
             val root = createTempDirectory("katachi-gradle-")
