@@ -177,3 +177,20 @@ public sealed interface KtFileContentScope : DeclarationListScope {
      */
     public fun actualsIn(vararg sourceSets: String)
 }
+
+/**
+ * What `anyArgs()` returns: "any parameters", written where a function line's parameters go.
+ *
+ * ## Example 1: any parameters
+ * ```kt
+ * ktFileContent {
+ *     `package`("com.example.**")
+ *     allow(`fun`, "on*")(anyArgs())
+ * }
+ * ```
+ */
+@ExperimentalKatachiApi
+public class AnyArgs internal constructor() {
+    /** `anyArgs()`. */
+    override fun toString(): String = "anyArgs()"
+}
