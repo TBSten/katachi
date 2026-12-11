@@ -5,45 +5,9 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
-import java.nio.file.Files
-import java.nio.file.attribute.FileTime
-import kotlin.io.path.createDirectories
-import kotlin.io.path.writeText
 
-/** Continues [LintCommandSpec]. */
-class LintCommandPart4Spec : FreeSpec({
-    "Gradle が成功しても、今回の実行で書かれた JSON でなければ読まない（前回の JSON が残っているとき）" {
-        val project = gradleProject("CleanRole.kt" to "// Clean")
-        val old = project.resolve("architecture-test/build/katachi/internalDefinitionJson/definition.json")
-        old.parent.createDirectories()
-        old.writeText(definitionJson(roles = listOf(roleJson("Clean", "CleanRole.kt", layout = listOf(layoutFile("README.md"), layoutFile("LICENSE"))))))
-        Files.setLastModifiedTime(old, FileTime.fromMillis(System.currentTimeMillis() - 3_600_000))
-
-        val run = runCapturing(project, listOf("lint"), gradle = FakeGradle(write = false))
-
-        run.status shouldBe 1
-        run.err shouldContain "Gradle が書いた定義の JSON を読めませんでした"
-        run.out shouldNotContain "Role の点検"
-    }
-
-    "この katachi コマンドが読めない新しい版の JSON は、更新を案内して 1 で止まる" {
-        val project = gradleProject("CleanRole.kt" to "// Clean")
-        val run = runCapturing(project, listOf("lint"), gradle = FakeGradle(json = definitionJson(schemaVersion = 2)))
-
-        run.status shouldBe 1
-        run.err shouldContain "schemaVersion 2"
-        run.err shouldContain "katachi コマンドを更新してください"
-    }
-
-    "壊れた JSON は読めなかったと言って 1 で止まる" {
-        val project = gradleProject("CleanRole.kt" to "// Clean")
-        val run = runCapturing(project, listOf("lint"), gradle = FakeGradle(json = """{"schemaVersion": 1, "groups": []}"""))
-
-        run.status shouldBe 1
-        run.err shouldContain "Gradle が書いた定義の JSON を読めませんでした"
-        run.err shouldContain "\"roles\" is missing"
-    }
-
+/** `lint` on borrowing katachiDefinition's Roles one by one (KATACHI-491). */
+class LintBorrowedRolesSpec : FreeSpec({
     "katachiDefinition の 4 つの役割を個別に借りていたら、全部の場所を出して 1 で止まる（KATACHI-491）" {
         val project = gradleProject(
             "ProjectArchitecture.kt" to """

@@ -2,6 +2,7 @@ package me.tbsten.katachi.test.script
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
+import java.io.File
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.readText
@@ -15,8 +16,8 @@ import me.tbsten.katachi.script.internal.includedBuildDirs
 import me.tbsten.katachi.script.internal.includedProjectDirs
 import me.tbsten.katachi.script.internal.settingsIncludeEnd
 
-/** Reading and editing the user's Gradle files, as the install kit's sh did. */
-class GradleFilesSpec : FreeSpec({
+/** Reading and editing the user's settings: includes, included builds and the other builds in the repository, as the install kit's sh did. */
+class GradleSettingsSpec : FreeSpec({
     "settingsIncludeEnd" - {
         "複数行の include は閉じ括弧の行で終わる" {
             settingsIncludeEnd(listOf("rootProject.name = \"x\"", "include(", "    \":a\",", "    \":b\",", ")", "dependencyResolutionManagement {", "}")) shouldBe 5
