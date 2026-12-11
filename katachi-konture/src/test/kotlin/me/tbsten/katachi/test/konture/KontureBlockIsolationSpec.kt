@@ -17,8 +17,8 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konture.KatachiKontureNoExpectationException
 import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureFailureSpec]. */
-class KontureFailurePart6Spec : FreeSpec({
+/** One failing `konture { }` does not take the others down: a second block is still evaluated, and so is a Role-level one. */
+class KontureBlockIsolationSpec : FreeSpec({
     "1つ目の konture ブロックが落ちても、2つ目は評価される" {
         fixtureProject(
             "gradlew" to "#!/bin/sh\n",

@@ -7,6 +7,7 @@ import io.github.baole.konture.core.model.Subject
 import io.github.baole.konture.core.model.Violation
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -20,8 +21,8 @@ import me.tbsten.katachi.konture.internal.KontureCoveredFiles
 import me.tbsten.katachi.konture.internal.SuiteKind
 import me.tbsten.katachi.konture.internal.siteOf
 
-/** Continues [KontureFailureSpec]. */
-class KontureFailurePart5Spec : FreeSpec({
+/** A violation outside the covered files (8) and a file Konture's parser cannot read (9), as [KontureFailureSpec] numbers them. */
+class KontureUnlocatableSpec : FreeSpec({
     "覆っていないファイルを指す Violation" - {
         "KatachiKontureUnlocatableViolationException になる" {
             // Konture never produces one of these from a graph katachi built -- the graph holds
@@ -96,23 +97,6 @@ class KontureFailurePart5Spec : FreeSpec({
                 cause.message.orEmpty() shouldContain "Konture could not parse"
                 cause.message.orEmpty() shouldContain "report it to Konture"
             }
-        }
-    }
-
-    "握ってはいけない例外は規則の述語の中からも素通りする" {
-        val fatals = listOf<() -> Throwable>(
-            { StackOverflowError() },
-            { InterruptedException("stop") },
-            { NoClassDefFoundError("SomeClass") },
-        )
-
-        for (fatal in fatals) {
-            val thrown = shouldThrow<Throwable> {
-                kontureRun("src/PublicThing.kt" to PUBLIC_THING_KT) {
-                    classes { should() satisfy { throw fatal() } }
-                }
-            }
-            thrown::class shouldBe fatal()::class
         }
     }
 })

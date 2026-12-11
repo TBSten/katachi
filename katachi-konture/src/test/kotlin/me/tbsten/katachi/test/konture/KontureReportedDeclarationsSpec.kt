@@ -1,15 +1,18 @@
 @file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konture
 
+import io.github.baole.konture.Konture
+import io.github.baole.konture.scope
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.UncheckedFileConstraint
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
+import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureScopeSpec]. */
-class KontureScopePart2Spec : FreeSpec({
+/** How a Konture violation is read back: declaration names in ktFileContent's form, `@Suppress`, what is in scope and what is reported. */
+class KontureReportedDeclarationsSpec : FreeSpec({
     "宣言の名前は ktFileContent と同じ形" - {
         "入れ子のクラスは外側のクラスで修飾され、パッケージは付かない" {
             val violations = kontureRun("src/Screens.kt" to SCREENS_KT) {

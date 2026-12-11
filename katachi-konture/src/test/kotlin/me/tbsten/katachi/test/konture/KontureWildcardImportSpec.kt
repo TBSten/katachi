@@ -1,6 +1,7 @@
 @file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
 package me.tbsten.katachi.test.konture
 
+import io.github.baole.konture.Konture
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -20,8 +21,8 @@ import me.tbsten.katachi.konture.internal.KontureSymbolTablesKey
 import me.tbsten.katachi.konture.internal.KontureSymbols
 import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureParseTargetSpec]. */
-class KontureParseTargetPart2Spec : FreeSpec({
+/** Names under two wildcard imports: which one Konture's graph resolves them to. */
+class KontureWildcardImportSpec : FreeSpec({
     "2 つのワイルドカード import の下の名前" - {
         // `UserRepository` could come from either `com.example.data.*` or `com.example.domain.*`.
         // Konture picks the package that declares it, which it can only know from the symbol
