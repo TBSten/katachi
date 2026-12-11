@@ -13,8 +13,8 @@ class RealDefinitionContractPart2Test : RealDefinitionContractTestBase() {
     @Test
     fun `実 katachi が書いた layout で git の追跡ファイルは baseline が抑えたものを除きすべて照合が役割か ignore に振り分ける`() {
         for (sample in samples) {
-            val tracked = gitTrackedFilesOf(sample.directory)
-            assumeTrue("git ls-files is not available in ${sample.directory}", tracked != null)
+            val tracked = gitTrackedFilesOf(sample.liveDirectory)
+            assumeTrue("git ls-files is not available in ${sample.liveDirectory}", tracked != null)
             val matcher = DefinitionMatcher(sample.definition)
             val unexpected = tracked!!.mapNotNull { file ->
                 val match = matcher.matchFile(file)
