@@ -3,11 +3,13 @@
 
 package me.tbsten.katachi.check
 
+import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.check.internal.assertWith
 import me.tbsten.katachi.check.internal.reportWithTrailer
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.files.FsPath
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
+import me.tbsten.katachi.processor.ArchitectureProcessor
 
 /**
  * How many blocks `assert()` prints when neither the test nor `-Dkatachi.maxViolations` says
@@ -102,4 +104,54 @@ public class KatachiArchitectureAssertionError internal constructor(
  */
 public fun Architecture.assert(maxViolations: Int? = null): Unit {
     assertWith(RealFileSystem(), emptyList(), maxViolations)
+}
+
+/**
+ * [assert] with more checks than the layout one, all on the same walk of the project.
+ *
+ * [LayoutCheck] runs whether or not it is in the arguments, and passing it anyway changes
+ * nothing: it is not run twice, so no violation is counted twice.
+ *
+ * A check that throws, or answers with a `Result.failure` other than a
+ * [KatachiArchitectureAssertionError], does not end the run: it becomes one [UncheckedCheck]
+ * naming the check and what it threw, and every other check still reports what it found.
+ * `VirtualMachineError`, `LinkageError`, `InterruptedException` and `AssertionError` thrown out
+ * of a check are never caught, and pass straight through.
+ *
+ * ## Example 1: run a check of your own alongside the layout check, in the one test
+ * ```kt
+ * class ProjectArchitectureTest {
+ *     @Test
+ *     fun `the project matches its declaration`() {
+ *         projectArchitecture.assert(FileConstraintCheck())
+ *     }
+ * }
+ * ```
+ *
+ * ## Example 2: several checks, and a longer report
+ * ```kt
+ * projectArchitecture.assert(FileConstraintCheck(), TodoCheck(), maxViolations = 20)
+ * ```
+ *
+ * @param maxViolations the combined budget the message's error blocks and warning blocks
+ *   share. `null` (the default) takes it from `-Dkatachi.maxViolations` -- `all`, or a whole
+ *   number of 0 or more -- and from [DEFAULT_MAX_VIOLATIONS] when that is not given either. A
+ *   value written here wins over the `-D`, which is then noted on standard error. The rest are
+ *   counted on their section's own last line, and this is about the message only — the check
+ *   always looks at everything.
+ * @throws KatachiArchitectureAssertionError when anything that ran found something that fails
+ *   it, a check that threw included.
+ * @throws me.tbsten.katachi.dsl.KatachiProjectRootNotFoundException when no project root is found
+ *   above the working directory.
+ * @throws me.tbsten.katachi.dsl.KatachiGitUnavailableException when `files = gitTracked()` and
+ *   the project is in a git repository (a `.git` at the project root or above it), but git
+ *   cannot be run or does not answer for it.
+ */
+@ExperimentalKatachiApi
+public fun Architecture.assert(
+    check: ArchitectureProcessor<Unit, List<Violation>>,
+    vararg more: ArchitectureProcessor<Unit, List<Violation>>,
+    maxViolations: Int? = null,
+): Unit {
+    assertWith(RealFileSystem(), listOf(check) + more, maxViolations)
 }
