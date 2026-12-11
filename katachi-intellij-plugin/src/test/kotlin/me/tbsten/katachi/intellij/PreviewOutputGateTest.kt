@@ -1,6 +1,7 @@
 package me.tbsten.katachi.intellij
 
 import me.tbsten.katachi.intellij.preview.PreviewChecks
+import me.tbsten.katachi.intellij.preview.PreviewGolden
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -71,7 +72,7 @@ class PreviewOutputGateTest {
         writePng(outDir, "preview-new-light.png", transparentCorner = false)
         writePng(goldenDir, "preview-missing-light.png", transparentCorner = false)
 
-        val diff = PreviewChecks.diffAgainstGolden(
+        val diff = PreviewGolden.diffAgainstGolden(
             outDir,
             goldenDir,
             expected = setOf("preview-same-light.png", "preview-changed-light.png", "preview-new-light.png"),
@@ -99,11 +100,11 @@ class PreviewOutputGateTest {
         val outDir = tmp.newFolder("out")
         val goldenDir = tmp.newFolder("golden")
         writeShaded(goldenDir, "preview-shade-light.png", shift = 0)
-        writeShaded(outDir, "preview-shade-light.png", shift = PreviewChecks.CHANNEL_TOLERANCE)
+        writeShaded(outDir, "preview-shade-light.png", shift = PreviewGolden.CHANNEL_TOLERANCE)
         writeShaded(goldenDir, "preview-moved-light.png", shift = 0)
-        writeShaded(outDir, "preview-moved-light.png", shift = PreviewChecks.CHANNEL_TOLERANCE + 1)
+        writeShaded(outDir, "preview-moved-light.png", shift = PreviewGolden.CHANNEL_TOLERANCE + 1)
 
-        val diff = PreviewChecks.diffAgainstGolden(
+        val diff = PreviewGolden.diffAgainstGolden(
             outDir,
             goldenDir,
             expected = setOf("preview-shade-light.png", "preview-moved-light.png"),

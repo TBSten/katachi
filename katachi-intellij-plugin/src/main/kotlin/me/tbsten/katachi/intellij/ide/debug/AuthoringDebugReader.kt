@@ -46,7 +46,7 @@ internal class AuthoringDebugReader(
             val site = error.site?.let { "${it.fileName}:${it.line}" } ?: "none"
             lines += "error=${error.module.gradlePath}|${error.phase}|${error.exceptionClassName}|$site|${error.message.lineSequence().firstOrNull().orEmpty().oneLine()}"
         }
-        val highlights = GutterDebugReader(project, onScreen).describeHighlights(path).lines().filter { it.startsWith("highlight=") }
+        val highlights = HighlightDebugReader(project, onScreen).describeHighlights(path).lines().filter { it.startsWith("highlight=") }
         lines += "highlights=${highlights.size}"
         lines += highlights
         val banners = bannersOf(path)
@@ -94,7 +94,7 @@ internal class AuthoringDebugReader(
         val file = LocalFileSystem.getInstance().findFileByNioFile(Paths.get(path)) ?: return emptyList()
         val panels = onEdtResult {
             sdkCall("read the katachi definition banners") {
-                GutterDebugReader(project, onScreen).bannerPanelsOf(file).filter { ClientProperty.get(it, DefinitionErrorNotificationProvider.BANNER_KEY) == true && onScreen(it) }.map { panel ->
+                HighlightDebugReader(project, onScreen).bannerPanelsOf(file).filter { ClientProperty.get(it, DefinitionErrorNotificationProvider.BANNER_KEY) == true && onScreen(it) }.map { panel ->
                     "banner=${panel.text.orEmpty().oneLine()}|${UIUtil.findComponentsOfType(panel, HyperlinkLabel::class.java).joinToString(";") { it.text.oneLine() }}"
                 }
             }.getOrDefault(emptyList())

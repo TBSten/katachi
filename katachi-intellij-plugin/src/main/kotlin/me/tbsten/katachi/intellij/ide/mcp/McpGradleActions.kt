@@ -7,6 +7,7 @@ import me.tbsten.katachi.intellij.ide.DefinitionReload
 import me.tbsten.katachi.intellij.ide.KatachiProjectService
 import me.tbsten.katachi.intellij.ide.KatachiSettings
 import me.tbsten.katachi.intellij.ide.definition.DefinitionPorts
+import me.tbsten.katachi.intellij.ide.reloadAndAwait
 import me.tbsten.katachi.intellij.ide.sarif.RunCheckAction
 import me.tbsten.katachi.intellij.ide.sdkCall
 import me.tbsten.katachi.intellij.model.KatachiModule

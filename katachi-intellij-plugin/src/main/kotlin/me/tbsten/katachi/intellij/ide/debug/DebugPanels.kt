@@ -42,7 +42,7 @@ internal class DebugPanels(private val project: Project) {
 
     fun pressEntryLinkLater(text: String): String = onEdt {
         val file = FileEditorManager.getInstance(project).selectedEditors.firstOrNull()?.file
-        val panel = file?.let { GutterDebugReader(project).bannerPanelsOf(it) }.orEmpty()
+        val panel = file?.let { HighlightDebugReader(project).bannerPanelsOf(it) }.orEmpty()
             .firstOrNull { it is KatachiNotificationPanel && it !is NoRolePanel }
         val link = panel?.let { UIUtil.findComponentsOfType(it, HyperlinkLabel::class.java).firstOrNull { label -> label.text == text } }
         val button = panel?.let { UIUtil.findComponentsOfType(it, InplaceButton::class.java).firstOrNull { b -> b.toolTipText == text } }

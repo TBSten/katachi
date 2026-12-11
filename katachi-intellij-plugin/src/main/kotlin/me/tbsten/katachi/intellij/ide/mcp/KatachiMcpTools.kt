@@ -1,26 +1,20 @@
 package me.tbsten.katachi.intellij.ide.mcp
 
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.LocalFileSystem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import me.tbsten.katachi.intellij.data.generate.HeadlessGenerationRequest
 import me.tbsten.katachi.intellij.data.generate.HeadlessGenerationResult
 import me.tbsten.katachi.intellij.data.gradle.GradleRunOutcome
 import me.tbsten.katachi.intellij.ide.DefinitionReload
-import me.tbsten.katachi.intellij.ide.definition.DefinitionModelService
 import me.tbsten.katachi.intellij.ide.definition.DefinitionPorts
 import me.tbsten.katachi.intellij.ide.sarif.ViolationsService
-import me.tbsten.katachi.intellij.ide.sdkCall
-import me.tbsten.katachi.intellij.model.DefinitionSnapshot
 import me.tbsten.katachi.intellij.model.DefinitionState
-import me.tbsten.katachi.intellij.model.FileRoles
 import me.tbsten.katachi.intellij.model.KatachiModule
 import me.tbsten.katachi.intellij.model.ViolationModel
 import me.tbsten.katachi.intellij.model.ViolationsState
 import me.tbsten.katachi.intellij.model.answer
 import me.tbsten.katachi.intellij.presentation.OnExistingChoice
-import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -46,7 +40,7 @@ internal class KatachiMcpTools(
 ) {
     suspend fun rolesOfFile(path: String): RolesOfFileResult {
         val answer = loadedAnswer()
-        val roles = rolesOf(answer.service, answer.definitions, path) ?: throw KatachiMcpToolException.PathNotCovered(path)
+        val roles = rolesOf(answer.service, candidatesOf(path, answer.definitions, projectBase)) ?: throw KatachiMcpToolException.PathNotCovered(path)
         return roles.toDto(answer.staleReason ?: roles.freshness.staleReason)
     }
 
@@ -77,11 +71,7 @@ internal class KatachiMcpTools(
             selected = selected.filter { it in byPath }
         }
         return ViolationsResult(
-            state = when (state) {
-                ViolationsState.NotRun -> "notRun"
-                is ViolationsState.Ready -> "ready"
-                is ViolationsState.Unreadable -> "unreadable"
-            },
+            state = state.jsonName,
             readAt = ready?.readAt?.toString(),
             stale = ready?.stale == true,
             unreadableReason = (state as? ViolationsState.Unreadable)?.let { "${it.path}: ${it.reason}" },
@@ -182,36 +172,9 @@ internal class KatachiMcpTools(
         return LoadedAnswer(service, ready.definitions, notReady ?: ready.freshness.staleReason)
     }
 
-    private fun rolesOf(service: DefinitionModelService, definitions: List<DefinitionSnapshot>, path: String): FileRoles? =
-        candidatesOf(path, definitions).firstNotNullOfOrNull { candidate ->
-            val file = sdkCall("find $candidate in the VFS") { LocalFileSystem.getInstance().findFileByNioFile(candidate) }.getOrNull()
-            if (file != null) service.forFile(file) else service.forPath(candidate)
-        }
-
     private fun violationsAt(service: ViolationsService, path: String): List<ViolationModel> {
         val definitions = ports.service()?.definitions.orEmpty()
-        return candidatesOf(path, definitions).map { service.forPath(it) }.firstOrNull { it.isNotEmpty() }.orEmpty()
-    }
-
-    /** [path] itself when absolute, else [path] under each project root a definition knows, then under [projectBase]. */
-    private fun candidatesOf(path: String, definitions: List<DefinitionSnapshot>): List<Path> {
-        val given = try {
-            Path.of(path)
-        } catch (_: InvalidPathException) {
-            throw KatachiMcpToolException.PathNotCovered(path)
-        }
-        if (given.isAbsolute) return listOf(given.normalize())
-        val roots = definitions.mapNotNull { it.definition?.projectRoot } + definitions.map { it.module.linkedRootPath } + listOfNotNull(projectBase)
-        return roots.distinct().map { it.resolve(given).normalize() }
-    }
-
-    private class LoadedAnswer(val service: DefinitionModelService, val definitions: List<DefinitionSnapshot>, val staleReason: String?) {
-        fun select(module: String?): List<DefinitionSnapshot> {
-            if (module == null) return definitions
-            val gradlePath = gradlePathOf(module)
-            return definitions.filter { it.module.gradlePath == gradlePath }
-                .ifEmpty { throw KatachiMcpToolException.UnknownModule(gradlePath, definitions.map { it.module.gradlePath }) }
-        }
+        return candidatesOf(path, definitions, projectBase).map { service.forPath(it) }.firstOrNull { it.isNotEmpty() }.orEmpty()
     }
 
     companion object {
@@ -222,8 +185,5 @@ internal class KatachiMcpTools(
 
         fun of(project: Project): KatachiMcpTools =
             KatachiMcpTools(DefinitionPorts.of(project), project.basePath?.let { Path.of(it) }, McpGradleActions.of(project))
-
-        /** `arch` and `:arch` both name the module `:arch`. */
-        private fun gradlePathOf(module: String): String = if (module.startsWith(":")) module else ":$module"
     }
 }

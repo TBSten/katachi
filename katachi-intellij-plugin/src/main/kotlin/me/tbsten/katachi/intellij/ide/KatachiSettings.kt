@@ -1,5 +1,6 @@
 package me.tbsten.katachi.intellij.ide
 
+import com.intellij.openapi.application.EDT
 import com.intellij.openapi.components.BaseState
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.SimplePersistentStateComponent
@@ -8,8 +9,14 @@ import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.StoragePathMacros
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import me.tbsten.katachi.intellij.data.generate.OpenAfterGeneration
 import me.tbsten.katachi.intellij.model.ModuleId
+import me.tbsten.katachi.intellij.presentation.KatachiToolWindowViewModel
 import me.tbsten.katachi.intellij.presentation.OnExistingChoice
 import java.nio.file.Path
 
@@ -129,3 +136,26 @@ internal class KatachiSettings : SimplePersistentStateComponent<KatachiSettingsS
         }
     }
 }
+
+/**
+ * Saves what the user picks in the combo and folds in [viewModel], so that it stays with the project (spec 04 "入力値の保存").
+ * On the EDT, like the settings UI, so that two writes of the set never overlap.
+ */
+internal fun KatachiSettings.followForm(scope: CoroutineScope, viewModel: KatachiToolWindowViewModel) {
+    scope.launch(Dispatchers.EDT) {
+        viewModel.state.map { it.form.onExisting to it.view.collapsedModules }.distinctUntilChanged().collect { (onExisting, collapsed) ->
+            sdkCall("save the katachi settings") {
+                this@followForm.onExisting = onExisting
+                this@followForm.collapsedModules = collapsed
+            }
+        }
+    }
+}
+
+/** Whether saving a definition file reloads the templates; false when the setting cannot be read. */
+internal fun KatachiSettings?.reloadsOnSave(): Boolean =
+    this?.let { sdkCall("read the reload-when-saved setting") { it.autoReloadOnSave }.getOrNull() } == true
+
+/** Whether the templates load without the user asking; true when the setting cannot be read. */
+internal fun KatachiSettings?.loadsWithoutUser(): Boolean =
+    this?.let { sdkCall("read the auto-load setting") { it.autoLoadTemplates }.getOrNull() } ?: true
