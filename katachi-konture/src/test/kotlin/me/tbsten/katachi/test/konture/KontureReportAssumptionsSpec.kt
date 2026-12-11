@@ -2,43 +2,51 @@
 package me.tbsten.katachi.test.konture
 
 import io.github.baole.konture.ClassesRuleBuilder
-import io.github.baole.konture.FileDeclaration
+import io.github.baole.konture.FunctionsRuleBuilder
 import io.github.baole.konture.Konture
+import io.github.baole.konture.PropertiesRuleBuilder
 import io.github.baole.konture.core.model.Severity
+import io.github.baole.konture.core.model.Subject
+import io.github.baole.konture.core.model.Violation
 import io.github.baole.konture.core.model.ViolationReport
 import io.github.baole.konture.impl.BaselineSerializer
 import io.github.baole.konture.impl.KontureRuntimeStateProvider
-import io.github.baole.konture.impl.PsiParser
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
-import io.kotest.matchers.string.shouldNotStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
 import me.tbsten.katachi.konture.internal.audited
+import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureAssumptionsSpec]. */
-class KontureAssumptionsPart4Spec : FreeSpec({
-    "(15) *RuleBuilder.check() は呼び出したスレッドで完結し、Konture.parallel を読まない" {
-        // `audited { }` switches thread local state; that only works if the predicates run on the
-        // thread that called `check()`. Konture reads `parallel` in `KontureContext.verifyAll` alone.
-        fixtureProject("src/PublicThing.kt" to PUBLIC_THING_KT) { root ->
-            val graph = graphOf(root, "src/PublicThing.kt")
-            val seen = mutableSetOf<Thread>()
-            val parallelBefore = Konture.parallel
-            Konture.parallel = true
-            try {
-                audit {
-                    ClassesRuleBuilder(graph).apply {
-                        allowEmpty()
-                        should() satisfy { seen += Thread.currentThread(); true }
-                    }.check(graph)
-                }
-            } finally {
-                Konture.parallel = parallelBefore
-            }
-            seen shouldBe setOf(Thread.currentThread())
+/** Continues [KontureAssumptionsSpec]: what a violation carries (subject names, suppression), what the baseline leaves in the report, and the HTML report. */
+class KontureReportAssumptionsSpec : FreeSpec({
+    "(7) functions / properties の subject の名前は pkg[.Class].name の形" {
+        fixtureProject("src/PublicThing.kt" to PUBLIC_THING_KT, "src/TopLevel.kt" to TOP_LEVEL_KT) { root ->
+            val graph = graphOf(root, "src/PublicThing.kt", "src/TopLevel.kt")
+
+            val functions = audit { FunctionsRuleBuilder(graph).apply { allowEmpty(); should().bePrivate() }.check(graph) }
+            functions.violations.map { it.subject.name }.sorted() shouldBe
+                listOf("com.example.PublicThing.run", "com.example.topLevel")
+            functions.violations.single { it.subject.name == "com.example.PublicThing.run" }
+                .subject.shouldBeInstanceOf<Subject.FunctionSubject>().location?.line shouldBe 4
+
+            val properties = audit { PropertiesRuleBuilder(graph).apply { allowEmpty(); should().bePrivate() }.check(graph) }
+            properties.violations.map { it.subject.name }.sorted() shouldBe
+                listOf("com.example.PublicThing.count", "com.example.topLevelValue")
+            properties.violations.single { it.subject.name == "com.example.PublicThing.count" }
+                .subject.shouldBeInstanceOf<Subject.CustomSubject>().location?.line shouldBe 5
+        }
+    }
+
+    "(13) @Suppress(\"konture:classes.rule\") を付けたクラスの Violation は isSuppressed = true" {
+        fixtureProject("src/Suppressed.kt" to SUPPRESSED_CLASS_KT) { root ->
+            val graph = graphOf(root, "src/Suppressed.kt")
+
+            val report = audit { ClassesRuleBuilder(graph).apply { allowEmpty(); should().bePrivate() }.check(graph) }
+
+            val violation = report.violations.single()
+            violation.subject.name shouldBe "com.example.Suppressed"
+            violation.isSuppressed shouldBe true
         }
     }
 
@@ -96,40 +104,5 @@ class KontureAssumptionsPart4Spec : FreeSpec({
         Konture.cacheEnabled shouldBe false
         File(userDir, ".konture").exists() shouldBe false
         File(userDir, "konture-baseline.json").exists() shouldBe false
-    }
-
-    "(18) parse cache のキーは canonical path で、別の綴りで 2 回目に頼むと 1 回目の綴りの filePath が返る" {
-        fixtureProject("src/Spelled.kt" to PUBLIC_THING_KT) { root ->
-            val first = PsiParser.parseFile(File(root, "src/../src/Spelled.kt"), null).shouldBeInstanceOf<FileDeclaration>()
-            val second = PsiParser.parseFile(File(root, "src/Spelled.kt"), null).shouldBeInstanceOf<FileDeclaration>()
-
-            first.filePath shouldBe File(root, "src/../src/Spelled.kt").absolutePath
-            second.filePath shouldBe first.filePath
-            second.filePath shouldNotBe File(root, "src/Spelled.kt").absolutePath
-        }
-    }
-
-    "(19) should() 無しの AssertionError は *RuleBuilder.check が投げ、satisfy { } の中の AssertionError はそうでない" {
-        // What `KontureFileConstraint` reads off the first stack frame to tell a refused rule from
-        // a predicate that asserted.
-        fixtureProject("src/PublicThing.kt" to PUBLIC_THING_KT) { root ->
-            val graph = graphOf(root, "src/PublicThing.kt")
-
-            val refused = audit {
-                shouldThrow<AssertionError> { ClassesRuleBuilder(graph).apply { allowEmpty() }.check(graph) }
-            }
-            refused.stackTrace.first().className shouldBe "io.github.baole.konture.ClassesRuleBuilder"
-            refused.stackTrace.first().methodName shouldBe "check"
-
-            val fromPredicate = audit {
-                shouldThrow<AssertionError> {
-                    ClassesRuleBuilder(graph).apply {
-                        allowEmpty()
-                        should() satisfy { throw AssertionError("mine") }
-                    }.check(graph)
-                }
-            }
-            fromPredicate.stackTrace.first().className shouldNotStartWith "io.github.baole.konture."
-        }
     }
 })

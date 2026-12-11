@@ -14,20 +14,32 @@ import io.github.baole.konture.RuleSet
 import io.github.baole.konture.SlicesRuleBuilder
 import io.github.baole.konture.impl.PsiParser
 import io.github.baole.konture.scope
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.io.File
 import java.lang.reflect.Modifier
+import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.konture.KontureConstraintScope
 import me.tbsten.katachi.konture.KontureDefaultGraphShadows
+import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureAssumptionsSpec]. */
-class KontureAssumptionsPart3Spec : FreeSpec({
+/** Continues [KontureAssumptionsSpec]: how Konture's default graph is reached, and what katachi's shadows of it see. */
+class KontureDefaultGraphAssumptionsSpec : FreeSpec({
+    "(8) Konture.projectGraph は layout_v2.json 無しで IllegalArgumentException。parseFile を呼んでも既定の graph は set されない" {
+        fixtureProject("src/PublicThing.kt" to PUBLIC_THING_KT) { root ->
+            PsiParser.parseFile(File(root, "src/PublicThing.kt"), null)
+
+            val missing = silently { shouldThrow<IllegalArgumentException> { Konture.projectGraph } }
+
+            missing.message.orEmpty() shouldContain "layout_v2.json"
+        }
+    }
+
     "(11) 既定の graph への入口は、KontureDefaultGraphShadows の @Deprecated(ERROR) メンバ（継承したものを含む）と名前と引数の型で 1 対 1" {
         // Konture's entry points to the default graph, read out of every file facade class
         // (`*Kt`) of the `io.github.baole.konture` package in Konture's jar: the `Konture.*`
@@ -96,45 +108,15 @@ class KontureAssumptionsPart3Spec : FreeSpec({
         KontureConstraintScope::class.java.interfaces.toList() shouldContain KontureDefaultGraphShadows::class.java
     }
 
-    "(12) getDeclaredClassFqNames は .kt だけを読む" {
-        fixtureProject(
-            "src/PublicThing.kt" to PUBLIC_THING_KT,
-            "src/Task.kts" to "class FromScript\n",
-        ) { root ->
-            val names = PsiParser.getDeclaredClassFqNames(listOf(File(root, "src/PublicThing.kt"), File(root, "src/Task.kts")))
+    "(20) 既定の graph に触った例外のスタックには Konture.getProjectGraph があり、利用者の require には無い" {
+        // What `KontureFileConstraint` reads off the stack to tell Konture reaching for its default
+        // graph from an IllegalArgumentException of the reader's own.
+        val fromDefaultGraph = silently { shouldThrow<IllegalArgumentException> { Konture.scope } }
+        fromDefaultGraph.stackTrace.any {
+            it.className == "io.github.baole.konture.Konture" && it.methodName == "getProjectGraph"
+        } shouldBe true
 
-            names shouldContainExactly setOf("com.example.PublicThing")
-        }
-    }
-
-    "(13) @Suppress(\"konture:classes.rule\") を付けたクラスの Violation は isSuppressed = true" {
-        fixtureProject("src/Suppressed.kt" to SUPPRESSED_CLASS_KT) { root ->
-            val graph = graphOf(root, "src/Suppressed.kt")
-
-            val report = audit { ClassesRuleBuilder(graph).apply { allowEmpty(); should().bePrivate() }.check(graph) }
-
-            val violation = report.violations.single()
-            violation.subject.name shouldBe "com.example.Suppressed"
-            violation.isSuppressed shouldBe true
-        }
-    }
-
-    "(14) KDoc に書いた語彙がそのままコンパイルできる" {
-        // Nothing runs these. That they compile is the assertion: a renamed or deprecated
-        // Konture spelling in a documented example would be an unresolved reference, or under
-        // `-Werror` a deprecation, rather than a wrong answer.
-        val fromScopeKDoc: KontureConstraintScope.() -> Unit = {
-            classes { should() notDependOnPackages "androidx.compose.." }
-            files { should() nameEndsWith "UseCase.kt" }
-            classes { that() nameEndsWith "UseCase"; should().bePublic() }
-            functions { that() haveName "invoke"; should().bePublic() }
-            properties { should().beVal() }
-            classes { should().beInternal() }
-        }
-        val fromKontureKDoc: KontureConstraintScope.() -> Unit = {
-            classes { should() notDependOnPackages "com.google.devtools.ksp.." }
-        }
-
-        listOf(fromScopeKDoc, fromKontureKDoc).size shouldBe 2
+        val mine = shouldThrow<IllegalArgumentException> { require(false) { "mine" } }
+        mine.stackTrace.none { it.className == "io.github.baole.konture.Konture" } shouldBe true
     }
 })

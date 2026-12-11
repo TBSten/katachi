@@ -3,7 +3,9 @@ package me.tbsten.katachi.test.konture
 
 import io.github.baole.konture.Konture
 import io.github.baole.konture.scope
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -15,8 +17,8 @@ import me.tbsten.katachi.konture.KatachiKontureDefaultGraphException
 import me.tbsten.katachi.konture.KatachiKontureDirectAssertionException
 import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureFailureSpec]. */
-class KontureFailurePart4Spec : FreeSpec({
+/** What leaves the block itself: an `AssertionError` (6), the unshadowed default graph (7), and the exceptions katachi must not catch, as [KontureFailureSpec] numbers them. */
+class KontureBlockFailureSpec : FreeSpec({
     "ブロックの中から AssertionError が出る" - {
         "手で呼んだ check() は KatachiKontureDirectAssertionException になる" {
             // Under audit a hand-written `check()` on a complete rule returns a report that is
@@ -84,6 +86,23 @@ class KontureFailurePart4Spec : FreeSpec({
             }.filterIsInstance<UncheckedFileConstraint>().single().cause.shouldBeInstanceOf<Throwable>()
             fromError::class shouldBe IllegalStateException::class
             fromError.message shouldBe "also mine"
+        }
+    }
+
+    "握ってはいけない例外は規則の述語の中からも素通りする" {
+        val fatals = listOf<() -> Throwable>(
+            { StackOverflowError() },
+            { InterruptedException("stop") },
+            { NoClassDefFoundError("SomeClass") },
+        )
+
+        for (fatal in fatals) {
+            val thrown = shouldThrow<Throwable> {
+                kontureRun("src/PublicThing.kt" to PUBLIC_THING_KT) {
+                    classes { should() satisfy { throw fatal() } }
+                }
+            }
+            thrown::class shouldBe fatal()::class
         }
     }
 })

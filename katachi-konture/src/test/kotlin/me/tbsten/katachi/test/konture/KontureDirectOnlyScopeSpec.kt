@@ -1,10 +1,12 @@
 @file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
 package me.tbsten.katachi.test.konture
 
+import io.github.baole.konture.scope
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import java.io.File
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
@@ -16,8 +18,8 @@ import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureDslSpec]. */
-class KontureDslPart2Spec : FreeSpec({
+/** `scope = DirectOnly`: a `konture { }` sees only the files of its own Role. */
+class KontureDirectOnlyScopeSpec : FreeSpec({
     "scope = DirectOnly" - {
         // The fixture: an internal class directly in `util/`, and a public one a level below in
         // `util/ksp/`. "Every class is internal" holds for the first and not for the second, so

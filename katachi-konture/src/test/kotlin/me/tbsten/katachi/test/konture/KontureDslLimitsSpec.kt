@@ -14,10 +14,11 @@ import me.tbsten.katachi.dsl.KatachiDuplicateFileConstraintNameException
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
+import me.tbsten.katachi.konture.KontureConstraintScope
 import me.tbsten.katachi.konture.konture
 
-/** Continues [KontureDslSpec]. */
-class KontureDslPart3Spec : FreeSpec({
+/** What `konture { }` refuses: two constraints of one name in a Role, and the places it cannot be written. */
+class KontureDslLimitsSpec : FreeSpec({
     "1 つの役割に同じ名前の制約は 1 つ" - {
         // 報告と baseline は役割の制約を名前だけで見分ける。名前の無い konture { } は konture という名前になる。
         "名前の無い konture { } を 2 つ書くと宣言時に落ちる" {

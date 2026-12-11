@@ -1,4 +1,4 @@
-// (1), (2), (9), (12) and (23) reach Konture's `internal` parser the same way `KontureParsing.kt`
+// (1) and (2) reach Konture's `internal` parser the same way `KontureParsing.kt`
 // does, so that the assumptions are measured against the very members the backend calls.
 
 @file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
