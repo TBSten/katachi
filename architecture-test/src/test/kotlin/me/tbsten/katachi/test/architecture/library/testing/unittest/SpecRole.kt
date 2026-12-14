@@ -63,6 +63,7 @@ fun DeclarationContainerScope.spec() = "Spec".role {
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "DocumentationGenerationSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "ImplSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "InternalDeclarationSpec".ktFile()
+            testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "KotlinFileSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "LayerDependencySpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "LayerImportSnapshotSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "PublicDeclarationSpec".ktFile()
