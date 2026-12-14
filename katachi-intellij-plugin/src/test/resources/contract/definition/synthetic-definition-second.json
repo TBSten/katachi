@@ -5,8 +5,8 @@
   "projectRoot": "/repo",
   "architecture": {
     "declaredAt": {
-      "fileName": "IdePluginSyntheticSpecSupport.kt",
-      "line": 222
+      "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+      "line": 21
     },
     "files": "gitTracked",
     "baseline": null
@@ -20,8 +20,8 @@
       "summary": null,
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 239
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 38
       },
       "declaredByGradle": false
     },
@@ -33,8 +33,8 @@
       "summary": null,
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 251
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 50
       },
       "declaredByGradle": false
     }
@@ -48,8 +48,8 @@
       "summary": null,
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 223
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 22
       },
       "layout": [
         {
@@ -59,8 +59,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 226
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 25
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -80,8 +80,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 226
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 25
           },
           "modulePath": null,
           "pathInModule": "src/main",
@@ -101,8 +101,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 226
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 25
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin",
@@ -122,8 +122,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 226
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 25
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/allTypes",
@@ -143,8 +143,8 @@
           "required": true,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 226
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 25
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/allTypes/AllTypesSecond.kt",
@@ -155,8 +155,8 @@
             "id": null,
             "title": null,
             "declaredAt": {
-              "fileName": "IdePluginSyntheticSpecSupport.kt",
-              "line": 226
+              "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+              "line": 25
             }
           },
           "matchedFiles": [],
@@ -177,8 +177,8 @@
       "summary": "2つ目のルート直下",
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 271
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 70
       },
       "layout": [
         {
@@ -188,8 +188,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 274
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 73
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -209,8 +209,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 274
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 73
           },
           "modulePath": null,
           "pathInModule": "src/main",
@@ -230,8 +230,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 274
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 73
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin",
@@ -251,8 +251,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 274
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 73
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/secondRoot",
@@ -272,8 +272,8 @@
           "required": true,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 274
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 73
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/secondRoot/SecondRoot.kt",
@@ -284,8 +284,8 @@
             "id": null,
             "title": null,
             "declaredAt": {
-              "fileName": "IdePluginSyntheticSpecSupport.kt",
-              "line": 274
+              "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+              "line": 73
             }
           },
           "matchedFiles": ["src/main/kotlin/secondRoot/SecondRoot.kt"],
@@ -306,8 +306,8 @@
       "summary": null,
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 280
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 79
       },
       "layout": [
         {
@@ -317,8 +317,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 283
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 82
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -338,8 +338,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 283
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 82
           },
           "modulePath": null,
           "pathInModule": "src/main",
@@ -359,8 +359,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 283
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 82
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin",
@@ -380,8 +380,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 283
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 82
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/counter",
@@ -401,8 +401,8 @@
           "required": true,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 283
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 82
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/counter/Counter.kt",
@@ -413,8 +413,8 @@
             "id": null,
             "title": null,
             "declaredAt": {
-              "fileName": "IdePluginSyntheticSpecSupport.kt",
-              "line": 283
+              "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+              "line": 82
             }
           },
           "matchedFiles": ["src/main/kotlin/counter/Counter.kt"],
@@ -435,8 +435,8 @@
       "summary": null,
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 240
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 39
       },
       "layout": [
         {
@@ -446,8 +446,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 243
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 42
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -467,8 +467,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 243
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 42
           },
           "modulePath": null,
           "pathInModule": "src/main",
@@ -488,8 +488,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 243
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 42
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin",
@@ -509,8 +509,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 243
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 42
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/a",
@@ -530,8 +530,8 @@
           "required": true,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 243
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 42
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/a/Shallow.kt",
@@ -542,8 +542,8 @@
             "id": null,
             "title": null,
             "declaredAt": {
-              "fileName": "IdePluginSyntheticSpecSupport.kt",
-              "line": 243
+              "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+              "line": 42
             }
           },
           "matchedFiles": ["src/main/kotlin/a/Shallow.kt"],
@@ -564,8 +564,8 @@
       "summary": null,
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 252
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 51
       },
       "layout": [
         {
@@ -575,8 +575,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 255
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 54
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -596,8 +596,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 255
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 54
           },
           "modulePath": null,
           "pathInModule": "src/main",
@@ -617,8 +617,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 255
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 54
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin",
@@ -638,8 +638,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 255
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 54
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/second",
@@ -659,8 +659,8 @@
           "required": true,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 255
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 54
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/second/OnlyHere.kt",
@@ -671,8 +671,8 @@
             "id": null,
             "title": null,
             "declaredAt": {
-              "fileName": "IdePluginSyntheticSpecSupport.kt",
-              "line": 255
+              "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+              "line": 54
             }
           },
           "matchedFiles": [],
@@ -693,8 +693,8 @@
       "summary": null,
       "documented": null,
       "declaredAt": {
-        "fileName": "IdePluginSyntheticSpecSupport.kt",
-        "line": 261
+        "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+        "line": 60
       },
       "layout": [
         {
@@ -704,8 +704,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 263
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 62
           },
           "modulePath": null,
           "pathInModule": "src",
@@ -725,8 +725,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 263
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 62
           },
           "modulePath": null,
           "pathInModule": "src/main",
@@ -746,8 +746,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 263
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 62
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin",
@@ -767,8 +767,8 @@
           "required": false,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 263
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 62
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/second",
@@ -788,8 +788,8 @@
           "required": true,
           "description": null,
           "declaredAt": {
-            "fileName": "IdePluginSyntheticSpecSupport.kt",
-            "line": 263
+            "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+            "line": 62
           },
           "modulePath": null,
           "pathInModule": "src/main/kotlin/second/AlsoOnlyHere.kt",
@@ -800,8 +800,8 @@
             "id": null,
             "title": null,
             "declaredAt": {
-              "fileName": "IdePluginSyntheticSpecSupport.kt",
-              "line": 263
+              "fileName": "IdePluginSyntheticSecondSpecSupport.kt",
+              "line": 62
             }
           },
           "matchedFiles": [],

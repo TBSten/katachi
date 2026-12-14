@@ -67,7 +67,7 @@ class DescribeDefinitionProblemsSpec : FreeSpec({
 
             val problem = definition.problems.single { it.kind == DefinitionProblemKind.ExplanationFailed }
             problem.exception.shouldNotBeNull()
-            problem.declaredAt.shouldNotBeNull().fileName shouldBe "DescribeDefinitionSpecSupport.kt"
+            problem.declaredAt.shouldNotBeNull().fileName shouldBe "DescribeDefinitionConstraintsSpecSupport.kt"
         }
     }
 

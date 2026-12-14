@@ -67,7 +67,7 @@ class DefinitionJsonParserTest : DefinitionJsonParserTestBase() {
         assertEquals(listOf("domain"), useCase.groupPath)
         assertEquals("Use case", useCase.title)
         assertEquals("One behaviour of a screen", useCase.summary)
-        assertEquals(DeclarationSiteRef("DescribeDefinitionSpecSupport.kt", 96), useCase.declaredAt)
+        assertEquals(DeclarationSiteRef("DescribeDefinitionSpecSupport.kt", 29), useCase.declaredAt)
     }
 
     @Test
@@ -119,7 +119,7 @@ class DefinitionJsonParserTest : DefinitionJsonParserTestBase() {
         assertEquals(listOf(5, 7), whole.entryIndices)
         assertEquals(ConstraintRange.DirectOnly, direct.range)
         assertEquals(listOf("core/domain/src/main/kotlin/model"), direct.coverage.anyFileDirectories)
-        assertEquals(DeclarationSiteRef("DescribeDefinitionSpecSupport.kt", 114), direct.declaredAt)
+        assertEquals(DeclarationSiteRef("DescribeDefinitionSpecSupport.kt", 47), direct.declaredAt)
         assertNull(whole.layoutPath)
         assertEquals("core/domain/src/main/kotlin/model", direct.layoutPath)
     }
