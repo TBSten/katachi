@@ -7,74 +7,12 @@ import kotlinx.coroutines.delay
 import me.tbsten.katachi.intellij.data.gradle.GradleRunListener
 import me.tbsten.katachi.intellij.data.gradle.GradleRunOutcome
 import me.tbsten.katachi.intellij.data.gradle.GradleRunRequest
-import me.tbsten.katachi.intellij.data.gradle.GradleTaskInvocation
 import me.tbsten.katachi.intellij.data.gradle.GradleTaskRunner
 import me.tbsten.katachi.intellij.model.KatachiModule
 import me.tbsten.katachi.intellij.testing.ContractFixtures
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Collections
-
-/**
- * What one load of the definitions (`katachiInternalTemplatesJson` / `katachiInternalDefinitionJson`) answers
- * with, in the order of the loads.
- *
- * [json] is written into every module of the request that runs the templates task, [definitionJson] into
- * every module that runs the definition task; `null` takes the module's fixture (see
- * [DiskGradleRunner.fixtureOf] / [DiskGradleRunner.definitionOf]). [fails] makes the build fail without writing anything.
- * A [gate] holds the build after it started until the test completes it.
- */
-internal data class LoadAnswer(
-    val json: String? = null,
-    val fails: Boolean = false,
-    val definitionJson: String? = null,
-    val gate: CompletableDeferred<Unit>? = null,
-    /** With [fails]: the `definition-errors.json` katachi left beside the failed definition task (ide-authoring design 2.1). */
-    val definitionErrorsJson: String? = null,
-)
-
-/**
- * One check (`:<module>:test`) of the fake Gradle. As katachi's test task does, it first deletes the module's
- * last reports, then writes [sarif] (none: `report { sarif = true }` is missing) as `build/reports/katachi/katachi.sarif`.
- * With [partialFirst] it writes that cut-off text first and the whole one [partialMillis] later, as a write the
- * IDE reads in the middle of. A [gate] holds the build after the deletion. [fails]: the tests failed (the SARIF is still written).
- */
-internal class PlannedCheck(
-    val sarif: String?,
-    val fails: Boolean = false,
-    val partialFirst: String? = null,
-    val partialMillis: Long = 400,
-    val gate: CompletableDeferred<Unit>? = null,
-) {
-    val reachedGate: CompletableDeferred<Unit> = CompletableDeferred()
-
-    /** Completes when the check has stopped, whatever the way: written, cancelled or failed. A test that opens the [gate] awaits it before it ends, so the fake does not write under a folder `tearDown` is deleting. */
-    val finished: CompletableDeferred<Unit> = CompletableDeferred()
-}
-
-/** The `katachiTemplate` invocation a [PlannedGeneration] answers: which module, and the `--arg`s it was given. */
-internal data class GenerationCall(val module: String, val moduleDir: Path, val root: Path, val args: List<Pair<String, String>>) {
-    /** The `--arg template=...` value, the complete specifier of the template. */
-    val template: String? get() = arg("template")
-
-    /** The last value given for [key]. */
-    fun arg(key: String): String? = args.lastOrNull { it.first == key }?.second
-}
-
-/**
- * One generation of the fake Gradle, decided from what it was asked for.
- *
- * [files] maps the call to the files to write (path to content); a relative path is under the
- * root of the project. It is not called when [fails]. A generation with a [gate] prints what it
- * would write, waits on the gate, then writes; [reachedGate] completes once it waits.
- */
-internal class PlannedGeneration(
-    val fails: Boolean = false,
-    val gate: CompletableDeferred<Unit>? = null,
-    val files: (GenerationCall) -> Map<Path, String> = { emptyMap() },
-) {
-    val reachedGate: CompletableDeferred<Unit> = CompletableDeferred()
-}
 
 /**
  * A Gradle that "loads" by writing the contract JSON into the module and "generates" by writing the
@@ -156,11 +94,11 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
 
     private suspend fun load(request: GradleRunRequest, listener: GradleRunListener): GradleRunOutcome {
         val first = request.tasks.first()
-        if (first.taskPath.endsWith(":${KatachiModule.DEFINITION_JSON_TASK}") && moduleOf(first) in withoutDefinitionTask) {
+        if (first.taskPath.endsWith(":${KatachiModule.DEFINITION_JSON_TASK}") && gradleModuleOf(first) in withoutDefinitionTask) {
             listener.onLine("> Configure project :")
             listener.onLine("FAILURE: Build failed with an exception.")
             listener.onLine("* What went wrong:")
-            listener.onLine("Task '${KatachiModule.DEFINITION_JSON_TASK}' not found in project ':${moduleOf(first)}'.")
+            listener.onLine("Task '${KatachiModule.DEFINITION_JSON_TASK}' not found in project ':${gradleModuleOf(first)}'.")
             return GradleRunOutcome.Failed
         }
         val answer = synchronized(loads) { if (loads.isEmpty()) LoadAnswer() else loads.removeAt(0) }
@@ -168,19 +106,19 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
         if (answer.fails) {
             answer.definitionErrorsJson?.let { text ->
                 for (invocation in request.tasks.filter { it.taskPath.endsWith(":${KatachiModule.DEFINITION_JSON_TASK}") }) {
-                    write(root.resolve(moduleOf(invocation)).resolve(KatachiModule.DEFINITION_ERRORS_JSON), text)
+                    writeFakeFile(root.resolve(gradleModuleOf(invocation)).resolve(KatachiModule.DEFINITION_ERRORS_JSON), text)
                 }
             }
-            failureLines(request.tasks.first().taskPath).forEach(listener::onLine)
+            gradleFailureLines(request.tasks.first().taskPath).forEach(listener::onLine)
             return GradleRunOutcome.Failed
         }
         for (invocation in request.tasks) {
-            val module = moduleOf(invocation)
+            val module = gradleModuleOf(invocation)
             if (invocation.taskPath.endsWith(":${KatachiModule.DEFINITION_JSON_TASK}")) {
                 val text = answer.definitionJson ?: definitionOf[module] ?: throw AssertionError("no definition.json for $module")
-                write(root.resolve(module).resolve(KatachiModule.DEFINITION_JSON), text)
+                writeFakeFile(root.resolve(module).resolve(KatachiModule.DEFINITION_JSON), text)
             } else {
-                write(root.resolve(module).resolve(KatachiModule.TEMPLATE_DESCRIPTION_JSON), answer.json ?: ContractFixtures.json(fixtureOf[module] ?: module))
+                writeFakeFile(root.resolve(module).resolve(KatachiModule.TEMPLATE_DESCRIPTION_JSON), answer.json ?: ContractFixtures.json(fixtureOf[module] ?: module))
             }
         }
         return GradleRunOutcome.Succeeded
@@ -189,7 +127,7 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
     private suspend fun check(request: GradleRunRequest, listener: GradleRunListener): GradleRunOutcome {
         val plan = synchronized(checks) { if (checks.isEmpty()) PlannedCheck(sarif = null) else checks.removeAt(0) }
         try {
-            val reports = root.resolve(moduleOf(request.tasks.first())).resolve("build/reports/katachi")
+            val reports = root.resolve(gradleModuleOf(request.tasks.first())).resolve("build/reports/katachi")
             if (Files.exists(reports)) NioFiles.deleteRecursively(reports)
             listener.onLine("> Task ${request.tasks.first().taskPath}")
             plan.gate?.let { gate ->
@@ -198,10 +136,10 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
             }
             val sarif = reports.resolve("katachi.sarif")
             plan.partialFirst?.let { partial ->
-                write(sarif, partial)
+                writeFakeFile(sarif, partial)
                 delay(plan.partialMillis)
             }
-            plan.sarif?.let { write(sarif, it) }
+            plan.sarif?.let { writeFakeFile(sarif, it) }
             return if (plan.fails) GradleRunOutcome.Failed else GradleRunOutcome.Succeeded
         } finally {
             plan.finished.complete(Unit)
@@ -215,11 +153,11 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
 
     private suspend fun runPlan(plan: PlannedGeneration, request: GradleRunRequest, listener: GradleRunListener): GradleRunOutcome {
         if (plan.fails) {
-            failureLines(request.tasks.first().taskPath).forEach(listener::onLine)
+            gradleFailureLines(request.tasks.first().taskPath).forEach(listener::onLine)
             return GradleRunOutcome.Failed
         }
         val files = request.tasks.flatMap { invocation ->
-            val module = moduleOf(invocation)
+            val module = gradleModuleOf(invocation)
             plan.files(GenerationCall(module, root.resolve(module), root, invocation.args)).entries.map { (path, text) -> root.resolve(path) to text }
         }
         listener.onLine("> Task ${request.tasks.first().taskPath}")
@@ -230,7 +168,7 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
             plan.reachedGate.complete(Unit)
             awaitCancellable(gate)
         }
-        files.forEach { (path, text) -> write(path, text) }
+        files.forEach { (path, text) -> writeFakeFile(path, text) }
         return GradleRunOutcome.Succeeded
     }
 
@@ -242,7 +180,7 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
             reachedGate.complete(Unit)
             awaitCancellable(gate)
         }
-        writeReportedFiles(lines)
+        writeReportedFakeFiles(lines)
         return if (ContractFixtures.exitCode(name) == 0) GradleRunOutcome.Succeeded else GradleRunOutcome.Failed
     }
 
@@ -253,21 +191,5 @@ internal class DiskGradleRunner(private val root: Path) : GradleTaskRunner {
             cancelled = true
             throw e
         }
-    }
-
-    private fun moduleOf(invocation: GradleTaskInvocation): String = invocation.taskPath.substringBeforeLast(':').trim(':')
-
-    private fun failureLines(taskPath: String): List<String> = listOf("> Task $taskPath FAILED", "", "BUILD FAILED in 1s")
-
-    private fun writeReportedFiles(lines: List<String>) {
-        for (line in lines) {
-            val uri = line.substringAfter("[template] Wrote ", missingDelimiterValue = "").takeIf { it.startsWith("file:") } ?: continue
-            write(Path.of(java.net.URI(uri)), "// written by the fake Gradle\n")
-        }
-    }
-
-    private fun write(path: Path, text: String) {
-        Files.createDirectories(path.parent)
-        Files.writeString(path, text)
     }
 }

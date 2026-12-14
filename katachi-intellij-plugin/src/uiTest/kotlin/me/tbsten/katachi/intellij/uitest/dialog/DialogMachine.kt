@@ -6,38 +6,20 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import me.tbsten.katachi.intellij.data.generate.SingleFileGenerationRequest
 import me.tbsten.katachi.intellij.data.generate.TargetState
-import me.tbsten.katachi.intellij.data.placement.PathPattern
 import me.tbsten.katachi.intellij.data.placement.TemplatePlacementIndex
 import me.tbsten.katachi.intellij.model.ModuleTemplate
-import me.tbsten.katachi.intellij.model.ParameterModel
-import me.tbsten.katachi.intellij.model.allParametersOf
-import me.tbsten.katachi.intellij.presentation.FieldSlot
-import me.tbsten.katachi.intellij.presentation.FieldUi
-import me.tbsten.katachi.intellij.presentation.dialog.dialogFieldsUiOf
-import me.tbsten.katachi.intellij.ui.dialog.PropertiesGenerateDialogStrings
-import me.tbsten.katachi.intellij.uitest.pbt.CandidateReference
-import me.tbsten.katachi.intellij.uitest.pbt.DISK_NAMES
 import me.tbsten.katachi.intellij.uitest.pbt.FakeDisk
 import me.tbsten.katachi.intellij.presentation.dialog.CaptureSeedPort
 import me.tbsten.katachi.intellij.presentation.dialog.GenerateDialogIntent
-import me.tbsten.katachi.intellij.presentation.dialog.GenerateDialogListNotice
 import me.tbsten.katachi.intellij.presentation.dialog.GenerateDialogState
 import me.tbsten.katachi.intellij.presentation.dialog.GenerateDialogViewModel
-import me.tbsten.katachi.intellij.presentation.entry.EntryAvailability
 import me.tbsten.katachi.intellij.presentation.entry.EntryOrigin
-import me.tbsten.katachi.intellij.presentation.entry.GenerateDialogRequest
-import me.tbsten.katachi.intellij.presentation.entry.NewMenuNode
-import me.tbsten.katachi.intellij.presentation.entry.newMenuTreeOf
 import me.tbsten.katachi.intellij.testing.ManualDispatcher
 import me.tbsten.katachi.intellij.testing.snapshotOf
 import me.tbsten.katachi.intellij.uitest.pbt.DialogOp
 import me.tbsten.katachi.intellij.uitest.pbt.DialogScenario
 import me.tbsten.katachi.intellij.uitest.pbt.DiskKind
-import me.tbsten.katachi.intellij.uitest.pbt.OriginPick
 import java.nio.file.Path
-
-private val moduleValuePool = listOf("home", "settings", "user", "fuga-piyo", "日本語")
-private val otherValuePool = listOf("Home", "profile", "日本語", "Ab1", "user", "fuga-piyo", "x")
 
 /**
  * The real [GenerateDialogViewModel] played through [DialogOp]s on one thread: its scope and the
@@ -47,7 +29,7 @@ private val otherValuePool = listOf("Home", "profile", "日本語", "Ab1", "user
  * pre-check is a fake over [disk] that records every call.
  *
  * After each step the state is checked by [stateProblemsOf], the step by [transitionProblemsOf], and
- * [Generate] by [generationProblemsOf]; the opening is checked against the file or the leaf it came from.
+ * [Generate] by [generationProblemsOf]; the opening is checked against the file or the leaf it came from ([DialogOpening]).
  *
  * ```kotlin
  * DialogMachine(scenario).use { it.run() }
@@ -77,21 +59,15 @@ internal class DialogMachine(
     private var checksAtCancel = 0
     private var lastShown: LastShown? = null
 
-    // Where the dialog was opened from; set by openingRequest() in init, so declared above it.
-    private var fileSegments: List<String> = emptyList()
-    private var rootOfOrigin: Path? = null
-    private var leafRemaining: String? = null
-    private var directorySegments: List<String> = emptyList()
-
     /** What the steps reached, for the coverage report. */
     val reached: MutableMap<String, Int> = sortedMapOf()
 
     private val origin: EntryOrigin
-    private val openingProblems = mutableListOf<String>()
     private val viewModel: GenerateDialogViewModel
 
     init {
-        val request = openingRequest()
+        val opening = DialogOpening(scenario.origin, definitions, index, ::listedRows)
+        val request = opening.request()
         origin = request.origin
         viewModel = GenerateDialogViewModel(
             scope = dialogScope,
@@ -108,7 +84,7 @@ internal class DialogMachine(
             candidateLister = candidateDisk.lister,
         )
         drain()
-        checkOpening(request)
+        opening.problemsOf(request, viewModel.state.value, origin).takeIf { it.isNotEmpty() }?.let { fail("opening", it) }
         verify("opened", null, null)
     }
 
@@ -127,85 +103,6 @@ internal class DialogMachine(
         }
     }
 
-    // ---- opening ----
-
-    /** The file of a notification or the leaf of a New menu that the pick names, computed from the pool and the real index. */
-    private fun openingRequest(): GenerateDialogRequest {
-        val pick = scenario.origin
-        val candidates = definitions.flatMapIndexed { d, def ->
-            def.pool.filter { it.isAvailable }.mapNotNull { model ->
-                val file = model.detail?.files?.firstOrNull() ?: return@mapNotNull null
-                // Below a module capture katachi describes, a file only fits in a module that exists, at
-                // the path katachi gives it there; one of those modules, by the pick.
-                val placement = file.modulePlacement
-                val pattern = if (placement == null) {
-                    file.pattern
-                } else {
-                    placement.modules.getOrNull(pick.values % placement.modules.size.coerceAtLeast(1))?.path ?: return@mapNotNull null
-                }
-                if (PathPattern.parse(pattern) == null) null else Triple(d, model, pattern)
-            }
-        }
-        val (d, _, pattern) = candidates[pick.template % candidates.size]
-        val root = definitions[d].module.linkedRootPath
-        val segments = filledSegmentsOf(pattern, valuesFor(pattern, pick.values, moduleValuePool, otherValuePool), pick.form)
-        fileSegments = segments
-        rootOfOrigin = root
-        return if (pick.editor) editorRequest(root, segments) else menuRequest(root, segments, pick)
-    }
-
-    private fun editorRequest(root: Path, segments: List<String>): GenerateDialogRequest {
-        val file = segments.fold(root) { path, segment -> path.resolve(segment) }
-        val first = index.matchesForFile(file).firstOrNull()
-        if (first == null) openingProblems += "the file $file of a template matches no template"
-        val origin = EntryOrigin.EditorFile(file)
-        return GenerateDialogRequest(origin, first?.id ?: listedRows().first().id, first?.decided.orEmpty())
-    }
-
-    private fun menuRequest(root: Path, segments: List<String>, pick: OriginPick): GenerateDialogRequest {
-        val depth = pick.depth % segments.size
-        directorySegments = segments.take(depth)
-        val directory = directorySegments.fold(root) { path, segment -> path.resolve(segment) }
-        val leaves = leavesOf(newMenuTreeOf(EntryAvailability.Ready, index.matchesForDirectory(directory)))
-        if (leaves.isEmpty()) openingProblems += "the directory $directory offers no template in the New menu"
-        val leaf = leaves.getOrNull(pick.leaf % leaves.size.coerceAtLeast(1))
-        leafRemaining = leaf?.match?.remainingPath
-        return GenerateDialogRequest(EntryOrigin.NewMenuDirectory(directory), leaf?.match?.id ?: listedRows().first().id, leaf?.match?.decided.orEmpty())
-    }
-
-    private fun leavesOf(nodes: List<NewMenuNode>): List<NewMenuNode.Template> = nodes.flatMap {
-        when (it) {
-            is NewMenuNode.Definition -> leavesOf(it.children)
-            is NewMenuNode.Group -> leavesOf(it.children)
-            is NewMenuNode.Role -> leavesOf(it.children)
-            is NewMenuNode.Template -> listOf(it)
-            NewMenuNode.Loading -> emptyList()
-        }
-    }
-
-    /** A notification opens on its own file; the New menu on a leaf's remaining path (issue 1, decision 21). */
-    private fun checkOpening(request: GenerateDialogRequest) {
-        val s = viewModel.state.value
-        val problems = openingProblems.toMutableList()
-        if (s.selectedTemplate != request.initialTemplate) problems += "opened on ${s.selectedTemplate.template}, not ${request.initialTemplate.template}"
-        val unfilled = s.fields.filter { it.seeded && it.value != request.seeds[it.name] }
-        if (unfilled.isNotEmpty()) problems += "seeded fields differ from the origin's: ${unfilled.map { it.name }}"
-        if (s.fields.count { it.seeded } != request.seeds.size) problems += "${s.fields.count { it.seeded }} seeded fields for ${request.seeds}"
-        if (scenario.origin.editor) {
-            // Every capture of the file is an initial value, so the sample path is the file itself (decision 21).
-            val file = (origin as EntryOrigin.EditorFile).path
-            val relative = rootOfOrigin?.relativize(file)?.map { it.toString() }?.joinToString("/")
-            if (s.targetPath != relative) problems += "the notification's sample path '${s.targetPath}' != the file '$relative'"
-        } else {
-            val prefix = directorySegments.joinToString("/")
-            val expected = listOf(prefix, leafRemaining.orEmpty()).filter { it.isNotEmpty() }.joinToString("/")
-            if (asMenuSpelling(s.targetPath) != expected) problems += "the New menu leaf's sample path '${asMenuSpelling(s.targetPath)}' != the directory plus the remaining path '$expected'"
-        }
-        if (problems.isNotEmpty()) fail("opening", problems)
-    }
-
-    // ---- steps ----
-
     fun run() = scenario.ops.forEach(::step)
 
     fun step(op: DialogOp) {
@@ -220,8 +117,14 @@ internal class DialogMachine(
             is DialogOp.SelectDefinition -> b.definitions.takeIf { it.isNotEmpty() }?.let { viewModel.dispatch(GenerateDialogIntent.SelectDefinition(it[op.pick % it.size].id)) }
             is DialogOp.Type -> typed = input(b, op.field, op.text)
             is DialogOp.Clear -> typed = input(b, op.field, "")
-            is DialogOp.PickCandidate -> typed = pickCandidate(b, op)
-            is DialogOp.DiskChanged -> changeDisk(op, b)
+            is DialogOp.PickCandidate -> typed = candidatePickOf(b, op)?.let { (field, value) ->
+                count("candidate picked")
+                input(b, field, value)
+            }
+            is DialogOp.DiskChanged -> candidateDisk.changeUnderCapture(op, b)?.let { reachedKey ->
+                count(reachedKey)
+                viewModel.dispatch(GenerateDialogIntent.FilesChangedOutside)
+            }
             is DialogOp.Shrink -> changeList { d -> visible[d] = definitions[d].pool.indices.filter { Math.floorMod(op.salt * 31 + it * 17 + d * 5 + op.salt / 7, 3) != 0 } }
             DialogOp.Restore -> changeList { d -> visible[d] = definitions[d].pool.indices.toList() }
             is DialogOp.Rotate -> changeList { d -> visible[d] = visible[d].let { list -> if (list.isEmpty()) list else list.drop(op.by % list.size) + list.take(op.by % list.size) } }
@@ -252,39 +155,6 @@ internal class DialogMachine(
         return target.name to text
     }
 
-    /** What the popup does on a candidate: the field's text becomes it. The popup lists what the typed text is a prefix of. */
-    private fun pickCandidate(state: GenerateDialogState, op: DialogOp.PickCandidate): Pair<String, String>? {
-        val fields = dialogFieldsUiOf(state, PropertiesGenerateDialogStrings.english()).filterIsInstance<FieldUi.Text>().filter { it.suggestions != null }
-        val field = fields.getOrNull(op.pick % fields.size.coerceAtLeast(1)) ?: return null
-        val shown = field.suggestions!!.values.filter { it.startsWith(field.value, ignoreCase = true) }
-        val value = shown.getOrNull(op.index % shown.size.coerceAtLeast(1)) ?: return null
-        count("candidate picked")
-        return input(state, state.fields.indexOfFirst { it.name == field.id.parameterName }, value)
-    }
-
-    /** A directory appears or goes under the directory above a capture field of the selected template (nothing when none has one yet). */
-    private fun changeDisk(op: DialogOp.DiskChanged, state: GenerateDialogState) {
-        val selected = state.selected ?: return
-        val detail = selected.template.detail ?: return
-        val root = selected.module.linkedRootPath
-        val entered = state.form.inputsOf(selected.id)
-        val parents = allParametersOf(detail).filterIsInstance<ParameterModel.CaptureParam>().mapNotNull { capture ->
-            val pattern = CandidateReference.patternHolding(detail.files.map { it.pattern }, capture.name) ?: return@mapNotNull null
-            CandidateReference.parentOf(pattern, capture.name, entered, root)
-        }.distinct().sortedBy { it.toString() }
-        val parent = parents.getOrNull(op.pick % parents.size.coerceAtLeast(1)) ?: return
-        if (op.add) {
-            candidateDisk.add(parent.resolve(DISK_NAMES[op.name % DISK_NAMES.size]), root)
-            count("disk: directory added")
-        } else {
-            val children = candidateDisk.childrenOf(parent).sorted()
-            if (children.isEmpty()) return
-            candidateDisk.remove(parent.resolve(children[op.name % children.size]))
-            count("disk: directory removed")
-        }
-        viewModel.dispatch(GenerateDialogIntent.FilesChangedOutside)
-    }
-
     private fun changeList(update: (Int) -> Unit) {
         definitions.indices.forEach(update)
         index = indexOfVisible()
@@ -305,7 +175,7 @@ internal class DialogMachine(
         val problems = (extra ?: emptyList()) + stateProblemsOf(current) + candidateProblemsOf(current)
         current.selected?.let { lastShown = LastShown(it, current.values) }
         if (problems.isNotEmpty()) fail(step, problems)
-        recordReach(current)
+        reached.countDialogReached(current, cancelled)
         onSettled(step, current)
     }
 
@@ -322,27 +192,7 @@ internal class DialogMachine(
         )
     }
 
-    private fun count(key: String) {
-        reached.merge(key, 1, Int::plus)
-    }
-
-    private fun recordReach(v: DialogView) {
-        val s = v.state
-        if (s.definitions.size >= 2) count("two definitions")
-        if (s.candidates.size == 1) count("one candidate")
-        if (s.listNotice is GenerateDialogListNotice.NoCandidates) count("no candidates")
-        if (s.listNotice is GenerateDialogListNotice.TemplateReplaced) count("template replaced")
-        s.targetNotice?.let { count("notice $it") }
-        if (s.fields.any { it.seeded }) count("seeded")
-        if (s.fields.size >= 5) count("many fields")
-        if (s.fields.none { it.slot is FieldSlot.Shown && it.slot.parameter !is ParameterModel.CaptureParam }) count("captures only")
-        if (s.fields.any { it.slot is FieldSlot.Collapsed }) count("collapsed")
-        if (s.canGenerate) count("can generate")
-        if (s.captureCandidates.isNotEmpty()) count("candidates in the state")
-        if (dialogFieldsUiOf(s, PropertiesGenerateDialogStrings.english()).any { it is FieldUi.Text && it.suggestions != null }) count("candidates shown")
-        if (dialogFieldsUiOf(s, PropertiesGenerateDialogStrings.english()).any { it is FieldUi.Text && it.suggestions?.newDirectoryNote != null }) count("new-directory note shown")
-        if (cancelled) count("cancelled")
-    }
+    private fun count(key: String) = reached.merge(key, 1, Int::plus)
 
     override fun close() {
         dialogScope.cancel()
