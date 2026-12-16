@@ -1,0 +1,46 @@
+name: IDE plugin nightly retry
+
+# ide-plugin-nightly.yml runs 14 jobs on macOS arm64 runners. When GitHub has no capacity, a job
+# waits in the queue for about an hour and is then cancelled with "The job was not acquired by Runner
+# of type hosted even after multiple attempts": no step ever ran, and the run ends red although no
+# test failed (KATACHI-535: runs #90, #91 and #92).
+#
+# This workflow re-runs such a run once, but only the jobs that never got a runner. A run with a job
+# that really failed (a step that ran and went red) is left alone, so a real failure is not hidden by
+# a retry. A second attempt that is cancelled again stays red: it is shown, not retried forever.
+
+on:
+  workflow_run:
+    workflows: ['IDE plugin nightly']
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    name: Re-run the jobs that got no runner
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Re-run when every red job never started
+        run: |
+          # A job that never got a runner is cancelled and has no step that ran (the steps list is empty).
+          # Anything else that is not green (failure, or a cancelled job that did run steps) is a real result.
+          jobs=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | {name, conclusion, steps: (.steps | length)}')
+          echo "${jobs}"
+          unacquired=$(echo "${jobs}" | jq -s '[.[] | select(.conclusion == "cancelled" and .steps == 0)] | length')
+          others=$(echo "${jobs}" | jq -s '[.[] | select(.conclusion != "cancelled" or .steps != 0)] | length')
+          if [ "${unacquired}" -gt 0 ] && [ "${others}" -eq 0 ]; then
+            echo "Re-running ${unacquired} job(s) that never got a runner."
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/rerun-failed-jobs"
+            echo "Re-ran ${unacquired} job(s) that never got a macOS runner (KATACHI-535)." >> "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "Not re-running: unacquired=${unacquired}, other red jobs=${others}."
+          fi
