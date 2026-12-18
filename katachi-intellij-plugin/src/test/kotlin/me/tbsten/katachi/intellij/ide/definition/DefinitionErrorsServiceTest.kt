@@ -81,7 +81,7 @@ internal class DefinitionErrorsServiceTest : DefinitionServiceTestBase() {
         assertEquals(DefinitionErrors.None, errorsNow())
     }
 
-    fun `test 一度も成功せず キャッシュも無いまま最初の読み込みが拒否されても 誤りの場所と定義モジュールのファイルが答えられる`() {
+    fun `test 一度も成功せず キャッシュも無いまま最初の読み込みが拒否されても エラーの場所と定義モジュールのファイルが答えられる`() {
         install()
         gradle.loads += LoadAnswer(fails = true, definitionErrorsJson = rejected)
         definition.ensureLoaded()

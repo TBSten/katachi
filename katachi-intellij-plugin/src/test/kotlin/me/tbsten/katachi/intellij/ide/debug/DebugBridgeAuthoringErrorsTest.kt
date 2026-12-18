@@ -21,7 +21,7 @@ internal class DebugBridgeAuthoringErrorsTest : DefinitionErrorTestBase() {
         project.replaceService(AuthoringPorts::class.java, AuthoringPorts { service }, testRootDisposable)
     }
 
-    fun `test 誤りがあれば 件数 古さ 誤りの場所と 1 行目 それに その行の下線を 返す`() {
+    fun `test 誤りがあれば 件数 古さ エラーの場所と 1 行目 それに その行の下線を 返す`() {
         openDefinition()
         rejected(mistake(4, "the first line\nthe second line"))
         annotated()

@@ -31,7 +31,7 @@ internal class DefinitionErrorNotificationTest : DefinitionErrorNotificationTest
         )
     }
 
-    fun `test 場所の分かる誤りが無ければ 誤りの場所へ は出ず 読み直しと詳細だけ`() {
+    fun `test 場所の分かる誤りが無ければ エラーの場所へ は出ず 読み直しと詳細だけ`() {
         openDefinition()
         rejected(mistake(null))
         val (file, editor) = otherSource()
@@ -52,7 +52,7 @@ internal class DefinitionErrorNotificationTest : DefinitionErrorNotificationTest
         assertTrue(panel.text, panel.text.endsWith(KatachiBundle.message("authoring.error.notification.stale")))
     }
 
-    fun `test 誤りの場所へ を押すと 誤りのファイルのその行が開く`() {
+    fun `test エラーの場所へ を押すと 誤りのファイルのその行が開く`() {
         openDefinition()
         rejected(mistake(4))
         val (file, editor) = otherSource()
@@ -65,7 +65,7 @@ internal class DefinitionErrorNotificationTest : DefinitionErrorNotificationTest
         assertEquals(3, manager.selectedTextEditor!!.caretModel.logicalPosition.line)
     }
 
-    fun `test 最初の誤りの場所が見つからなくても 見つかる次の誤りの行へ飛べる`() {
+    fun `test 最初のエラーの場所が見つからなくても 見つかる次の誤りの行へ飛べる`() {
         openDefinition()
         val lost = mistake(null).copy(site = DeclarationSiteRef("Missing.kt", 2))
         rejected(lost, mistake(4))
