@@ -43,7 +43,8 @@ def valid() -> dict:
 
 def errors_of(pr: dict) -> list[str]:
     schema = P.load_schema()
-    return P.schema_errors(pr, schema, schema) or P.rule_errors(pr, P.load_labels())
+    return (P.schema_errors(pr, schema, schema)
+            or P.rule_errors(pr, P.load_labels()) + P.limit_errors(pr, schema, schema))
 
 
 class SchemaTest(unittest.TestCase):
@@ -82,14 +83,15 @@ class SchemaTest(unittest.TestCase):
 
     def test_schema_uses_only_keywords_the_checker_reads(self):
         known = {"$schema", "$id", "$ref", "$defs", "title", "description", "type", "enum", "required", "properties",
-                 "additionalProperties", "items", "minItems", "minLength", "minimum", "pattern"}
+                 "additionalProperties", "items", "minItems", "minLength", "minimum", "pattern", "x-limit", "x-limits"}
 
         def walk(node, inside_properties=False):
             if isinstance(node, dict):
                 for key, value in node.items():
                     if not inside_properties:
                         self.assertIn(key, known)
-                    walk(value, inside_properties=key in ("properties", "$defs") and not inside_properties)
+                    if key != "x-limits":
+                        walk(value, inside_properties=key in ("properties", "$defs") and not inside_properties)
             elif isinstance(node, list):
                 for item in node:
                     walk(item)
@@ -165,6 +167,64 @@ class SchemaTest(unittest.TestCase):
             path.write_text('{"title": "x"}', encoding="utf-8")
             with self.assertRaisesRegex(P.Problem, "tickets が無い"):
                 P.load_pr(str(path))
+
+
+class LimitTest(unittest.TestCase):
+    PROSE = {"kind": "markdown", "charsPerLine": 100, "depth": 3, "lines": 30}
+
+    def test_width_counts_what_the_reader_sees(self):
+        self.assertEqual(P.text_width("あいう"), 3)
+        self.assertEqual(P.text_width("abcd"), 2)
+        self.assertEqual(P.text_width("**太字** と `code` と [リンク](https://example.com/a/very/long/url)"), 11)
+        self.assertEqual(P.text_width("a<br>b"), 1)
+
+    def test_every_limit_a_field_names_exists(self):
+        schema = P.load_schema()
+        named = set(re.findall(r'"x-limit": "(\w+)"', P.SCHEMA_FILE.read_text(encoding="utf-8")))
+        self.assertEqual(named, set(schema["x-limits"]))
+
+    def test_cells_have_a_budget(self):
+        pr = valid()
+        pr["impact"]["main"][0]["where"] = "あ" * 100
+        self.assertEqual(errors_of(pr), [])
+        pr["impact"]["main"][0]["where"] = "あ" * 101
+        pr["impact"]["main"][0]["what"] = "い" * 151
+        pr["title"] = "KATACHI-12: " + "う" * 60
+        found = "\n".join(errors_of(pr))
+        self.assertIn("$.impact.main[0].where: 101 文字ある（50 文字 × 2 行 = 100 文字まで）", found)
+        self.assertIn("$.impact.main[0].what: 151 文字ある（50 文字 × 3 行 = 150 文字まで）", found)
+        self.assertIn("$.title: 66 文字ある（60 文字 × 1 行 = 60 文字まで）", found)
+        self.assertIn("<details> に移す", found)
+
+    def test_bullets_have_a_length_and_a_depth(self):
+        text = "- a\n  - b\n    - c\n      - d\n- " + "あ" * 101 + "\n\n- e\n    - f\n"
+        found = P.markdown_errors(text, self.PROSE, "$.details")
+        self.assertEqual(len(found), 2)
+        self.assertIn("4 行目: 箇条書きが 4 階層ある（3 階層まで）", found[0])
+        self.assertIn("5 行目: 101 文字ある（1 行 100 文字まで）", found[1])
+
+    def test_bold_lead_in_is_refused(self):
+        for line in ("- **hogehoge**。fugafuga。", "  * **見出し**: 説明", "1. **a** b"):
+            self.assertIn("見出しを親の項目にし", "\n".join(P.markdown_errors(line, self.PROSE, "$")), line)
+        for line in ("- **hogehoge**", "- hoge は **fuga** する", "**段落の太字**。つづき"):
+            self.assertEqual(P.markdown_errors(line, self.PROSE, "$"), [], line)
+
+    def test_code_tables_and_folded_parts_are_left_alone(self):
+        long = "あ" * 200
+        text = f"```\n{long}\n- **a** b\n```\n| {long} |\n<img src=\"{long}\">\n"
+        self.assertEqual(P.markdown_errors(text, self.PROSE, "$"), [])
+        lines = "\n".join(f"- {n}" for n in range(31))
+        self.assertIn("<details> の外に 31 行ある（30 行まで）", P.markdown_errors(lines, self.PROSE, "$")[0])
+        folded = f"- a\n\n<details>\n<summary>経緯</summary>\n\n{lines}\n\n</details>\n"
+        self.assertEqual(P.markdown_errors(folded, self.PROSE, "$"), [])
+        self.assertIn("1 行 100 文字まで", P.markdown_errors(f"<details>\n\n- {long}\n\n</details>", self.PROSE, "$")[0])
+
+    def test_verification_items_are_checked_as_the_list_they_become(self):
+        pr = valid()
+        pr["verification"] = ["CLI: テスト（CI）\n  - **a**。b", "x" * 201]
+        found = "\n".join(errors_of(pr))
+        self.assertIn("$.verification の 2 行目: 「- **見出し**。説明」", found)
+        self.assertIn("$.verification の 3 行目: 100.5 文字ある", found)
 
 
 class BodyTest(unittest.TestCase):

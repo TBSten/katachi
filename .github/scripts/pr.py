@@ -8,7 +8,8 @@
     pr.py badges                .github/badges/ のコンポーネントのバッジを labels.json の色で作り直す
 
 open の手順:
-    1. JSON を pr.schema.json と決まりで確かめる（タイトルのチケット番号・breaking の Before / After など）
+    1. JSON を pr.schema.json と決まりで確かめる（タイトルのチケット番号・breaking の Before / After・
+       欄ごとの長さの上限・複雑な PR の図 など）
     2. コミットしていない変更があれば commit.message でコミットする
     3. push する（通信の失敗は 4 回までやり直す）
     4. 今のブランチの open な PR を探し、無ければ作る。あればタイトルと本文を更新する
@@ -31,6 +32,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
@@ -135,6 +137,104 @@ def schema_errors(value, schema: dict, root: dict, path: str = "$") -> list[str]
     return errors
 
 
+def text_width(markdown: str) -> float:
+    """読む人に見える長さ。全角 1 文字を 1、半角 1 文字を 0.5 と数える。記号とリンクの URL は数えない。"""
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", markdown)
+    text = re.sub(r"<[^>]+>|\*\*|`", "", text)
+    return sum(1 if unicodedata.east_asian_width(char) in "WF" else 0.5 for char in text.strip())
+
+
+def text_errors(value: str, limit: dict, path: str) -> list[str]:
+    lines = value.strip().splitlines()
+    budget = limit["charsPerLine"] * limit["lines"]
+    width = text_width(value.replace("\n", ""))
+    errors = []
+    if len(lines) > limit["lines"]:
+        errors.append(f"{path}: {len(lines)} 行ある（{limit['lines']} 行まで）")
+    if width > budget:
+        errors.append(f"{path}: {width:g} 文字ある（{limit['charsPerLine']} 文字 × {limit['lines']} 行 = {budget} 文字まで）。"
+                      "短くし、収まらない分は details の <details> に移す")
+    return errors
+
+
+BULLET = re.compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$")
+
+
+def markdown_errors(value: str, limit: dict, path: str) -> list[str]:
+    """自由に書く Markdown の決まり: 1 行の長さ・箇条書きの階層・見える行数・太字の書き出し。
+
+    コードの囲み・表・HTML だけの行は長さを見ない。<details> の中は「見える行数」に数えない。
+    """
+    errors = []
+    fence, folded, visible, indents = None, 0, 0, []
+    for number, line in enumerate(value.splitlines(), 1):
+        stripped = line.strip()
+        at = f"{path} の {number} 行目"
+        marker = re.match(r"(```+|~~~+)", stripped)
+        if fence:
+            if marker and marker.group(1).startswith(fence):
+                fence = None
+            continue
+        folded += len(re.findall(r"<details\b", stripped)) - len(re.findall(r"</details>", stripped))
+        if not stripped:
+            continue
+        if not folded and not stripped.startswith("</details>"):
+            visible += 1
+        if marker:
+            fence = marker.group(1)[:3]
+            continue
+        if stripped.startswith(("|", "<", "![")):
+            indents = [] if not line.startswith(" ") else indents
+            continue
+        bullet = BULLET.match(line)
+        text = bullet.group(2) if bullet else stripped.lstrip("#").strip()
+        if bullet:
+            indent = len(bullet.group(1).expandtabs(4))
+            while indents and indents[-1] >= indent:
+                indents.pop()
+            indents.append(indent)
+            if len(indents) > limit["depth"]:
+                errors.append(f"{at}: 箇条書きが {len(indents)} 階層ある（{limit['depth']} 階層まで）: {text[:20]}…")
+            if re.match(r"\*\*[^*]+\*\*\s*\S", text):
+                errors.append(f"{at}: 「- **見出し**。説明」の形は使わない。見出しを親の項目にし、説明を子の項目に分ける: {text[:20]}…")
+        elif not line.startswith(" "):
+            indents = []
+        width = text_width(text)
+        if width > limit["charsPerLine"]:
+            errors.append(f"{at}: {width:g} 文字ある（1 行 {limit['charsPerLine']} 文字まで）。"
+                          f"子の項目に分けるか、<details> に移す: {text[:20]}…")
+    if visible > limit["lines"]:
+        errors.append(f"{path}: <details> の外に {visible} 行ある（{limit['lines']} 行まで）。"
+                      "経緯・補足・ログは <details><summary>…</summary> … </details> に入れる")
+    return errors
+
+
+def limit_errors(value, schema: dict, root: dict, path: str = "$") -> list[str]:
+    """schema の x-limit が付いた項目の長さを見る（上限の中身は schema の x-limits）。"""
+    if "$ref" in schema:
+        target = root
+        for key in schema["$ref"].removeprefix("#/").split("/"):
+            target = target[key]
+        return limit_errors(value, target, root, path)
+    errors = []
+    if "x-limit" in schema:
+        limit = root["x-limits"][schema["x-limit"]]
+        if limit["kind"] == "text":
+            errors += text_errors(value, limit, path)
+        else:
+            # 項目の配列は、本文に出るときと同じ箇条書きにして見る
+            text = "\n".join(f"- {item.strip()}" for item in value) if isinstance(value, list) else value
+            errors += markdown_errors(text, limit, path)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            errors += limit_errors(item, schema.get("items", {}), root, f"{path}[{index}]")
+    elif isinstance(value, dict):
+        for name, item in value.items():
+            if name in schema.get("properties", {}):
+                errors += limit_errors(item, schema["properties"][name], root, f"{path}.{name}")
+    return errors
+
+
 def rule_errors(pr: dict, labels: dict[str, dict]) -> list[str]:
     """schema では書けない決まり。"""
     errors = []
@@ -180,9 +280,10 @@ def load_pr(path: str) -> dict:
         raise Problem(f"{path} が無い。`pr.py skeleton` でひな形を作れる") from None
     except json.JSONDecodeError as error:
         raise Problem(f"{path} が JSON として読めない: {error}") from None
-    errors = schema_errors(pr, load_schema(), load_schema())
+    schema = load_schema()
+    errors = schema_errors(pr, schema, schema)
     if not errors:
-        errors = rule_errors(pr, load_labels())
+        errors = rule_errors(pr, load_labels()) + limit_errors(pr, schema, schema)
     if errors:
         raise Problem(f"{path} を直してください（形は {SCHEMA_FILE.name}）:\n" + "\n".join(f"  - {e}" for e in errors))
     return pr
@@ -358,7 +459,7 @@ def body_core(pr: dict, repo: str, badge_ref: str) -> str:
         "### 軽微な変更",
         impact_table(pr["impact"]["minor"], repo, badge_ref, highlight=False),
         "## テスト・動作確認",
-        "\n".join(f"- {line.strip()}" for line in pr["verification"]),
+        "\n".join(f"- {item.strip()}" for item in pr["verification"]),
         "## ユーザ目線での変化 詳細",
         user_facing(pr.get("userFacingChanges")),
     ]

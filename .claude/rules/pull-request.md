@@ -13,4 +13,9 @@ PR は [`.github/scripts/pr.py`](../../.github/scripts/pr.py) で出す。コミ
 - 「ユーザ目線での変化」（`userFacingChanges`）は、文章を並べずに `beforeAfter` で今までとこれからを対にする（script が横並びの表にする）
 - 影響範囲が複雑な PR（メインの変更が 3 行以上・2 コンポーネント以上・breaking あり のどれか）は、`userFacingChanges.diagram` に変化を表す mermaid の図を入れる。入れないと script が止まる（画像を貼ったなどで要らないときは `noDiagramReason`）。単純な PR には無理に入れない
 - スクショ・画像は `details` の Markdown に書く
+- 自由に書く欄には長さの上限があり、超えると script が止まる。数は schema の `x-limits`、どの欄がどれに従うかは `x-limit`（全角 1 文字を 1、半角を 0.5 と数える）
+  - 表のセル: 短く保つ列（箇所など）は 50 文字 × 2 行、少し詳しく書ける列（変更内容・今まで / これから）は 50 文字 × 3 行
+  - 箇条書き: 1 項目 100 文字・3 階層まで。「テスト・動作確認」は見える行が 12 行、「詳細」は 30 行まで
+  - 収まらない分は削るか、`details` の `<details><summary>…</summary> … </details>`（折りたたみ）に移す。折りたたみの中は行数に数えない
+- 箇条書きを `- **見出し**。説明` と書かない。見出しを親の項目にし、説明を子の項目に分ける
 - script を直したら `python3 -m unittest discover -s .github/scripts -p 'test_*.py'`
