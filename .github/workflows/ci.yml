@@ -62,6 +62,12 @@ jobs:
       - name: Benchmark coverage table matches the repository
         run: python3 .github/scripts/check-benchmark-coverage.py
 
+      # pr.py opens the pull requests of this repository (body, labels, assignee) from a JSON
+      # that follows pr.schema.json. Its tests also keep the schema's component list in step
+      # with labels.json. Seconds, no Gradle.
+      - name: Tests of the scripts
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
       # Its own step, ahead of the root `check` that also covers it. The GradleTestKit
       # functional tests download every Gradle distribution of the compatibility matrix
       # (8.0 and 9.6.0), which makes them the slowest and the only network-bound part of

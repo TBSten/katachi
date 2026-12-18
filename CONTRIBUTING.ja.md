@@ -133,7 +133,7 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 
 ### コンポーネント
 
-名前は次の一覧から選ぶ。「対象」はチケット名 `種別(対象): 内容` の対象に使う言葉。core の「場所」は `katachi/src/main/kotlin/me/tbsten/katachi/` から見たパッケージ。
+名前は次の一覧から選ぶ。PR の影響範囲に書ける名前の正は [`.github/scripts/pr.schema.json`](.github/scripts/pr.schema.json) の `component`（core は `core/DSL` のように 2 段目まで）で、この表はその中身と場所の説明（表と schema の食い違いはテストが落とす）。「対象」はチケット名 `種別(対象): 内容` の対象に使う言葉。core の「場所」は `katachi/src/main/kotlin/me/tbsten/katachi/` から見たパッケージ。
 
 | コンポーネント | 中身 | 場所 | 対象 |
 |---|---|---|---|
@@ -169,6 +169,8 @@ katachiDocs・katachiTemplate・katachiDiff は core の中の processor なの�
 
 ### 変更の種類
 
+種類の正も [`pr.schema.json`](.github/scripts/pr.schema.json) の `kind`。
+
 | 種類 | 意味 | 例 |
 |---|---|---|
 | `new` | 新しくできたこと | CLI / `new: hoge コマンド` |
@@ -182,7 +184,7 @@ katachiDocs・katachiTemplate・katachiDiff は core の中の processor なの�
 
 | 場所 | 書き方 |
 |---|---|
-| PR 本文 | チケット（と関連 PR）の後ろに 3 段の全部（[PR テンプレート](.github/pull_request_template.md)の枠を埋める）。何をしたかの詳しい説明はその後ろに |
+| PR 本文 | チケット（と関連 PR）の後ろに 3 段の全部（[PR テンプレート](.github/pull_request_template.md)の枠を埋める）。[`.github/scripts/pr.py`](.github/scripts/pr.py) で出すと、[schema](.github/scripts/pr.schema.json) の形の JSON からこの枠・バッジ・影響ラベルを組み立てる。何をしたかの詳しい説明はその後ろに |
 | チケット | 起票時は予定の影響範囲を「実装内容概要」に。マージ後は PR から「成果」に写す |
 | 調査レポート | 案ごとに「この案を採ったときの影響範囲」を同じ形で並べて比べる |
 | チャットの報告 | 1 行に縮める（例: `影響: CLI new / IDE plugin new×2 / konsist update!`） |
