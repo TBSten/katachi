@@ -1,5 +1,4 @@
-
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konture
 
 import io.github.baole.konture.Konture
@@ -8,7 +7,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.UncheckedFileConstraint

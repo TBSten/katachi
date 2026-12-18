@@ -4,7 +4,6 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.diff.KatachiInvalidDefinitionDiffWeightException
 import me.tbsten.katachi.diff.KatachiInvalidDiffWeightException
@@ -15,7 +14,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** The diffWeight a definition and the caller give, and the names and values they are refused for. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportDiffWeightSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

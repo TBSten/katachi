@@ -1,10 +1,8 @@
-
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konture
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldContainExactly
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
 import me.tbsten.katachi.konture.konture

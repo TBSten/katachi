@@ -3,7 +3,6 @@ package me.tbsten.katachi.test.diff
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.architecture
@@ -12,7 +11,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** The paths in the copyable git diff commands: from the repository root, quoted, and with the old path of a rename. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportCommandPathSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

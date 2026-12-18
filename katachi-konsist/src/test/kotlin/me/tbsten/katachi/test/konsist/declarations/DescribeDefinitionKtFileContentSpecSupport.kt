@@ -1,8 +1,7 @@
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konsist.declarations
 
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.architecture

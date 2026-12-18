@@ -5,7 +5,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Files
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
@@ -13,7 +12,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** How katachiDiff sorts the changed files: by Role, with the files no Role owns opened on their own. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

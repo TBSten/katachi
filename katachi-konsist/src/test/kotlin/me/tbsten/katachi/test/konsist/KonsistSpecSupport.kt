@@ -1,8 +1,7 @@
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 
 package me.tbsten.katachi.test.konsist
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.Violation
@@ -24,7 +23,6 @@ import me.tbsten.katachi.konsist.konsist
  * opting in. Adding an `@InternalKatachiApi` factory to make these specs smaller would throw
  * that proof away.
  */
-@OptIn(ExperimentalKatachiApi::class)
 internal fun konsistRun(
     vararg sources: Pair<String, String>,
     declarations: List<String> = listOf("*.kt"),
@@ -54,7 +52,6 @@ internal fun konsistRun(
  * The same run with `FileConstraintCheck()` left out of the arguments — the mistake the unevaluated
  * guard exists for.
  */
-@OptIn(ExperimentalKatachiApi::class)
 internal fun konsistRunWithoutFileConstraintCheck(
     vararg sources: Pair<String, String>,
     declarations: List<String> = listOf("*.kt"),

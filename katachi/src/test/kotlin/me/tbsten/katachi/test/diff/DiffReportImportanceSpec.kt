@@ -4,7 +4,6 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.diff.KatachiInvalidFullImportanceLinesException
 import me.tbsten.katachi.dsl.architecture
@@ -13,7 +12,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** Importance against fullImportanceLines, and the files maxFiles keeps in the list. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportImportanceSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

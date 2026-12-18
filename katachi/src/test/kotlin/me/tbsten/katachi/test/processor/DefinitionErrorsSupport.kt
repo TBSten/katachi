@@ -2,7 +2,6 @@ package me.tbsten.katachi.test.processor
 
 import java.io.File
 import kotlin.reflect.KClass
-import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.KatachiFileSystem
@@ -32,7 +31,6 @@ internal object WrittenAt {
 internal val describeDefinition: Map<String, Class<*>> = mapOf("internalDefinitionJson" to DescribeDefinition::class.java)
 
 /** A definition with nothing wrong. */
-@OptIn(InternalKatachiApi::class)
 internal object ValidEntryPoint : KatachiEntryPoint {
     override val architecture: Architecture = architecture {
         "domain".group { "UseCase".role { layout { "domain" / "*UseCase.kt".file() } } }
@@ -41,7 +39,6 @@ internal object ValidEntryPoint : KatachiEntryPoint {
 }
 
 /** `"domain".group` written twice: `architecture { }` throws while the entry point is initialized. */
-@OptIn(InternalKatachiApi::class)
 internal object DuplicateGroupEntryPoint : KatachiEntryPoint {
     override val architecture: Architecture = architecture {
         "domain".group { }
@@ -52,7 +49,6 @@ internal object DuplicateGroupEntryPoint : KatachiEntryPoint {
 }
 
 /** A template set that reads its parameter outside a member: thrown while the entry point is initialized. */
-@OptIn(InternalKatachiApi::class)
 internal object ReadOutsideMemberEntryPoint : KatachiEntryPoint {
     override val architecture: Architecture = architecture {
         "feature".group {
@@ -68,7 +64,6 @@ internal object ReadOutsideMemberEntryPoint : KatachiEntryPoint {
 }
 
 /** `.template { }` on a name-less `*`: found when the layout is flattened, while a processor runs. */
-@OptIn(InternalKatachiApi::class)
 internal object WildcardTemplateEntryPoint : KatachiEntryPoint {
     override val architecture: Architecture = architecture {
         "data".group {
@@ -84,7 +79,6 @@ internal object WildcardTemplateEntryPoint : KatachiEntryPoint {
 }
 
 /** A template set naming a template nothing declares: found when the layout is flattened. */
-@OptIn(InternalKatachiApi::class)
 internal object UnknownMemberEntryPoint : KatachiEntryPoint {
     override val architecture: Architecture = architecture {
         "data".group { "Repository".role { layout { "repository" / "Repository.kt".file().template { "" } } } }
@@ -94,7 +88,6 @@ internal object UnknownMemberEntryPoint : KatachiEntryPoint {
 }
 
 /** `architecture { }` throws something that is not the definition's mistake. */
-@OptIn(InternalKatachiApi::class)
 internal object BoomEntryPoint : KatachiEntryPoint {
     override val architecture: Architecture = architecture {
         error("boom")

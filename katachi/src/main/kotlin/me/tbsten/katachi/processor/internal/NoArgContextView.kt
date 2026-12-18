@@ -1,11 +1,9 @@
 package me.tbsten.katachi.processor.internal
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.processor.ArchitectureProcessContext
 import me.tbsten.katachi.processor.ArchitectureProcessNoArgContext
 
 // Named, not anonymous: projectWalk and withArgs must see through it to base.
-@OptIn(ExperimentalKatachiApi::class)
 internal class NoArgContextView(
     internal val base: ArchitectureProcessContext<Unit>,
 ) : ArchitectureProcessNoArgContext, ArchitectureProcessContext<Unit> by base {

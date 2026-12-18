@@ -6,7 +6,6 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.title
@@ -31,7 +30,6 @@ private fun Any?.at(vararg path: Any): Any? = path.fold(this) { node, key ->
 
 private fun Any?.without(key: String): Map<*, *> = (this as? Map<*, *>).orEmpty() - key
 
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportDataSpec : FreeSpec({
     "group → role → ファイルの木を、同じ中身の JSON と YAML に書く" {
         withDataRepository { repo ->

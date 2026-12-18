@@ -5,7 +5,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Files
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.diff.KatachiDiffReportNothingToWriteException
 import me.tbsten.katachi.dsl.architecture
@@ -14,7 +13,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** Which files katachiDiff writes for each format, and what the Markdown and the HTML hold. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportOutputsSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()
