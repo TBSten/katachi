@@ -29,7 +29,7 @@ internal fun runScript(args: List<String>, context: ScriptContext): Int {
     val rest = args.drop(1)
     return try {
         // Printed the same in both languages, so the working directory is not looked up: nothing below can stop it.
-        if (command == "--version" || command == "version") {
+        if (command == "--version" || command == "-v" || command == "version") {
             context.out("katachi ${ScriptVersion.current()}")
             return 0
         }

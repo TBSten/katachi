@@ -57,7 +57,7 @@ katachi — katachi の導入と検査を手伝うコマンド
       （シェルのカレントではない）。execute() の戻り値は、捨てるとスクリプトの終了コードに
       反映されない。失敗を伝えるなら exitProcess(executeCommands(...)) と書く。
 
-  katachi --version
+  katachi --version (-v)
   katachi --help
 
 scaffold は Gradle のルートディレクトリで実行してください。
@@ -123,7 +123,7 @@ Usage:
       that the script drops is not the script's exit status. To report a failure,
       write exitProcess(executeCommands(...)).
 
-  katachi --version
+  katachi --version (-v)
   katachi --help
 
 Run scaffold in the Gradle root directory.
