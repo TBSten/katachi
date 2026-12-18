@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/TBSten/katachi/blob/main/.github/scripts/pr.schema.json",
+  "title": "katachi の pull request の中身",
+  "description": ".github/scripts/pr.py が読む。差分を読んで決めること（タイトル・チケット・影響範囲・確かめたこと・説明）だけを書き、本文の形・バッジ・ラベル・assignee は pr.py が決まった形にする。書き方の決まりは CONTRIBUTING.ja.md の「影響範囲を書く」。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "tickets", "impact", "verification"],
+  "properties": {
+    "$schema": {
+      "description": "エディタの補完用。pr.py は読まない。",
+      "type": "string"
+    },
+    "title": {
+      "description": "PR のタイトル。主チケット（tickets の先頭）の番号を入れる。",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "KATACHI-[0-9]+"
+    },
+    "base": {
+      "description": "マージ先のブランチ。省くと main。",
+      "type": "string",
+      "minLength": 1
+    },
+    "draft": {
+      "description": "true なら draft で作る（既にある PR の draft の状態は変えない）。",
+      "type": "boolean"
+    },
+    "commit": {
+      "description": "コミットしていない変更が残っているときに、それを全部 1 つのコミットにするためのメッセージ。変更が残っていなければ使わない。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message"],
+      "properties": {
+        "message": {
+          "description": "コミットメッセージの全文（末尾の Co-Authored-By などの行も含める）。チケット番号を入れる。",
+          "type": "string",
+          "minLength": 1,
+          "pattern": "KATACHI-[0-9]+"
+        }
+      }
+    },
+    "tickets": {
+      "description": "関係する Notion チケットを全部。先頭が主チケット。",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ticket" }
+    },
+    "relatedPullRequests": {
+      "description": "関係する PR（前提・後続・同じ変更の分割など）。無ければ省く（本文の「関連 PR」の節ごと出さない）。",
+      "type": "array",
+      "items": { "$ref": "#/$defs/relatedPullRequest" }
+    },
+    "impact": {
+      "description": "影響範囲。グループは 2 つとも書き、中身が無ければ空の配列にする（本文には「なし」と出る）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["main", "minor"],
+      "properties": {
+        "main": {
+          "description": "メインの変更: この PR の目的そのもので、利用者が気づく変更。breaking の変更は必ずここ。",
+          "type": "array",
+          "items": { "$ref": "#/$defs/change" }
+        },
+        "minor": {
+          "description": "軽微な変更: ついでの修正・文言・内部の整理など、利用者がほぼ気づかない変更。",
+          "type": "array",
+          "items": { "$ref": "#/$defs/change" }
+        }
+      }
+    },
+    "verification": {
+      "description": "テスト・動作確認。1 項目 1 行の Markdown。手元・CI・未確認を分けて書く（確かめていないことは「未確認」と書く）。",
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "userFacingChanges": {
+      "description": "「ユーザ目線での変化 詳細」の節に入る Markdown。省くと「なし」。",
+      "type": "string"
+    },
+    "details": {
+      "description": "「詳細」の節に入る Markdown（何をしたか・なぜか・気になる点・図）。省くと節ごと出さない。",
+      "type": "string"
+    },
+    "header": {
+      "description": "本文の先頭にそのまま置く Markdown（依頼者の行など）。",
+      "type": "string"
+    },
+    "footer": {
+      "description": "本文の末尾にそのまま置く Markdown（生成元の行など）。",
+      "type": "string"
+    },
+    "assignees": {
+      "description": "assignee にする GitHub のログイン名。省くと TBSten。",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "reviewers": {
+      "description": "レビューを頼む GitHub のログイン名。省くと assignees と同じ。PR の作成者自身には頼めないので、断られたら飛ばす。",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^KATACHI-[0-9]+$"
+        },
+        "url": {
+          "description": "Notion のページの URL（https://app.notion.com/p/<32 桁の id>）。",
+          "type": "string",
+          "pattern": "^https://app\\.notion\\.com/p/[0-9a-f]{32}$"
+        },
+        "handled": {
+          "description": "この PR で対応するチケットなら true（省くと true）。関係するだけ（背景・調査元など）なら false。true のチケットは、PR のあと Notion の「PR」とステータスを更新する対象になる。",
+          "type": "boolean"
+        },
+        "note": {
+          "description": "主チケット以外に添える一言（関係・どのコミットが対応するか）。",
+          "type": "string"
+        }
+      }
+    },
+    "relatedPullRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "relation"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "relation": {
+          "description": "この PR との関係（前提・後続・分割の片方 など）。",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component", "kind", "where", "what"],
+      "properties": {
+        "component": {
+          "description": "CONTRIBUTING.ja.md の一覧のコンポーネント。core は 2 段目まで。ラベルは「メインの変更」のものから pr.py が付ける（CLI と script は 影響:CLI・script）。",
+          "enum": [
+            "core/DSL",
+            "core/検査",
+            "core/processor API",
+            "core/IDE 連携",
+            "core/katachiDocs",
+            "core/katachiTemplate",
+            "core/katachiDiff",
+            "konsist",
+            "konture",
+            "Gradle plugin",
+            "Actions",
+            "CLI",
+            "script",
+            "IDE plugin",
+            "skill",
+            "docs",
+            "CI・開発 (ユーザ影響無し)",
+            "sample"
+          ]
+        },
+        "kind": {
+          "description": "new: 新しくできたこと / update: 今ある機能の見た目・挙動・既定値が変わる / fix: バグを直した / delete: 機能・API を消した",
+          "enum": ["new", "update", "fix", "delete"]
+        },
+        "breaking": {
+          "description": "利用者のコードや定義を書き換えないとコンパイルが通らない・検査が赤くなる変更なら true。before と after が要る。main にだけ書ける。",
+          "type": "boolean"
+        },
+        "where": {
+          "description": "箇所（Markdown）。core の中の部品は、いちばん内側の名前を頭に書く（例: `layout › .module { }`）。",
+          "type": "string",
+          "minLength": 1
+        },
+        "what": {
+          "description": "変更内容（Markdown、1〜2 文）。",
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "description": "breaking のときの書き換え前（コード 1 つ。pr.py がコードとして囲む）。",
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "description": "breaking のときの書き換え後（コード 1 つ。pr.py がコードとして囲む）。",
+          "type": "string",
+          "minLength": 1
+        },
+        "highlight": {
+          "description": "「メインの変更」でいちばん重要な行なら true（箇所が太字になる）。どれにも付けなければ先頭の行が太字になる。",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
