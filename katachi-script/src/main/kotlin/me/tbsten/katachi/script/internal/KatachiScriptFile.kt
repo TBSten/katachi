@@ -30,6 +30,8 @@ internal object KatachiScriptCompilationConfiguration : ScriptCompilationConfigu
         "me.tbsten.katachi.script.command.*",
         "me.tbsten.katachi.script.error.*",
         "me.tbsten.katachi.script.option.*",
+        // ⭐ --help の例 exitProcess(executeCommands(...)) をそのまま書けるように
+        "kotlin.system.exitProcess",
     )
     jvm {
         // Named jars, not the whole class context: in the IDE the definition's class loader has the
