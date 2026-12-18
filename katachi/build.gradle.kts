@@ -8,9 +8,6 @@ plugins {
     `java-test-fixtures`
 }
 
-group = "me.tbsten.katachi"
-version = libs.versions.katachi.get()
-
 kotlin {
     explicitApi()
 
@@ -55,11 +52,9 @@ val testFixturesVariants = setOf(
     "testFixturesRuntimeElements",
     "testFixturesSourcesElements",
 )
-afterEvaluate {
-    components.named("java", AdhocComponentWithVariants::class.java) {
-        configurations.matching { it.name in testFixturesVariants }.forEach { variant ->
-            withVariantsFromConfiguration(variant) { skip() }
-        }
+components.named("java", AdhocComponentWithVariants::class.java) {
+    configurations.matching { it.name in testFixturesVariants }.forEach { variant ->
+        withVariantsFromConfiguration(variant) { skip() }
     }
 }
 

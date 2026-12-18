@@ -21,6 +21,11 @@ plugins {
     id("com.vanniktech.maven.publish")
 }
 
+// 座標。group は namespace として Central Portal で検証済み、version は gradle/libs.versions.toml の
+// katachi（このリポジトリのモジュールは全部同じ版で出す）。
+group = "me.tbsten.katachi"
+version = extensions.getByType<VersionCatalogsExtension>().named("libs").findVersion("katachi").get().requiredVersion
+
 mavenPublishing {
     // Central は sources jar と javadoc jar の両方を必須にしている。
     //
@@ -130,15 +135,14 @@ mavenPublishing {
 // 落ちて `maven` と `pluginMaven` が同じ座標で2つ生える。Central へ2回上がるまで誰も
 // 気づけないので、configure 時に落とす。
 //
-// configure() 自体を afterEvaluate へ遅らせる案は採れない。vanniktech 自身の afterEvaluate が
-// 先に登録されていて platform を finalize するため、後から configure() すると例外になる。
-afterEvaluate {
-    val hasPluginDevelopment = project.plugins.hasPlugin("java-gradle-plugin")
-    val publishing = extensions.getByType(PublishingExtension::class.java)
-    val hasKotlinJvmPublication = publishing.publications.findByName("maven") != null
-    check(!hasPluginDevelopment || !hasKotlinJvmPublication) {
+// `withPlugin` は、すでに適用済みならこの場で、まだなら適用された時に呼ばれる。ここまで読み進めた時点で
+// 上の分岐は終わっているので、あとから呼ばれたなら適用順が逆だったということになる。
+var conventionApplied = false
+pluginManager.withPlugin("java-gradle-plugin") {
+    check(!conventionApplied) {
         "${project.path}: apply `java-gradle-plugin` before " +
             "`buildsrc.convention.katachi-publish`. Applied the other way round this module " +
             "publishes the same coordinates twice, as `maven` and as `pluginMaven`."
     }
 }
+conventionApplied = true

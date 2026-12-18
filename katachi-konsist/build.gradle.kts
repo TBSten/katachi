@@ -5,9 +5,6 @@ plugins {
     id("buildsrc.convention.katachi-publish")
 }
 
-group = "me.tbsten.katachi"
-version = libs.versions.katachi.get()
-
 kotlin {
     explicitApi()
 
