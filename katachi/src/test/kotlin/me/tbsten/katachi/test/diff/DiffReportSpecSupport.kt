@@ -1,9 +1,6 @@
-@file:OptIn(ExperimentalKatachiApi::class)
-
 package me.tbsten.katachi.test.diff
 
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import java.nio.file.Files
 import me.tbsten.katachi.check.KatachiArchitectureAssertionError
 import me.tbsten.katachi.check.Severity

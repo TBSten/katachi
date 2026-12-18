@@ -1,9 +1,8 @@
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konsist
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.UnexpectedFile
 import me.tbsten.katachi.konsist.katachi.katachiDefinition

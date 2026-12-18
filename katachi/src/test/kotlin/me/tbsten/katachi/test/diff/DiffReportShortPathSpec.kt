@@ -4,7 +4,6 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.string.shouldContain
 import java.io.File
 import java.nio.file.Files
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
@@ -13,7 +12,6 @@ import me.tbsten.katachi.processor.internal.process
 
 // The short path of a file in the diff report: the levels a wildcard of the matching layout
 // pattern stood for and the file name stay, every run of literal levels folds into one "…".
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportShortPathSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

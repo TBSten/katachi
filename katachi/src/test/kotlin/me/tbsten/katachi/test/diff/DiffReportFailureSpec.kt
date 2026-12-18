@@ -3,7 +3,6 @@ package me.tbsten.katachi.test.diff
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.diff.KatachiDiffGitException
 import me.tbsten.katachi.diff.KatachiDiffPullRequestException
@@ -14,7 +13,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** What katachiDiff says when git, gh or the output directory fails it. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportFailureSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

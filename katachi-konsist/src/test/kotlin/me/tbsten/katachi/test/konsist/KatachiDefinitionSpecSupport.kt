@@ -1,7 +1,6 @@
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konsist
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
@@ -26,11 +25,9 @@ internal const val ENTRY = """
 package com.example
 
 import com.example.api.apiGroup
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.architecture
 
-@OptIn(ExperimentalKatachiApi::class)
 val projectArchitecture: Architecture = architecture { apiGroup() }
 """
 

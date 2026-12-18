@@ -1,6 +1,5 @@
 package me.tbsten.katachi.dsl.internal
 
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.MetadataKey
 import me.tbsten.katachi.dsl.metadata
 
@@ -17,5 +16,4 @@ internal enum class GradleRoleKind(val roleName: String) {
 
 // Not a synthetic module line: a constraint written in `buildScript { }` must cover it; Nearby locations of
 // UnexpectedFile leave it out.
-@OptIn(ExperimentalKatachiApi::class)
 internal val DeclaredByGradle: MetadataKey<Boolean> = metadata(Boolean::class)

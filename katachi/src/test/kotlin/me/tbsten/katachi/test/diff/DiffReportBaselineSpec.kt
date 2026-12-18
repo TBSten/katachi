@@ -5,7 +5,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Files
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.check.KatachiInvalidBaselineFileException
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.architecture
@@ -14,7 +13,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** Files the baseline holds: folded into the baseline section instead of being warned about as no role. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportBaselineSpec : FreeSpec({
     // A project that adopted katachi with a baseline, declared the way the guide declares it.
     val baselining = architecture {
