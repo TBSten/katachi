@@ -3,22 +3,19 @@ plugins {
     id("buildsrc.convention.katachi-publish")
 }
 
-group = "me.tbsten.katachi"
-version = libs.versions.katachi.get()
-
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(17))
     }
 }
 
-tasks.named<JavaCompile>("compileJava") {
+tasks.compileJava {
     options.release.set(8)
     options.compilerArgs.addAll(listOf("-Xlint:all,-options", "-Werror"))
     options.encoding = "UTF-8"
 }
 
-tasks.named<JavaCompile>("compileTestJava") {
+tasks.compileTestJava {
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
     options.encoding = "UTF-8"
 }
@@ -67,20 +64,17 @@ tasks.test {
         events("failed", "passed", "skipped")
     }
 
-    systemProperty(
-        "katachi.testkit.gradleVersions",
-        providers.systemProperty("katachi.testkit.gradleVersions")
-            .orElse(testKitGradleVersionCeiling.map { ceiling -> "8.0,$ceiling" })
-            .get(),
-    )
-
     val newerJava = 21
     val newerJavaHome = javaToolchains
         .launcherFor { languageVersion.set(JavaLanguageVersion.of(newerJava)) }
         .map { launcher -> launcher.metadata.installationPath.asFile.absolutePath }
+    val gradleVersions = providers.systemProperty("katachi.testkit.gradleVersions")
+        .orElse(testKitGradleVersionCeiling.map { ceiling -> "8.0,$ceiling" })
+    inputs.property("katachiTestkitGradleVersions", gradleVersions)
     jvmArgumentProviders.add(
         CommandLineArgumentProvider {
             listOf(
+                "-Dkatachi.testkit.gradleVersions=${gradleVersions.get()}",
                 "-Dkatachi.testkit.newerJava=$newerJava",
                 "-Dkatachi.testkit.newerJavaHome=${newerJavaHome.get()}",
             )
