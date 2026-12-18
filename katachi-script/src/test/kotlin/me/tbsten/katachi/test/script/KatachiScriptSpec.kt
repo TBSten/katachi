@@ -81,15 +81,9 @@ class KatachiScriptSpec : FreeSpec({
         }
 
         "--help の案内どおり、前置きなしで exitProcess(executeCommands(...)) と書ける" {
-            val run = runCapturing(createTempDirectory("katachi-script-"), listOf("--help"))
-            run.out shouldContain "exitProcess(executeCommands(...))"
+            runCapturing(createTempDirectory("katachi-script-"), listOf("--help")).out shouldContain "exitProcess(executeCommands(...))"
             // ⭐ 呼ぶと JVM が止まるので、コンパイルできることだけ見る
-            evalKatachiScript(
-                """
-                val fail: () -> Nothing = { exitProcess(executeCommands(katachi.doctor)) }
-                "compiled"
-                """.trimIndent(),
-            ) shouldBe "compiled"
+            evalKatachiScript("val f: () -> Nothing = { exitProcess(executeCommands(katachi.doctor)) }; 1") shouldBe 1
         }
 
         "IDE と kotlin コマンドが定義を見つけるための目印が jar に入っている" {
