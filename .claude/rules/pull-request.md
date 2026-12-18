@@ -1,0 +1,14 @@
+# PR の出し方
+
+PR は [`.github/scripts/pr.py`](../../.github/scripts/pr.py) で出す。コミット・push・PR の作成（あれば更新）・本文の送り直し・影響ラベル・assignee・レビュー依頼までを 1 回で行う。手で `gh` や GitHub のツールを呼んで作らない（本文の形・ラベル・送り直しが抜けるため）。
+
+1. 差分を読んで決めることだけを JSON に書く。置き場は `.local/pr/<ブランチ名の末尾>.json`（コミットしない）。ひな形は `python3 .github/scripts/pr.py skeleton`、形は [`.github/scripts/pr.schema.json`](../../.github/scripts/pr.schema.json)
+2. `python3 .github/scripts/pr.py check <json>` で本文を見る（何も書き換えない）
+3. `python3 .github/scripts/pr.py open <json>` で出す。コミットしていない変更があれば、JSON の `commit.message` で全部 1 つのコミットにする
+4. 出力の最後の「このあとやること」を上から順にやる（Notion のチケットの更新・PR の購読・CI の見届け）。「直すこと」が出たら、それも直す
+
+- 直したあと・影響範囲を書き直したあとは、JSON を直して同じ `open` をもう一度実行する（PR は増えず、タイトル・本文・影響ラベルがそろう）
+- 影響範囲（`impact`）の書き方は [impact.md](impact.md)。JSON の `component` は CONTRIBUTING の一覧の名前（core は `core/DSL` のように 2 段目まで）で、バッジの色と `影響:〜` ラベルは script が `.github/labels.json` から決める
+- 依頼者の行・生成元の行のように、セッションごとに決まる本文の先頭と末尾は `header`・`footer` に入れる
+- 図・スクショは `details`・`userFacingChanges` の Markdown に書く
+- script を直したら `python3 -m unittest discover -s .github/scripts -p 'test_*.py'`
