@@ -67,6 +67,7 @@ fun DeclarationContainerScope.spec() = "Spec".role {
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "LayerDependencySpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "LayerImportSnapshotSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "PublicDeclarationSpec".ktFile()
+            testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "RedundantOptInSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "RoleCoverageSpec".ktFile()
             testSourceSet / kotlin / ARCHITECTURE_TEST_PACKAGE / "spec" / "ScopeSpec".ktFile()
         }
