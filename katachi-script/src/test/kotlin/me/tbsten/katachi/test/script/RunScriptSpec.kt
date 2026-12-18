@@ -17,6 +17,13 @@ class RunScriptSpec : FreeSpec({
         run.out shouldStartWith "katachi "
     }
 
+    "-v は --version と同じ版を出す" {
+        val dir = createTempDirectory("katachi-script-")
+        val short = runCapturing(dir, listOf("-v"))
+        short.status shouldBe 0
+        short.out shouldBe runCapturing(dir, listOf("--version")).out
+    }
+
     "--help は katachi … の形の使い方を出し、sh のキットを名指ししない" {
         val run = runCapturing(createTempDirectory("katachi-script-"), listOf("--help"))
         run.status shouldBe 0
