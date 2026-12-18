@@ -2,6 +2,7 @@
 """pr.py のテスト。リポジトリの直下で: python3 -m unittest discover -s .github/scripts -p 'test_*.py'"""
 import copy
 import json
+import math
 import os
 import re
 import subprocess
@@ -176,9 +177,16 @@ class BodyTest(unittest.TestCase):
     def test_impact_rows(self):
         body = self.body(valid())
         self.assertIn('| <img src="https://github.com/TBSten/katachi/raw/main/.github/badges/cli.svg" height="20" '
-                      'alt="CLI"> | ➕ new | `katachi hoge` | hoge する |', body)
-        self.assertIn("| 🆙‼️ update! | **ktFileContent** | enum の項目が deny by default に"
+                      'alt="CLI"> | ➕&nbsp;new | `katachi hoge` | hoge する |', body)
+        self.assertIn("| 🆙‼️&nbsp;update! | **ktFileContent** | enum の項目が deny by default に"
                       "<br>Before: <code>allow(a &#124; b)</code><br>After: <code>allow(a) { }</code> |", body)
+
+    def test_header_keeps_the_column_as_wide_as_the_widest_badge(self):
+        pr = valid()
+        pr["impact"]["minor"] = [{"component": "CI・開発 (ユーザ影響無し)", "kind": "fix", "where": "x", "what": "y"}]
+        main, minor = [line for line in self.body(pr).splitlines() if line.startswith("| コンポーネント<br>")]
+        self.assertEqual(main.count("&nbsp;"), math.ceil(P.badge_width("konsist") / 3.5))
+        self.assertEqual(minor.count("&nbsp;"), math.ceil(157 / 3.5))
 
     def test_first_row_is_bold_when_nothing_is_highlighted(self):
         pr = valid()

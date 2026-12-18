@@ -25,6 +25,7 @@ gh（GH_TOKEN か gh auth login）と git が要る。リポジトリは GH_REPO
 """
 
 import json
+import math
 import os
 import re
 import subprocess
@@ -201,9 +202,13 @@ def badge_file(component: str) -> str:
     return f"{name}.svg"
 
 
+def badge_width(component: str) -> int:
+    return round(sum(6.6 if ord(char) < 0x2E80 and char != "・" else 11 for char in component) + 14)
+
+
 def badge_svg(component: str, color: str) -> str:
     """コンポーネントの名前を、ラベルの色の地に書いた画像。字の幅は見積もり（全角 11px・半角 6.6px）。"""
-    width = round(sum(6.6 if ord(char) < 0x2E80 and char != "・" else 11 for char in component) + 14)
+    width = badge_width(component)
     red, green, blue = (int(color[i:i + 2], 16) for i in (0, 2, 4))
     ink = "#24292f" if (red * 299 + green * 587 + blue * 114) / 1000 > 150 else "#ffffff"
     text = component.replace("&", "&amp;").replace("<", "&lt;")
@@ -258,10 +263,15 @@ def impact_table(changes: list[dict], repo: str, ref: str, highlight: bool) -> s
     bold = None
     if highlight:
         bold = next((i for i, change in enumerate(changes) if change.get("highlight")), 0)
-    rows = ["| コンポーネント | 種別 | 箇所 | 変更内容 |", "|---|---|---|---|"]
+    # GitHub は表の中の画像を列の幅まで縮めるので、何もしないとバッジが読めない大きさになる。
+    # 見出しに改行できない空白を並べて、いちばん広いバッジの幅を列に持たせる（空白 1 つは 3.5px より広い）。
+    widest = max(badge_width(change["component"]) for change in changes)
+    spacer = "&nbsp;" * math.ceil(widest / 3.5)
+    rows = [f"| コンポーネント<br>{spacer} | 種別 | 箇所 | 変更内容 |", "|---|---|---|---|"]
     for index, change in enumerate(changes):
         kind = change["kind"]
-        mark = f"{KIND_EMOJI[kind]}‼️ {kind}!" if change.get("breaking") else f"{KIND_EMOJI[kind]} {kind}"
+        # 絵文字と種類の間で折り返さないよう、改行できない空白でつなぐ
+        mark = f"{KIND_EMOJI[kind]}‼️&nbsp;{kind}!" if change.get("breaking") else f"{KIND_EMOJI[kind]}&nbsp;{kind}"
         where = cell(change["where"])
         what = cell(change["what"])
         if change.get("breaking"):
