@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -55,6 +56,27 @@ class SchemaTest(unittest.TestCase):
             {P.label_of(component) for component in components},
             {name for name in labels if name.startswith(P.IMPACT_PREFIX)},
         )
+
+    def test_contributing_lists_the_same_components_and_kinds(self):
+        """CONTRIBUTING.ja.md の表は説明で、名前の正は schema。食い違ったらここで落ちる。"""
+        text = (P.HERE.parent.parent / "CONTRIBUTING.ja.md").read_text(encoding="utf-8")
+        table = text[text.index("### コンポーネント"):text.index("### 変更の種類")]
+        names = [row.split("|")[1].rstrip() for row in table.splitlines() if row.startswith("| ") and "---" not in row][1:]
+        components, group = [], None
+        for name in names:
+            if name.startswith(" 　└ "):  # 3 段目: built-in processors の中だけが、ラベルを持つ単位
+                if group == "built-in processors":
+                    components.append("core/" + name.removeprefix(" 　└ "))
+            elif name.startswith(" └ "):
+                group = name.removeprefix(" └ ")
+                if group != "built-in processors":
+                    components.append("core/" + group)
+            elif name.strip() != "core":
+                components.append(name.strip())
+        change = P.load_schema()["$defs"]["change"]["properties"]
+        self.assertEqual(components, change["component"]["enum"])
+        kinds = text[text.index("### 変更の種類"):text.index("### 書く場所")]
+        self.assertEqual(re.findall(r"^\| `(\w+)` \|", kinds, flags=re.MULTILINE), change["kind"]["enum"])
 
     def test_schema_uses_only_keywords_the_checker_reads(self):
         known = {"$schema", "$id", "$ref", "$defs", "title", "description", "type", "enum", "required", "properties",

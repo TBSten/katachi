@@ -132,7 +132,7 @@ Keep all three headings. When a group has nothing, write "None" instead of remov
 
 ### Components
 
-Pick names from this list. "Scope" is the word used as the scope in a ticket name `type(scope): summary`. For core, "Where" is the package under `katachi/src/main/kotlin/me/tbsten/katachi/`.
+Pick names from this list. The source of truth for the names an impact section of a pull request can use is `component` in [`.github/scripts/pr.schema.json`](.github/scripts/pr.schema.json) (core down to the second level, such as `core/DSL`), and this table explains what each covers and where it lives (a test fails when the table and the schema disagree). "Scope" is the word used as the scope in a ticket name `type(scope): summary`. For core, "Where" is the package under `katachi/src/main/kotlin/me/tbsten/katachi/`.
 
 | Component | What it covers | Where | Scope |
 |---|---|---|---|
@@ -168,6 +168,8 @@ katachiDocs, katachiTemplate and katachiDiff are processors inside core, so as c
 
 ### Kinds of change
 
+The source of truth for the kinds is also `kind` in [`pr.schema.json`](.github/scripts/pr.schema.json).
+
 | Kind | Meaning | Example |
 |---|---|---|
 | `new` | Something that can now be done | CLI / `new: hoge command` |
@@ -181,7 +183,7 @@ When users must rewrite their code or definitions to compile or to keep the chec
 
 | Place | How |
 |---|---|
-| Pull request body | All three levels after the tickets (and related pull requests) (fill in the [pull request template](.github/pull_request_template.md)). Put the detailed account of what was done after it |
+| Pull request body | All three levels after the tickets (and related pull requests) (fill in the [pull request template](.github/pull_request_template.md)). Opening it with [`.github/scripts/pr.py`](.github/scripts/pr.py) builds this frame, the badges and the impact labels from a JSON in the shape of the [schema](.github/scripts/pr.schema.json). Put the detailed account of what was done after it |
 | Ticket | When filing, write the planned impact in the summary. After merging, copy it from the pull request into the results |
 | Investigation report | For each option, line up "the impact if this option is taken" in the same shape to compare them |
 | Chat reports | Shrink it to one line (for example `Impact: CLI new / IDE plugin new×2 / konsist update!`) |
