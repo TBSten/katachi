@@ -7,9 +7,13 @@
  *   starlight-versions は写しのサイドバーの `link` にも版の区切りを足すので、そのままだと
  *   `/katachi/0.2/api-docs/` という無いページを指す。public/ の下は版を持たない。
  *
+ * - 古い版と /dev/ のページには `<meta name="robots" content="noindex">` を付ける（sitemap からの除外は astro.config.mjs）。
+ *   noindex が効くには検索エンジンがページを読めないといけないので、robots.txt では塞がない。
+ *
  * 本文の中のリンクは src/middleware.ts が直す（描画後の HTML でないと届かないため）。
  */
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
+import { isIndexable } from './search-visibility.mjs';
 import { archivedVersionOf, unversionPublicPath } from './version-links';
 
 type SidebarEntry = StarlightRouteData['sidebar'][number];
@@ -24,6 +28,10 @@ const fixSidebar = (entries: SidebarEntry[]) => {
 export const onRequest = defineRouteMiddleware(async (context, next) => {
 	// starlight-versions のミドルウェア（サイドバーを版ごとに切り替える）の後に手を入れる。
 	await next();
+
+	if (!isIndexable(context.url.pathname)) {
+		context.locals.starlightRoute.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, content: '' });
+	}
 
 	if (!archivedVersionOf(context.url.pathname)) return;
 	const route = context.locals.starlightRoute;

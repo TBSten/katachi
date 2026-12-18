@@ -192,6 +192,7 @@ title: ...
 
 **公開サイトの root は常に最新のリリースの docs。** main の書きかけは `/katachi/dev/` にだけ出る。
 利用者が README から着く先・検索・`llms-small.txt` はリリース済みの内容になり、版の注意も出ない（注意が出るのは `/katachi/dev/` の開発中の版のページだけ）。
+古い版の写し（`/katachi/0.3/` など）と `/katachi/dev/` は検索エンジンに載せない: ページの `<head>` に `noindex`（`src/lib/route-data.ts`）を付け、sitemap から除く（`astro.config.mjs` の `sitemap` の `filter`）。判定は `src/lib/search-visibility.mjs`。
 
 | 置き場所 | ビルド元 | いま書いている版のラベル | 版の切り替えの選択肢 |
 |---|---|---|---|

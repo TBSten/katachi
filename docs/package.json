@@ -17,6 +17,7 @@
     "lint:text": "textlint \"src/content/docs/ja/**/*.mdx\" \"../README.ja.md\" \"../katachi-intellij-plugin/src/main/resources/messages/KatachiBundle_ja.properties\""
   },
   "dependencies": {
+    "@astrojs/sitemap": "3.7.4",
     "@astrojs/starlight": "^0.42.2",
     "@mermaid-js/layout-elk": "^0.2.3",
     "astro": "^7.2.10",
