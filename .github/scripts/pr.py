@@ -48,6 +48,9 @@ LABEL_OF_COMPONENT = {"CLI": "CLI・script", "script": "CLI・script"}
 BADGE_NAME = {"core/検査": "core-check", "core/IDE 連携": "core-ide", "CI・開発 (ユーザ影響無し)": "ci-dev"}
 KIND_EMOJI = {"new": "➕", "update": "🆙", "fix": "🐛", "delete": "🗑️"}
 # レビューしにくくなる大きさ（巡回の点検と同じ目安）。超えても止めずに知らせる。
+# 影響範囲がこれ以上なら、「ユーザ目線での変化」に図を求める。
+DIAGRAM_FROM_CHANGES = 3
+DIAGRAM_FROM_COMPONENTS = 2
 MAX_COMMITS = 20
 MAX_LINES_PER_COMMIT = 500
 PUSH_RETRY_WAITS = [2, 4, 8, 16]
@@ -70,7 +73,10 @@ SKELETON = {
         "minor": [],
     },
     "verification": ["CLI: `HogeSpec` 3 件（手元）"],
-    "userFacingChanges": "利用者から見て何が変わるか。",
+    "userFacingChanges": {
+        "summary": "だれの何が変わるか。",
+        "beforeAfter": [{"before": "今までのやり方・見え方", "after": "これからのやり方・見え方"}],
+    },
     "details": "何をしたか・なぜか・気になる点。",
 }
 
@@ -155,6 +161,13 @@ def rule_errors(pr: dict, labels: dict[str, dict]) -> list[str]:
                 errors.append(f"{at}: before / after は breaking が true のときだけ書く")
             if change.get("highlight") and group != "main":
                 errors.append(f"{at}: highlight は main（メインの変更）にだけ付けられる")
+    user = pr.get("userFacingChanges", {})
+    if "diagram" in user and "noDiagramReason" in user:
+        errors.append("$.userFacingChanges: diagram と noDiagramReason は片方だけ書く")
+    reason = needs_diagram(pr)
+    if reason and "diagram" not in user and "noDiagramReason" not in user:
+        errors.append(f"$.userFacingChanges: {reason}ので、変化を表す図（diagram に mermaid）が要る。"
+                      "入れないなら noDiagramReason に理由を書く")
     if sum(1 for change in pr["impact"]["main"] if change.get("highlight")) > 1:
         errors.append("$.impact.main: highlight を付けられるのは 1 行だけ")
     return errors
@@ -282,6 +295,38 @@ def impact_table(changes: list[dict], repo: str, ref: str, highlight: bool) -> s
     return "\n".join(rows)
 
 
+def user_facing(changes: dict | None) -> str:
+    if not changes:
+        return "なし"
+    parts = [changes["summary"].strip()]
+    pairs = changes.get("beforeAfter", [])
+    if pairs:
+        with_topic = any("topic" in pair for pair in pairs)
+        rows = ["| | 今まで | これから |", "|---|---|---|"] if with_topic else ["| 今まで | これから |", "|---|---|"]
+        for pair in pairs:
+            cells = [cell(pair["before"]), cell(pair["after"])]
+            if with_topic:
+                cells.insert(0, f"**{cell(pair.get('topic', ''))}**" if pair.get("topic") else "")
+            rows.append("| " + " | ".join(cells) + " |")
+        parts.append("\n".join(rows))
+    if "diagram" in changes:
+        parts.append("```mermaid\n" + changes["diagram"].strip() + "\n```")
+    return "\n\n".join(parts)
+
+
+def needs_diagram(pr: dict) -> str | None:
+    """図が要るほど複雑なら、その理由。文章と表だけでは全体をつかみにくくなる目安。"""
+    main = pr["impact"]["main"]
+    components = {change["component"] for change in main}
+    if any(change.get("breaking") for change in main):
+        return "breaking の変更がある"
+    if len(main) >= DIAGRAM_FROM_CHANGES:
+        return f"メインの変更が {len(main)} 行ある"
+    if len(components) >= DIAGRAM_FROM_COMPONENTS:
+        return f"メインの変更が {len(components)} コンポーネントにまたがる"
+    return None
+
+
 def ticket_link(ticket: dict) -> str:
     return f"[{ticket['id']}]({ticket['url']})"
 
@@ -315,7 +360,7 @@ def body_core(pr: dict, repo: str, badge_ref: str) -> str:
         "## テスト・動作確認",
         "\n".join(f"- {line.strip()}" for line in pr["verification"]),
         "## ユーザ目線での変化 詳細",
-        pr.get("userFacingChanges", "").strip() or "なし",
+        user_facing(pr.get("userFacingChanges")),
     ]
     if pr.get("details", "").strip():
         parts += ["## 詳細", pr["details"].strip()]

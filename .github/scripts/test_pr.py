@@ -37,6 +37,7 @@ def valid() -> dict:
             "minor": [],
         },
         "verification": ["CLI: `HogeSpec` 3 件（手元）"],
+        "userFacingChanges": {"summary": "hoge できる。", "noDiagramReason": "テスト用"},
     }
 
 
@@ -125,6 +126,26 @@ class SchemaTest(unittest.TestCase):
         pr["impact"]["main"][0]["before"] = "x"
         self.assertIn("before / after は breaking", "\n".join(errors_of(pr)))
 
+    def test_a_complex_change_needs_a_diagram(self):
+        simple = {"component": "CLI", "kind": "new", "where": "x", "what": "y"}
+        cases = [
+            ([simple], None),
+            ([simple, simple], None),
+            ([simple, simple, simple], "メインの変更が 3 行ある"),
+            ([simple, {**simple, "component": "docs"}], "メインの変更が 2 コンポーネントにまたがる"),
+            ([{**simple, "breaking": True, "before": "a", "after": "b"}], "breaking の変更がある"),
+        ]
+        for main, reason in cases:
+            pr = valid()
+            pr["impact"]["main"] = main
+            self.assertEqual(P.needs_diagram(pr), reason)
+            del pr["userFacingChanges"]
+            self.assertEqual(any("図" in error for error in errors_of(pr)), reason is not None)
+            pr["userFacingChanges"] = {"summary": "s", "diagram": "flowchart LR\n a --> b"}
+            self.assertEqual(errors_of(pr), [])
+        pr["userFacingChanges"]["noDiagramReason"] = "x"
+        self.assertIn("片方だけ", "\n".join(errors_of(pr)))
+
     def test_only_one_highlight_and_no_duplicate_ticket(self):
         pr = valid()
         pr["impact"]["main"][0]["highlight"] = True
@@ -165,7 +186,7 @@ class BodyTest(unittest.TestCase):
         self.assertIn(f"- [KATACHI-3]({URL})（背景の調査。関係するだけ）", body)
         self.assertIn("| [#7](https://github.com/TBSten/katachi/pull/7) | 前提 |", body)
         self.assertIn("### 軽微な変更\n\nなし\n", body)
-        self.assertIn("## ユーザ目線での変化 詳細\n\nなし\n", body)
+        self.assertIn("## ユーザ目線での変化 詳細\n\nhoge できる。\n", body)
 
     def test_optional_sections_are_left_out(self):
         pr = valid()
@@ -187,6 +208,18 @@ class BodyTest(unittest.TestCase):
         main, minor = [line for line in self.body(pr).splitlines() if line.startswith("| コンポーネント<br>")]
         self.assertEqual(main.count("&nbsp;"), math.ceil(P.badge_width("konsist") / 3.5))
         self.assertEqual(minor.count("&nbsp;"), math.ceil(157 / 3.5))
+
+    def test_user_facing_changes_sit_side_by_side(self):
+        pr = valid()
+        pr["userFacingChanges"] = {"summary": "変わる。", "beforeAfter": [{"before": "a\nb", "after": "c | d"}],
+                                   "diagram": "flowchart LR\n    a --> b\n"}
+        self.assertIn("変わる。\n\n| 今まで | これから |\n|---|---|\n| a<br>b | c \\| d |\n\n"
+                      "```mermaid\nflowchart LR\n    a --> b\n```\n", self.body(pr))
+        pr["userFacingChanges"]["beforeAfter"].append({"topic": "出力", "before": "x", "after": "y"})
+        self.assertIn("| | 今まで | これから |\n|---|---|---|\n|  | a<br>b | c \\| d |\n| **出力** | x | y |", self.body(pr))
+        del pr["userFacingChanges"]
+        pr["impact"]["main"] = pr["impact"]["main"][:1]
+        self.assertIn("## ユーザ目線での変化 詳細\n\nなし\n", self.body(pr))
 
     def test_first_row_is_bold_when_nothing_is_highlighted(self):
         pr = valid()

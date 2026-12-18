@@ -10,5 +10,7 @@ PR は [`.github/scripts/pr.py`](../../.github/scripts/pr.py) で出す。コミ
 - 直したあと・影響範囲を書き直したあとは、JSON を直して同じ `open` をもう一度実行する（PR は増えず、タイトル・本文・影響ラベルがそろう）
 - 影響範囲（`impact`）の書き方は [impact.md](impact.md)。JSON の `component` は CONTRIBUTING の一覧の名前（core は `core/DSL` のように 2 段目まで）で、バッジの色と `影響:〜` ラベルは script が `.github/labels.json` から決める
 - 依頼者の行・生成元の行のように、セッションごとに決まる本文の先頭と末尾は `header`・`footer` に入れる
-- 図・スクショは `details`・`userFacingChanges` の Markdown に書く
+- 「ユーザ目線での変化」（`userFacingChanges`）は、文章を並べずに `beforeAfter` で今までとこれからを対にする（script が横並びの表にする）
+- 影響範囲が複雑な PR（メインの変更が 3 行以上・2 コンポーネント以上・breaking あり のどれか）は、`userFacingChanges.diagram` に変化を表す mermaid の図を入れる。入れないと script が止まる（画像を貼ったなどで要らないときは `noDiagramReason`）。単純な PR には無理に入れない
+- スクショ・画像は `details` の Markdown に書く
 - script を直したら `python3 -m unittest discover -s .github/scripts -p 'test_*.py'`

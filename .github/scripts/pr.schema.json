@@ -76,8 +76,32 @@
       "items": { "type": "string", "minLength": 1 }
     },
     "userFacingChanges": {
-      "description": "「ユーザ目線での変化 詳細」の節に入る Markdown。省くと「なし」。",
-      "type": "string"
+      "description": "「ユーザ目線での変化 詳細」の節。katachi の利用者（PR によっては開発者・agent）から見て何が変わるかを、今までとこれからを横に並べて見せる。省くと「なし」。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary"],
+      "properties": {
+        "summary": {
+          "description": "だれの何が変わるかを 1〜2 文で（Markdown）。変わらないなら、そう書く。",
+          "type": "string",
+          "minLength": 1
+        },
+        "beforeAfter": {
+          "description": "今までとこれからの対。pr.py が「今まで | これから」の表にする。",
+          "type": "array",
+          "items": { "$ref": "#/$defs/beforeAfter" }
+        },
+        "diagram": {
+          "description": "変化を表す図の mermaid のソース（```mermaid の囲みは書かない）。影響範囲が複雑な PR（メインの変更が 3 行以上・2 コンポーネント以上・breaking あり のどれか）では、これか noDiagramReason が要る。",
+          "type": "string",
+          "minLength": 1
+        },
+        "noDiagramReason": {
+          "description": "複雑な PR なのに図を入れないときの理由（本文には出ない）。画像を details に貼った、など。",
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "details": {
       "description": "「詳細」の節に入る Markdown（何をしたか・なぜか・気になる点・図）。省くと節ごと出さない。",
@@ -124,6 +148,28 @@
         "note": {
           "description": "主チケット以外に添える一言（関係・どのコミットが対応するか）。",
           "type": "string"
+        }
+      }
+    },
+    "beforeAfter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["before", "after"],
+      "properties": {
+        "topic": {
+          "description": "何についての対か（対が 2 つ以上あるときの行の見出し）。",
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "description": "今まで（Markdown）。",
+          "type": "string",
+          "minLength": 1
+        },
+        "after": {
+          "description": "これから（Markdown）。",
+          "type": "string",
+          "minLength": 1
         }
       }
     },
