@@ -6,7 +6,9 @@ import mermaid from 'astro-mermaid';
 import starlightLlmsTxt from 'starlight-llms-txt';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightVersions from 'starlight-versions';
+import sitemap from '@astrojs/sitemap';
 import { archivedVersions, archivedVersionSlugs, base, currentVersion, publicSections } from './src/lib/versions.mjs';
+import { isIndexable } from './src/lib/search-visibility.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { satteriRebaseLinks } from './src/lib/satteri-rebase-links.mjs';
 import feedback from './src/integrations/feedback/index.ts';
@@ -137,6 +139,12 @@ export default defineConfig({
 	// Starlight のプラグイン（リンク検査など）は hast の段階でこの processor に足されるので、付け替えたあとを見る。
 	markdown: { processor: satteri({ mdastPlugins: [satteriRebaseLinks()] }) },
 	integrations: [
+		// Starlight が足す sitemap と同じ設定（言語）に、古い版と /dev/ を除く filter を足したもの。
+		// Starlight は `@astrojs/sitemap` が既にあるとそちらを使う。<head> の noindex は src/lib/route-data.ts。
+		sitemap({
+			i18n: { defaultLocale: 'root', locales: { root: 'en', ja: 'ja' } },
+			filter: (page) => isIndexable(new URL(page).pathname),
+		}),
 		feedback(),
 		onlyDebug(),
 		// starlight より前に置くこと。starlight が markdown を処理する前に

@@ -1,12 +1,10 @@
-
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konsist.declarations
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 
 class DeclarationJudgeSpec : FreeSpec({

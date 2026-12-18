@@ -3,7 +3,6 @@ package me.tbsten.katachi.test.diff
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
@@ -11,7 +10,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** Which two trees katachiDiff compares, and the SHAs its copyable git diff commands are pinned to. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportRangeSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

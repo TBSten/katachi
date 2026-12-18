@@ -62,7 +62,6 @@ public val Description: MetadataKey<String> = metadata()
  */
 @get:Language("markdown")
 @set:Language("markdown")
-@OptIn(ExperimentalKatachiApi::class)
 public var GroupScope.description: String? by Description
 
 /**
@@ -84,5 +83,4 @@ public var GroupScope.description: String? by Description
  */
 @get:Language("markdown")
 @set:Language("markdown")
-@OptIn(ExperimentalKatachiApi::class)
 public var RoleScope.description: String? by Description

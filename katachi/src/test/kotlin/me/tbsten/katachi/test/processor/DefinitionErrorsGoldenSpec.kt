@@ -2,7 +2,6 @@ package me.tbsten.katachi.test.processor
 
 import io.kotest.core.spec.style.FreeSpec
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.KatachiDeclarationException
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.KatachiTemplateOnWildcardException
@@ -45,5 +44,4 @@ class DefinitionErrorsGoldenSpec : FreeSpec({
     }
 })
 
-@OptIn(ExperimentalKatachiApi::class)
 internal class MultilineException(message: String) : KatachiDeclarationException(message)

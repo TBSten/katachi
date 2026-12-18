@@ -5,7 +5,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.KatachiDeclarationException
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.KatachiTemplateOnWildcardException
@@ -110,10 +109,8 @@ class DefinitionErrorSiteSpec : FreeSpec({
     }
 })
 
-@OptIn(ExperimentalKatachiApi::class)
 internal class NoSiteException : KatachiDeclarationException("no site")
 
-@OptIn(ExperimentalKatachiApi::class)
 internal class UnknownSiteException : KatachiDeclarationException("unknown site") {
     @Suppress("unused")
     val declaredAt: DeclarationSite = DeclarationSite.Unknown

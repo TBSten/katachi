@@ -1,11 +1,10 @@
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konsist
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.UncheckedFileConstraint
@@ -24,7 +23,6 @@ class KonsistBlockIsolationSpec : FreeSpec({
             "gradlew" to "#!/bin/sh\n",
             "src/PublicThing.kt" to PUBLIC_THING_KT,
         ) { root ->
-            @OptIn(ExperimentalKatachiApi::class)
             val projectArchitecture = architecture {
                 files = wholeTree()
                 "domain".group {
@@ -56,7 +54,6 @@ class KonsistBlockIsolationSpec : FreeSpec({
                 "gradlew" to "#!/bin/sh\n",
                 "src/PublicThing.kt" to PUBLIC_THING_KT,
             ) { root ->
-                @OptIn(ExperimentalKatachiApi::class)
                 val projectArchitecture = architecture {
                     files = wholeTree()
                     "domain".group {

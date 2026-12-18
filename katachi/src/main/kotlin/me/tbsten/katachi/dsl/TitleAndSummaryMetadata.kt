@@ -44,7 +44,6 @@ public val Title: MetadataKey<String> = metadata()
  */
 @get:Language("markdown")
 @set:Language("markdown")
-@OptIn(ExperimentalKatachiApi::class)
 public var GroupScope.title: String? by Title
 
 /**
@@ -62,7 +61,6 @@ public var GroupScope.title: String? by Title
  */
 @get:Language("markdown")
 @set:Language("markdown")
-@OptIn(ExperimentalKatachiApi::class)
 public var RoleScope.title: String? by Title
 
 /**
@@ -96,7 +94,6 @@ public val Summary: MetadataKey<String> = metadata()
  */
 @get:Language("markdown")
 @set:Language("markdown")
-@OptIn(ExperimentalKatachiApi::class)
 public var GroupScope.summary: String? by Summary
 
 /**
@@ -113,5 +110,4 @@ public var GroupScope.summary: String? by Summary
  */
 @get:Language("markdown")
 @set:Language("markdown")
-@OptIn(ExperimentalKatachiApi::class)
 public var RoleScope.summary: String? by Summary

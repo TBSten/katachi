@@ -5,7 +5,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Files
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
@@ -13,7 +12,6 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.process
 
 /** Changes under an ignore()d directory: counted as ignored, not as no role, and never warned about. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportIgnoredSpec : FreeSpec({
     val ignoringArch = architecture {
         files = wholeTree()

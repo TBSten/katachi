@@ -1,5 +1,4 @@
-
-@file:OptIn(InternalKatachiApi::class, ExperimentalKatachiApi::class)
+@file:OptIn(InternalKatachiApi::class)
 package me.tbsten.katachi.test.konsist
 
 import io.kotest.assertions.throwables.shouldThrow
@@ -8,7 +7,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.UncheckedFileConstraint
@@ -57,7 +55,6 @@ class KonsistFailureSpec : FreeSpec({
                 "src/A.kt" to PUBLIC_THING_KT,
                 "src/B.kt" to INTERNAL_THING_KT,
             ) { root ->
-                @OptIn(ExperimentalKatachiApi::class)
                 val projectArchitecture = architecture {
                     files = wholeTree()
                     "domain".group {

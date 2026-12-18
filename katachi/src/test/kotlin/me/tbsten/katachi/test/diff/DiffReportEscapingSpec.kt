@@ -5,7 +5,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.io.File
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.diff.DiffReport
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.architecture
@@ -15,7 +14,6 @@ import me.tbsten.katachi.processor.internal.process
 import tools.jackson.databind.json.JsonMapper
 
 /** File names, refs and subjects that look like markup stay text in the HTML and the Markdown table. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportEscapingSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()

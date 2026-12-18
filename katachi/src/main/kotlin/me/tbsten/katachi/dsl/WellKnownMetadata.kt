@@ -76,7 +76,6 @@ public val Documented: MetadataKey<Boolean> = metadata()
  * }
  * ```
  */
-@OptIn(ExperimentalKatachiApi::class)
 public var GroupScope.documented: Boolean? by Documented
 
 /**
@@ -92,7 +91,6 @@ public var GroupScope.documented: Boolean? by Documented
  * }
  * ```
  */
-@OptIn(ExperimentalKatachiApi::class)
 public var RoleScope.documented: Boolean? by Documented
 
 /**

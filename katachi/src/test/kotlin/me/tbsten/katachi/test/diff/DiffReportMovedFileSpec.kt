@@ -5,12 +5,10 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Files
-import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.wholeTree
 
 /** Moved and deleted files: where a change is listed is decided by its path after the change. */
-@OptIn(ExperimentalKatachiApi::class)
 class DiffReportMovedFileSpec : FreeSpec({
     val arch = architecture {
         files = wholeTree()
