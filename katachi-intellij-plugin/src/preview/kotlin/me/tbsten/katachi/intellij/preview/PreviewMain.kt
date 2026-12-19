@@ -22,7 +22,6 @@ import me.tbsten.katachi.intellij.ui.KatachiToolWindowContent
 import me.tbsten.katachi.intellij.ui.LocalStaticRendering
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.skia.EncodedImageFormat
-import org.jetbrains.skia.Image
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -174,23 +173,6 @@ private fun renderScenario(render: Render, strings: KatachiStrings, dark: Boolea
         scene.close()
     }
 }
-
-/**
- * Draws frames until two in a row encode to the same PNG, and returns that PNG. After a click the popup
- * settles over a few frames, and how many depends on the machine (KATACHI-378: one image differed on CI
- * only), so a fixed frame count is not enough. Gives up after [MAX_SETTLE_FRAMES] and returns the last one.
- */
-private fun settledPng(frame: () -> Image): ByteArray {
-    var previous = frame().encodeToData(EncodedImageFormat.PNG)!!.bytes
-    repeat(MAX_SETTLE_FRAMES) {
-        val current = frame().encodeToData(EncodedImageFormat.PNG)!!.bytes
-        if (current.contentEquals(previous)) return current
-        previous = current
-    }
-    return previous
-}
-
-private const val MAX_SETTLE_FRAMES = 30
 
 /**
  * The scenarios hold the Local History label as the Japanese bundle writes it (`localHistory.label`);
