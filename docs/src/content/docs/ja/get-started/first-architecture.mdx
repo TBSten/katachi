@@ -1,5 +1,5 @@
 ---
-title: 初めてのアーキテクチャ定義
+title: "[TODO] 初めてのアーキテクチャ定義"
 description: katachi を Gradle プロジェクトに入れ、:architecture-test モジュールを作って最初の architecture { } 定義を書くまでの手順。
 tags:
   - beginner
@@ -26,11 +26,35 @@ katachi を導入するプロジェクトが大きければ大きいほど、こ
 
 ### 1. katachi CLI, Agent Skill をインストールする
 
-CLI は Homebrew で以下のようにインストールできます。
+AI Assistant が適切な推奨される方法で katachi を導入できるように、katachi CLI と Agent Skill の利用が推奨されています。
 
-```shell
-brew install tbsten/tap/katachi
-```
+CLI は Homebrew（macOS・Linux）または Scoop（Windows）でインストールできます。
+
+<Tabs>
+  <TabItem label="macOS">
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Linux">
+    katachi CLI は [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) で配布されているため、Homebrew on Linux をインストールしてください。
+
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Windows">
+    katachi は `kotlin` コマンドに依存しています。`kotlin` が無い場合は先にインストールしてください。
+
+    ```powershell
+    winget install JetBrains.Kotlin.Compiler
+    scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+    scoop install tbsten/katachi
+    ```
+  </TabItem>
+</Tabs>
 
 Agent Skill は gh skills か npx skills でインストールできます。
 
@@ -122,6 +146,7 @@ AI Assistant が生成したらアーキテクチャ定義をレビューして�
 注目すべき点:
 
 - [ ] **`architecture-test/src/test/kotlin/<パッケージ>/ProjectArchitecture.kt`** がエントリーポイントです。ここを起点に、そこから呼び出されている各 Role がプロジェクトで正とされる宣言になっているかを確認してください。
+- [ ] **`ProjectArchitecture.kt` の中の `katachiDefinition(rootPackage = "…")`** は、アーキテクチャ定義を書くファイル自身の置き方を検査します。意図せず消えていないか確認してください。
 - [ ] チームで開発している場合は、**チームメンバー（特にチームのリード）にも重点的にレビュー** してもらいましょう。
 
 
