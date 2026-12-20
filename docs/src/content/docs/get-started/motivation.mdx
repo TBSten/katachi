@@ -27,7 +27,7 @@ There's also a 5-minute slide deck that gives you the big picture of katachi.
 
 Being the diligent developer you are, your project surely has a `/docs` directory that spells out the overall structure and the rules for every component.
 
-But the sentence "a UseCase is written like this" in that documentation has no power to enforce anything. A newcomer who does not know the project's rules, or an AI agent that is uncertain by nature, can easily ignore those rules.
+But the sentence "a UseCase is written like this" in that documentation has no power to enforce anything. A newcomer who does not know the project's rules, or an AI assistant that is uncertain by nature, can easily ignore those rules.
 
 ## Konsist alone is not enough
 
@@ -82,13 +82,13 @@ Writing this in a declarative DSL lets you test the directory structure of the e
 
 Under the Deny by default principle that katachi adopts, **a file that is not declared in `projectArchitecture` is not allowed to exist**.
 
-Even if an AI agent writes code that breaks the rules, katachi refuses to let it exist and reports it as a violation.
+Even if an AI assistant writes code that breaks the rules, katachi refuses to let it exist and reports it as a violation.
 </Aside>
 
 <details>
 <summary>An example this rule catches</summary>
 
-Suppose an AI agent places a file named `com.example.project.GetUserUseCase`:
+Suppose an AI assistant places a file named `com.example.project.GetUserUseCase`:
 
 ```kt
 // com/example/project/GetUserUseCase.kt
@@ -193,7 +193,7 @@ Once you point the Gradle plugin at the definition with `katachi { architecture 
   </CodeComparison.Panel>
 </CodeComparison>
 
-Treat the project structure you defined with katachi as the single source of truth, and generate documentation that both humans and AI agents can read.
+Treat the project structure you defined with katachi as the single source of truth, and generate documentation that both humans and AI assistants can read.
 
 See [Document generation](/katachi/guides/document-generation/) for the details.
 

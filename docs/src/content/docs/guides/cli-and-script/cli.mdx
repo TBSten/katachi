@@ -9,7 +9,7 @@ prev: CLI and script
 
 import { Aside, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 
-The katachi CLI (`katachi`) is a command-line tool made so that you can leave the setup and operation of katachi to an AI Agent.
+The katachi CLI (`katachi`) is a command-line tool made so that you can leave the setup and operation of katachi to an AI Assistant.
 
 ## Installation
 
@@ -54,7 +54,7 @@ katachi --version
 | [`doctor`](#doctor) | Checks that the environment katachi uses is ready. |
 | [`scaffold`](#scaffold) | Adds a module for architecture tests (`architecture-test`). |
 | [`lint`](#lint) | Reads the architecture definition and lists places worth reviewing. |
-| [`agent`](#agent) | Subcommands for AI Agents.  |
+| [`agent`](#agent) | Subcommands for AI Assistants.  |
 
 ## doctor
 
@@ -228,15 +228,8 @@ Reads the architecture definition evaluated by the project's `./gradlew` and lis
 katachi lint
 ```
 
-If the check module is in a location other than the default `architecture-test`, specify it with `--module-dir <path>`.
-
-```shell
-katachi lint --module-dir static-analysis/katachi
-```
-
-If `--module-dir` is omitted, it uses `meta.moduleDir` in the checklist in the working directory, and if that is also not present, it targets `architecture-test`.
-
-### What it checks
+<details>
+<summary> What it checks </summary>
 
 - Roles that appear to hold different kinds of files in a single Role (Roles where multiple kinds of files coexist, Roles that bundle per-tool configuration directories with `anyFile()` or `ignore()`, and Roles that declare both main and test files in the same Role)
 - Roles that declare Gradle files by hand (for Roles with constraints, it also shows how to move them to hooks in `gradle { }`; `buildSrc` and `includeBuild` builds are excluded)
@@ -246,38 +239,11 @@ If `--module-dir` is omitted, it uses `meta.moduleDir` in the checklist in the w
 - Files that declare multiple Roles or groups
 - Candidates for `documented = false` (build and tool configuration files, auxiliary files such as README, LICENSE, and `.gitignore`, Roles that only use `ignore()`, and similar)
 
-<details>
-  <summary>Notes on the checks</summary>
-
-  - The Gradle files checked are `settings.gradle(.kts)`, `build.gradle(.kts)`, `gradle.properties`, `gradlew`, `gradle-wrapper.jar`, `gradle-wrapper.properties`, and version catalogs (`*.versions.toml`).
-  - Checks for constraints written directly inside a Role and for how `katachiDefinition` is borrowed are determined by reading the source of the definition files.
-  - Checks for flat groups and multi-declaration files are skipped when `preferences.nestedGroups` or `preferences.oneRolePerFile` in the checklist in the working directory is `no`.
-
 </details>
-
-### Exit codes
-
-Even if there are findings, the exit code is 0. It returns exit code 1 in any of the following cases:
-
-- When the definition cannot be evaluated with the project's `./gradlew`, such as when the definition does not compile
-- When the check module directory does not exist
-- When the four roles `katachiDefinition.entry`, `katachiDefinition.group`, `katachiDefinition.role`, and `katachiDefinition.architectureTest` are borrowed individually (the exit code remains 1 until they are combined into a single `katachiDefinition(...)` call)
-
-## Checking a different tree
-
-`-Dkatachi.projectRoot=<directory>` is a Gradle system property that specifies the tree katachi checks. Because it is not an option of the katachi command, pass it when running tests with Gradle.
-
-```shell
-./gradlew :architecture-test:test -Dkatachi.projectRoot=/tmp/old
-```
-
-- Relative paths are resolved against the working directory
-- When a value is passed, it does not look for markers such as gradlew or .git. You can also check a copy of a source tree that has no markers
-- If you specify a path that does not exist or is not a directory, it fails with an error (KatachiInvalidProjectRootException) without running checks
 
 ## agent
 
-The `agent` command is a group of subcommands for AI Agents.
+The `agent` command is a group of subcommands for AI Assistants.
 
 For details of the `agent` command, run `katachi agent --help`.
 
@@ -287,7 +253,7 @@ For details of the `agent` command, run `katachi agent --help`.
 - `doctor` checks that the Gradle JDK, the Kotlin version, and Git are ready.
 - `scaffold --package <package>` creates the check module `:architecture-test` and adds it to the build. With `--dry-run`, you can check the content first.
 - `lint` lists places in the definition worth reviewing.
-- An AI Agent uses the subcommands under `agent` while following the setup guide.
+- An AI Assistant uses the subcommands under `agent` while following the setup guide.
 
 ## Next steps
 
@@ -303,8 +269,8 @@ For details of the `agent` command, run `katachi agent --help`.
     description="Learn how to line up the commands you saw here in *.katachi.kts and run them with one command."
   />
   <LinkCard
-    title="AI Agent"
+    title="AI Assistant"
     href="/katachi/recipes/ai-agent/"
-    description="A recipe that declares AI Agent configuration files as Roles."
+    description="A recipe that declares AI Assistant configuration files as Roles."
   />
 </CardGrid>
