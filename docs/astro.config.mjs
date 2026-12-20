@@ -9,6 +9,7 @@ import starlightVersions from 'starlight-versions';
 import sitemap from '@astrojs/sitemap';
 import { archivedVersions, archivedVersionSlugs, base, currentVersion, publicSections } from './src/lib/versions.mjs';
 import { isIndexable } from './src/lib/search-visibility.mjs';
+import { createLastmodSerializer } from './src/lib/sitemap-lastmod.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { satteriRebaseLinks } from './src/lib/satteri-rebase-links.mjs';
 import feedback from './src/integrations/feedback/index.ts';
@@ -144,6 +145,8 @@ export default defineConfig({
 		sitemap({
 			i18n: { defaultLocale: 'root', locales: { root: 'en', ja: 'ja' } },
 			filter: (page) => isIndexable(new URL(page).pathname),
+			// lastmod は元ファイルの git での最終更新日（src/lib/sitemap-lastmod.mjs）。
+			serialize: createLastmodSerializer(),
 		}),
 		feedback(),
 		onlyDebug(),
