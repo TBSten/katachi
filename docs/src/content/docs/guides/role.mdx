@@ -101,6 +101,35 @@ Let's look at each of these in a bit more detail.
 }
 ```
 
+### Upgrading from 0.4: importing title, summary, etc.
+
+<Aside type="note" title="AI-written draft">
+  This section is an AI-written draft and has not been reviewed by a human yet.
+</Aside>
+
+In 0.5.0, `title`, `summary`, `description`, and `documented` on `Group` and `Role` became extension properties in the `me.tbsten.katachi.dsl` package. If your architecture definition file is in a different package from `me.tbsten.katachi.dsl`, omitting the `import` will cause an `Unresolved reference` compile error. Add an `import` for each property you use, such as `import me.tbsten.katachi.dsl.title` or `import me.tbsten.katachi.dsl.summary`. You can also import them all at once with `import me.tbsten.katachi.dsl.*`.
+
+Before (0.4 style, without `import`):
+
+```kt
+"UseCase".role {
+    title = "Use case"
+    summary = "A single app-specific behavior that occurs on each screen"
+}
+```
+
+After (0.5.0 style, adding `import` at the top of the file):
+
+```kt
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.dsl.summary
+
+"UseCase".role {
+    title = "Use case"
+    summary = "A single app-specific behavior that occurs on each screen"
+}
+```
+
 ### Declaring where files go
 
 When a Role has just one place to live, write one `layout { }`.
