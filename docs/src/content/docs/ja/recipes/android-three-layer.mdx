@@ -120,6 +120,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.uiState() = "UiState".role {
@@ -151,6 +152,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.viewModel() = "ViewModel".role {
@@ -184,6 +186,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.screen() = "Screen".role {
@@ -214,6 +217,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.useCase() = "UseCase".role {
@@ -246,6 +250,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 
 fun DeclarationContainerScope.domainModel() = "DomainModel".role {
   summary = "ドメイン層で扱う、アプリの概念を表すモデル"
@@ -266,6 +271,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.repositoryInterface() = "RepositoryInterface".role {
@@ -297,6 +303,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.repositoryImplementation() = "RepositoryImplementation".role {
@@ -328,6 +335,7 @@ import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.kotlin
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
 import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.dataSource() = "DataSource".role {
@@ -359,10 +367,11 @@ fun DeclarationContainerScope.dataSource() = "DataSource".role {
 
 3層のどこにも入らない Android のファイルにも Role が要ります。`:app` の `AndroidManifest.xml` は1つしか無いので名前をそのまま書き、`res/` の中の構成は Android のリソースシステムが決めるので `ignore()` にします。次の2つは [sample/android の AndroidManifestRole.kt](https://github.com/TBSten/katachi/blob/main/sample/android/architecture-test/src/test/kotlin/com/example/sample/app/AndroidManifestRole.kt) と [AndroidResourceRole.kt](https://github.com/TBSten/katachi/blob/main/sample/android/architecture-test/src/test/kotlin/com/example/sample/app/AndroidResourceRole.kt) から引用したものです。
 
-```kt {8,20}
+```kt {9,22}
 // roles/AndroidManifest.kt
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.summary
 
 fun DeclarationContainerScope.androidManifest() = "AndroidManifest".role {
   summary = "Android にアプリを宣言する :app の AndroidManifest.xml"
@@ -374,6 +383,7 @@ fun DeclarationContainerScope.androidManifest() = "AndroidManifest".role {
 // roles/AndroidResource.kt
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.summary
 
 fun DeclarationContainerScope.androidResource() = "AndroidResource".role {
   summary = ":app の res/。中の構成は Android のリソースシステムが決める"

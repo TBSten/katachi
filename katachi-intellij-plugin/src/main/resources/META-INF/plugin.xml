@@ -36,6 +36,12 @@
         See <a href="https://tbsten.github.io/katachi/guides/generate-code-from-template/">Generate code from template</a>.</p>
     ]]></description>
     <change-notes><![CDATA[
+        <p>0.5.0 (with katachi 0.5.0):</p>
+        <ul>
+            <li>A &#9654; in the gutter of a <code>*.katachi.kts</code> runs it with the installed katachi CLI; the output goes to the Run tool window.</li>
+            <li>A &#9670; in the gutter on class members, on the <code>package</code> line and on imports that a rule rejects.</li>
+            <li>Live templates are filled with the names of the loaded definition.</li>
+        </ul>
         <p>0.4.0 (with katachi 0.4.0; the version follows katachi's from here, so there is no 0.3.0):</p>
         <ul>
             <li>Tools for AI agents on the JetBrains MCP Server: read the roles, templates and violations, reload the definition,
