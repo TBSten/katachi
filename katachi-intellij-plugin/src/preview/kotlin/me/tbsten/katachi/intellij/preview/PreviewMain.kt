@@ -165,8 +165,9 @@ private fun renderScenario(render: Render, strings: KatachiStrings, dark: Boolea
             }
             repeat(3) { frame() }
         }
-        val image = frame()
-        out.writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
+        // ⭐️ クリック後だけ、連続 2 フレームが同じになるまで描く（KATACHI-378）
+        val png = if (open != null) settledPng(::frame) else frame().encodeToData(EncodedImageFormat.PNG)!!.bytes
+        out.writeBytes(png)
         return PreviewChecks.fontProblems(drawnTextsOf(scene), PreviewFonts::covers).map { "${out.name}: $it" }
     } finally {
         scene.close()
