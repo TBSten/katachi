@@ -7,16 +7,43 @@ tags:
 prev: CLI and script
 ---
 
-import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Aside, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 
 The katachi CLI (`katachi`) is a command-line tool made so that you can leave the setup and operation of katachi to an AI Agent.
 
 ## Installation
 
-You can install the katachi CLI with Homebrew.
+You can install the CLI with Homebrew (macOS / Linux) or Scoop (Windows).
 
-```bash
-brew install tbsten/tap/katachi
+<Tabs>
+  <TabItem label="macOS">
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Linux">
+    The katachi CLI is distributed via [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux), so install Homebrew on Linux.
+
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Windows">
+    katachi depends on the `kotlin` command. If you do not have `kotlin`, install it first.
+
+    ```powershell
+    winget install JetBrains.Kotlin.Compiler
+    scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+    scoop install tbsten/katachi
+    ```
+  </TabItem>
+</Tabs>
+
+Once installed, check the version. `katachi -v` does the same thing.
+
+```shell
 katachi --version
 ```
 
@@ -26,6 +53,7 @@ katachi --version
 |---| --- |
 | [`doctor`](#doctor) | Checks that the environment katachi uses is ready. |
 | [`scaffold`](#scaffold) | Adds a module for architecture tests (`architecture-test`). |
+| [`lint`](#lint) | Reads the architecture definition and lists places worth reviewing. |
 | [`agent`](#agent) | Subcommands for AI Agents.  |
 
 ## doctor
@@ -192,6 +220,61 @@ You can customize it with the following options.
 
 With the `--dry-run` option, you can see which files would be created, without actually creating them.
 
+## lint
+
+Reads the architecture definition evaluated by the project's `./gradlew` and lists places worth reviewing.
+
+```shell
+katachi lint
+```
+
+If the check module is in a location other than the default `architecture-test`, specify it with `--module-dir <path>`.
+
+```shell
+katachi lint --module-dir static-analysis/katachi
+```
+
+If `--module-dir` is omitted, it uses `meta.moduleDir` in the checklist in the working directory, and if that is also not present, it targets `architecture-test`.
+
+### What it checks
+
+- Roles that appear to hold different kinds of files in a single Role (Roles where multiple kinds of files coexist, Roles that bundle per-tool configuration directories with `anyFile()` or `ignore()`, and Roles that declare both main and test files in the same Role)
+- Roles that declare Gradle files by hand (for Roles with constraints, it also shows how to move them to hooks in `gradle { }`; `buildSrc` and `includeBuild` builds are excluded)
+- Constraints written directly inside a Role (`ktFileContent`, `fileConstraint`, `konsist`, `konture`)
+- Flat groups (groups with 6 or more Roles directly under them and no nested groups; groups with 3 or more Roles starting or ending with the same word are also flagged)
+- Role and group names that start with a lowercase letter
+- Files that declare multiple Roles or groups
+- Candidates for `documented = false` (build and tool configuration files, auxiliary files such as README, LICENSE, and `.gitignore`, Roles that only use `ignore()`, and similar)
+
+<details>
+  <summary>Notes on the checks</summary>
+
+  - The Gradle files checked are `settings.gradle(.kts)`, `build.gradle(.kts)`, `gradle.properties`, `gradlew`, `gradle-wrapper.jar`, `gradle-wrapper.properties`, and version catalogs (`*.versions.toml`).
+  - Checks for constraints written directly inside a Role and for how `katachiDefinition` is borrowed are determined by reading the source of the definition files.
+  - Checks for flat groups and multi-declaration files are skipped when `preferences.nestedGroups` or `preferences.oneRolePerFile` in the checklist in the working directory is `no`.
+
+</details>
+
+### Exit codes
+
+Even if there are findings, the exit code is 0. It returns exit code 1 in any of the following cases:
+
+- When the definition cannot be evaluated with the project's `./gradlew`, such as when the definition does not compile
+- When the check module directory does not exist
+- When the four roles `katachiDefinition.entry`, `katachiDefinition.group`, `katachiDefinition.role`, and `katachiDefinition.architectureTest` are borrowed individually (the exit code remains 1 until they are combined into a single `katachiDefinition(...)` call)
+
+## Checking a different tree
+
+`-Dkatachi.projectRoot=<directory>` is a Gradle system property that specifies the tree katachi checks. Because it is not an option of the katachi command, pass it when running tests with Gradle.
+
+```shell
+./gradlew :architecture-test:test -Dkatachi.projectRoot=/tmp/old
+```
+
+- Relative paths are resolved against the working directory
+- When a value is passed, it does not look for markers such as gradlew or .git. You can also check a copy of a source tree that has no markers
+- If you specify a path that does not exist or is not a directory, it fails with an error (KatachiInvalidProjectRootException) without running checks
+
 ## agent
 
 The `agent` command is a group of subcommands for AI Agents.
@@ -200,9 +283,10 @@ For details of the `agent` command, run `katachi agent --help`.
 
 ## Summary
 
-- `katachi` is a command-line tool that you install with Homebrew. It has the same version as katachi.
+- `katachi` is a command-line tool that you install with Homebrew (macOS / Linux) or Scoop (Windows). It has the same version as katachi.
 - `doctor` checks that the Gradle JDK, the Kotlin version, and Git are ready.
 - `scaffold --package <package>` creates the check module `:architecture-test` and adds it to the build. With `--dry-run`, you can check the content first.
+- `lint` lists places in the definition worth reviewing.
 - An AI Agent uses the subcommands under `agent` while following the setup guide.
 
 ## Next steps
