@@ -9,6 +9,9 @@ build/
 !.idea/dictionaries/
 .idea/dictionaries/*
 !.idea/dictionaries/project.xml
+!.idea/.name
+!.idea/icon.svg
+!.idea/icon_dark.svg
 *.iws
 *.iml
 *.ipr
