@@ -104,7 +104,7 @@ architecture {
 ### 0.4 から上げるとき: title・summary などの import
 
 <Aside type="note" title="AI が書いた下書き">
-  この節は AI が書いた下書きで、人の見直しが済んでいません。
+  このセクションは AI が書いた下書きで、人の見直しが済んでいません。
 </Aside>
 
 0.5.0 で、`Group` と `Role` の `title`・`summary`・`description`・`documented` は `me.tbsten.katachi.dsl` パッケージの拡張プロパティになりました。アーキテクチャ定義のファイルが `me.tbsten.katachi.dsl` と別のパッケージにある場合、`import` がないとコンパイルエラー `Unresolved reference` が発生します。使うプロパティごとに `import me.tbsten.katachi.dsl.title` や `import me.tbsten.katachi.dsl.summary` のように `import` を追加してください。`import me.tbsten.katachi.dsl.*` でまとめて `import` することもできます。
