@@ -1,11 +1,11 @@
 ---
-title: "CLI and script"
+title: "[TODO] CLI and script"
 description: The katachi CLI subcommands, and how to run *.katachi.kts files, which line them up in a Kotlin DSL, with the katachi CLI.
 tags:
   - intermediate
 ---
 
-import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Aside, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 
 katachi comes with a CLI and a package for kotlin-script.
 With them, you can make AI Agents follow your rules more strictly. You can also automate architecture changes. This helps you run your architecture in a more mechanical and reliable way.
@@ -19,10 +19,37 @@ With them, you can make AI Agents follow your rules more strictly. You can also 
 
 ## Installation
 
-You can install the katachi CLI with Homebrew.
+You can install the CLI with Homebrew (macOS and Linux) or Scoop (Windows).
 
-```bash
-brew install tbsten/tap/katachi
+<Tabs>
+  <TabItem label="macOS">
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Linux">
+    The katachi CLI is distributed via [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux), so install Homebrew on Linux.
+
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Windows">
+    katachi depends on the `kotlin` command. If you do not have `kotlin`, install it first.
+
+    ```powershell
+    winget install JetBrains.Kotlin.Compiler
+    scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+    scoop install tbsten/katachi
+    ```
+  </TabItem>
+</Tabs>
+
+Once installed, check the version.
+
+```shell
 katachi --version
 ```
 

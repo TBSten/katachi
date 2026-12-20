@@ -1,5 +1,5 @@
 ---
-title: "katachi-script"
+title: "[TODO] katachi-script"
 description: How to write *.katachi.kts files that line up katachi commands in a Kotlin DSL, and how to run them with the katachi CLI.
 tags:
   - intermediate
@@ -80,8 +80,37 @@ Note that, as of November 2026, Kotlin script is marked as Experimental.
 
 You need the katachi CLI to run `*.katachi.kts`.
 
+You can install the CLI with Homebrew (macOS and Linux) or Scoop (Windows).
+
+<Tabs>
+  <TabItem label="macOS">
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Linux">
+    The katachi CLI is distributed via [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux), so install Homebrew on Linux.
+
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Windows">
+    katachi depends on the `kotlin` command. If you do not have `kotlin`, install it first.
+
+    ```powershell
+    winget install JetBrains.Kotlin.Compiler
+    scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+    scoop install tbsten/katachi
+    ```
+  </TabItem>
+</Tabs>
+
+Once installed, check the version.
+
 ```shell
-brew install tbsten/tap/katachi
 katachi --version
 ```
 
