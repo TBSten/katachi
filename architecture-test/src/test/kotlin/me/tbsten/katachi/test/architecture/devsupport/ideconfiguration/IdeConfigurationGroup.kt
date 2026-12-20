@@ -8,4 +8,6 @@ fun DeclarationContainerScope.ideConfigurationGroup() = "IdeConfiguration".group
 
     runConfiguration()
     dictionary()
+    projectName()
+    projectIcon()
 }

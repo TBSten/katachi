@@ -2,6 +2,7 @@ package me.tbsten.katachi.test.dsl.files
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import java.io.File
@@ -53,11 +54,13 @@ class GitTrackedRepositorySpec : FreeSpec({
         }
 
         "ignore 対象の中で追跡しているファイルは見える" {
-            // This repository's `.gitignore` says `.idea/*` and then takes `dictionaries/project.xml`
-            // back. `--cached` reports it, so the filter shows it — and nothing else below `.idea`.
+            // This repository's `.gitignore` says `.idea/*` and then takes `dictionaries/project.xml`,
+            // `.name`, `icon.svg` and `icon_dark.svg` back. `--cached` reports them, so the filter shows
+            // them — and nothing else below `.idea`.
             val fileSystem = gitTrackedFileSystem(delegate, root)
             fileSystem.exists(root / ".idea/dictionaries/project.xml") shouldBe true
-            fileSystem.list(root / ".idea").map { it.name } shouldContainExactly listOf("dictionaries")
+            fileSystem.list(root / ".idea").map { it.name } shouldContainExactlyInAnyOrder
+                listOf(".name", "dictionaries", "icon.svg", "icon_dark.svg")
         }
 
         "フィルタなしなら同じツリーに無視されるものが見える" {
