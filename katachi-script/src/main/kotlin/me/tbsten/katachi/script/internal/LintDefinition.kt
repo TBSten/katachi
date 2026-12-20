@@ -76,14 +76,18 @@ internal fun ScriptContext.readLintDefinition(projectRoot: Path, module: ModuleD
         val call = calls.firstOrNull { it.line == line } ?: calls.filter { it.name == role.name }.singleOrNull()
         return call?.inlineConstraints.orEmpty()
     }
+    // katachiDefinition(...) declares its Roles and group at the line of the call: they are katachi's, like gradle()'s.
+    fun byDefinitionCall(path: Path, line: Int): Boolean = parsedByFile[path]?.definitionCalls.orEmpty().any { line in it }
     val roles = model.roles.filterNot { it.declaredByGradle }.mapNotNull { role ->
         val site = role.declaredAt ?: return@mapNotNull null
         val path = sources[site.fileName] ?: return@mapNotNull null
+        if (byDefinitionCall(path, site.line)) return@mapNotNull null
         LintRole(role, path, site.line, documentedSomewhere(role), inlineConstraintsOf(role, path, site.line))
     }.sortedWith(compareBy({ it.path.toString() }, { it.line }))
     val groups = model.groups.filterNot { it.declaredByGradle }.mapNotNull { group ->
         val site = group.declaredAt ?: return@mapNotNull null
         val path = sources[site.fileName] ?: return@mapNotNull null
+        if (byDefinitionCall(path, site.line)) return@mapNotNull null
         val roleNames = model.roles.filter { it.groupPath == group.path }.map { it.name }
         val hasGroup = model.groups.any { it.path.size == group.path.size + 1 && it.path.take(group.path.size) == group.path }
         LintGroup(group, path, site.line, roleNames, hasGroup)
