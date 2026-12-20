@@ -16,6 +16,12 @@ import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlig
 import { isIndexable } from './search-visibility.mjs';
 import { archivedVersionOf, unversionPublicPath } from './version-links';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const isHomePath = (pathname: string) => {
+	const path = pathname.replace(/\/$/, '');
+	return path === base || path === `${base}/ja`;
+};
+
 type SidebarEntry = StarlightRouteData['sidebar'][number];
 
 const fixSidebar = (entries: SidebarEntry[]) => {
@@ -28,6 +34,13 @@ const fixSidebar = (entries: SidebarEntry[]) => {
 export const onRequest = defineRouteMiddleware(async (context, next) => {
 	// starlight-versions のミドルウェア（サイドバーを版ごとに切り替える）の後に手を入れる。
 	await next();
+
+	// トップだけ og:type を website にする（Starlight は全ページに article を出す）。
+	if (isHomePath(context.url.pathname)) {
+		for (const tag of context.locals.starlightRoute.head) {
+			if (tag.tag === 'meta' && tag.attrs?.property === 'og:type') tag.attrs.content = 'website';
+		}
+	}
 
 	if (!isIndexable(context.url.pathname)) {
 		context.locals.starlightRoute.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, content: '' });
