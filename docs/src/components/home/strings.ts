@@ -142,7 +142,7 @@ const en: HomeStrings = {
 
 	problem: {
 		titleHtml: 'It always starts<br />with a single file.',
-		body: 'A file in the wrong place is easy to miss in review. And when an AI agent writes one, what it imitates is not your documentation — it is the placement already in the tree. One file off, and it gets copied from there.',
+		body: 'A file in the wrong place is easy to miss in review. And when an AI Assistant creates one, what it imitates is not your documentation — it is the placement already in the tree. One file off, and it gets copied from there.',
 		emphasis: 'Documentation has no way to enforce itself.',
 		treeLabel: 'Example of a directory structure nobody checks',
 		treeCaption: 'src/main/kotlin/com/example/',

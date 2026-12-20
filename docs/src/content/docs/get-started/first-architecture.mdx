@@ -11,22 +11,22 @@ tags:
 
 import { Aside, Tabs, TabItem, Steps, Badge, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-This page walks you through using an AI Agent to add katachi to a Gradle project, write your first `architecture { }` definition, and get the test to pass.
+This page walks you through using an AI Assistant to add katachi to a Gradle project, write your first `architecture { }` definition, and get the test to pass.
 
 If you are not yet convinced that you need katachi, read [Motivation](/katachi/get-started/motivation/) first.
 
-## Add katachi to your project with an AI Agent
+## Add katachi to your project with an AI Assistant
 
 To add katachi and get the test to pass, you have to identify every kind of file that exists in the project.
 The larger the project you add katachi to, the harder this work gets.
 
-So let an AI Agent take care of it. katachi provides a CLI and an Agent Skill that support an AI Agent driven setup of katachi.
+So let an AI Assistant take care of it. katachi provides a CLI and an Agent Skill that support an AI Assistant driven setup of katachi.
 
 If you need to install it manually, see [Manual install](/katachi/get-started/manual-install/).
 
 ### 1. Install the katachi CLI and the Agent Skill
 
-To let the AI Agent install katachi in the recommended way, using the katachi CLI and the Agent Skill is recommended.
+To let the AI Assistant install katachi in the recommended way, using the katachi CLI and the Agent Skill is recommended.
 
 You can install the CLI with Homebrew (macOS, Linux) or Scoop (Windows).
 
@@ -83,11 +83,11 @@ You can install the Agent Skill with gh skills or npx skills.
 
 - **Additional documentation**
 
-  If your architecture documentation lives outside the codebase (in Notion, for example), prepare a link to it and make sure the AI Agent can access it.
+  If your architecture documentation lives outside the codebase (in Notion, for example), prepare a link to it and make sure the AI Assistant can access it.
 
 - **Module and other structure**
 
-  By default the AI Agent creates an `architecture-test` module and writes the architecture definition there. To use a different module, add a prompt such as `Create the test in <module>`.
+  By default the AI Assistant creates an `architecture-test` module and writes the architecture definition there. To use a different module, add a prompt such as `Create the test in <module>`.
 
 - **Session**
 
@@ -95,7 +95,7 @@ You can install the Agent Skill with gh skills or npx skills.
 
 </details>
 
-### 2. Tell the AI Agent to collect your project's architecture
+### 2. Tell the AI Assistant to collect your project's architecture
 
 ```md
 Set up katachi in this project.
@@ -105,11 +105,11 @@ When it receives the prompt, the Agent follows the katachi Agent Skill and colle
 
 The information the Agent collects is written to an HTML file called the installation checklist, so review whether its contents match the architecture your project is meant to have.
 
-![An example of the installation checklist written by an AI Agent](../../../assets/install-check-list-example.en.png)
+![An example of the installation checklist written by an AI Assistant](../../../assets/install-check-list-example.en.png)
 
-- The installation checklist may list the points the AI Agent was unsure about **as questions**. Enter your answers by following the form.
+- The installation checklist may list the points the AI Assistant was unsure about **as questions**. Enter your answers by following the form.
 - Start **feedback mode** from the floating button at the bottom right to write pinpoint comments on anything that concerns you or on the architecture.
-- Once you enter one or more answers, a floating menu appears. Press the copy button in the floating menu and hand your answers back to the AI Agent.
+- Once you enter one or more answers, a floating menu appears. Press the copy button in the floating menu and hand your answers back to the AI Assistant.
 
 <details>
   <summary>An example of the installation checklist</summary>
@@ -128,11 +128,11 @@ The information the Agent collects is written to an HTML file called the install
 <details>
   <summary>An example of using feedback mode</summary>
 
-  The flow is: pick an item, write a comment (twice), then copy everything and hand it to the AI Agent.
+  The flow is: pick an item, write a comment (twice), then copy everything and hand it to the AI Assistant.
 
   <img
     src="/katachi/install/en/check-list-feedback-demo.gif"
-    alt="Using feedback mode in the installation checklist: press Feedback at the bottom right, pick an item and write two comments, then press Copy all to copy what you hand to the AI Agent"
+    alt="Using feedback mode in the installation checklist: press Feedback at the bottom right, pick an item and write two comments, then press Copy all to copy what you hand to the AI Assistant"
     loading="lazy"
     style="width: 100%; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem;"
   />
@@ -141,7 +141,7 @@ The information the Agent collects is written to an HTML file called the install
 
 ### 3. Review the architecture definition
 
-Once the AI Agent has generated the architecture definition, review it and consider carefully whether it is something you can take into your project.
+Once the AI Assistant has generated the architecture definition, review it and consider carefully whether it is something you can take into your project.
 
 What to look at:
 
