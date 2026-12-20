@@ -128,6 +128,34 @@ run_case() {
 
 # ---- ケース ----------------------------------------------------------------------------------
 
+# lint は ./gradlew <module>:katachiInternalDefinitionJson の JSON を読む（KATACHI-485）。スモークは Gradle を起動しないので、
+# case_lint_checks が置く 4 ファイルの定義を Gradle が評価したときと同じ JSON を書く gradlew に差し替える。
+# 行番号は下の write_def の中身に合わせる（定義を書き換えたら、ここも合わせる）。
+fake_definition_gradlew() {
+	cat >"$1/gradlew" <<'SH'
+#!/bin/sh
+out=architecture-test/build/katachi/internalDefinitionJson
+mkdir -p "${out}"
+r() { printf '{"name":"%s","groupPath":[%s],"documented":null,"declaredAt":{"fileName":"%s","line":%s},"layout":[{"path":"%s","kind":"File","synthetic":false}],"constraints":[%s],"declaredByGradle":false}' "$@"; }
+{
+	printf '{"schemaVersion":1,"groups":[{"name":"Flat","path":["Flat"],"documented":null,"declaredAt":{"fileName":"FlatGroup.kt","line":4},"declaredByGradle":false}],"roles":['
+	r ConstrainedBuildScripts '' GradleConstrained.kt 4 settings.gradle.kts '{}'
+	printf ','
+	r PlainBuildScripts '' GradleHand.kt 4 build.gradle.kts ''
+	for i in 1 2 3 4 5 6 7 8; do
+		printf ','
+		r "R${i}" '"Flat"' FlatGroup.kt $((i + 4)) "$(printf '%s' abcdefgh | cut -c "${i}")" ''
+	done
+	printf ','
+	r Extra '' FlatGroup.kt 14 i ''
+	printf ','
+	r Readme '' Readme.kt 4 README.md ''
+	printf ']}\n'
+} >"${out}/definition.json"
+SH
+	chmod +x "$1/gradlew"
+}
+
 # lint は定義ディレクトリが無ければ exit 1
 case_lint_without_definition() {
 	d=$(inited lintno static-analysis/katachi)
@@ -197,6 +225,7 @@ val readme = architecture {
     }
 }
 EOF
+	fake_definition_gradlew "${d}"
 	(cd "${d}" && "${KATACHI}" lint) >"${WORK}/lint.log" 2>&1
 	st=$?
 	# 制約の無い Role の一覧（「…宣言しています（Role: …）」の行）には PlainBuildScripts だけが載る
