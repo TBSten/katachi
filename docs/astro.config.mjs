@@ -145,6 +145,8 @@ export default defineConfig({
 		sitemap({
 			i18n: { defaultLocale: 'root', locales: { root: 'en', ja: 'ja' } },
 			filter: (page) => isIndexable(new URL(page).pathname),
+			// /api-docs/ は Dokka が public/ に書くので Astro のルートに無く、足さないと載らない。
+			customPages: [`https://tbsten.github.io${base}/api-docs/`],
 			// lastmod は元ファイルの git での最終更新日（src/lib/sitemap-lastmod.mjs）。
 			serialize: createLastmodSerializer(),
 		}),
