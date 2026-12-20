@@ -2,6 +2,9 @@ plugins {
     id("org.jetbrains.dokka")
 }
 
+val API_DOCS_SUMMARY = "Declare your Android/KMP project architecture in a Kotlin DSL, and get both a " +
+        "test and documentation out of the same definition."
+
 dokka {
     moduleName.set(rootProject.name)
 
@@ -16,10 +19,7 @@ dokka {
         )
         register<buildsrc.convention.KatachiDokkaPluginParameters>("katachi") {
             baseUrl.set(providers.gradleProperty("katachi.apiDocsBaseUrl"))
-            projectSummary.set(
-                "Declare your Android/KMP project architecture in a Kotlin DSL, and get both a " +
-                        "test and documentation out of the same definition.",
-            )
+            projectSummary.set(API_DOCS_SUMMARY)
         }
     }
 }
@@ -39,14 +39,27 @@ tasks.register("generateApiDocs") {
     description = "Aggregates the :katachi, :katachi-konsist, :katachi-konture and :katachi-script Dokka HTML into " +
             "docs/public/api-docs/ for the docs site's API reference page."
     dependsOn("dokkaGenerateHtml")
-    finalizedBy("verifyApiDocs")
+    finalizedBy("addApiDocsHead", "verifyApiDocs")
+}
+
+// Dokka's template has no place for them, and the pages' real URL is only known here.
+tasks.register("addApiDocsHead") {
+    group = "documentation"
+    description = "Adds a description and a canonical link to the <head> of every page of docs/public/api-docs/."
+    mustRunAfter("dokkaGenerateHtml")
+    val apiDocs = layout.projectDirectory.dir("docs/public/api-docs").asFile
+    val baseUrl = providers.gradleProperty("katachi.apiDocsBaseUrl")
+    val summary = API_DOCS_SUMMARY
+    doLast {
+        buildsrc.convention.ApiDocsHead.apply(apiDocs, baseUrl.get(), summary)
+    }
 }
 
 tasks.register("verifyApiDocs") {
     group = "verification"
     description = "Checks that docs/public/api-docs/ has the Featured node in its sidebar, the " +
             "Featured sections, the llms files and the Markdown pages, and that their links lead somewhere."
-    mustRunAfter("dokkaGenerateHtml")
+    mustRunAfter("dokkaGenerateHtml", "addApiDocsHead")
     val apiDocs = layout.projectDirectory.dir("docs/public/api-docs").asFile
     val modules = listOf("katachi", "katachi-konsist", "katachi-konture", "katachi-script")
     val baseUrl = providers.gradleProperty("katachi.apiDocsBaseUrl").map { it.removeSuffix("/") + "/" }.orNull
@@ -149,6 +162,9 @@ tasks.register("verifyApiDocs") {
         apiDocs.walkTopDown().filter { it.isFile && it.extension == "html" && it.name != "navigation.html" }
             .forEach { html ->
                 if (!File(html.path + ".md").isFile) problems += "${html.relativeTo(apiDocs)} has no Markdown version"
+                val head = html.readText().substringBefore("</head>")
+                if ("<meta name=\"description\"" !in head) problems += "${html.relativeTo(apiDocs)} has no description"
+                if ("rel=\"canonical\"" !in head) problems += "${html.relativeTo(apiDocs)} has no canonical link"
                 if ("--root--.html" in html.readText()) {
                     problems += "${html.relativeTo(apiDocs)} links to --root--.html: a KDoc [name] of a constructor parameter " +
                             "(write [name][Type.name] or `name`)"
