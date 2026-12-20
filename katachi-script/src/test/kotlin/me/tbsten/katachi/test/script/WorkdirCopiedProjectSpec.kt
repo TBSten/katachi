@@ -35,7 +35,8 @@ class WorkdirCopiedProjectSpec : FreeSpec({
             val run = runWithDefinition(parent, listOf("lint"), mapOf("PATH" to System.getenv("PATH")))
 
             run.status shouldBe 0
-            run.out shouldContain "定義: file://${copy.resolve("architecture-test/src/test/kotlin")}"
+            // Found by walking from the working directory, so the path is the real one (/private/var/... on macOS).
+            run.out shouldContain "定義: file://${copy.toRealPath().resolve("architecture-test/src/test/kotlin")}"
         }
 
         "meta.workdir があれば、元のプロジェクトの中に写しても写しを読む" {
@@ -47,7 +48,7 @@ class WorkdirCopiedProjectSpec : FreeSpec({
             val run = runWithDefinition(copy, listOf("lint"), mapOf("PATH" to System.getenv("PATH")))
 
             run.status shouldBe 0
-            run.out shouldContain "定義: file://${copy.resolve("architecture-test/src/test/kotlin")}"
+            run.out shouldContain "定義: file://${copy.toRealPath().resolve("architecture-test/src/test/kotlin")}"
         }
 
         "記録した元のプロジェクトがもう無くても（移した）、作業用ディレクトリのあるプロジェクトを読む" {
