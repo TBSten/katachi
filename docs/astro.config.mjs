@@ -36,7 +36,7 @@ const sidebar = (() => {
 		category(
 			{ en: 'Get started', ja: 'はじめる' },
 			item('get-started/motivation', { en: 'Motivation', ja: 'モチベーション' }),
-			item('get-started/first-architecture', { en: '[TODO] Your first definition', ja: '[TODO] 初めての定義' }),
+			item('get-started/first-architecture', { en: 'Your first definition', ja: '初めての定義' }),
 			item('get-started/manual-install', { en: 'Manual install', ja: '手動インストール' }),
 			item('get-started/faq', { en: 'FAQ', ja: 'FAQ' }),
 			item('get-started/comparison-with-other-tools', { en: 'Compared with other tools', ja: '他ツールとの比較' }),
@@ -48,19 +48,19 @@ const sidebar = (() => {
 			item('guides/layout', { en: 'Layout', ja: 'Layout' }),
 			category(
 				{ en: 'ktFileContent', ja: 'ktFileContent' },
-				item('guides/kt-file-content', { en: '[TODO] Overview', ja: '[TODO] 概要' }),
+				item('guides/kt-file-content', { en: 'Overview', ja: '概要' }),
 				item('guides/kt-file-content/kotlin-mapping', { en: 'Mapping to Kotlin features', ja: '言語機能との対応' }),
 			),
-			item('guides/document-generation', { en: '[TODO] Document generation', ja: '[TODO] ドキュメント生成' }),
+			item('guides/document-generation', { en: 'Document generation', ja: 'ドキュメント生成' }),
 			item('guides/generate-code-from-template', { en: 'Generate code from template', ja: 'テンプレートからコード生成' }),
 			item('guides/diff-report', { en: 'Diff report', ja: 'Diff report' }),
 			{
 				// デフォルトで閉じる（中のページを開いているときは Starlight が開く）
 				...category(
 					{ en: 'CLI and script', ja: 'CLI と script' },
-					item('guides/cli-and-script', { en: '[TODO] Overview', ja: '[TODO] 概要' }),
-					item('guides/cli-and-script/cli', { en: '[TODO] katachi CLI', ja: '[TODO] katachi CLI' }),
-					item('guides/cli-and-script/katachi-script', { en: '[TODO] katachi-script', ja: '[TODO] katachi-script' }),
+					item('guides/cli-and-script', { en: 'Overview', ja: '概要' }),
+					item('guides/cli-and-script/cli', { en: 'katachi CLI', ja: 'katachi CLI' }),
+					item('guides/cli-and-script/katachi-script', { en: 'katachi-script', ja: 'katachi-script' }),
 				),
 				collapsed: true,
 			},
