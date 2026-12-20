@@ -32,8 +32,11 @@ private val CONSTRAINT_CALLS = setOf("fileConstraint", "konsist", "ktFileContent
 /** A `katachiDefinition.entry / group / role / architectureTest(...)` call (KATACHI-491): which of the four it borrows and the line it is on (1-based). */
 internal class DefinitionBorrow(val member: String, val line: Int)
 
-/** What `lint` reads out of one definition file: its Role calls and the roles of `katachiDefinition` it borrows one by one. */
-internal class ParsedDefinition(val roleCalls: List<RoleCall>, val borrows: List<DefinitionBorrow>)
+/**
+ * What `lint` reads out of one definition file: its Role calls, the roles of `katachiDefinition` it borrows one by one, and
+ * the lines each `katachiDefinition(...)` call spans (its Roles and group are katachi's, not the user's to split or rename).
+ */
+internal class ParsedDefinition(val roleCalls: List<RoleCall>, val borrows: List<DefinitionBorrow>, val definitionCalls: List<IntRange> = emptyList())
 
 /** The four roles `katachiDefinition.<member>(...)` borrows one at a time; `katachiDefinition(...)` itself declares all four. */
 internal val BORROWED_DEFINITION_ROLES: List<String> = listOf("entry", "group", "role", "architectureTest")
@@ -51,6 +54,7 @@ internal fun parseDefinitions(files: List<Pair<String, String>>): List<ParsedDef
             roleCalls = calls.filter { it.isRoleCall() }
                 .map { call -> RoleCall(roleName(call), file.lineOf(call), inlineConstraintsOf(call, file)) },
             borrows = calls.mapNotNull { call -> call.borrowedMember()?.let { DefinitionBorrow(it, file.lineOf(call)) } },
+            definitionCalls = calls.filter { it.isDefinitionCall() }.map { file.lineOf(it)..file.lineOf(it, end = true) },
         )
     }
 }
@@ -62,6 +66,13 @@ private fun KtCallExpression.borrowedMember(): String? {
     if (qualified.selectorExpression !== this) return null
     val receiver = qualified.receiverExpression.text
     return member.takeIf { receiver == "katachiDefinition" || receiver.endsWith(".katachiDefinition") }
+}
+
+/** `katachiDefinition(...)` itself (not `katachiDefinition.entry(...)` and the like): it declares four Roles and a group. */
+private fun KtCallExpression.isDefinitionCall(): Boolean {
+    if (calleeExpression?.text != "katachiDefinition") return false
+    val qualified = parent as? KtDotQualifiedExpression ?: return true
+    return qualified.selectorExpression === this
 }
 
 private fun KtCallExpression.isRoleCall(): Boolean {
@@ -105,7 +116,10 @@ private fun PsiElement.ancestorsUntil(stop: PsiElement): List<KtCallExpression> 
     return found
 }
 
-private fun KtFile.lineOf(element: PsiElement): Int = text.substring(0, element.textOffset).count { it == '\n' } + 1
+private fun KtFile.lineOf(element: PsiElement, end: Boolean = false): Int {
+    val offset = if (end) element.textRange.endOffset else element.textOffset
+    return text.substring(0, offset).count { it == '\n' } + 1
+}
 
 @OptIn(CompilerConfiguration.Internals::class, K1Deprecation::class)
 private fun <T> withPsiFactory(block: (KtPsiFactory) -> T): T {

@@ -85,4 +85,30 @@ class LintBorrowedRolesSpec : FreeSpec({
         run.status shouldBe 0
         run.out shouldNotContain "個別に借りています"
     }
+
+    "katachiDefinition(...) が足した Role と group は、分けていないファイルにも他の指摘にも数えない（KATACHI-545）" {
+        val project = gradleProject(
+            "ProjectArchitecture.kt" to """
+                val projectArchitecture: Architecture = architecture {
+                    katachiDefinition(
+                        rootPackage = "com.example.test.architecture",
+                    )
+                    "App".role { layout { "app".anyFile() } }
+                }
+            """.trimIndent(),
+        )
+        val definitionRoles = listOf("ArchitectureDefinitionEntry", "GroupDefinition", "RoleDefinition", "ArchitectureTest")
+            .map { roleJson(it, "ProjectArchitecture.kt", line = 3, groupPath = listOf("KatachiDefinition")) }
+        val gradle = FakeGradle(
+            json = definitionJson(
+                groups = listOf(groupJson("KatachiDefinition", "ProjectArchitecture.kt", line = 2)),
+                roles = definitionRoles + roleJson("App", "ProjectArchitecture.kt", line = 5),
+            ),
+        )
+        val run = runCapturing(project, listOf("lint"), gradle = gradle)
+
+        run.status shouldBe 0
+        run.out shouldNotContain "分けていないファイル"
+        run.out shouldNotContain "ArchitectureDefinitionEntry"
+    }
 })
