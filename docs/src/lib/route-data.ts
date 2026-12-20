@@ -13,8 +13,11 @@
  * 本文の中のリンクは src/middleware.ts が直す（描画後の HTML でないと届かないため）。
  */
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
-import { isIndexable } from './search-visibility.mjs';
+import { isArchivedVersionPath, isIndexable } from './search-visibility.mjs';
+import { base } from './versions.mjs';
 import { archivedVersionOf, unversionPublicPath } from './version-links';
+
+const site = 'https://tbsten.github.io';
 
 type SidebarEntry = StarlightRouteData['sidebar'][number];
 
@@ -25,6 +28,23 @@ const fixSidebar = (entries: SidebarEntry[]) => {
 	}
 };
 
+// 今の版のページの og:image / twitter:image を、そのページ名入りの画像（src/pages/og/）へ向ける。
+// 古い版の写しは、astro.config.mjs の `head` のサイト共通の画像（og.png）のまま。
+// 画像の URL は絶対 URL（OGP は相対パスを解決しない）。
+const pageOgImage = (route: StarlightRouteData) => {
+	if (!route.id) return; // トップページ（src/pages/）は共通の og.png
+	const pathname = new URL(route.entry.id, 'https://x/').pathname;
+	if (isArchivedVersionPath(`${base}${pathname}`)) return;
+	const image = `${site}${base}/og/${route.id}.png`;
+	const own = (tag: StarlightRouteData['head'][number]) =>
+		tag.tag === 'meta' && [tag.attrs?.property, tag.attrs?.name].some((key) => key === 'og:image' || key === 'twitter:image');
+	route.head = route.head.filter((tag) => !own(tag));
+	route.head.push(
+		{ tag: 'meta', attrs: { property: 'og:image', content: image }, content: '' },
+		{ tag: 'meta', attrs: { name: 'twitter:image', content: image }, content: '' },
+	);
+};
+
 export const onRequest = defineRouteMiddleware(async (context, next) => {
 	// starlight-versions のミドルウェア（サイドバーを版ごとに切り替える）の後に手を入れる。
 	await next();
@@ -32,6 +52,8 @@ export const onRequest = defineRouteMiddleware(async (context, next) => {
 	if (!isIndexable(context.url.pathname)) {
 		context.locals.starlightRoute.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, content: '' });
 	}
+
+	pageOgImage(context.locals.starlightRoute);
 
 	if (!archivedVersionOf(context.url.pathname)) return;
 	const route = context.locals.starlightRoute;
