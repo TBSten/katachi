@@ -104,7 +104,7 @@ At first, the files and directories you haven't declared come back as violations
 
 The full walkthrough — importing, and handing it off to an AI agent — is in [Your first architecture definition](https://tbsten.github.io/katachi/get-started/first-architecture/).
 
-To hand it off to an AI Assistant, use the katachi CLI and the Agent Skill. You can install the CLI with Homebrew (macOS, Linux) or Scoop (Windows). See [katachi CLI](https://tbsten.github.io/katachi/guides/cli-and-script/cli/) for details.
+To hand it off to an AI agent, use the katachi CLI and the Agent Skill. You can install the CLI with Homebrew (macOS, Linux) or Scoop (Windows). See [katachi CLI](https://tbsten.github.io/katachi/guides/cli-and-script/cli/) for details.
 
 ```shell
 # macOS, Linux

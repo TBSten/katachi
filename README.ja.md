@@ -109,7 +109,7 @@ class ProjectArchitectureTest {
 手順の全体（import・AI エージェント
 に任せる方法）は [初めてのアーキテクチャ定義](https://tbsten.github.io/katachi/ja/get-started/first-architecture/) にあります。
 
-AI Assistant に任せる場合は、katachi CLI と Agent Skill を使います。CLI は Homebrew（macOS・Linux）または Scoop（Windows）でインストールできます。詳しくは [katachi CLI](https://tbsten.github.io/katachi/ja/guides/cli-and-script/cli/) を参照してください。
+AI エージェントに任せる場合は、katachi CLI と Agent Skill を使います。CLI は Homebrew（macOS・Linux）または Scoop（Windows）でインストールできます。詳しくは [katachi CLI](https://tbsten.github.io/katachi/ja/guides/cli-and-script/cli/) を参照してください。
 
 ```shell
 # macOS・Linux
