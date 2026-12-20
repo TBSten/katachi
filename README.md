@@ -104,6 +104,17 @@ At first, the files and directories you haven't declared come back as violations
 
 The full walkthrough — importing, and handing it off to an AI agent — is in [Your first architecture definition](https://tbsten.github.io/katachi/get-started/first-architecture/).
 
+To hand it off to an AI Assistant, use the katachi CLI and the Agent Skill. You can install the CLI with Homebrew (macOS, Linux) or Scoop (Windows). See [katachi CLI](https://tbsten.github.io/katachi/guides/cli-and-script/cli/) for details.
+
+```shell
+# macOS, Linux
+brew install tbsten/tap/katachi
+
+# Windows (the kotlin command is needed first: winget install JetBrains.Kotlin.Compiler)
+scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+scoop install tbsten/katachi
+```
+
 <details>
 <summary><b>If it doesn't work</b></summary>
 
