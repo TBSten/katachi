@@ -12,7 +12,8 @@
  */
 
 const ja = {
-	title: 'katachi',
+	// ブラウザのタブ・検索結果・og:title になる。Starlight が末尾に「 | katachi」を足すので、katachi は書かない
+	title: 'Kotlin のアーキテクチャを deny by default で検査する',
 	description:
 		'Kotlin DSL でアーキテクチャを定義し、プロジェクト全体の構造を deny by default で検査するライブラリ。',
 
@@ -123,7 +124,7 @@ const ja = {
 export type HomeStrings = typeof ja;
 
 const en: HomeStrings = {
-	title: 'katachi',
+	title: 'Deny by default architecture testing for Kotlin',
 	description:
 		'A library that defines your architecture in a Kotlin DSL and checks the structure of the whole project, deny by default.',
 

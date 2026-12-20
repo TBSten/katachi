@@ -107,6 +107,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ matrix.ref }}
+          # sitemap の lastmod にページごとの git の最終更新日を使うので、履歴が要る（KATACHI-504）。
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
