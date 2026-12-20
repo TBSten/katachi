@@ -54,7 +54,6 @@ katachi --version
 | [`doctor`](#doctor) | Checks that the environment katachi uses is ready. |
 | [`scaffold`](#scaffold) | Adds a module for architecture tests (`architecture-test`). |
 | [`lint`](#lint) | Reads the architecture definition and lists places worth reviewing. |
-| [`agent`](#agent) | Subcommands for AI Assistants.  |
 
 ## doctor
 
@@ -135,7 +134,7 @@ katachi scaffold --package com.example.app
   file:///Users/you/demo-app/settings.gradle.kts (added the include)
   ========================================================
 
-  Next: katachi agent test
+  Next: ./gradlew :architecture-test:test
       architecture { } is empty, so every file is reported as Unexpected and the test
       fails. That is expected. Only errors other than Unexpected are a problem.
   ```
@@ -241,19 +240,12 @@ katachi lint
 
 </details>
 
-## agent
-
-The `agent` command is a group of subcommands for AI Assistants.
-
-For details of the `agent` command, run `katachi agent --help`.
-
 ## Summary
 
 - `katachi` is a command-line tool that you install with Homebrew (macOS / Linux) or Scoop (Windows). It has the same version as katachi.
 - `doctor` checks that the Gradle JDK, the Kotlin version, and Git are ready.
 - `scaffold --package <package>` creates the check module `:architecture-test` and adds it to the build. With `--dry-run`, you can check the content first.
 - `lint` lists places in the definition worth reviewing.
-- An AI Assistant uses the subcommands under `agent` while following the setup guide.
 
 ## Next steps
 
