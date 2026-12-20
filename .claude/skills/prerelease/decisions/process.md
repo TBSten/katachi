@@ -125,3 +125,14 @@ Mac の auto mode は `ticket.py set` の書き込みも止めるので、その
 手順 13（探索的検証 3 周目 konsist/konture）の p7。Role の `konture { }` は覆ったファイルしか見ないので、inbound の規則は Role の外からの参照を数えられず、Konture 単体なら落ちる違反が緑になる。
 (a) `rule(id)` などと同じく shadow してコンパイルエラーにする（実装できない）/ (b) inbound だけ全ファイルのグラフで数える / (c) Module.md と移行の案内に書くだけ、を並べ、直さないことになった。理由の一言は「まあこれは治さずで」。
 次のチェックでは、この挙動を発見として出さない。
+
+## このまま: `katachi { }` だけの設定だと、Test タスクが UP-TO-DATE のまま緑になる
+- decision: このまま
+- file: exploratory:gradle-plugin
+- quote: UP-TO-DATE
+- decided: 2026-12-21 KATACHI-545（0.5.0 prerelease 1 回目）
+- by: 利用者（スレッド、TODO.html の問いへの答え）
+
+手順 13（探索的検証 gradle-plugin）の p7。定義にないファイルを足しても、`:test` が `UP-TO-DATE` で `BUILD SUCCESSFUL` になる（`--rerun-tasks` を付けると `UnexpectedFile` で落ちる）。skill の scaffold 手順 2-1 は理由つきで再実行の設定を入れるが、manual-install と README のスニペットには無い。
+(a) plugin が既定で `upToDateWhen { false }` を足す / (b) スニペットに理由のコメントを足す / (c) このまま、と並べて聞き、(c) になった。
+次のチェックでは、この挙動を発見として出さない。

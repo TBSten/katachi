@@ -159,17 +159,6 @@ AGENTS の木では [AI生成] なのにページに印が無い、という指�
 
 元の指摘（261109-01 の手順 11、4 件）: guides/diff-report・cli-and-script・cli-and-script/cli・cli-and-script/katachi-script に印が無い。
 
-## 方針: CLI のページのコマンド一覧に `katachi lint` が無い
-- decision: 方針
-- file: docs/src/content/docs/**
-- match: katachi lint.{0,40}(無い|出てこない|載っていない)|CLI.{0,20}(ページ|一覧).{0,40}lint
-- decided: 2026-11-12 261112-01 KATACHI-368
-- by: 利用者（スレッド）
-
-利用者の一言: 「katachi lint が CLI のページに出てこない の feedback 一律対応しないとする。」
-
-範囲: docs の CLI のページ（guides/cli-and-script/cli など）に `katachi lint` が載っていない・コマンド一覧に無い、という指摘は出さない。Review・Feedback で同じ指摘が来たら「直さない」として扱う。
-
 ## 方針: 「このページの目的」のコメント（D1-1）
 - decision: 方針
 - file: docs/src/content/docs/**
@@ -2183,3 +2172,13 @@ katachi-konsist の依存を足す例だけ title が `build.gradle.kts` で、�
 ブロックの 11 行目は required(...) { を閉じる }、12 行目は ktFileContent { を閉じる }。ktFileContent { } のブロック全体を指す意図ならこのままでよい（kt-file-content.mdx の同じ形は過去に「直さない」）。今回 layout.mdx:24 は {4-6} → {4-5} に直っているので、そろえるかの確認。要確認。
 - 直し方の案: {7-10} にする。またはブロック全体を指す意図として直さない。
 - 種類: ルールに反する箇所
+
+## 直さない: `-Dkatachi.projectRoot` と `katachi lint` の `--module-dir`・終了コードが CLI のページに無い
+- decision: 直さない
+- file: ja/guides/cli-and-script/cli.mdx
+- quote: `lint` で、定義の中の見直したほうがよい箇所を列挙します
+- decided: 2026-12-21 KATACHI-545（0.5.0 prerelease 1 回目）
+- by: 利用者（スレッド、TODO.html の問いへの答え「やらない」）
+
+手順 5・13 の p5。`-Dkatachi.projectRoot`（相対パスは検査用モジュールが基準）、`katachi lint` の `--module-dir`・終了コードが ja・en の docs に無い。利用者の一言: 「やらない」。
+次のチェックでは、これらが docs に無いことを指摘として出さない。
