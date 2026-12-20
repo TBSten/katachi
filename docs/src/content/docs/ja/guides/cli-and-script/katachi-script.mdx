@@ -80,9 +80,38 @@ kotlin test.main.kts
 
 *.katachi.kts の実行には katachi CLI が必要です。
 
+CLI は Homebrew（macOS・Linux）または Scoop（Windows）でインストールできます。
+
+<Tabs>
+  <TabItem label="macOS">
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Linux">
+    katachi CLI は [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) で配布されているため、Homebrew on Linux をインストールしてください。
+
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Windows">
+    katachi は `kotlin` コマンドに依存しています。`kotlin` が無い場合は先にインストールしてください。
+
+    ```powershell
+    winget install JetBrains.Kotlin.Compiler
+    scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+    scoop install tbsten/katachi
+    ```
+  </TabItem>
+</Tabs>
+
+インストールできたら、バージョンを確認します。
+
 ```shell
-brew install tbsten/tap/katachi
-katachi --version
+katachi -v
 ```
 
 *.main.kts は標準的な Kotlin script であるため Kotlin CLI (`kotlin`) が必要です。

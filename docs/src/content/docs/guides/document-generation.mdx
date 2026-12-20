@@ -174,6 +174,23 @@ katachi {
 }
 ```
 
+## Output format
+
+The default output format is Markdown. You can output HTML or JSON by passing `--arg format=html` or `--arg format=json` to the katachiDocs task.
+
+```shell
+./gradlew katachiDocs --arg format=html
+./gradlew katachiDocs --arg format=json
+```
+
+| Format | `--arg` option | Generated files |
+|---|---|---|
+| Markdown (default) | `format=markdown` | A `.md` file per page |
+| HTML | `format=html` | `.html` files with the same structure and names as Markdown (links between pages also become `.html`) |
+| JSON | `format=json` | A single `architecture.json` file containing the entire definition |
+
+Existing files of other formats in the output directory are neither overwritten nor deleted. When calling from code directly, pass DocumentationFormat.Html or DocumentationFormat.Json to format in GenerateDocumentation.Args.
+
 ## Generated files
 
 These are the files generated from an `architecture { }` definition.

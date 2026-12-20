@@ -381,6 +381,27 @@ To allow property and function declarations, pass `val`/`var` and `fun` as the k
 
 </details>
 
+## Specifying the number of declarations
+
+A line written with `allow(...)` permits any number of matching declarations, and a line written with `required(...)` requires at least 1. When you want to narrow down the number of allowed declarations, append `.count(...)` to the end of the line.
+
+```kotlin
+// package / import lines omitted
+allow(`fun`, "*")().count(2..10)                     // 2 to 10 functions with no parameters
+required(`class`, "*Screen").count(1..1)             // exactly 1 class ending with Screen
+allow(`class`, "*").count(max = 1)                   // at most 1 class
+allow(const, `val`, "*").count(min = 3)              // at least 3 const val declarations
+required(`class`, "*Action").count(min = 1, max = 4) // 1 to 4 classes ending with Action
+
+allow(`class`, "Host") {
+  allow(`fun`, "on*")().count(0..3)                  // 0 to 3 on* functions inside the class
+}
+```
+
+In addition to a range (`2..10`), you can specify lower and upper bounds with either or both of `min` and `max`. When you specify a lower bound on `allow(...)`, at least that many declarations are required (``allow(`fun`, "*")().count(2..10)`` is a violation if there are fewer than 2). When you specify only `max` on `required(...)`, the lower bound remains 1.
+
+Declarations in the place where the line is written (at the top level of the file, or inside a class's `{ }`) that match the line's conditions are counted. If a single declaration matches multiple lines, it is counted toward each matching line.
+
 ## Allowing typealias declarations
 
 A typealias can be allowed in the same way as other declarations.
@@ -439,6 +460,55 @@ When you want to use an annotation, specify `annotated()` the same way as a modi
 
   </TabItem>
 </Tabs>
+
+## Checking the definition module itself with katachiDefinition
+
+Using `katachiDefinition()` included in katachi-konsist, you can declare and check the file layout and contents of the module where katachi architecture definitions live (by default `architecture-test`) in a single call.
+
+```kotlin
+@file:OptIn(ExperimentalKatachiApi::class)
+
+package com.example
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.dsl.Architecture
+import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.konsist.katachi.katachiDefinition
+
+val projectArchitecture: Architecture = architecture {
+  katachiDefinition(rootPackage = "com.example")
+  apiGroup()
+  domainGroup()
+}
+```
+
+### Declared Roles and what is checked
+
+`katachiDefinition()` declares the following 4 Roles inside a group named `KatachiDefinition`. The contents of each Role are defined with ktFileContent and checked with `projectArchitecture.assert(FileConstraintCheck())`, just like other Roles.
+
+| Role name | Target files (default) | What ktFileContent checks |
+|---|---|---|
+| ArchitectureDefinitionEntry | `ProjectArchitecture.kt` | Allows only the `rootPackage` package and `val projectArchitecture: Architecture`. Writing Role or group declarations directly is a violation. |
+| GroupDefinition | `*Group.kt` | Requires a package matching the directory and a `DeclarationContainerScope` extension function corresponding to the file name (e.g., `domainGroup()` for `DomainGroup.kt`). Allows properties and `private` declarations; any other public declaration is a violation. |
+| RoleDefinition | `*Role.kt` | Requires a package matching the directory and a `DeclarationContainerScope` extension function named after the file name without `Role` (e.g., `service()` for `ServiceRole.kt`). Allows only `private` declarations; any other public declaration is a violation. |
+| ArchitectureTest | `*Test.kt` | Allows a package matching the directory and declarations for tests. |
+
+### Customizing for your project
+
+When the module directory is something other than `architecture-test`, specify it with `moduleDir`. You can also pass lambdas to the `entry`, `group`, `role`, and `architectureTest` parameters to customize the file name (`fileName`), whether the declaration is enabled (`enabled`), additional allowed ktFileContent lines (`content { }`), and more. If there are support files in the definition module, you can add custom Roles to the `KatachiDefinition` group in the trailing lambda.
+
+```kotlin
+katachiDefinition(
+  rootPackage = "com.example",
+  group = { content { `import`("com.example.shared.**") } },
+) {
+  "DefinitionSupport".role {
+    layout { "architecture-test" / testSourceSet / kotlin / "com/example" / "Support".ktFile() }
+  }
+}
+```
+
+If you want to use only some of the 4 Roles in your own group, you can call them individually, such as `katachiDefinition.group(rootPackage = "com.example")` or `katachiDefinition.role(rootPackage = "com.example")`.
 
 ## Summary
 

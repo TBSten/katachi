@@ -109,6 +109,17 @@ class ProjectArchitectureTest {
 手順の全体（import・AI エージェント
 に任せる方法）は [初めてのアーキテクチャ定義](https://tbsten.github.io/katachi/ja/get-started/first-architecture/) にあります。
 
+AI エージェントに任せる場合は、katachi CLI と Agent Skill を使います。CLI は Homebrew（macOS・Linux）または Scoop（Windows）でインストールできます。詳しくは [katachi CLI](https://tbsten.github.io/katachi/ja/guides/cli-and-script/cli/) を参照してください。
+
+```shell
+# macOS・Linux
+brew install tbsten/tap/katachi
+
+# Windows（先に kotlin コマンドが必要です。winget install JetBrains.Kotlin.Compiler）
+scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+scoop install tbsten/katachi
+```
+
 <details>
 <summary><b>うまく動かないとき</b></summary>
 

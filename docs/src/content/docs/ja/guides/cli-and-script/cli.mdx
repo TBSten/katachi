@@ -7,16 +7,43 @@ tags:
 prev: CLI と script
 ---
 
-import { Aside, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Aside, CardGrid, LinkCard, TabItem, Tabs } from '@astrojs/starlight/components';
 
 katachi CLI (`katachi`) は、katachi の導入・運用を AI Assistant に任せるために作られたコマンドラインツールです。
 
 ## インストール
 
-katachi CLI は Homebrew でインストールできます。
+CLI は Homebrew（macOS・Linux）または Scoop（Windows）でインストールできます。
 
-```bash
-brew install tbsten/tap/katachi
+<Tabs>
+  <TabItem label="macOS">
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Linux">
+    katachi CLI は [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) で配布されているため、Homebrew on Linux をインストールしてください。
+
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Windows">
+    katachi は `kotlin` コマンドに依存しています。`kotlin` が無い場合は先にインストールしてください。
+
+    ```powershell
+    winget install JetBrains.Kotlin.Compiler
+    scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+    scoop install tbsten/katachi
+    ```
+  </TabItem>
+</Tabs>
+
+インストールできたら、バージョンを確認します。`katachi -v` でも同じです。
+
+```shell
 katachi --version
 ```
 
@@ -26,6 +53,7 @@ katachi --version
 |---| --- |
 | [`doctor`](#doctor) | katachi が利用する環境が整っているか チェックする。 |
 | [`scaffold`](#scaffold) | アーキテクチャテスト用のモジュール (`architecture-test`) を追加する。 |
+| [`lint`](#lint) | アーキテクチャ定義を読んで、見直したほうがよい箇所を列挙する。 |
 | [`agent`](#agent) | AI Assistant 向けのサブコマンド。  |
 
 ## doctor
@@ -192,6 +220,27 @@ architecture-test/
 
 `--dry-run` オプションを指定すると、実際にはファイルを作成せずに、どのようなファイルが作成されるかを確認できます。
 
+## lint
+
+プロジェクトの `./gradlew` で評価したアーキテクチャ定義を読み、見直したほうがよい箇所を列挙します。
+
+```shell
+katachi lint
+```
+
+<details>
+<summary> 点検する項目 </summary>
+
+- 種類の違うファイルを 1 つの Role に抱えていそうなもの（複数種類のファイルが同居しているもの、ツールごとの設定ディレクトリを `anyFile()` や `ignore()` でまとめているもの、main と test のファイルを同じ Role で宣言しているもの）
+- Gradle のファイルを手書きで宣言した Role（制約を持つ Role には `gradle { }` の hook への移し方も表示します。`buildSrc` や `includeBuild` のビルドは対象外です）
+- Role の中に直書きした制約（`ktFileContent`・`fileConstraint`・`konsist`・`konture`）
+- 平たい group（直下に Role が 6 個以上あり、入れ子の group を含まないもの。同じ語で始まる・終わる Role が 3 個以上並ぶ group も対象です）
+- 小文字で始まる Role・group の名前
+- 複数の Role・group を宣言しているファイル
+- `documented = false` の候補（ビルド・ツールの設定、README・LICENSE・`.gitignore` のような補助ファイル、`ignore()` だけの Role など）
+
+</details>
+
 ## agent
 
 `agent` コマンドは AI Assistant 向けのサブコマンド群です。
@@ -200,9 +249,10 @@ architecture-test/
 
 ## まとめ
 
-- `katachi` は Homebrew で入れる、katachi と同じバージョンのコマンドラインツールです
+- `katachi` は Homebrew（macOS・Linux）または Scoop（Windows）で入れるコマンドラインツールです
 - `doctor` で Gradle の JDK・Kotlin のバージョン・Git がそろっているかを確かめます
 - `scaffold --package <package>` で検査用モジュール `:architecture-test` を作り、ビルドに組み込みます。`--dry-run` で先に中身を確かめられます
+- `lint` で、定義の中の見直したほうがよい箇所を列挙します
 - `agent` の下のサブコマンドは AI Assistant が導入の手順書に沿って使います
 
 ## 次のステップ

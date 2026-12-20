@@ -381,6 +381,27 @@ allow(public, type, "*Repository") { allow(anythingElse) }
 
 </details>
 
+## 宣言の個数を指定する
+
+`allow(...)` で書いた行は一致する宣言を何個でも許可し、`required(...)` で書いた行は1個以上を要求します。許可する宣言の個数を絞りたいときは、行の末尾に `.count(...)` を付けます。
+
+```kotlin
+// package / import の行は省略
+allow(`fun`, "*")().count(2..10)                     // 引数なしの関数を2〜10個
+required(`class`, "*Screen").count(1..1)             // Screen で終わる class をちょうど1個
+allow(`class`, "*").count(max = 1)                   // class を最大1個
+allow(const, `val`, "*").count(min = 3)              // const val を3個以上
+required(`class`, "*Action").count(min = 1, max = 4) // Action で終わる class を1〜4個
+
+allow(`class`, "Host") {
+  allow(`fun`, "on*")().count(0..3)                  // クラス内の on* 関数を0〜3個
+}
+```
+
+範囲（`2..10`）のほかに、`min` と `max` の片方または両方で下限・上限を指定できます。`allow(...)` に下限を書くと、その個数以上の宣言が必要になります（``allow(`fun`, "*")().count(2..10)`` は2個未満だと違反になります）。`required(...)` に `max` だけを書いた場合は、下限が1個のまま残ります。
+
+その行を書いた場所（ファイル直下、またはクラスの `{ }` の中）にある宣言のうち、その行の条件に一致するものを数えます。1つの宣言が複数の行に一致する場合は、一致したすべての行でそれぞれ数えます。
+
 ## typealias の宣言を許可する
 
 typealias も他の宣言と同じように許可することができます。
@@ -439,6 +460,55 @@ allow(`typealias`, "*Handler")
 
   </TabItem>
 </Tabs>
+
+## 定義モジュール自身を katachiDefinition で検査する
+
+katachi-konsist に含まれる `katachiDefinition()` を使うと、katachi のアーキテクチャ定義を置くモジュール（デフォルトは `architecture-test`）のファイル配置と中身を、1 回の呼び出しで宣言し検査できます。
+
+```kotlin
+@file:OptIn(ExperimentalKatachiApi::class)
+
+package com.example
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.dsl.Architecture
+import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.konsist.katachi.katachiDefinition
+
+val projectArchitecture: Architecture = architecture {
+  katachiDefinition(rootPackage = "com.example")
+  apiGroup()
+  domainGroup()
+}
+```
+
+### 宣言される Role と検査される内容
+
+`katachiDefinition()` は、`KatachiDefinition` という group の中に次の 4 つの Role を宣言します。各 Role の中身は ktFileContent で定義されており、ほかの Role と同じく `projectArchitecture.assert(FileConstraintCheck())` で検査されます。
+
+| Role 名 | 対象ファイル（デフォルト） | ktFileContent で検査される内容 |
+|---|---|---|
+| ArchitectureDefinitionEntry | `ProjectArchitecture.kt` | `rootPackage` の package と、`val projectArchitecture: Architecture` のみを許可します。Role や group の宣言を直接書くと違反になります。 |
+| GroupDefinition | `*Group.kt` | ディレクトリに一致する package と、ファイル名に対応する `DeclarationContainerScope` の拡張関数（例: `DomainGroup.kt` なら `domainGroup()`）を必須とします。プロパティと `private` な宣言を許可し、それ以外の public な宣言は違反になります。 |
+| RoleDefinition | `*Role.kt` | ディレクトリに一致する package と、ファイル名から `Role` を除いた名前の `DeclarationContainerScope` の拡張関数（例: `ServiceRole.kt` なら `service()`）を必須とします。`private` な宣言のみ許可し、それ以外の public な宣言は違反になります。 |
+| ArchitectureTest | `*Test.kt` | ディレクトリに一致する package と、テスト用の宣言を許可します。 |
+
+### プロジェクトに合わせてカスタマイズする
+
+モジュールディレクトリが `architecture-test` 以外のときは `moduleDir` で指定します。また、`entry`・`group`・`role`・`architectureTest` の各引数にラムダを渡すと、ファイル名（`fileName`）、宣言の有効・無効（`enabled`）、追加で許可する ktFileContent の行（`content { }`）などを変更できます。定義モジュール内にサポート用のファイルがある場合は、末尾のラムダで `KatachiDefinition` group に独自の Role を追加できます。
+
+```kotlin
+katachiDefinition(
+  rootPackage = "com.example",
+  group = { content { `import`("com.example.shared.**") } },
+) {
+  "DefinitionSupport".role {
+    layout { "architecture-test" / testSourceSet / kotlin / "com/example" / "Support".ktFile() }
+  }
+}
+```
+
+4 つの Role のうち一部だけを独自の group で使いたい場合は、`katachiDefinition.group(rootPackage = "com.example")` や `katachiDefinition.role(rootPackage = "com.example")` のように個別に呼び出せます。
 
 ## まとめ
 

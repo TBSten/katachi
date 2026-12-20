@@ -21,7 +21,7 @@ touch .katachi-probe && rm .katachi-probe
 ./gradlew --version
 ```
 
-**When the project needs a JDK other than the one Gradle finds by itself**, decide by what you did, not by what `doctor` prints. If you had to put `JAVA_HOME=<path>` in front of `katachi doctor` (4 below) yourself to get a JDK that works, put the same prefix in front of every `./gradlew` and `katachi` call from here on: shell variables do not persist across calls. Write it down too: once the working directory exists (0-2), put the prefixed command into `<workdir>/tmp/katachi-command.txt` (`JAVA_HOME=<path> katachi`, or `JAVA_HOME=<path> kotlin <workdir>/tmp/katachi.main.kts` without Homebrew), so that a later session uses the same JDK. If the JDK comes from `org.gradle.java.home` in `gradle.properties` (the project's, or `~/.gradle/gradle.properties`), or from a `JAVA_HOME` that was already set in the environment your commands run in, add nothing. (`doctor`'s `Gradle's JDK: N (source)` says `JAVA_HOME` both for your prefix and for one already set, so the source alone does not tell you.)
+**When the project needs a JDK other than the one Gradle finds by itself**, decide by what you did, not by what `doctor` prints. If you had to put `JAVA_HOME=<path>` in front of `katachi doctor` (4 below) yourself to get a JDK that works, put the same prefix in front of every `./gradlew` and `katachi` call from here on: shell variables do not persist across calls. Write it down too: once the working directory exists (0-2), put the prefixed command into `<workdir>/tmp/katachi-command.txt` (`JAVA_HOME=<path> katachi`, or `JAVA_HOME=<path> kotlin <workdir>/tmp/katachi.main.kts` without Homebrew or Scoop), so that a later session uses the same JDK. If the JDK comes from `org.gradle.java.home` in `gradle.properties` (the project's, or `~/.gradle/gradle.properties`), or from a `JAVA_HOME` that was already set in the environment your commands run in, add nothing. (`doctor`'s `Gradle's JDK: N (source)` says `JAVA_HOME` both for your prefix and for one already set, so the source alone does not tell you.)
 
 ```sh
 # 4. Running katachi (and checking Gradle's JDK and the project's Kotlin)
@@ -38,18 +38,30 @@ Both the working directory and the verification module (`architecture-test/` by 
 
 **Do not install anything yourself.** Ask the user, with the links below, and run 1 again once they are done. Do not invent another workaround either, such as looking for a jar to put in place.
 
-**On macOS (or wherever Homebrew is already there): ask for Homebrew.**
+**On macOS or Linux (or wherever Homebrew is already there): ask for Homebrew.**
 
 ```sh
 brew install tbsten/tap/katachi    # Kotlin comes with it
 ```
 
-- Homebrew itself: https://brew.sh/
+- Homebrew itself: https://brew.sh/ (on Linux, Homebrew on Linux: https://docs.brew.sh/Homebrew-on-Linux)
 - The katachi command: https://tbsten.github.io/katachi/guides/cli-and-script/cli/
 
 If `katachi` then prints `kotlin is not on PATH` (ja: `kotlin が PATH にありません`), ask for `brew install kotlin`.
 
-**Elsewhere (Linux or Windows without Homebrew): ask for the Kotlin command line compiler, and run katachi as a Kotlin script.** The `katachi` command is only a launcher for a Kotlin script that pulls `katachi-script` from Maven Central, so the same script run with `kotlin` does everything it does.
+**On Windows: ask for Scoop.**
+
+```powershell
+winget install JetBrains.Kotlin.Compiler    # katachi depends on the kotlin command; skip this if kotlin is already there
+scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+scoop install tbsten/katachi
+```
+
+- Scoop itself: https://scoop.sh/
+- The katachi command: https://tbsten.github.io/katachi/guides/cli-and-script/cli/
+- Run `gradlew.bat` where these steps say `./gradlew`, and save its output as a log as [run-the-check](../../run-the-check/README.md) says.
+
+**Elsewhere (neither Homebrew nor Scoop is available, such as Alpine or a Windows without Scoop): ask for the Kotlin command line compiler, and run katachi as a Kotlin script.** The `katachi` command is only a launcher for a Kotlin script that pulls `katachi-script` from Maven Central, so the same script run with `kotlin` does everything it does.
 
 - The Kotlin command line compiler (SDKMAN!, the zip from GitHub releases, and so on): https://kotlinlang.org/docs/command-line.html
 - katachi-script (running katachi from `*.main.kts`): https://tbsten.github.io/katachi/guides/cli-and-script/katachi-script/
