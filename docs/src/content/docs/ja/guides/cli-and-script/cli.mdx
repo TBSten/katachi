@@ -54,7 +54,6 @@ katachi --version
 | [`doctor`](#doctor) | katachi が利用する環境が整っているか チェックする。 |
 | [`scaffold`](#scaffold) | アーキテクチャテスト用のモジュール (`architecture-test`) を追加する。 |
 | [`lint`](#lint) | アーキテクチャ定義を読んで、見直したほうがよい箇所を列挙する。 |
-| [`agent`](#agent) | AI Assistant 向けのサブコマンド。  |
 
 ## doctor
 
@@ -135,7 +134,7 @@ katachi scaffold --package com.example.app
   file:///Users/you/demo-app/settings.gradle.kts （include を追加）
   ========================================================
 
-  次: katachi agent test
+  次: ./gradlew :architecture-test:test
       architecture { } が空なので、すべてのファイルが Unexpected として報告されて
       失敗するのが正常です。Unexpected 以外のエラーが出た場合だけが問題です。
   ```
@@ -241,19 +240,12 @@ katachi lint
 
 </details>
 
-## agent
-
-`agent` コマンドは AI Assistant 向けのサブコマンド群です。
-
-`agent` コマンドの詳細については `katachi agent --help` で確認してください。
-
 ## まとめ
 
 - `katachi` は Homebrew（macOS・Linux）または Scoop（Windows）で入れるコマンドラインツールです
 - `doctor` で Gradle の JDK・Kotlin のバージョン・Git がそろっているかを確かめます
 - `scaffold --package <package>` で検査用モジュール `:architecture-test` を作り、ビルドに組み込みます。`--dry-run` で先に中身を確かめられます
 - `lint` で、定義の中の見直したほうがよい箇所を列挙します
-- `agent` の下のサブコマンドは AI Assistant が導入の手順書に沿って使います
 
 ## 次のステップ
 
