@@ -4,6 +4,9 @@ import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.io.ByteArrayOutputStream
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -347,15 +350,142 @@ fun registerPreviewTask(name: String, mode: String, desc: String) = tasks.regist
             it
         )
     }
+    providers.gradleProperty("katachi.preview.failOnChange").orNull?.let {
+        systemProperty("katachi.preview.failOnChange", it)
+    }
     args(mode)
 }
 registerPreviewTask(
-    "updatePreview",
-    "update",
-    "Render preview PNGs, write the gallery, and force-refresh the golden snapshots."
+    "renderPreview",
+    "render",
+    "Render preview PNGs and write the gallery (build/preview/index.html), without comparing them."
 )
+
+/**
+ * Draws the preview PNGs of the base commit, to compare with: the golden of verifyPreview is not
+ * committed, it is rendered on the same machine every time, so the OS and its fonts never differ.
+ *
+ * The base is `git merge-base HEAD <katachi.preview.base>` (default `origin/main`; `none` skips the
+ * comparison). It is checked out in a git worktree under build/preview-base and its own
+ * `renderPreview` is run there (`updatePreview` for a base from before that task existed); the
+ * PNGs are kept per commit, so running verifyPreview again on the same base renders nothing.
+ * When the base is HEAD and nothing is changed, there is nothing to compare and it draws nothing.
+ */
+abstract class RenderPreviewBase : DefaultTask() {
+    @get:Inject abstract val exec: ExecOperations
+    @get:Internal abstract val repoDir: DirectoryProperty
+    @get:Internal abstract val pluginDir: DirectoryProperty
+    @get:Internal abstract val workDir: DirectoryProperty
+    @get:Internal abstract val baseRef: Property<String>
+
+    /** The directory verifyPreview compares with, or none when there is nothing to compare. */
+    @get:Internal val baseDir: Provider<File> get() = workDir.file("base-dir.txt").map { it.asFile }
+        .map { f -> f.takeIf { it.isFile }?.readText()?.trim().orEmpty() }
+        .map { File(it) }
+
+    init {
+        // It reads git, which Gradle cannot see as an input.
+        outputs.upToDateWhen { false }
+    }
+
+    private fun git(vararg args: String, dir: File = repoDir.get().asFile, ignoreExitValue: Boolean = false): Pair<Int, String> {
+        val out = ByteArrayOutputStream()
+        val result = exec.exec {
+            workingDir = dir
+            commandLine(listOf("git") + args)
+            standardOutput = out
+            isIgnoreExitValue = ignoreExitValue
+        }
+        return result.exitValue to out.toString().trim()
+    }
+
+    @TaskAction
+    fun render() {
+        val work = workDir.get().asFile.apply { mkdirs() }
+        val pointer = File(work, "base-dir.txt").apply { delete() }
+        val shaFile = File(work, "base-sha.txt").apply { delete() }
+        val ref = baseRef.get()
+        if (ref == "none") {
+            logger.lifecycle("renderPreviewBase: katachi.preview.base=none, verifyPreview only runs the gates")
+            return
+        }
+        val (found, base) = git("merge-base", "HEAD", ref, ignoreExitValue = true)
+        if (found != 0) {
+            throw GradleException(
+                "renderPreviewBase: no merge base of HEAD and '$ref'. Fetch it (git fetch origin main), " +
+                    "pass another with -Pkatachi.preview.base=<ref>, or skip the comparison with -Pkatachi.preview.base=none.",
+            )
+        }
+        val head = git("rev-parse", "HEAD").second
+        if (base == head && git("status", "--porcelain").second.isEmpty()) {
+            logger.lifecycle("renderPreviewBase: the base is HEAD ($head) with nothing changed; nothing to compare")
+            return
+        }
+
+        val pngs = File(work, "png/$base")
+        if (!File(pngs, ".done").isFile) {
+            renderInWorktree(base, File(work, "worktree"), pngs)
+        } else {
+            logger.lifecycle("renderPreviewBase: reusing the PNGs of $base")
+        }
+        pointer.writeText(pngs.absolutePath)
+        shaFile.writeText(base)
+    }
+
+    private fun renderInWorktree(base: String, worktree: File, pngs: File) {
+        logger.lifecycle("renderPreviewBase: rendering the base $base in $worktree")
+        // A worktree left by an earlier run is reused (its build output makes the next render
+        // incremental); one whose directory was cleaned away is pruned and added again.
+        git("worktree", "prune")
+        val reused = File(worktree, ".git").isFile &&
+            git("checkout", "--detach", "--force", base, dir = worktree, ignoreExitValue = true).first == 0
+        if (!reused) {
+            worktree.deleteRecursively()
+            git("worktree", "add", "--detach", "--force", worktree.absolutePath, base)
+        }
+        val basePlugin = File(worktree, "katachi-intellij-plugin")
+        val task = if (File(basePlugin, "build.gradle.kts").readText().contains("\"renderPreview\"")) "renderPreview" else "updatePreview"
+        val plugin = pluginDir.get().asFile
+        exec.exec {
+            workingDir = basePlugin
+            val wrapper = if (System.getProperty("os.name").lowercase().startsWith("windows")) {
+                listOf("cmd", "/c", "gradlew.bat")
+            } else {
+                listOf("./gradlew")
+            }
+            commandLine(
+                wrapper + listOf(task, "--console=plain",
+                // Shares the extracted IntelliJ Platform with this build instead of making a second one.
+                "-Porg.jetbrains.intellij.platform.intellijPlatformCache=${File(plugin, ".intellijPlatform").absolutePath}"),
+            )
+        }
+        pngs.deleteRecursively()
+        pngs.mkdirs()
+        File(basePlugin, "build/preview").listFiles { f -> f.isFile && f.name.endsWith(".png") }
+            .orEmpty()
+            .forEach { it.copyTo(File(pngs, it.name)) }
+        File(pngs, ".done").writeText(base)
+    }
+}
+
+val renderPreviewBase = tasks.register<RenderPreviewBase>("renderPreviewBase") {
+    group = "preview"
+    description = "Render the preview PNGs of the base commit (-Pkatachi.preview.base, default origin/main) in a git worktree."
+    repoDir.set(layout.projectDirectory.dir(".."))
+    pluginDir.set(layout.projectDirectory)
+    workDir.set(layout.buildDirectory.dir("preview-base"))
+    baseRef.set(providers.gradleProperty("katachi.preview.base").orElse("origin/main"))
+}
+
 registerPreviewTask(
     "verifyPreview",
     "verify",
-    "Render preview PNGs and fail the build if any differs from the golden snapshots (VRT gate)."
-)
+    "Render preview PNGs and compare them with the base's (renderPreviewBase): list and report what differs."
+).configure {
+    dependsOn(renderPreviewBase)
+    val baseDir = renderPreviewBase.flatMap { it.baseDir }
+    doFirst {
+        val dir = baseDir.get()
+        if (dir.path.isNotEmpty()) systemProperty("katachi.preview.baseDir", dir.absolutePath)
+    }
+}

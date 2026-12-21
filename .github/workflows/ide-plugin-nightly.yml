@@ -15,8 +15,8 @@ name: IDE plugin nightly
 # authoring's Driver smokes on a real IDEA 2026.3, and the job smoke-android-studio runs those smokes on a real Android Studio
 # (see the jobs).
 #
-# macOS for the same reason as ci.yml: the renders the properties draw run on the same Skia and
-# fonts as the verifyPreview goldens, and the plugin is only checked there.
+# macOS for the same reason as ide-plugin-check.yml: the renders the properties draw run on the same
+# Skia and fonts as its verifyPreview, and the plugin is only checked there.
 
 on:
   schedule:

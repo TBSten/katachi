@@ -30,8 +30,7 @@ fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
     example("katachi-intellij-plugin/gradle/libs.versions.toml", "対象の IDE（build 261）に揃えた版の塊")
     example("KatachiToolWindowRegistrationTest.kt", "plugin.xml に Tool Window が登録されていることを確かめる")
     example("AnalysisTestBase.kt", "プラットフォームのテストの土台")
-    example("PreviewMain.kt", "シナリオとテーマごとに PNG を焼き、golden と比べる")
-    example("katachi-intellij-plugin/snapshots/preview", "updatePreview が書き、verifyPreview が比べる golden")
+    example("PreviewMain.kt", "シナリオとテーマごとに PNG を焼き、base のコミットで焼いたものと比べる")
     example("NotoSansJP-Regular.ttf", "build_font.sh が切り詰め、行の高さを Inter に合わせたもの")
     example("build_font.sh", "文字を集めてからフォントを作り直す入口")
     scopeOfImpactComponents += listOf(ScopeOfImpactComponent.IdePlugin)
@@ -105,14 +104,7 @@ fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
         // The property-based tests and the UI tests on standalone Compose, run by `uiTest` (which
         // `test` runs too), with what they build on: generators, operations, invariants, the renderer.
         "katachi-intellij-plugin" / "src" / "uiTest" / "kotlin" / "me/tbsten/katachi/intellij/uitest" / "**" / "*".ktFile()
-        "katachi-intellij-plugin" {
-            "src" / "preview" / "kotlin" / "me/tbsten/katachi/intellij/preview" / "*".ktFile()
-            "snapshots" / "preview" {
-                "preview-*.png".file()
-                // Keeps the directory in git while no scenario has been rendered yet.
-                ".gitkeep".file()
-            }
-        }
+        "katachi-intellij-plugin" / "src" / "preview" / "kotlin" / "me/tbsten/katachi/intellij/preview" / "*".ktFile()
         "katachi-intellij-plugin" / "src" / "preview" / "resources" / "fonts" / "noto-sans-jp" {
             "NotoSansJP-*.ttf".file()
             "OFL.txt".file()

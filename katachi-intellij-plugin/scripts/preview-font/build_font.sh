@@ -7,7 +7,7 @@
 # Needs fontTools (pyftsubset and fonttools on PATH; `pip install fonttools` or
 # `uv tool install fonttools`). Run from anywhere:
 #     sh katachi-intellij-plugin/scripts/preview-font/build_font.sh
-# then run updatePreview, look at the Japanese PNGs, and commit chars.txt, the fonts and the golden.
+# then run verifyPreview, look at the Japanese PNGs in its before/after report, and commit chars.txt and the fonts.
 set -eu
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)

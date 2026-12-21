@@ -907,7 +907,8 @@ sampleBuilds.forEach { sample ->
 tasks.register<Exec>("checkIdePlugin") {
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     description = "Runs `buildPlugin test verifyPreview` in the standalone build katachi-intellij-plugin " +
-            "(`test` runs `uiTest` too). Needs a JDK 21 for its toolchain; verifyPreview expects macOS."
+            "(`test` runs `uiTest` too). Needs a JDK 21 for its toolchain; verifyPreview renders the merge base " +
+            "with origin/main in a git worktree to compare with."
     workingDir = layout.projectDirectory.dir("katachi-intellij-plugin").asFile
     commandLine(gradlewCommand + listOf("buildPlugin", "test", "verifyPreview", "--console=plain"))
 }

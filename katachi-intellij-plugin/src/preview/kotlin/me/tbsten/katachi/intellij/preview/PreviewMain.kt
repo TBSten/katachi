@@ -30,11 +30,13 @@ import kotlin.system.exitProcess
  * starting an IDE, writes a gallery, and syncs or compares the VRT golden.
  *
  * Run through Gradle:
- * - `updatePreview` — render every PNG, write the gallery, force-sync the golden (snapshots/preview)
- * - `verifyPreview` — render every PNG and compare with the golden; any changed / new / missing PNG
- *   fails the run, with a before/after report at build/preview/report/index.html
+ * - `renderPreview` — render every PNG and write the gallery (build/preview/index.html)
+ * - `verifyPreview` — render every PNG and compare with the base's, which `renderPreviewBase` draws
+ *   from a git worktree of the base commit on the same machine (nothing is committed as a golden);
+ *   any changed / new / missing PNG is listed, with a before/after report at build/preview/report/index.html
  *
- * Run `verifyPreview` first; update the golden only after a human has approved the change.
+ * The base's PNGs are passed as the system property `katachi.preview.baseDir` (a directory); without
+ * it, verify only renders and runs the gates.
  */
 
 /** Every state of the screen spec (PreviewScenarios.kt), each docked narrow and wide. */
@@ -67,14 +69,15 @@ fun main(args: Array<String>) {
     System.setProperty("skiko.renderApi", "SOFTWARE")
 
     val mode = args.firstOrNull()
-    if (mode != "update" && mode != "verify") {
-        System.err.println("usage: PreviewMainKt <update|verify>  (gradle: updatePreview / verifyPreview)")
+    if (mode != "render" && mode != "verify") {
+        System.err.println("usage: PreviewMainKt <render|verify>  (gradle: renderPreview / verifyPreview)")
         exitProcess(2)
     }
 
     // Relative to the JavaExec working directory, which is the plugin project directory.
     val outDir = File("build/preview")
-    val goldenDir = File("snapshots/preview") // the committed golden
+    // The base's PNGs, rendered by renderPreviewBase from a worktree of the base commit.
+    val baseDir = System.getProperty(BASE_PROPERTY)?.takeIf { it.isNotBlank() }?.let(::File)
 
     // Clean managed outputs first, so a renamed or removed scenario leaves no stale PNG behind.
     PreviewChecks.cleanManagedOutputs(outDir)
@@ -111,28 +114,35 @@ fun main(args: Array<String>) {
         exitProcess(1)
     }
 
-    when (mode) {
-        "update" -> {
-            PreviewGolden.syncGolden(outDir, goldenDir, expected)
-            println("golden updated: ${goldenDir.toPath().toAbsolutePath().toUri()} (${expected.size} PNGs). Review the diff before committing.")
-            println("gallery: ${File(outDir, "index.html").toPath().toAbsolutePath().toUri()}")
-        }
-        "verify" -> {
-            val diff = PreviewGolden.diffAgainstGolden(outDir, goldenDir, expected)
-            if (diff.isEmpty()) {
-                println("verifyPreview OK: matches the golden (${expected.size} PNGs)")
-            } else {
-                val report = writeReport(outDir, goldenDir, diff)
-                System.err.println("verifyPreview failed: differs from the golden")
-                diff.changed.forEach { System.err.println("  changed: $it") }
-                diff.new.forEach { System.err.println("  new (not in the golden): $it") }
-                diff.missing.forEach { System.err.println("  missing (only in the golden): $it") }
-                System.err.println("Before/after: ${report.toPath().toAbsolutePath().toUri()}. If the change is intended, run updatePreview after a human approves it.")
-                exitProcess(1)
-            }
-        }
+    println("gallery: ${File(outDir, "index.html").toPath().toAbsolutePath().toUri()} (${expected.size} PNGs)")
+    if (mode == "render") return
+    if (baseDir == null) {
+        println("verifyPreview: no base to compare with (-Pkatachi.preview.base=none, or the base is this commit with no change); the gates passed")
+        return
     }
+
+    val diff = PreviewGolden.diffAgainstGolden(outDir, baseDir, expected)
+    if (diff.isEmpty()) {
+        println("verifyPreview OK: matches the base (${expected.size} PNGs)")
+        return
+    }
+    val report = writeReport(outDir, baseDir, diff)
+    writeSummary(File(outDir, "report/summary.md"), diff)
+    val failOnChange = System.getProperty(FAIL_ON_CHANGE_PROPERTY) == "true"
+    val out = if (failOnChange) System.err else System.out
+    out.println("verifyPreview: ${diff.changed.size + diff.new.size + diff.missing.size} PNGs differ from the base")
+    diff.changed.forEach { out.println("  changed: $it") }
+    diff.new.forEach { out.println("  new (not in the base): $it") }
+    diff.missing.forEach { out.println("  missing (only in the base): $it") }
+    out.println("Before/after: ${report.toPath().toAbsolutePath().toUri()}. Look at it to see the change is the one you meant.")
+    if (failOnChange) exitProcess(1)
 }
+
+/** The directory of the base's PNGs, set by verifyPreview. */
+private const val BASE_PROPERTY = "katachi.preview.baseDir"
+
+/** `true` to fail verifyPreview when a PNG differs from the base, instead of only reporting it. */
+private const val FAIL_ON_CHANGE_PROPERTY = "katachi.preview.failOnChange"
 
 private fun fileNameOf(render: Render, language: Language, theme: String) =
     "preview-${render.scenario.name}-${render.layout}${language.suffix}-$theme.png"
