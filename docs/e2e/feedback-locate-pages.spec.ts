@@ -21,8 +21,8 @@ test('[mermaid] 図を選ぶと、ソースが ```mermaid のフェンスの行�
 
 const verCases = [
 	['英語の現行ページ', '/guides/basic-api/', 'en', 'v0.3（現行）', 'docs/src/content/docs/guides/basic-api.mdx'],
-	['日本語の凍結版 0.2', '/ja/0.2/get-started/faq/', 'ja', 'v0.2（凍結版）', 'docs/src/content/docs/ja/0.2/get-started/faq.mdx'],
-	['英語の凍結版 0.2', '/0.2/get-started/faq/', 'en', 'v0.2（凍結版）', 'docs/src/content/docs/0.2/get-started/faq.mdx'],
+	['日本語の凍結版 0.5', '/ja/0.5/get-started/faq/', 'ja', 'v0.5（凍結版）', 'docs/src/content/docs/ja/0.5/get-started/faq.mdx'],
+	['英語の凍結版 0.5', '/0.5/get-started/faq/', 'en', 'v0.5（凍結版）', 'docs/src/content/docs/0.5/get-started/faq.mdx'],
 ]
 for (const [name, path, lang, ver, src] of verCases) {
 	test(`[${name}] 言語・版・ソースのパスが正しく、場所が一意に指せる`, async ({ fb }) => {

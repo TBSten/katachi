@@ -223,6 +223,7 @@ docs.yml は 2 つを別々にビルドして 1 つの Pages に合成する。�
 2. リリース（`v0.4.0` のタグ）。docs.yml の `resolve` が新しいタグを拾い、root = v0.4（ラベルはタグから）、`/katachi/0.3/` `/katachi/0.2/` は写しになる
 3. main で `src/lib/versions.mjs` の `archivedVersions` の先頭に `{ slug: '0.4', label: 'v0.4' }` を足す。ラベルの指定は無い（算出で `v0.5-dev` になる）。開発中の版のページの注意が案内する版も、ここで `v0.4` に変わる
 4. `pnpm run build` を1回回す。ビルドの開始時に、その時点の `src/content/docs/` から `src/content/docs/0.4/`・`src/content/docs/ja/0.4/`・`src/content/versions/0.4.json` ができる。一度に切れる版は1つだけ
+   - 本文に `<img src="/katachi/install/...gif">` のように `public/` の画像を base つきで書いていると、starlight-versions が `public/katachi/install/...` を探して `ENOENT` で止まる（base を外して探さない）。切るあいだだけ `ln -s . public/katachi` を張り、ビルドが終わったら `rm public/katachi` で外す（残すと vite が `ELOOP` になる）。写した画像は `public/install/<lang>/0.5/` などにできるので、これもコミットする
 5. `src/content/docs/ja/0.4/` の下にできた古い版の写し（`ja/0.4/0.3/` など）を消し、もう一度 `pnpm run build` を回す。starlight-versions は日本語の写しを作るとき、凍結済みの `ja/0.3/` まで写してしまう（英語側の `0.4/` には入らない）。残すと `/katachi/ja/0.4/0.3/...` へのリンクでリンク検査が落ちる
 6. ビルド（リンク検査を含む）・`pnpm run lint:text`・`pnpm run test` が通るのを確かめ、写しを生成したままコミットする
 
