@@ -112,4 +112,24 @@ class PreviewOutputGateTest {
 
         assertEquals(listOf("preview-moved-light.png"), diff.changed)
     }
+
+    @Test
+    fun `diff 画像は許容差を超えた画素だけを赤くし、片方にしか無い範囲も赤くする`() {
+        fun image(width: Int, height: Int, rgb: Int) = BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB).also { img ->
+            for (y in 0 until height) for (x in 0 until width) img.setRGB(x, y, rgb)
+        }
+        val golden = image(4, 4, 0xFF808080.toInt())
+        val actual = image(4, 5, 0xFF808080.toInt()).also {
+            it.setRGB(1, 1, 0xFF808080.toInt() + PreviewGolden.CHANNEL_TOLERANCE) // within the tolerance
+            it.setRGB(2, 2, 0xFFFFFFFF.toInt()) // past it
+        }
+
+        val diff = PreviewGolden.diffImage(golden, actual)
+
+        assertEquals(4, diff.width)
+        assertEquals(5, diff.height)
+        val red = (0 until diff.height).flatMap { y -> (0 until diff.width).map { x -> x to y } }
+            .filter { (x, y) -> diff.getRGB(x, y) == PreviewGolden.DIFF_COLOR }
+        assertEquals(listOf(2 to 2) + (0 until 4).map { it to 4 }, red)
+    }
 }

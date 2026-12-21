@@ -1,6 +1,7 @@
 package me.tbsten.katachi.intellij.preview
 
 import java.io.File
+import javax.imageio.ImageIO
 
 // The pages of the preview harness: the gallery of every PNG, and the before/after report of a verify that found a difference.
 
@@ -26,11 +27,15 @@ internal fun writeGallery(outDir: File, names: List<String>) {
     )
 }
 
-/** The before/after report of a verify that found a difference. Copies base and actual under report/ so it stands alone. */
+/**
+ * The before/after report of a verify that found a difference. Copies base and actual under report/
+ * so it stands alone, and for a changed PNG draws report/diff/<name> ([PreviewGolden.diffImage]).
+ */
 internal fun writeReport(outDir: File, baseDir: File, diff: PreviewGolden.GoldenDiff): File {
     val reportDir = File(outDir, "report").apply { mkdirs() }
     File(reportDir, "base").mkdirs()
     File(reportDir, "actual").mkdirs()
+    File(reportDir, "diff").mkdirs()
 
     fun copied(sub: String, dir: File, name: String): String? {
         val src = File(dir, name)
@@ -39,11 +44,19 @@ internal fun writeReport(outDir: File, baseDir: File, diff: PreviewGolden.Golden
         return "$sub/$name"
     }
 
+    fun diffed(name: String): String? {
+        val base = ImageIO.read(File(baseDir, name)) ?: return null
+        val actual = ImageIO.read(File(outDir, name)) ?: return null
+        ImageIO.write(PreviewGolden.diffImage(base, actual), "png", File(reportDir, "diff/$name"))
+        return "diff/$name"
+    }
+
     fun row(name: String, status: String): String {
         val base = copied("base", baseDir, name)
         val actual = copied("actual", outDir, name)
+        val diff = if (status == "changed") diffed(name) else null
         fun cell(path: String?) = path?.let { """<img src="$it" alt="$it">""" } ?: "<em>(none)</em>"
-        return """<tr><td>$name</td><td>$status</td><td>${cell(base)}</td><td>${cell(actual)}</td></tr>"""
+        return """<tr><td>$name</td><td>$status</td><td>${cell(base)}</td><td>${cell(diff)}</td><td>${cell(actual)}</td></tr>"""
     }
 
     val rows = diff.changed.joinToString("\n") { row(it, "changed") } + "\n" +
@@ -59,11 +72,11 @@ internal fun writeReport(outDir: File, baseDir: File, diff: PreviewGolden.Golden
             body { font-family: sans-serif; background: #808080; }
             table { border-collapse: collapse; }
             td, th { border: 1px solid #333; padding: 6px; vertical-align: top; }
-            img { display: block; max-width: 480px; image-rendering: pixelated; }
+            img { display: block; max-width: 360px; image-rendering: pixelated; }
         </style>
         <h1>verifyPreview report (base vs actual)</h1>
         <table>
-            <tr><th>png</th><th>status</th><th>base (before)</th><th>actual (after)</th></tr>
+            <tr><th>png</th><th>status</th><th>base (before)</th><th>diff</th><th>actual (after)</th></tr>
             $rows
         </table>
         """.trimIndent(),

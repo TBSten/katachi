@@ -403,6 +403,7 @@ abstract class RenderPreviewBase : DefaultTask() {
     fun render() {
         val work = workDir.get().asFile.apply { mkdirs() }
         val pointer = File(work, "base-dir.txt").apply { delete() }
+        val shaFile = File(work, "base-sha.txt").apply { delete() }
         val ref = baseRef.get()
         if (ref == "none") {
             logger.lifecycle("renderPreviewBase: katachi.preview.base=none, verifyPreview only runs the gates")
@@ -428,6 +429,7 @@ abstract class RenderPreviewBase : DefaultTask() {
             logger.lifecycle("renderPreviewBase: reusing the PNGs of $base")
         }
         pointer.writeText(pngs.absolutePath)
+        shaFile.writeText(base)
     }
 
     private fun renderInWorktree(base: String, worktree: File, pngs: File) {
