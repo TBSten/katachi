@@ -32,6 +32,7 @@ MARKER = "<!-- katachi-preview-diff -->"
 REPORT = Path("katachi-intellij-plugin/build/preview/report")
 BASE_SHA_FILE = REPORT / "base-sha.txt"
 ASSETS_BRANCH = "preview-diff-assets"
+ASSETS_REF = f"refs/remotes/origin/{ASSETS_BRANCH}"
 # The rows with pictures; the rest are listed by name, so the comment stays under GitHub's limit.
 MAX_ROWS = 30
 IMAGE_WIDTH = 220
@@ -84,7 +85,10 @@ def comment_body(rows: list[tuple[str, str]], image_url, head_sha: str, base_sha
 
 
 def run(*args: str, cwd: Path | None = None, check: bool = True) -> str:
-    return subprocess.run(args, cwd=cwd, check=check, text=True, capture_output=True).stdout.strip()
+    done = subprocess.run(args, cwd=cwd, text=True, capture_output=True)
+    if check and done.returncode != 0:
+        sys.exit(f"failed ({done.returncode}): {' '.join(args)}\n{done.stderr.strip()}")
+    return done.stdout.strip()
 
 
 def gh_json(*args: str):
@@ -100,8 +104,9 @@ def push_pictures(report: Path, folder: str) -> str:
             exists = run("git", "ls-remote", "--heads", "origin", ASSETS_BRANCH) != ""
             run("git", "worktree", "add", "--detach", str(work))
             if exists:
-                run("git", "fetch", "--depth=1", "origin", ASSETS_BRANCH)
-                run("git", "checkout", "--detach", "FETCH_HEAD", cwd=work)
+                # Into a ref of its own: FETCH_HEAD belongs to the worktree it was fetched in.
+                run("git", "fetch", "--depth=1", "origin", f"+refs/heads/{ASSETS_BRANCH}:{ASSETS_REF}")
+                run("git", "checkout", "--detach", ASSETS_REF, cwd=work)
             else:
                 run("git", "checkout", "--orphan", ASSETS_BRANCH, cwd=work)
             # Only this run's pictures in the tree; earlier runs' stay in the history their comments point at.
