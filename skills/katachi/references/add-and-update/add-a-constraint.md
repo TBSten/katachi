@@ -18,6 +18,8 @@ Read the documentation before writing one: https://tbsten.github.io/katachi/guid
 
 Write a constraint as a function the Role calls, not inside the Role's braces (`ktFileContent`, `fileConstraint`, `konsist` and `konture` alike, however short). Put it under the Role in the same file, `private`, and not `inline` (a violation's declaration site is read off the stack trace). It is named `<role>FileContent()` for a `ktFileContent { }` and `<role><Rule>Constraint()` for the others. A constraint in a `gradle { }` hook is not inside a Role, so it stays there.
 
+**Do not put a check that reads other Roles' files in a Role.** A `"...".konsist { }`, a `konture { }` or a `fileConstraint` is run against the files of the Role it is written in. One that goes looking for files of another Role ("every `*Screen` has a matching `*ViewModel`", "no file under `data/` is referenced from `ui/`") belongs to neither Role, and a reader of one Role cannot tell it reaches outside. Write it as an ordinary Konsist / Konture test in the verification module (a `@Test` next to the `architecture-test` one), where its scope is plain to see. A constraint that is only about the files of its own Role stays in the Role, as above.
+
 ```kt
 fun DeclarationContainerScope.viewModel() = "ViewModel".role {
   layout { /* … */ }

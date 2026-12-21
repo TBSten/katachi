@@ -49,6 +49,7 @@ The candidates are already in the report: the `allowed` / `forbidden` of each en
 - The function is `private fun RoleScope.<role>FileContent() = ktFileContent { … }` for a `ktFileContent { }`, and `private fun RoleScope.<role><Rule>Constraint() = fileConstraint("…") { … }` for the others (`viewModelFileContent`, `stringResourceNoHttp`). Put it in the Role's own file, under the Role. The Role then reads as its `layout { }` followed by one call per constraint
 - Do not make it `inline` (3-3: katachi reads a violation's declaration site off the stack trace)
 - This is about a Role's braces. A constraint in a hook of `gradle()` (`buildScript { }`, `settingsScript { }`, `versionCatalog { }`) stays where it is: there is no Role of yours to read around it
+- **A check that reads the files of other Roles is not a Role's constraint.** A `"...".konsist { }`, `konture { }` or `fileConstraint` that goes looking for files outside its own Role (a pairing between two Roles, a dependency from one Role's files to another's) is not written in a Role, nor in a function the Role calls. Write it as an ordinary Konsist / Konture test in the verification module, next to the `architecture-test`. If you find one while deciding the rules, put it there and say so in the report (`by: none`, with `how` naming that test)
 
 The file that uses a constraint starts with the lines of the "experimental APIs" paragraph of 3-2 and has the imports of its list (`ktFileContent`, `FileConstraintFailure`). Read the `kt-file-content` page (3-1) before you write a `ktFileContent { }`.
 
