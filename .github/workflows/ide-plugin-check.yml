@@ -46,6 +46,8 @@ jobs:
   ide-plugin:
     name: ide-plugin
     runs-on: macos-26
+    permissions:
+      contents: read
     timeout-minutes: 45
     steps:
       # The whole history, for the merge base with origin/main that verifyPreview renders.
@@ -103,7 +105,10 @@ jobs:
       # before/after report (build/preview/report) as an artifact.
       - name: Summarize the preview changes
         if: ${{ !cancelled() && hashFiles('katachi-intellij-plugin/build/preview/report/summary.md') != '' }}
-        run: cat katachi-intellij-plugin/build/preview/report/summary.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          cat katachi-intellij-plugin/build/preview/report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          # Which commit was the base, for the pull request comment.
+          cp katachi-intellij-plugin/build/preview-base/base-sha.txt katachi-intellij-plugin/build/preview/report/ || true
 
       - name: Upload the preview changes
         if: ${{ !cancelled() && hashFiles('katachi-intellij-plugin/build/preview/report/summary.md') != '' }}
@@ -112,6 +117,39 @@ jobs:
           name: preview-diff
           path: katachi-intellij-plugin/build/preview/report/
           retention-days: 14
+
+  # Puts the pictures verifyPreview found different on the branch's open pull request, as a table of
+  # PNG | base | diff | actual (.github/scripts/preview_diff_comment.py). A job of its own so that
+  # only it can write: it pushes the pictures to the branch preview-diff-assets for the comment to show.
+  preview-diff-comment:
+    name: preview-diff-comment
+    needs: ide-plugin
+    if: ${{ !cancelled() && github.ref_name != github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download the preview changes
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: preview-diff
+          path: katachi-intellij-plugin/build/preview/report/
+
+      - name: Comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Without the report, "no difference" is only true when the check got as far as verifyPreview.
+          IDE_PLUGIN_RESULT: ${{ needs.ide-plugin.result }}
+        run: >-
+          python3 .github/scripts/preview_diff_comment.py
+          "${{ github.repository }}" "${{ github.ref_name }}" "${{ github.sha }}"
+          "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
 
       # The test reports, the shrunk counterexample and its PNG of a failing property
       # (build/uiTest-failures), and every PNG verifyPreview rendered (build/preview): a failing
