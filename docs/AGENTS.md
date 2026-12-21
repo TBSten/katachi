@@ -174,8 +174,8 @@ title: ...
 
 版の切り替えは starlight-versions で出している。版の一覧は `src/lib/versions.mjs` の1か所にある。
 
-- `src/content/docs/` の直下（`0.2/` などの版のディレクトリを除く）が、いま書いている版。URL は `/katachi/guides/...` のままで、ページを直すのはここだけ
-- `src/content/docs/0.2/` と `src/content/docs/ja/0.2/`、`src/content/versions/0.2.json` は、v0.2 公開時点の写し（URL は `/katachi/0.2/...` と `/katachi/ja/0.2/...`）。**写しは凍結していて直さない。**
+- `src/content/docs/` の直下（`0.4/` などの版のディレクトリを除く）が、いま書いている版。URL は `/katachi/guides/...` のままで、ページを直すのはここだけ
+- `src/content/docs/0.4/` と `src/content/docs/ja/0.4/`、`src/content/versions/0.4.json` は、v0.4 公開時点の写し（URL は `/katachi/0.4/...` と `/katachi/ja/0.4/...`）。v0.2・v0.3 の写しは利用者が読まないので消した（KATACHI-299）。**写しは凍結していて直さない。**
   直すのは、ビルドが落ちる・リンクが切れるといった明らかな壊れだけ。文章の方針や言い換えの辞書が変わっても、写しは合わせない
 - 写しは textlint（`.textlintignore`）、translate-ja-en の訳の同期、check-docs-against-impl と prerelease の照合から外してある
 - `llms.txt`・`llms-full.txt`・`llms-small.txt` は今の版だけを持つ。凍結した版の全文は `/katachi/<slug>/llms-full.txt`（`src/pages/[version]/llms-full.txt.ts`）にあり、`llms.txt` の Optional から張る。
@@ -197,7 +197,7 @@ sitemap の `<lastmod>` はページの元ファイルの git での最終コミ
 
 | 置き場所 | ビルド元 | いま書いている版のラベル | 版の切り替えの選択肢 |
 |---|---|---|---|
-| `/katachi/`（と `/katachi/0.2/` などの写し） | main から辿れる最新の `v*` タグ | タグから（`v0.4`） | 現行・写し・末尾に開発版（`v0.5-dev` → `/katachi/dev/`） |
+| `/katachi/`（と `/katachi/0.4/` などの写し） | main から辿れる最新の `v*` タグ | タグから（`v0.4`） | 現行・写し・末尾に開発版（`v0.5-dev` → `/katachi/dev/`） |
 | `/katachi/dev/`（と `/katachi/dev/0.4/` などの写し） | main | 算出（`v0.5-dev`） | 現行・写し（`/dev/` の中で閉じる） |
 
 docs.yml は 2 つを別々にビルドして 1 つの Pages に合成する。切り替えは環境変数で、`pnpm run build` を手で回すときは何も渡さなくてよい（root 相当のビルドになり、ラベルは算出）。

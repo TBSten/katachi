@@ -26,8 +26,6 @@ const env = globalThis.process?.env ?? {};
 /** @type {{ slug: string; label: string }[]} */
 export const archivedVersions = [
   { slug: '0.4', label: 'v0.4' },
-  { slug: '0.3', label: 'v0.3' },
-  { slug: '0.2', label: 'v0.2' },
 ];
 
 /** 凍結した版の slug。 */

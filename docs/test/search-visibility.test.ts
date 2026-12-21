@@ -9,8 +9,8 @@ describe('isIndexable（検索エンジンに載せるページ）', () => {
 	});
 
 	it('凍結した古い版の写しは載せない（英語・日本語とも）', () => {
-		expect(isIndexable('/katachi/0.3/guides/role/', { siteBase: '/katachi', devSite: false })).toBe(false);
-		expect(isIndexable('/katachi/ja/0.2/guides/role/', { siteBase: '/katachi', devSite: false })).toBe(false);
+		expect(isIndexable('/katachi/0.4/guides/role/', { siteBase: '/katachi', devSite: false })).toBe(false);
+		expect(isIndexable('/katachi/ja/0.4/guides/role/', { siteBase: '/katachi', devSite: false })).toBe(false);
 		expect(isIndexable('/katachi/0.4/', { siteBase: '/katachi', devSite: false })).toBe(false);
 	});
 
