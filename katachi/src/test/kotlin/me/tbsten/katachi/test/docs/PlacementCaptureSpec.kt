@@ -52,6 +52,22 @@ class PlacementCaptureSpec : FreeSpec({
             )
         }
 
+        "1 つの文字列に書いた capture の名前も <名前> で出る（ktFileContent のガイドの書き方）" {
+            val arch = architecture {
+                "feature".group {
+                    "ViewModel".role {
+                        layout {
+                            "feature/${capture("feature")}/src/main/kotlin/**/*ViewModel".ktFile()
+                        }
+                    }
+                }
+            }
+
+            arch.placementRows("feature/ViewModel.md") shouldContainExactly listOf(
+                "| `feature/<feature>/src/main/kotlin/**/*ViewModel.kt` |  |",
+            )
+        }
+
         "派生した名前は <名前.変換> で出る" {
             val arch = architecture {
                 "api".group {
