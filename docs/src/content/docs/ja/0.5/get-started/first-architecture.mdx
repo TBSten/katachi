@@ -1,0 +1,196 @@
+---
+title: 初めてのアーキテクチャ定義
+description: katachi を Gradle プロジェクトに入れ、:architecture-test モジュールを作って最初の
+  architecture { } 定義を書くまでの手順。
+tags:
+  - beginner
+slug: ja/0.5/get-started/first-architecture
+---
+
+{/*
+  このページの目的: katachi のモチベーションを理解したユーザが、自分のプロジェクトに katachi を導入することができること。導入の中には Gradle モジュールの設定・周辺の設定を含む。
+  */}
+
+import { Aside, Tabs, TabItem, Steps, Badge, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+このページでは AI Assistant を用いて katachi を Gradle プロジェクトに入れ、最初の `architecture { }` 定義を書いて、テストが成功するところまでを説明します。
+
+katachi が必要かどうか迷う場合は、先に [モチベーション](/katachi/ja/0.5/get-started/motivation/) を読むことをおすすめします。
+
+## AI Assistant と katachi をプロジェクトに導入する
+
+katachi を導入してテストを成功させるには、プロジェクト内に存在するすべてのファイルの種類を洗い出す必要があります。
+katachi を導入するプロジェクトが大きければ大きいほど、この洗い出し作業は大変でしょう。
+
+そこで AI Assistant にこの作業を任せてみましょう。katachi には AI Assistant driven で katachi のセットアップを支援する CLI, Agent Skill が用意されています。
+
+手動でインストールが必要な場合は [手動インストール](/katachi/ja/0.5/get-started/manual-install/) を参照してください。
+
+### 1. katachi CLI, Agent Skill をインストールする
+
+AI Assistant が適切な推奨される方法で katachi を導入できるように、katachi CLI と Agent Skill の利用が推奨されています。
+
+CLI は Homebrew（macOS・Linux）または Scoop（Windows）でインストールできます。
+
+<Tabs>
+  <TabItem label="macOS">
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Linux">
+    katachi CLI は [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) で配布されているため、Homebrew on Linux をインストールしてください。
+
+    ```shell
+    brew install tbsten/tap/katachi
+    ```
+  </TabItem>
+
+  <TabItem label="Windows">
+    katachi は `kotlin` コマンドに依存しています。`kotlin` が無い場合は先にインストールしてください。
+
+    ```powershell
+    winget install JetBrains.Kotlin.Compiler
+    scoop bucket add tbsten https://github.com/TBSten/homebrew-tap
+    scoop install tbsten/katachi
+    ```
+  </TabItem>
+</Tabs>
+
+Agent Skill は gh skills か npx skills でインストールできます。
+
+<Tabs>
+  <TabItem label="gh skills">
+    ```shell
+    gh skill install TBSten/katachi katachi
+    ```
+  </TabItem>
+
+  <TabItem label="npx skills">
+    ```shell
+    npx skills add TBSten/katachi --skill katachi
+    ```
+  </TabItem>
+</Tabs>
+
+***
+
+<details>
+  <summary>追加オプション</summary>
+
+  * **Git**
+
+    あらかじめプロジェクトを Git で管理しておくことをお勧めします。
+
+  * **追加のドキュメンテーション**
+
+    アーキテクチャに関するドキュメントがコードベースの外にある場合（例: Notion で管理しているなど）、そのリンクを用意して AI Assistant がアクセスできるようにしておいてください。
+
+  * **モジュールなどの構成情報**
+
+    AI Assistant は、デフォルトでは `architecture-test` モジュールを作り、そこにアーキテクチャ定義を書こうとします。別のモジュールに作成したい場合は `テストは <module> に作成してください` のようなプロンプトを追加してください。
+
+  * **セッション**
+
+    context 管理の一環として、katachi 導入専用のセッションを新規に開始することをおすすめします。Claude Code, Codex CLI の場合は `/clear` コマンドでセッションをクリアしてからプロンプトを入力します。
+</details>
+
+### 2. AI Assistant にプロジェクトアーキテクチャの収集を指示する
+
+```md
+このプロジェクトに katachi を導入してください。
+```
+
+プロンプトを受け取ると Agent は katachi Agent Skill に従ってプロジェクトの情報を収集します。
+
+Agent が収集した情報は インストールチェックリストと呼ばれる HTML ファイル に出力されるため、その内容がプロジェクトで想定されているアーキテクチャと一致しているかレビューしてください。
+
+![AI Assistant が出力したインストールチェックリストの例](../../../../../assets/0.5/install-check-list-example.png)
+
+* インストールチェックリスト内には AI Assistant が判断に迷った箇所を **質問形式で掲載** する場合があります。フォームに従って回答を入力してください。
+* 右下のフロートボタンから **フィードバックモード** を開始して、気になる箇所・アーキテクチャの指摘をピンポイントで記入できます。
+* 1つ以上回答を入力するとフローティングメニューが表示されます。フローティングメニュー内のコピーボタンを押下して AI Assistant に回答を返却しましょう。
+
+<details>
+  <summary>インストールチェックリストの例</summary>
+
+  <iframe src="/katachi/install/ja/check-list-sample.html" title="インストールチェックリストの例" loading="lazy" style="width: 100%; height: 40rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem;" />
+
+  [インストールチェックリストの例を新しいタブで開く](/katachi/0.5/install/ja/check-list-sample.html)
+</details>
+
+<details>
+  <summary>フィードバックモードの操作例</summary>
+
+  項目を選ぶ → コメントを書く（2 件）→ まとめてコピーして AI Assistant に渡す、までの流れです。
+
+  <img src="/katachi/install/ja/0.5/check-list-feedback-demo.gif" alt="インストールチェックリストのフィードバックモードの操作。右下の「フィードバック」を押し、項目を選んでコメントを 2 件書き、「まとめてコピー」で AI Assistant に渡す内容をコピーする" loading="lazy" style="width: 100%; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem;" />
+</details>
+
+### 3. アーキテクチャ定義をレビューする
+
+AI Assistant が生成したらアーキテクチャ定義をレビューして、最終的にプロジェクトに取り込んで良いものかよく吟味してください。
+
+注目すべき点:
+
+* \[ ] **`architecture-test/src/test/kotlin/<パッケージ>/ProjectArchitecture.kt`** がエントリーポイントです。ここを起点に、そこから呼び出されている各 Role がプロジェクトで正とされる宣言になっているかを確認してください。
+* \[ ] **`ProjectArchitecture.kt` の中の `katachiDefinition(rootPackage = "…")`** は、アーキテクチャ定義を書くファイル自身の置き方を検査します。意図せず消えていないか確認してください。
+* \[ ] チームで開発している場合は、**チームメンバー（特にチームのリード）にも重点的にレビュー** してもらいましょう。
+
+## CI に組み込む (オプション)
+
+品質を維持するには、katachi のアーキテクチャテストを CI に組み込み、定期的に実行させることが大切です。
+
+<Tabs>
+  <TabItem label="GitHub Actions">
+    以下のようなワークフローファイルを追加してください。
+
+    ```yaml nocollapse title=".github/workflows/architecture.yml"
+    name: Architecture
+
+    on:
+      push:
+        branches: [main]
+      pull_request:
+
+    permissions:
+      contents: read
+
+    jobs:
+      architecture:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v7
+
+          - uses: actions/setup-java@v6
+            with:
+              distribution: temurin
+              java-version: '17'
+
+          - uses: gradle/actions/setup-gradle@v6
+
+          - run: ./gradlew :architecture-test:test
+    ```
+  </TabItem>
+
+  <TabItem label="その他の CI システム">
+    次のようなワークフローを、それぞれの CI システムの仕様に合わせて記述します。
+
+    1. Java をセットアップする。
+    2. `./gradlew :architecture-test:test` を実行する。
+    3. 2 の結果をレポートする。
+  </TabItem>
+</Tabs>
+
+## 次のステップ
+
+<CardGrid>
+  <LinkCard title="基本的な API" href="/katachi/ja/guides/basic-api/" description="katachi の定義を書くときに最初に覚える API を学びましょう。" />
+
+  <LinkCard title="Role" href="/katachi/ja/guides/role/" description="定義の基本単位である Role の書き方と、分け方の考え方を学びましょう。" />
+
+  <LinkCard title="Layout" href="/katachi/ja/guides/layout/" description="ディレクトリ構成を厳守させる Layout の書き方を学びましょう。" />
+
+  <LinkCard title="sample/jvm" href="https://github.com/TBSten/katachi/tree/main/sample/jvm" description="Ktor の最小サーバに定義を入れた、動く実物です。" />
+</CardGrid>
