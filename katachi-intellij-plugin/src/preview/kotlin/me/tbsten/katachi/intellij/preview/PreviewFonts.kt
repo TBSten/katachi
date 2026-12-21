@@ -57,8 +57,8 @@ import java.util.IdentityHashMap
  *     PreviewTheme(isDark = false) { KatachiToolWindowContent(ui, onIntent = {}) }
  * }
  * ```
- * Run `verifyPreview -Pkatachi.preview.noSystemFonts=true` to draw with the OS fonts switched off;
- * only text in [FontFamily.Monospace] may then differ from the golden.
+ * Run `verifyPreview -Pkatachi.preview.noSystemFonts=true` to draw with the OS fonts switched off
+ * (the base is still drawn with them); only text in [FontFamily.Monospace] may then differ from the base.
  */
 internal object PreviewFonts {
     private val interFiles = listOf("Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black")

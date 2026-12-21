@@ -5,7 +5,8 @@ import javax.imageio.ImageIO
 import kotlin.math.abs
 
 /**
- * The golden of the preview (snapshots/preview): `verifyPreview` compares the rendered PNGs with it, `updatePreview` syncs it.
+ * The comparison of `verifyPreview`: the PNGs rendered now against the golden, which is what the
+ * base commit renders on the same machine (renderPreviewBase draws it in a git worktree; nothing is committed).
  *
  * Pure JVM, like [PreviewChecks]: `test` reaches it through `sourceSets["preview"].output`.
  */
@@ -41,9 +42,10 @@ object PreviewGolden {
 
     /**
      * The most one colour channel of a pixel may differ from the golden and still count as the same
-     * picture. Text drawn on another macOS (GitHub's runner against a laptop) differs only in the
-     * shades of the glyphs' edges: up to 9 of 255 on 47 pixels across all 306 PNGs. A real change
-     * (text that moved or changed, a box that grew) differs by far more than this.
+     * picture. The base is drawn on the same machine, so the two are byte-identical unless the code
+     * changed; this only absorbs the shades of the glyphs' edges that a dependency bump can move
+     * (measured once between two macOS versions: up to 9 of 255 on 47 pixels across 306 PNGs). A real
+     * change (text that moved or changed, a box that grew) differs by far more than this.
      */
     const val CHANNEL_TOLERANCE: Int = 16
 
@@ -62,16 +64,5 @@ object PreviewGolden {
             }
         }
         return true
-    }
-
-    /** update: force-syncs the golden, deleting stale PNGs. Files it does not own (.gitkeep) stay. */
-    fun syncGolden(outDir: File, goldenDir: File, expected: Set<String>) {
-        goldenDir.mkdirs()
-        goldenDir.listFiles()?.forEach { f ->
-            if (f.isFile && PreviewChecks.isManagedPng(f.name) && f.name !in expected) f.delete()
-        }
-        expected.sorted().forEach { name ->
-            File(outDir, name).copyTo(File(goldenDir, name), overwrite = true)
-        }
     }
 }

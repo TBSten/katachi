@@ -22,8 +22,8 @@ import java.nio.file.Path
 /**
  * The scenes of a template set's row (template-set plan 3.6, design 8.1 and 8.2): closed beside templates, open with the
  * set's parameters and the directory candidates of the first, found by one of its members' titles, one that cannot be
- * checked, and the result of generating it. Only the scenes are here: no golden PNG is made from them until the lane
- * that owns the pictures runs `updatePreview`.
+ * checked, and the result of generating it. Only the scenes are here: no PNG is rendered from them until the lane
+ * that owns the pictures adds them to the renders.
  */
 
 private fun setFile(dir: String, name: String) = FilePreviewModel("$dir/$name", name, "$dir/$name", emptyList(), emptyList(), "")

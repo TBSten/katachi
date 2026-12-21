@@ -11,14 +11,14 @@ import javax.imageio.ImageIO
  */
 object PreviewChecks {
 
-    /** Outputs this harness owns. Clean and golden sync touch nothing else. */
+    /** Outputs this harness owns. Clean touches nothing else. */
     private val managedPng = Regex("""preview-.*\.png""")
 
     fun isManagedPng(name: String): Boolean = managedPng.matches(name)
 
     /**
      * Deletes the managed outputs (preview-*.png, index.html, report/) before rendering, so that a
-     * renamed or removed scenario does not linger in the gallery or the golden.
+     * renamed or removed scenario does not linger in the gallery or the comparison.
      */
     fun cleanManagedOutputs(dir: File) {
         dir.listFiles()?.forEach { f ->

@@ -2,7 +2,7 @@ package me.tbsten.katachi.intellij.preview
 
 import java.io.File
 
-// The HTML pages of the preview harness: the gallery of every PNG, and the before/after report of a failed verify.
+// The pages of the preview harness: the gallery of every PNG, and the before/after report of a verify that found a difference.
 
 /** Writes one page showing every PNG, for agents and humans to look at. */
 internal fun writeGallery(outDir: File, names: List<String>) {
@@ -26,10 +26,10 @@ internal fun writeGallery(outDir: File, names: List<String>) {
     )
 }
 
-/** The before/after report of a failed verify. Copies golden and actual under report/ so it stands alone. */
-internal fun writeReport(outDir: File, goldenDir: File, diff: PreviewGolden.GoldenDiff): File {
+/** The before/after report of a verify that found a difference. Copies base and actual under report/ so it stands alone. */
+internal fun writeReport(outDir: File, baseDir: File, diff: PreviewGolden.GoldenDiff): File {
     val reportDir = File(outDir, "report").apply { mkdirs() }
-    File(reportDir, "golden").mkdirs()
+    File(reportDir, "base").mkdirs()
     File(reportDir, "actual").mkdirs()
 
     fun copied(sub: String, dir: File, name: String): String? {
@@ -40,10 +40,10 @@ internal fun writeReport(outDir: File, goldenDir: File, diff: PreviewGolden.Gold
     }
 
     fun row(name: String, status: String): String {
-        val golden = copied("golden", goldenDir, name)
+        val base = copied("base", baseDir, name)
         val actual = copied("actual", outDir, name)
         fun cell(path: String?) = path?.let { """<img src="$it" alt="$it">""" } ?: "<em>(none)</em>"
-        return """<tr><td>$name</td><td>$status</td><td>${cell(golden)}</td><td>${cell(actual)}</td></tr>"""
+        return """<tr><td>$name</td><td>$status</td><td>${cell(base)}</td><td>${cell(actual)}</td></tr>"""
     }
 
     val rows = diff.changed.joinToString("\n") { row(it, "changed") } + "\n" +
@@ -61,12 +61,29 @@ internal fun writeReport(outDir: File, goldenDir: File, diff: PreviewGolden.Gold
             td, th { border: 1px solid #333; padding: 6px; vertical-align: top; }
             img { display: block; max-width: 480px; image-rendering: pixelated; }
         </style>
-        <h1>verifyPreview report (golden vs actual)</h1>
+        <h1>verifyPreview report (base vs actual)</h1>
         <table>
-            <tr><th>png</th><th>status</th><th>golden (before)</th><th>actual (after)</th></tr>
+            <tr><th>png</th><th>status</th><th>base (before)</th><th>actual (after)</th></tr>
             $rows
         </table>
         """.trimIndent(),
     )
     return report
+}
+
+/**
+ * The list of the differing PNGs in Markdown, for the CI job summary (the images are in the
+ * report, uploaded as an artifact).
+ */
+internal fun writeSummary(file: File, diff: PreviewGolden.GoldenDiff) {
+    file.parentFile.mkdirs()
+    fun section(title: String, names: List<String>) =
+        if (names.isEmpty()) "" else "\n**$title (${names.size})**\n\n" + names.joinToString("\n") { "- `$it`" } + "\n"
+    file.writeText(
+        "### verifyPreview: PNGs that differ from the base\n" +
+            section("changed", diff.changed) +
+            section("new (not in the base)", diff.new) +
+            section("missing (only in the base)", diff.missing) +
+            "\nThe before/after report is in the `preview-diff` artifact (report/index.html).\n",
+    )
 }
