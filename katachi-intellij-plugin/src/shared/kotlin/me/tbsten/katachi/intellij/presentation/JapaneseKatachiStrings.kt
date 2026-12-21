@@ -6,7 +6,7 @@ internal object JapaneseKatachiStrings : KatachiStrings {
     override val loadingTitle = "テンプレートを読み込んでいます"
     override val loadingNote = "初回は定義のコンパイルがあるため、数十秒かかることがあります。"
     override val cancel = "キャンセル"
-    override val showLog = "ログを見る"
+    override val showLog = "ログを表示する"
     override val reload = "定義を読み直す"
     override val sync = "同期する"
     override val details = "詳細"
@@ -111,7 +111,7 @@ internal object JapaneseKatachiStrings : KatachiStrings {
     override val onExistingSkip = "スキップ"
     override val onExistingOverwrite = "上書き"
     override val overwriteWarning = "既存ファイルを確認なしで置き換えます"
-    override val generate = "生成"
+    override val generate = "ファイルを生成"
 
     override fun rowWritten(count: Int) = if (count == 1) "1 ファイル" else "$count ファイル"
     override fun rowRunning(taskPath: String?) = if (taskPath == null) "実行中" else "実行中 › $taskPath"
