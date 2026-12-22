@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     id("buildsrc.convention.kotlin-jvm")
-    id("buildsrc.convention.warnings-as-errors")
 }
 
 kotlin {

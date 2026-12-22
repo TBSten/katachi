@@ -1,6 +1,4 @@
 plugins {
-    id("buildsrc.convention.kotlin-jvm")
-    id("buildsrc.convention.warnings-as-errors")
     id("buildsrc.convention.katachi-kotlin-library")
     id("buildsrc.convention.katachi-publish")
     alias(libs.plugins.kotlinPluginSerialization)
@@ -9,11 +7,8 @@ plugins {
 }
 
 kotlin {
-    explicitApi()
-
     compilerOptions {
         optIn.add("me.tbsten.katachi.InternalKatachiApi")
-        optIn.add("me.tbsten.katachi.ExperimentalKatachiApi")
         optIn.add("kotlinx.serialization.ExperimentalSerializationApi")
     }
 }

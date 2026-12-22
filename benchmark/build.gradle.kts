@@ -1,6 +1,5 @@
 plugins {
     id("buildsrc.convention.kotlin-jvm")
-    id("buildsrc.convention.warnings-as-errors")
     alias(libs.plugins.jmh)
 }
 

@@ -1,15 +1,4 @@
-// Maven Central へ出すモジュールの共通設定。
-//
-// 適用するのは `:katachi` / `:katachi-konsist` / `:katachi-konture` / `:katachi-gradle-plugin` の4つ。
-// `:architecture-test` は katachi 自身の検査用で、公開しない
-// （この plugin を適用しなければ publish タスクも生えない）。
-//
-// **Kotlin 固有の設定はここには無い。** languageVersion 2.2 と Dokka は
-// `buildsrc.convention.katachi-kotlin-library` 側にあり、Kotlin の2モジュールだけが適用する。
-// `:katachi-gradle-plugin` は Java だけで書かれていて、Kotlin plugin が付くと
-// kotlin-stdlib が POM に載ってしまうため。
-//
-// 座標は me.tbsten.katachi。namespace は Central Portal で検証済み。
+// Must not apply a Kotlin plugin: `:katachi-gradle-plugin` is Java only, and kotlin-stdlib would end up in its POM.
 package buildsrc.convention
 
 import com.vanniktech.maven.publish.GradlePlugin
