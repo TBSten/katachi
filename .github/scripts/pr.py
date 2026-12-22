@@ -264,6 +264,7 @@ def rule_errors(pr: dict, labels: dict[str, dict]) -> list[str]:
     user = pr.get("userFacingChanges", {})
     if "diagram" in user and "noDiagramReason" in user:
         errors.append("$.userFacingChanges: diagram と noDiagramReason は片方だけ書く")
+    errors.extend(mermaid_problems(user.get("diagram", "")))
     reason = needs_diagram(pr)
     if reason and "diagram" not in user and "noDiagramReason" not in user:
         errors.append(f"$.userFacingChanges: {reason}ので、変化を表す図（diagram に mermaid）が要る。"
@@ -413,6 +414,19 @@ def user_facing(changes: dict | None) -> str:
     if "diagram" in changes:
         parts.append("```mermaid\n" + changes["diagram"].strip() + "\n```")
     return "\n\n".join(parts)
+
+
+def mermaid_problems(diagram: str) -> list[str]:
+    """GitHub の mermaid が読めない書き方を拾う。ラベルの中の \\" は引用符を閉じられず、\\n は改行にならない。"""
+    problems = []
+    if '\\"' in diagram:
+        problems.append('$.userFacingChanges.diagram: ラベルの中に \\" は書けない（mermaid が読めない）。引用符は #quot; と書く')
+    if "\\n" in diagram:
+        problems.append("$.userFacingChanges.diagram: ラベルの改行は \\n でなく <br/> と書く")
+    for number, line in enumerate(diagram.splitlines(), 1):
+        if line.replace('\\"', "").count('"') % 2:
+            problems.append(f"$.userFacingChanges.diagram: {number} 行目の引用符が閉じていない")
+    return problems
 
 
 def needs_diagram(pr: dict) -> str | None:
