@@ -4,10 +4,7 @@ plugins {
 }
 
 kotlin {
-    explicitApi()
-
     compilerOptions {
-        optIn.add("me.tbsten.katachi.ExperimentalKatachiApi")
         freeCompilerArgs.add("-Xdont-warn-on-error-suppression")
     }
 }

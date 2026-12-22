@@ -7,11 +7,8 @@ plugins {
 }
 
 kotlin {
-    explicitApi()
-
     compilerOptions {
         optIn.add("me.tbsten.katachi.InternalKatachiApi")
-        optIn.add("me.tbsten.katachi.ExperimentalKatachiApi")
         optIn.add("kotlinx.serialization.ExperimentalSerializationApi")
     }
 }

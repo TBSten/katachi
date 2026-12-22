@@ -68,10 +68,13 @@ dokka {
 // **代償**: katachi 自身が Kotlin 2.2 にある言語機能しか使えなくなる。
 // 下限を上げるときは README と katachi-script の ProjectProbe.kt の KOTLIN_MIN_* も一緒に動かすこと。
 kotlin {
+    explicitApi()
+
     compilerOptions {
         languageVersion.set(KotlinVersion.KOTLIN_2_2)
         apiVersion.set(KotlinVersion.KOTLIN_2_2)
         freeCompilerArgs.add("-Xcontext-parameters")
+        optIn.add("me.tbsten.katachi.ExperimentalKatachiApi")
     }
     coreLibrariesVersion = "2.2.20"
 }

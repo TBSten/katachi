@@ -3,14 +3,6 @@ plugins {
     id("buildsrc.convention.katachi-publish")
 }
 
-kotlin {
-    explicitApi()
-
-    compilerOptions {
-        optIn.add("me.tbsten.katachi.ExperimentalKatachiApi")
-    }
-}
-
 dependencies {
     api(project(":katachi"))
     api(libs.konsist)
