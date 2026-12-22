@@ -14,7 +14,7 @@ import { CardGrid, LinkCard, Tabs, TabItem } from '@astrojs/starlight/components
 ```kt nocollapse {6,8-13,15-19}
 "ViewModel".role {
   layout {
-    "feature" / capture("feature") / mainSourceSet / kotlin / "**" / "*ViewModel".ktFile()
+    "feature/*/src/main/kotlin/**/*ViewModel".ktFile()
   }
   ktFileContent {
     `package`("com.example.feature.**")
@@ -120,7 +120,7 @@ fun `アーキテクチャに沿ったファイル配置になっている`() {
 ```kt {7,9}
 "ViewModel".role {
   layout {
-    "feature" / capture("feature") / mainSourceSet / kotlin / "**" / "*ViewModel".ktFile()
+    "feature/${capture("feature")}/src/main/kotlin/**/*ViewModel".ktFile()
   }
 
   ktFileContent {
