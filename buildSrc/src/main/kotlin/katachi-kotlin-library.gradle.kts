@@ -1,20 +1,10 @@
-// Maven Central へ出す **Kotlin の** ライブラリに共通する設定。
-//
-// 適用するのは `:katachi` / `:katachi-konsist` / `:katachi-konture` の3つ。4つ目の公開モジュール
-// `:katachi-gradle-plugin` は Java だけで書かれていて、Kotlin の互換設定も Dokka も要らない
-// （理由は katachi-gradle-plugin/build.gradle.kts の冒頭）。だからここは
-// `katachi-publish` から切り出してある。
-//
-// **`katachi-publish` より先に適用すること。** あちらの javadoc jar は、ここで生える
-// `dokkaGeneratePublicationJavadoc` タスクの出力を包む。
+// Apply before `katachi-publish`: its javadoc jar wraps the `dokkaGeneratePublicationJavadoc` task created here.
 package buildsrc.convention
 
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    // 下の kotlin { } のアクセサを生やすために宣言している。実際に適用するのは
-    // buildsrc.convention.kotlin-jvm 側で、ここでの宣言は二重適用にならない。
-    kotlin("jvm")
+    id("buildsrc.convention.kotlin-jvm")
     // HTML 出力（ルートの集約用に module を作る）と Javadoc 出力（javadoc jar 用）は
     // Dokka 2.x では別 plugin。`org.jetbrains.dokka` は HTML format を自動適用するのみで、
     // Javadoc format は `org.jetbrains.dokka-javadoc` を別途適用しないと生えない
@@ -38,8 +28,7 @@ dokka {
         // モジュールの概要と、公開パッケージそれぞれの概要（`# Module <name>` / `# Package <fqName>` の
         // 見出し）。tool/dokka の Summaries は「パッケージの概要は includes の最初の段落から取る」実装
         // なので、ここに書かないとパッケージの行の概要は常に空になる。ファイルが無いモジュールに
-        // `includes.from` を渡すと Dokka が失敗するので、存在するときだけ足す
-        // （このコンベンションを適用するのは :katachi / :katachi-konsist / :katachi-konture の3つで、どれも持つ）。
+        // `includes.from` を渡すと Dokka が失敗するので、存在するときだけ足す。
         val moduleDoc = layout.projectDirectory.file("Module.md")
         if (moduleDoc.asFile.exists()) {
             includes.from(moduleDoc)
