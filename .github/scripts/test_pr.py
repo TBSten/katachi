@@ -128,6 +128,15 @@ class SchemaTest(unittest.TestCase):
         pr["impact"]["main"][0]["before"] = "x"
         self.assertIn("before / after は breaking", "\n".join(errors_of(pr)))
 
+    def test_a_diagram_mermaid_cannot_read_is_refused(self):
+        pr = valid()
+        pr["userFacingChanges"] = {"summary": "s", "diagram": 'flowchart LR\n a["x\\n(\\"y\\")"] --> b'}
+        found = "\n".join(errors_of(pr))
+        self.assertIn("#quot;", found)
+        self.assertIn("<br/>", found)
+        pr["userFacingChanges"]["diagram"] = 'flowchart LR\n a["x<br/>(#quot;y#quot;)"] --> b'
+        self.assertEqual(errors_of(pr), [])
+
     def test_a_complex_change_needs_a_diagram(self):
         simple = {"component": "CLI", "kind": "new", "where": "x", "what": "y"}
         cases = [
