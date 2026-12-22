@@ -581,13 +581,19 @@ def push(branch: str, sleep=time.sleep) -> None:
         sleep(wait)
 
 
-def badge_ref(base: str) -> str:
-    """バッジを読む先。マージ先にもうあればそのブランチ、まだ無ければ今のコミット（この PR で足すとき）。"""
-    probe = f"origin/{base}:.github/badges/{badge_file('docs')}"
-    if run("git", "cat-file", "-e", probe, check=False).returncode == 0:
-        return base
-    # 40 桁の SHA を含む URL は書き込みの途中で壊されることがあるので、10 桁に縮める
-    return git("rev-parse", "--short=10", "HEAD")
+def impact_components(pr: dict) -> set[str]:
+    """影響範囲（メインの変更・軽微な変更）に出てくるコンポーネント。バッジを使うものだけ。"""
+    return {change["component"] for group in ("main", "minor") for change in pr["impact"][group]}
+
+
+def badge_ref(base: str, components: set[str]) -> str:
+    """バッジを読む先。使うバッジがマージ先に全部あればそのブランチ、1 つでも無ければ今のコミット（この PR で足すとき）。"""
+    for component in sorted(components) or ["docs"]:
+        probe = f"origin/{base}:.github/badges/{badge_file(component)}"
+        if run("git", "cat-file", "-e", probe, check=False).returncode != 0:
+            # 40 桁の SHA を含む URL は書き込みの途中で壊されることがあるので、10 桁に縮める
+            return git("rev-parse", "--short=10", "HEAD")
+    return base
 
 
 def body_problems(pr: dict, repo: str, ref: str, saved: str | None) -> tuple[list[str], list[str]]:
@@ -681,7 +687,7 @@ def open_pr(path: str, dry_run: bool, out=print) -> int:
 
     out(f"[1/7] JSON: 問題なし（{path}）")
     out(f"[2/7] コミット: {commit_if_dirty(pr, dry_run)}")
-    ref = badge_ref(base)
+    ref = badge_ref(base, impact_components(pr))
     body = render_body(pr, repo, ref)
     for warning in review_warnings(base):
         out(f"      注意: {warning}")
@@ -752,7 +758,7 @@ def main(argv: list[str]) -> int:
                 print(json.dumps(SKELETON, ensure_ascii=False, indent=2))
             case ["check", path]:
                 pr = load_pr(path)
-                print(render_body(pr, repo_name(), badge_ref(pr.get("base", DEFAULT_BASE))), end="")
+                print(render_body(pr, repo_name(), badge_ref(pr.get("base", DEFAULT_BASE), impact_components(pr))), end="")
             case ["badges"]:
                 write_badges()
             case ["open", path]:

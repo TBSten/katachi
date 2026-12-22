@@ -373,7 +373,7 @@ class OpenTest(unittest.TestCase):
         P.current_branch = lambda base: "claude/KATACHI-12-cli-hoge"
         P.commit_if_dirty = lambda pr, dry_run: "コミットしていない変更は無い"
         P.review_warnings = lambda base: []
-        P.badge_ref = lambda base: "main"
+        P.badge_ref = lambda base, components: "main"
         P.push = lambda branch: github.calls.append(("push", branch))
         lines: list[str] = []
         with tempfile.TemporaryDirectory() as directory:
@@ -486,14 +486,24 @@ class GitTest(unittest.TestCase):
         self.assertEqual(waits, P.PUSH_RETRY_WAITS)
 
     def test_badge_ref_is_the_base_once_the_badges_are_there(self):
-        self.assertRegex(P.badge_ref("main"), r"^[0-9a-f]{10}$")
+        self.assertRegex(P.badge_ref("main", {"docs"}), r"^[0-9a-f]{10}$")
         subprocess.run(["git", "checkout", "-q", "main"], check=True)
         Path(".github/badges").mkdir(parents=True)
         Path(".github/badges/docs.svg").write_text("<svg/>", encoding="utf-8")
         subprocess.run(["git", "add", "-A"], check=True)
         subprocess.run(["git", "commit", "-q", "-m", "badges"], check=True)
         subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
-        self.assertEqual(P.badge_ref("main"), "main")
+        self.assertEqual(P.badge_ref("main", {"docs"}), "main")
+
+    def test_badge_ref_is_the_commit_while_one_badge_is_only_in_this_pr(self):
+        subprocess.run(["git", "checkout", "-q", "main"], check=True)
+        Path(".github/badges").mkdir(parents=True)
+        Path(".github/badges/docs.svg").write_text("<svg/>", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "badges"], check=True)
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+        # docs.svg is on the base but json.svg is not: reading it from the base would draw a broken image
+        self.assertRegex(P.badge_ref("main", {"docs", "json"}), r"^[0-9a-f]{10}$")
 
     def test_repo_name_from_origin(self):
         for url in ("https://github.com/TBSten/katachi", "https://github.com/TBSten/katachi.git",
