@@ -1766,7 +1766,8 @@
   "excluded": [],
   "questions": [],
   "answers": {},
-  "templates": []
+  "templates": [],
+  "templateSets": []
 }
 </script>
 
@@ -1876,6 +1877,14 @@
       "params": ["name"],
       "basedOn": "data/src/main/kotlin/com/example/app/data/useCase/GetUserUseCaseImplementation.kt",
       "reason": "All 18 implement a UseCase, and their bodies share one shape"
+    }
+  ],
+  "templateSets": [
+    {
+      "name": "UseCaseWithImplementation",
+      "members": ["UseCase", "UseCaseImplementation"],
+      "params": ["name"],
+      "reason": "Every UseCase is written together with its implementation, so one command should write both"
     }
   ]
 }
@@ -2023,6 +2032,9 @@
         <h3>5. Proposed templates</h3>
         <p class="lede">Proposals to put <code>.template { }</code> on roles that have many files of the same shape. The AI agent records them at the end of the installation. Optional.</p>
         <div data-render="templates"></div>
+        <h4>Template sets</h4>
+        <p class="lede">Proposals to gather templates that are generated together into one <code>"Name".templateSet { }</code>, so one <code>--arg template=&lt;set&gt;</code> writes them all. Optional.</p>
+        <div data-render="templateSets"></div>
       </section>
       </div>
     </div>
@@ -2230,7 +2242,8 @@
     note: 'Note',
     noGroup: 'No group',
     excluded: ['Path', 'Reason'],
-    templates: ['Role', 'Files created', 'Parameters', 'Based on', 'Reason']
+    templates: ['Role', 'Files created', 'Parameters', 'Based on', 'Reason'],
+    templateSets: ['Template set', 'Templates it gathers', 'Parameters', 'Reason']
   };
   // This page holds two JSON blocks: checklist (progress of the installation) and report (the codebase report).
   // CURRENT is the block being rendered; feedback targets take their head (scope) and question ids their head (prefix) from it
@@ -4642,6 +4655,24 @@
     mount('templates', [tableOf(T.templates, rows, ['16%', '20%', '12%', '26%', '26%'], undefined, [4])]);
   }
 
+
+  function renderTemplateSets(sets) {
+    if (!countOf(sets)) { mount('templateSets', [none()]); return; }
+    var rows = entries(sets).map(function (entry, i) {
+      return {
+        key: blank(entry.name) ? 'templateSets[' + i + ']' : 'templateSets[name=' + entry.name + ']',
+        label: blank(entry.name) ? String(i + 1) : String(entry.name),
+        cells: [
+          value(entry.name, 'templateSets[].name'),
+          inlineOrNone(entry.members),
+          inlineOrNone(entry.params),
+          blank(entry.reason) ? text('') : text(entry.reason)
+        ],
+        fields: ['name', 'members', 'params', 'reason']
+      };
+    });
+    mount('templateSets', [tableOf(T.templateSets, rows, ['20%', '30%', '16%', '34%'], undefined, [1, 3])]);
+  }
   // The current section is the last one whose top is above the top of the viewport.
   // Relying on intersection order lets the next section override a short one, and doesn't update when scrolling up
   function highlightToc() {
@@ -4722,6 +4753,7 @@
     renderExcluded(data.excluded);
     renderQuestions(data.questions, record(data.answers));
     renderTemplates(data.templates);
+    renderTemplateSets(data.templateSets);
   }
 
   // Put the height of the sticky progress bar in a CSS variable, so the report's table of contents sits below it

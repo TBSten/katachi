@@ -29,7 +29,7 @@
 - **Check after every write.** Read the block back. If `jq`, `python3` or `node` is available, parse it to be sure, for example `sed -n '/<script type="application\/json" id="report">/,/<\/script>/p' <workdir>/check-list.html | sed '1d;$d' | jq . > /dev/null` (`id="checklist"` for the other block). Opening the HTML in a browser also shows a parse error at the top of the page.
 - Before a large rewrite, copy the file into `<workdir>/tmp/` first, so a broken edit can be undone.
 
-`null` and an empty array mean "not filled in yet". The exceptions are the arrays that can rightly stay empty once you have looked: the report's `excluded` (nothing tracked needs leaving out), `questions` (nothing to ask) and `templates` (no Role suits a template, 6), and the checklist's `violations` and `questions`. When you looked and found nothing, leave them `[]`; the page shows them as "None" (ja: 「なし」).
+`null` and an empty array mean "not filled in yet". The exceptions are the arrays that can rightly stay empty once you have looked: the report's `excluded` (nothing tracked needs leaving out), `questions` (nothing to ask) and `templates` and `templateSets` (no Role suits a template, or no files are created together, 6), and the checklist's `violations` and `questions`. When you looked and found nothing, leave them `[]`; the page shows them as "None" (ja: 「なし」).
 
 #### Arrays: add entries, never drop them
 
@@ -45,6 +45,7 @@ Add an entry by appending an object to the array; keep the entries already there
 | `roles` | report | `importance`, `name`, `group`, `layout`, `naming`, `allowed` / `forbidden` / `examples` (arrays), `count`, `note`; `constraintOnly: true` for a constraint on a Gradle build file (1-2). An entry of `allowed` / `forbidden` is a string while it is only a rule in words (1-2), and 3-4 turns it into `{ "text", "by", "how" }`: `by` is `ktFileContent`, `fileConstraint` or `none`, `how` is the pattern the constraint holds files to (for `none`, the reason) |
 | `excluded` | report | `path`, `reason` |
 | `templates` | report | `role`, `files` / `params` (arrays), `basedOn`, `reason` |
+| `templateSets` | report | `name`, `members` / `params` (arrays), `reason` |
 
 In `questions`, `options` are shown lettered A, B, C, … in their order. **Start `recommendation` with the letter of the option you recommend**, then the reason (`"B. The modules already follow it"`). The page marks that option as recommended and offers "Use the recommendation" only when the text starts with the letter. Without it the user sees only the text.
 
