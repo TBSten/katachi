@@ -82,16 +82,19 @@ class WrapperArgsSpec : FreeSpec({
 private fun argsKotlinReceives(args: List<String>): List<String> {
     val bin = createTempDirectory("katachi-wrapper")
     val out = bin.resolve("args")
-    bin.resolve("kotlin").apply {
-        writeText(
-            """
-            #!/bin/sh
-            shift
-            : > '$out'
-            for arg do printf '%s\0' "${'$'}arg" >> '$out'; done
-            """.trimIndent(),
-        )
-        toFile().setExecutable(true)
+    // Both names: a real `kotlinr` on the host must not shadow the stand-in.
+    listOf("kotlinr", "kotlin").forEach { name ->
+        bin.resolve(name).apply {
+            writeText(
+                """
+                #!/bin/sh
+                shift
+                : > '$out'
+                for arg do printf '%s\0' "${'$'}arg" >> '$out'; done
+                """.trimIndent(),
+            )
+            toFile().setExecutable(true)
+        }
     }
     val process = ProcessBuilder(listOf("sh", File("cli/bin/katachi").absolutePath) + args)
         .apply { environment()["PATH"] = "$bin${File.pathSeparator}${System.getenv("PATH")}" }
@@ -118,7 +121,8 @@ private fun runnerWrapperStarts(runners: Set<String>): String? {
     val process = ProcessBuilder(listOf("sh", File("cli/bin/katachi").absolutePath, "doctor"))
         .apply {
             environment().clear()
-            environment()["PATH"] = "$bin${File.pathSeparator}/usr/bin${File.pathSeparator}/bin"
+            // Only the stand-ins: a `kotlinr` or `kotlin` anywhere else on the host must not be found.
+            environment()["PATH"] = bin.toString()
             environment()["KATACHI_HOME"] = File("cli").absolutePath
         }
         .redirectErrorStream(true)
@@ -143,16 +147,18 @@ private const val HOMEBREW_OPENJDK = "/opt/homebrew/opt/openjdk/libexec/openjdk.
 private fun envKotlinReceives(env: Map<String, String>): Map<String, String> {
     val bin = createTempDirectory("katachi-wrapper")
     val out = bin.resolve("env")
-    bin.resolve("kotlin").apply {
-        writeText(
-            """
-            #!/bin/sh
-            JAVA_HOME=${'$'}{JAVA_HOME:-$HOMEBREW_OPENJDK}
-            export JAVA_HOME
-            env > '$out'
-            """.trimIndent(),
-        )
-        toFile().setExecutable(true)
+    listOf("kotlinr", "kotlin").forEach { name ->
+        bin.resolve(name).apply {
+            writeText(
+                """
+                #!/bin/sh
+                JAVA_HOME=${'$'}{JAVA_HOME:-$HOMEBREW_OPENJDK}
+                export JAVA_HOME
+                env > '$out'
+                """.trimIndent(),
+            )
+            toFile().setExecutable(true)
+        }
     }
     val process = ProcessBuilder(listOf("sh", File("cli/bin/katachi").absolutePath, "doctor"))
         .apply {

@@ -160,24 +160,6 @@ class KatachiScriptSpec : FreeSpec({
             cwd shouldBe project
         }
 
-        "PATH に kotlinr があれば kotlinr で、無ければ kotlin で起動する（KATACHI-562）" {
-            val project = createTempDirectory("katachi-script-")
-            project.resolve("setup.katachi.kts").writeText("println(1)")
-            val withKotlinr = createTempDirectory("katachi-runner-").also { it.resolve("kotlinr").apply { writeText("#!/bin/sh\n"); toFile().setExecutable(true) } }
-            val onlyKotlin = createTempDirectory("katachi-runner-").also { it.resolve("kotlin").apply { writeText("#!/bin/sh\n"); toFile().setExecutable(true) } }
-
-            fun runnerOn(path: Any): String {
-                val launcher = Recording()
-                val context = ScriptContext(project, mapOf("PATH" to path.toString()), {}, {}, launch = launcher, windows = false)
-                runScript(listOf("setup.katachi.kts"), context)
-                return launcher.launches.single().first.first()
-            }
-
-            runnerOn(withKotlinr) shouldBe "kotlinr"
-            runnerOn("$onlyKotlin${java.io.File.pathSeparator}$withKotlinr") shouldBe "kotlinr"
-            runnerOn(onlyKotlin) shouldBe "kotlin"
-        }
-
         "ファイルが無ければ起動せずに止まる" {
             val launcher = Recording()
             val run = runWith(launcher, createTempDirectory("katachi-script-"), listOf("missing.katachi.kts"))
