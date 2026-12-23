@@ -6,6 +6,8 @@ katachi is still on 0.x, so a minor version can change the DSL. Upgrade on its o
 
 Open the release notes of every version between the current one and the target: https://github.com/TBSten/katachi/releases . Note the breaking changes (they say what to write instead) and the experimental APIs the definition uses.
 
+Several versions of release notes are long. Ask a subagent (the brief: "Keep the main context clean" in [../../SKILL.md](../../SKILL.md)) to read them for you: give it the versions and the list of katachi APIs the definition calls (`grep -ohE` over the verification module's sources), and ask for the breaking changes and deprecations that touch those APIs, each with the version, the old name and what to write instead, at most 30 lines.
+
 The current version is in the verification module's dependencies: `me.tbsten.katachi:katachi:<version>` and the `me.tbsten.katachi` plugin in `architecture-test/build.gradle.kts`, or the `katachi` entry in `[versions]` of `gradle/libs.versions.toml` when they are written through the catalog.
 
 ## 2. Take the result before the upgrade

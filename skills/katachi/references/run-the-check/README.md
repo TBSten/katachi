@@ -39,6 +39,10 @@ grep -E '^[[:space:]]*\[[A-Za-z]+\] ' build/katachi/test-<name>.log | grep -vE '
 
 The number of `[MissingDescription]` warnings: `grep -c '\[MissingDescription\]' build/katachi/test-<name>.log`.
 
+## When the log is long
+
+Count first: `grep -cE '^[[:space:]]*\[[A-Za-z]+\] ' build/katachi/test-<name>.log`. Never `cat` or read the whole log. Up to about 30 violations, list them with the command above and read them yourself. Above that, listing them fills your context with paths that say the same thing many times: give the log to a subagent (the brief: "Keep the main context clean" in [SKILL.md](../../SKILL.md)) and ask for a table of **kind × directory** with the count and 3 sample paths per row, plus any violation whose message differs from the rest of its kind. Decide from the table, and read the full text of a violation only for the samples you act on.
+
 ## Compare two runs
 
 Run the check before the change and keep the log as `test-before-refactor.log`, make the change, run it again as `test-after-refactor.log`, then compare their violations:

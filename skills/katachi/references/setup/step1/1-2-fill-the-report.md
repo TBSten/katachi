@@ -49,7 +49,7 @@ Once every candidate is listed, **read the `group` column as a tree before you m
 
 **Decide this yourself; do not ask the user.** Show nothing and put nothing in `questions` for it: they have not read the Roles yet, and the questions are for what changes `layout`. Write what you changed, and why, in the report's `note` of the Roles you moved, so that someone reading the report can see the reason.
 
-This task can consume a large amount of context, so launch subagents where available, as appropriate (as in the table in `references/setup/README.md`: subagents read and draft, and the main agent writes).
+**This task consumes the most context of the whole setup, so give it to subagents where they are available** (the table in `references/setup/README.md`: subagents read and draft, the main agent writes). Start one subagent per module (or per top-level directory when the project is one module), all in one turn. Tell each of them: the path to scan, the questions at the top of this section, the fields of a `modules` row and of a `roles` entry (the table above), and that it answers in JSON of that shape, with real example paths, and never writes the report. Do not list the project's files in the main context: ask for the `count` per kind instead (`git ls-files <path> | wc -l`).
 
 Once everything is filled in, mark `1-2` done.
 

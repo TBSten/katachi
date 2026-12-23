@@ -34,6 +34,29 @@ Read only the reference that fits, and inside it only the files it points you to
 - **Do not silence a violation by loosening the definition.** No catch-all Role (`anyFile()`, `"**" / "*.kt".file()` with nothing else), no line added to whichever Role is nearest. A file belongs to the Role whose `summary` describes it, or to a new Role.
 - **Keep one Role = one kind of file.** If a Role's `summary` cannot describe every file it holds in one sentence, split it (setup 3-2, "One Role = one kind of file").
 
+## Keep the main context clean
+
+A setup reads a lot (the project's documents, its code, katachi's documentation, logs), and a main agent that reads it all itself has used a large part of its context before step 3. Reading a lot is fine; **reading it in the main context is the problem.** Where subagents are available (the Agent / Task tool), send the reading, searching and scanning to subagents and take only the conclusions back. What stays in the main context is what only it can do: talking to the user, deciding, and editing the definition, the checklist and the report.
+
+| Send to a subagent | Keep in the main context |
+|---|---|
+| Reading many files to find something (the project's own documents in 1-1, every module in 1-2, the commits or the PR behind a move) | Reading the few pages the next step needs (the topic pages of 3-1) |
+| Looking something up in a large source (the API reference, `llms-full.txt`, the release notes between two versions) | Deciding what the finding means for this project |
+| Sorting a long result (a log with dozens of violations, a long `git diff`) into groups | Editing `ProjectArchitecture.kt`, the checklist and the report |
+
+**Brief a subagent like a colleague who has seen none of this.** The brief is all it has:
+
+- The goal, in one or two sentences, and what the main agent will do with the answer.
+- Where to look, as absolute paths (the project root, the working directory), and what to skip (`build/`, generated code, vendored directories).
+- **The shape and the size of the answer**: a table or JSON with named fields, at most about 40 lines, every item with the path (and line) it came from. Ask for digests, not copies: no file contents, no whole logs.
+- That it only reads. It does not edit the project, run `git` commands that change anything, or write the checklist or the report (the main agent does, 0-3). The one exception is 6-A, which gives each subagent its own directory.
+
+Give the subagents of a step that do not depend on each other (one per module, say) in a single turn, so that they run side by side. Read what comes back as a claim, not as a fact: open the one or two paths that the decision rests on before you write it into the definition.
+
+**Never read these whole in the main context**, subagents or not: `check-list.html` (about 200 KB; the JSON blocks only, 0-3), `llms-full.txt` (cut out one page, 3-1), a Gradle log (`grep` it, run-the-check), and the output of `git ls-files` or `git diff` of a big project (count first, then look at the part you need). Without subagents, the same rule means reading excerpts (`grep`, `sed -n 'a,bp'`) instead of whole files.
+
+Which steps this saves most in, and what to ask for, is listed where each step is: the table in [references/setup/README.md](references/setup/README.md) for the setup, and a "Context" note in [run-the-check](references/run-the-check/README.md), [fix-violations](references/fix-violations/README.md), [follow-a-move](references/add-and-update/follow-a-move.md) and [upgrade-katachi](references/add-and-update/upgrade-katachi.md).
+
 ## Where things are in the user's project
 
 ```

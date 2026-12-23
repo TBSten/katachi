@@ -20,7 +20,7 @@
 
 #### How to edit the JSON
 
-- **Read** the lines between the opening tag of the block and the next `</script>`. There is no need to read the rest of the HTML.
+- **Read** the lines between the opening tag of the block and the next `</script>`. There is no need to read the rest of the HTML, and you must not: the file is about 200 KB, mostly the page's script and style, and reading it whole costs a large part of your context for nothing. Use `sed -n '/<script type="application\/json" id="report">/,/<\/script>/p' <workdir>/check-list.html` (or your tool's line range) to read a block.
 - **Write** by editing those lines in place with your file editing tool. Change only what you mean to change; leave every other key as it is.
 - **Make the text you replace match one place only.** Start it at the `"id"` line of the item or step you change (`"id": "5-1",` down to `"done": false` for an item, `"id": "3",` down to `"warning": null,` for a step). Each block is followed by an example in an HTML comment (`<!-- Example: …`; ja: `<!-- 記入例: …`) with the same ids: never edit it. If your tool still finds more than one match, add the lines around it until there is one; never replace every match.
 - **Keep it valid JSON**: double quotes, no trailing commas, `null` (not `None`), numbers without quotes where the template has a number.
