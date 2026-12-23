@@ -1766,7 +1766,8 @@
   "excluded": [],
   "questions": [],
   "answers": {},
-  "templates": []
+  "templates": [],
+  "templateSets": []
 }
 </script>
 
@@ -1876,6 +1877,14 @@
       "params": ["name"],
       "basedOn": "data/src/main/kotlin/com/example/app/data/useCase/GetUserUseCaseImplementation.kt",
       "reason": "18 件がすべて UseCase の実装で、中身の形も揃っているため"
+    }
+  ],
+  "templateSets": [
+    {
+      "name": "UseCaseWithImplementation",
+      "members": ["UseCase", "UseCaseImplementation"],
+      "params": ["name"],
+      "reason": "UseCase は必ず実装とセットで書くので、1 回のコマンドで両方を書き出したい"
     }
   ]
 }
@@ -2023,6 +2032,9 @@
         <h3>5. テンプレートの提案</h3>
         <p class="lede">同じ形のファイルが何本もある Role に、<code>.template { }</code> を足す提案です。導入の最後に AI エージェントが記録します。任意です。</p>
         <div data-render="templates"></div>
+        <h4>テンプレートセットの提案</h4>
+        <p class="lede">いっしょに生成したい template を 1 つの <code>"Name".templateSet { }</code> にまとめる提案です。<code>--arg template=&lt;set&gt;</code> 1 回でまとめて書き出せます。任意です。</p>
+        <div data-render="templateSets"></div>
       </section>
       </div>
     </div>
@@ -2230,7 +2242,8 @@
     note: '備考',
     noGroup: 'group 未記入',
     excluded: ['パス', '理由'],
-    templates: ['Role', '作るファイル', 'パラメータ', '元にした実例', '理由']
+    templates: ['Role', '作るファイル', 'パラメータ', '元にした実例', '理由'],
+    templateSets: ['テンプレートセット', 'まとめる template', 'パラメータ', '理由']
   };
   // このページは 2 つの JSON ブロックを持つ。checklist（導入の進み具合）と report（コードベース レポート）。
   // 描画中のブロックを CURRENT に置き、フィードバックの宛先の頭（scope）と質問 id の頭（prefix）をそこから取る
@@ -4643,6 +4656,24 @@
   }
 
   // ビューポート上端より上にある最後のセクションを現在地とする。
+  function renderTemplateSets(sets) {
+    if (!countOf(sets)) { mount('templateSets', [none()]); return; }
+    var rows = entries(sets).map(function (entry, i) {
+      return {
+        key: blank(entry.name) ? 'templateSets[' + i + ']' : 'templateSets[name=' + entry.name + ']',
+        label: blank(entry.name) ? String(i + 1) : String(entry.name),
+        cells: [
+          value(entry.name, 'templateSets[].name'),
+          inlineOrNone(entry.members),
+          inlineOrNone(entry.params),
+          blank(entry.reason) ? text('') : text(entry.reason)
+        ],
+        fields: ['name', 'members', 'params', 'reason']
+      };
+    });
+    mount('templateSets', [tableOf(T.templateSets, rows, ['20%', '30%', '16%', '34%'], undefined, [1, 3])]);
+  }
+
   // 交差の順に任せると短いセクションが次のセクションに上書きされ、上方向のスクロールでも更新されないため
   function highlightToc() {
     var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
@@ -4722,6 +4753,7 @@
     renderExcluded(data.excluded);
     renderQuestions(data.questions, record(data.answers));
     renderTemplates(data.templates);
+    renderTemplateSets(data.templateSets);
   }
 
   // 上に貼り付く進捗の高さを CSS 変数に入れて、レポートの目次をその下に置く

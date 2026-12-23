@@ -4,7 +4,7 @@ Do this only for the Roles, among the proposals recorded in step 6, that the use
 
 **Before you start, read the page on generating code from a template.** It is at https://tbsten.github.io/katachi/guides/generate-code-from-template/ . The words `.template { }` offers (the `*Parameter()` functions such as `stringParameter()`), why you don't write the destination path, and what happens when a file already exists are all there. When unsure about a signature, read the llms.txt in "When unsure about an API" in 3-1 instead of guessing (the entry point for `.template { }` is https://tbsten.github.io/katachi/api-docs/katachi/me.tbsten.katachi.dsl/template.html.md ).
 
-1. Check the proposals (`templates` in the report).
+1. Check the proposals (`templates` and `templateSets` in the report). **Each Role in `templateSets[].members` needs its own `.template { }` first** (step 2); the set is written after them (step 2-B).
 2. Attach `.template { }` to a file declaration in that Role's `layout { }`. **`.template` is an extension function, so add `import me.tbsten.katachi.dsl.template` to the file you write it in** (`captureValue()` and the like can be used inside the block, so they need no import). **`.template { }`, `capture()` and `captureValue()` are experimental APIs, so that file also starts with `@file:OptIn(ExperimentalKatachiApi::class)` and `import me.tbsten.katachi.ExperimentalKatachiApi`.** The examples below show only the Role, without those lines and the imports. **Base its content on the `basedOn` file.** The destination path comes from the `layout { }` declaration itself, so don't write it on the template's side
 
    ```kt
@@ -55,8 +55,24 @@ Do this only for the Roles, among the proposals recorded in step 6, that the use
    **If the package directory's name differs from the module directory's name (module `appConfig` and directory `appconfig`, for example), give that directory's `*` its own name, separate from the module's, and use its `captureValue()` in the package.** If you put the module's name (`captureValue("feature")`) in the package, you write a package that disagrees with its directory, and since both the check and the compiler pass, you won't notice.
 
    All there is to use is `stringParameter()` / `booleanParameter()` / `intParameter()` (optionally with `default = ...`), `enumParameter()` (given `entries` or a default value), plus `capture("name")` — embeddable anywhere in a layout's directory or file name — to name a wildcard in the destination, and, to read its value, `captureValue("name")` (inside the template). Do not add other words by guessing.
+   **2-B. Gather templates that are created together into a template set.** Do this for each entry of `templateSets` the user agreed to, once every member Role has its `.template { }`. A set is declared where a Role is, in the same `architecture { }` or group (`"Name".templateSet { }` is a member of `DeclarationContainerScope`, like `"Name".role { }`), and it is experimental too, so the file already has the `@file:OptIn(ExperimentalKatachiApi::class)` line. **Read the API page of `templateSet` before you write one** (the entry points are https://tbsten.github.io/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-template-set-scope/index.html.md and https://tbsten.github.io/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-template-set-member-scope/index.html.md ; the guide above does not cover sets yet). A real one is `"Endpoint".templateSet { }` in `sample/jvm/architecture-test/src/test/kotlin/com/example/api/ApiGroup.kt` of the katachi repository.
+
+   ```kt
+   "NewFeature".templateSet {
+     title = "New feature"
+     summary = "A screen and its ViewModel"
+     val name by stringParameter()                               // asked for once, as --arg name=...
+     template("feature.FeatureScreen") { arg("name", name) }
+     template("feature.FeatureViewModel") { arg("name", name) }  // each member gets only what arg(...) passes
+   }
+   ```
+
+   - **A member is named as `--arg template=` names a Role** (`Group.Role`, or the Role alone while it is unambiguous), never relative to the set. Members are generated in the order written.
+   - **Only `arg(...)` reaches a member.** A set's parameter with the same name as a member's is not passed on by itself. Give each member every parameter it has no default for, including the names given to wildcards with `capture("…")` in its path.
+   - **Read a parameter's value only inside a member's block** (`arg("name", name)`, or `name.replaceFirstChar(Char::uppercaseChar)`). Reading it in the set's own block (`if (withTest) template(…)`) fails with `ValueReadOutsideMember`: which templates a set has cannot depend on a value.
+   - Check what it generates before you trust it: `./gradlew :architecture-test:katachiTemplates --arg template=<set>` shows the members and their destination paths. If a set does not resolve, the error lists the specifiers you can write.
 3. A template's own parameters (`--arg name=...`) can be passed as-is, with no setting needed on the module side. What is accepted is exactly the set of names the named Role's `.template { }` declares, plus the names given to wildcards in its `layout { }`; a typo still fails, as before, with `Unknown processor argument(s): ...`
-4. Generate one file, and confirm right after that **the test adds no violation**: 0 violations, or only the ones recorded in the checklist's `violations` (the summary's diff from the previous run adds none). `--arg template=` takes the Role's full name: `Group.Role` if there is a group (`Outer.Inner.Role` with nested groups), or just the Role name if there is none. The Role name alone also works while no other Role has the same name.
+4. Generate one file (**for a template set, generate the set: its members are the files**), and confirm right after that **the test adds no violation**: 0 violations, or only the ones recorded in the checklist's `violations` (the summary's diff from the previous run adds none). `--arg template=` takes the Role's full name: `Group.Role` if there is a group (`Outer.Inner.Role` with nested groups), or just the Role name if there is none. The Role name alone also works while no other Role has the same name.
 
    ```sh
    ./gradlew :architecture-test:katachiTemplate --arg template=UseCase --arg name=Sample
@@ -70,8 +86,10 @@ Do this only for the Roles, among the proposals recorded in step 6, that the use
    ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all
    ```
 
+   For a set, pass the set's name and its own parameters only: `--arg template=Feature.NewFeature --arg name=Sample` writes every member.
+
    If the generated file shows up as a violation, check that the path of the file declaration `.template { }` is attached to is right.
-5. **Delete the generated file, since it was only for checking** (unless the user says to keep it). After deleting it, run the check once more ([run-the-check](../../run-the-check/README.md)) and confirm the same: 0 violations, or only the ones in `violations`.
+5. **Delete the generated file(s), since they were only for checking** (unless the user says to keep it). After deleting it, run the check once more ([run-the-check](../../run-the-check/README.md)) and confirm the same: 0 violations, or only the ones in `violations`.
 
    If 6-C committed the generated pages, the definition changes above change them too: run `./gradlew :architecture-test:katachiDocs` again and commit the pages with the definition, or `--arg mode=check` fails in CI.
 

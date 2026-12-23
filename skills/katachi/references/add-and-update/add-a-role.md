@@ -54,4 +54,4 @@ The example leaves out the file's `package` and `import` lines. `summary`, `desc
 
 Run the loop in [README.md](README.md) from step 4: the new files are accepted, nothing else changed, a stray file in the same place still fails, `katachi lint` is quiet, the descriptions are written.
 
-If the new Role has many files of the same shape (a ViewModel per screen, a UseCase per action), suggest a template to the user ([use-templates.md](use-templates.md)). Do not add one without asking.
+If the new Role has many files of the same shape (a ViewModel per screen, a UseCase per action), suggest a template to the user ([use-templates.md](use-templates.md)), and a template set when its files are created together with another Role's (a UseCase and its implementation, say). Do not add one without asking.

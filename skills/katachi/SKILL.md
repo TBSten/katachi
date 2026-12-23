@@ -62,6 +62,7 @@ The working directory is only for the setup and is ignored by git, so it may be 
 | Find Roles that hold different kinds of files, hand-written Gradle Roles, flat groups, groups whose Roles share a word, Role and group names that start lowercase | `katachi lint` |
 | Generate a page per Role | `./gradlew :architecture-test:katachiDocs` |
 | Generate a file from a Role's `.template { }` | `./gradlew :architecture-test:katachiTemplate --arg template=<Group.Role> --arg <name>=<value>` |
+| Generate the files of a template set (several Roles' templates written together by one `"Name".templateSet { }`) | `./gradlew :architecture-test:katachiTemplate --arg template=<Group.Set> --arg <name>=<value>` |
 
 Read `:architecture-test` as the verification module's Gradle path when it is somewhere else.
 
@@ -80,4 +81,4 @@ Read `:architecture-test` as the verification module's Gradle path when it is so
 
 The pages to read are listed in 3-1 (references/setup/step3/3-1-fetch-docs.md), with the recipes for other tools. Fetch a page's Markdown version, its URL with the trailing `/` replaced by `.md` (https://tbsten.github.io/katachi/guides/layout.md): the same text at a fraction of the HTML's size. https://tbsten.github.io/katachi/llms.txt only links the site's text versions (it does not list the pages). The whole site in one file is https://tbsten.github.io/katachi/llms-full.txt; do not read it whole, cut out the page you need (3-1 says where a page starts: a `# ` heading inside a code block is not one). For signatures, read the API reference: https://tbsten.github.io/katachi/api-docs/llms.txt, and the Markdown version of one API's page (its HTML URL with `.md` appended).
 
-`capture()`, `fileConstraint`, `ktFileContent { }`, `.template { }` and `baseline()` are experimental: a file that uses one starts with `@file:OptIn(ExperimentalKatachiApi::class)` and `import me.tbsten.katachi.ExperimentalKatachiApi`.
+`capture()`, `fileConstraint`, `ktFileContent { }`, `.template { }`, `templateSet { }` and `baseline()` are experimental: a file that uses one starts with `@file:OptIn(ExperimentalKatachiApi::class)` and `import me.tbsten.katachi.ExperimentalKatachiApi`.
