@@ -183,6 +183,22 @@
 
 </details>
 
+## 14. katachi skill の版チェック
+
+- [ ] 古いもの: import {TODO} 件 / 消えた・動いた宣言 {TODO} 件 / 違反の種類 {TODO} 件 / experimental の行 {TODO} 件 / 版・要件の直書き {TODO} 件
+- [ ] 新しいもの: skill に足すと決めたもの {TODO} 件（API・CLI・違反の種類）
+- [ ] タイミング: 基準からの skill のコミット {TODO} 件 / 未コミットの変更 {TODO} 件 / 404 の URL {TODO} 件 / deploy まで 404 のページ {TODO} 件 / 開発版を指す行 {TODO} 件
+- [ ] 指摘: {TODO} 件（priority 7 以上: {TODO} 件）。直す PR をタグの前にマージした: {TODO}
+- [ ] 結果: {TODO file://.local/release-v0.0.0/skill-version.md の絶対パス}
+- [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/install.md・process.md）
+
+<details>
+    <summary>memo</summary>
+
+    {TODO}
+
+</details>
+
 ## この回で書き足した判断
 
 - [ ] 利用者が答えた判断を decisions/ に書き足した: {TODO} 件（`decisions.py check` が通る）
