@@ -12,9 +12,9 @@ A Role can carry a `.template { }` on a file declaration in its `layout { }`. `k
 
    ```sh
    mkdir -p build/katachi
-   ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test-before-template.log 2>&1
+   ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test-before.log 2>&1
    ./gradlew :architecture-test:katachiTemplate --arg template=Feature.ViewModel --arg feature=home --arg name=Profile
-   ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test-after-template.log 2>&1
+   ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test-after.log 2>&1
    ```
 
    Read `:architecture-test` as the verification module's path.
@@ -27,10 +27,9 @@ If the generated file is not accepted by the check, the template's path and the 
 
 Only for a Role the user agreed to, and only one with many files of the same shape (UseCase, ViewModel, Screen, Repository, …).
 
-The full procedure, with the rules for naming wildcards, is setup section 6-D: [../setup/step6/6-D-templates.md](../setup/step6/6-D-templates.md). Skip its first step if there is no working directory (the report it records into is gone). In short:
+The full procedure, with the rules for naming wildcards, is setup section 6-D: [../setup/step6/6-D-templates.md](../setup/step6/6-D-templates.md). Read it now; the guide it names is needed only for what it does not show. In short:
 
-- Read the page first: https://tbsten.github.io/katachi/guides/generate-code-from-template/ .
-- `.template` is an extension function (`import me.tbsten.katachi.dsl.template`), and `.template { }`, `capture()` and `captureValue()` are experimental (opt in to `ExperimentalKatachiApi`).
+- `.template` is an extension function (`import me.tbsten.katachi.dsl.template`), and `.template { }`, `capture()` and `captureValue()` are experimental (opt in to `ExperimentalKatachiApi`). `capture()` and `captureValue()` need no import.
 - Base its content on a real file of the Role. Do not write the destination path in the template; it comes from the declaration.
 - Name every `*` left in the destination with `capture("…")`; a template on a path with an unnamed `*` or `**` fails when layout is expanded.
 - If the new template's Role is created together with other Roles' files, add it to a template set (setup 6-D, step 2-B) rather than leaving it on its own.

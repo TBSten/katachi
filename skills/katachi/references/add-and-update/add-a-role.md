@@ -10,10 +10,11 @@ A file goes into an existing Role only if all three hold. If one answer is "no",
 
 Not one Role per file either: when a project gains its 19th `*UseCase.kt`, it is the existing `UseCase` Role, and its `layout { }` already matches it. If the new file is not matched, check why before adding anything: a file in an unexpected place may be the thing to fix (ask the user), not the layout.
 
-The `How to fix:` of an `[UnexpectedFile]` suggests a Role named after the file (`"GetUserUseCase".role { … }`). Do not paste it as it is; name the Role after the kind of file. For a file the OS writes on its own (`.DS_Store`, `Thumbs.db`, `desktop.ini`) it suggests `.gitignore` instead of a Role: follow that, and add no Role.
+The `How to fix:` of an `[UnexpectedFile]` suggests a Role named after the file (`"GetUserUseCase".role { … }`). Do not paste it as it is; name the Role after the kind of file. For a file the OS writes on its own (`.DS_Store`, `Thumbs.db`, `desktop.ini`) it suggests `.gitignore` instead of a Role: add no Role, and suggest the line to the user.
 
 ## Where the Role goes
 
+- **Not as the `ignore()` an `[UnexpectedDirectory]` suggests.** A new directory is reported once, with a Role that ignores it as a way out. Declare the files in it instead.
 - **In the group the file belongs to.** Groups are nested "module → layer → kind" (for example `Feature` → `Ui` → `ViewModel`; group names are UpperCamelCase like Role names). A new kind of module is usually a new group holding one Role per kind of file in it.
 - **In a file of its own, if the definition is split that way.** The naming setup uses (unless the project does something else, which you follow):
 
@@ -47,11 +48,14 @@ The example leaves out the file's `package` and `import` lines. `summary`, `desc
 
 - **A file name pattern, not "anything here".** `"*Worker".ktFile()` says what the Role is; `"work" / "*.kt".file()` accepts any Kotlin file that lands in the directory, and the next unrelated file will be accepted silently. If a pattern is not possible, add a constraint on the contents ([add-a-constraint.md](add-a-constraint.md)).
 - **Gradle files are not Roles.** Build scripts, settings, `gradle.properties` and the version catalog are covered by the single line `gradle()`. A rule about a build file goes in a hook such as `gradle { buildScript { fileConstraint("…") { … } } }` ([add-a-constraint.md](add-a-constraint.md)). Only `buildSrc` and builds added with `includeBuild` get hand-written Roles.
-- **Files nobody reads in the generated documentation** (generated output, tool configuration such as CI yaml or lint settings, a single README or LICENSE) get `documented = false`.
+- **Files nobody reads in the generated documentation** (generated output, tool configuration such as CI yaml or lint settings, a single README or LICENSE) get `documented = false` (`import me.tbsten.katachi.dsl.documented`).
+- **Look at who uses the new files.** A Role with an allow-list of imports (a ViewModel, say) rejects them until it has a line for their package. Add the line when the documents say it may use them; otherwise ask.
 - Reuse what is already there: if the new Role's layout repeats a directory other Roles use, there is probably a `val` or a function for it already.
 
 ## Then
 
-Run the loop in [README.md](README.md) from step 4: the new files are accepted, nothing else changed, a stray file in the same place still fails, `katachi lint` is quiet, the descriptions are written.
+Copying the form of a Role next to it is enough for most new ones; the documentation is for what no Role here does yet. A content constraint nobody asked for is a suggestion for your final message, not part of the change.
+
+Run the loop in [README.md](README.md) (the log of step 2 is taken before you edit), and from step 4 on: the new files are accepted, nothing else changed, a stray file in the same place still fails, `katachi lint` is quiet, the descriptions are written.
 
 If the new Role has many files of the same shape (a ViewModel per screen, a UseCase per action), suggest a template to the user ([use-templates.md](use-templates.md)), and a template set when its files are created together with another Role's (a UseCase and its implementation, say). Do not add one without asking.
