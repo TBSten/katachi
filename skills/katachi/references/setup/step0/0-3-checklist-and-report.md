@@ -18,16 +18,34 @@
 
 "The checklist" and "the report" in these steps mean these two blocks, not two files.
 
-#### How to edit the JSON
+#### How to read and write the JSON
 
-- **Read** the lines between the opening tag of the block and the next `</script>`. There is no need to read the rest of the HTML, and you must not: the file is about 200 KB, mostly the page's script and style, and reading it whole costs a large part of your context for nothing. Use `sed -n '/<script type="application\/json" id="report">/,/<\/script>/p' <workdir>/check-list.html` (or your tool's line range) to read a block.
-- **Write** by editing those lines in place with your file editing tool. Change only what you mean to change; leave every other key as it is.
-- **Make the text you replace match one place only.** Start it at the `"id"` line of the item or step you change (`"id": "5-1",` down to `"done": false` for an item, `"id": "3",` down to `"warning": null,` for a step). Each block is followed by an example in an HTML comment (`<!-- Example: …`; ja: `<!-- 記入例: …`) with the same ids: never edit it. If your tool still finds more than one match, add the lines around it until there is one; never replace every match.
-- **Keep it valid JSON**: double quotes, no trailing commas, `null` (not `None`), numbers without quotes where the template has a number.
-- **Keep both tags alone on their own lines**, as the template has them. The `katachi` command finds the block by those lines.
-- **Never touch the HTML outside the two blocks**, and never replace the file with a fresh copy once it has data in it.
-- **Check after every write.** Read the block back. If `jq`, `python3` or `node` is available, parse it to be sure, for example `sed -n '/<script type="application\/json" id="report">/,/<\/script>/p' <workdir>/check-list.html | sed '1d;$d' | jq . > /dev/null` (`id="checklist"` for the other block). Opening the HTML in a browser also shows a parse error at the top of the page.
-- Before a large rewrite, copy the file into `<workdir>/tmp/` first, so a broken edit can be undone.
+**Use the script that comes with this skill** (Python 3, nothing to install). It touches only the two blocks, keeps them valid JSON, and refuses a key or a type the page does not know, so you need not write an editing script of your own:
+
+```sh
+checklist() { python3 <skill>/scripts/checklist.py <workdir>/check-list.html "$@"; }
+checklist show                                   # what is filled in, in a few lines
+checklist show 'report.roles[name=ViewModel]'    # one value (or a whole block: show report)
+checklist example report                         # a filled-in example: every key and its type. Read it once before step 1
+checklist merge <<'JSON'                         # add or change: write several sections in one call
+{ "checklist": { "meta": { "version": "0.5.0", "git": "yes" } },
+  "report": { "overview": { "language": "Kotlin" }, "roles": [ { "importance": 5, "name": "ViewModel", "…": "…" } ] } }
+JSON
+checklist done 0-1 0-2                           # mark items done (undone 0-2 takes it back)
+checklist warn 4 "2 violations are left"         # a warning on step 4; without the text, clear it
+echo '[]' | checklist set checklist.violations   # replace a whole value (to remove an entry, say); like merge, it reads stdin
+checklist left                                   # what is not filled in or not done yet (step 5)
+```
+
+`merge` goes key by key: a list of objects gains the new entries, and an entry with the same `id`, `name` and `group`, or `path` is updated in place (after renaming a Role or moving it to another group, `set` the whole list, or the old entry stays), so sending a Role again with only `name`, `group` and `forbidden` changes only its `forbidden`. A shell function does not persist across calls: repeat the `checklist()` line at the top of each. When the JSON is long, write it to a file in `<workdir>/tmp/` and pass it with `< file`.
+
+**Without Python 3**, edit the lines between the opening tag of the block and the next `</script>` with your file editing tool:
+
+- Read them with `sed -n '/^<script type="application\/json" id="report">/,/^<\/script>/p' <workdir>/check-list.html`, never the whole file (about 200 KB, mostly the page's script and style).
+- Make the text you replace match one place only: start it at the `"id"` line of the item or step you change. Each block is followed by an example in an HTML comment with the same ids; never edit it.
+- Keep it valid JSON (double quotes, no trailing commas, `null`), and both tags alone on their own lines. Read the block back after every write.
+
+Either way: never touch the HTML outside the two blocks, and never replace the file with a fresh copy once it has data in it.
 
 `null` and an empty array mean "not filled in yet". The exceptions are the arrays that can rightly stay empty once you have looked: the report's `excluded` (nothing tracked needs leaving out), `questions` (nothing to ask) and `templates` and `templateSets` (no Role suits a template, or no files are created together, 6), and the checklist's `violations` and `questions`. When you looked and found nothing, leave them `[]`; the page shows them as "None" (ja: 「なし」).
 
@@ -68,41 +86,13 @@ Answers to `questions` go into `answers` of the same block, keyed by the questio
 }
 ```
 
-The user can answer in the browser too, in "Questions for you" of the checklist and "4. Questions for you" of the report. Once there is an answer or a feedback comment, a small menu appears at the bottom right of the page, and the user hands things back in one of two ways. Either way, copy the entries into `answers` of the block they belong to:
-
-- **"Copy all"** copies text to paste into the chat: one line saying what the answers are for, a line listing the ids still open (if any), and a ```` ```json ```` block with `{"checklist": {"answers": {"q1": {…}}}, "report": {"answers": {"cq1": {"answer": "…", "note": "…"}}}}`. If there is feedback (below), it follows in the same paste. Only what was not copied before goes in; when everything was, all of it is copied again.
-- **"Save as JSON"** saves the same JSON as a file (`katachi-answers.json`).
+**When the user hands something back from the page** ("Copy all" / "Save as JSON" text with answers, or a list that starts with "Feedback on the katachi installation checklist"), read [../answers-and-feedback.md](../answers-and-feedback.md) then; you do not need it before.
 
 The page is in the user's language, so tell the user the names they see. On a Japanese page: "Questions for you" is 「ユーザに確認したいこと」, "Copy all" is 「まとめてコピー」, and "Save as JSON" is 「JSON を保存」.
 
-The outermost keys are the ids of the blocks (`checklist` / `report`); a block with no answers is left out. An entry whose `note` is `null` was a plain pick.
-
-#### Feedback
-
-The page also has a **Feedback mode** (the button at the bottom right). The user clicks any item on the page (Shift-click adds more items to the same comment), writes a comment, and copies all comments at once with "Copy all" in the same menu (together with any answers). What you receive looks like this:
-
-```text
-Feedback on the katachi installation checklist (check-list.html), 2 item(s). "Target" is the place in that file's JSON; its head, checklist. or report., names the JSON block (id). …
-
-1. Codebase report › 2. Elements (candidate roles) › App › Ui › ViewModel
-   Target: report.roles[name=ViewModel]
-   > feature modules have ViewModels too (feature/*/src/...)
-
-2. Codebase report › 1. Architecture findings › Main frameworks and 1 more
-   Target: report.overview.frameworks (Codebase report › 1. Architecture findings › Main frameworks)
-   Target: report.overview.targets (Codebase report › 1. Architecture findings › Targets)
-   > add the versions
-```
-
-An entry with several `Target` lines is one comment the user put on several places at once (Shift-click); the name in parentheses is what that place is called on the page. Apply the comment to every one of them.
-
-Under each `Target` there may be one more line. `Quote: "…"` is the part of the text the user selected before writing, so the comment is about those words. `Shows: "…"` is what that place said when the comment was saved (cut to about 120 characters); if your JSON no longer says that, you may have changed it since.
-
-`Target` starts with the block (`checklist.` or `report.`) and points into its JSON: `report.roles[name=ViewModel]` is the `roles` entry of the report whose `name` is `ViewModel`, `report.roles[name=ViewModel].forbidden[0]` the first entry of its `forbidden`, `report.excluded[path=third-party/].reason` one field of a row, `report.roles[group=App.Ui]` the roles in that group, `checklist.steps[id=3].items[id=3-2]` an item of the checklist, `report.overview.language` a key, `report.directoryTree: app/src/` a line of the directory tree, `report` the whole report, and `page` the whole page. For each comment, fix that entry (check the code again if the comment says the facts are wrong), or tell the user why you did not. Then tell the user which ones you changed. The comments stay in their browser until they delete them.
-
 #### Write down what you learn as you go
 
-**Do not save everything up for the end.** If you get interrupted partway through, the entire investigation is lost. Write each section of the report as soon as it is filled in: for step 1 that means `overview` → `architecture` → `modules` → `directoryTree` → `roles` → `excluded`, so 6 or more writes. **Only the main agent writes**; subagents return their results, and the main agent writes them in order.
+**Do not save everything up for the end.** If you get interrupted partway through, the entire investigation is lost. Write each section of the report as soon as it is filled in: for step 1 that means `overview`, `architecture`, `modules` and `directoryTree` once you know the structure, then `roles` and `excluded` (per group of modules in a big project). **Only the main agent writes**; subagents return their results, and the main agent writes them in order.
 
 #### Progress
 
@@ -123,9 +113,9 @@ The checklist's JSON has `steps`. Progress is the `done` of each item:
 }
 ```
 
-The item ids are `0-1` `0-2` / `1-1` `1-2` `1-3` / `2-1` `2-2` / `3-1` `3-2` `3-3` / `4-1` `4-2` `4-3` / `5-1` `5-2`, plus **`6-1` `6-2` `6-3` `6-4` for the optional step 6** (the step has `"optional": true`). Mark 6-1 to 6-4 only if you did 6-A to 6-D.
+The item ids are `0-1` `0-2` / `1-1` `1-2` `1-3` / `2-1` `2-2` / `3-1` `3-2` `3-3` `3-4` / `4-1` `4-2` `4-3` / `5-1` `5-2`, plus **`6-1` `6-2` `6-3` `6-4` for the optional step 6** (the step has `"optional": true`). Mark 6-1 to 6-4 only if you did 6-A to 6-D.
 
-- **"Mark `<id>` done"** in these steps means: set that item's `done` to `true`. Do not rewrite `label`.
+- **"Mark `<id>` done"** in these steps means: set that item's `done` to `true` (`done <id>` of the script). Do not rewrite `label`.
 - **"Put a warning on step `<n>`"** means: set that step's `warning` to one line of text (`null` clears it). A step with a warning turns yellow on the page, and stays open even once it is complete.
 
 After marking a section's items done, read the next row of the table in `references/setup/README.md`, including the chapter introductions (`step3/README.md` and so on), which have no items.
