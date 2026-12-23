@@ -107,6 +107,8 @@ class SkillChecklistTest(unittest.TestCase):
             self.run_script(page, "merge", stdin="{", ok=False)
             self.run_script(page, "merge", stdin=json.dumps({"report": {"role": []}}), ok=False)
             self.run_script(page, "merge", stdin=json.dumps({"checklist": {"meta": {"nope": 1}}}), ok=False)
+            said = self.run_script(page, "merge", stdin=json.dumps({"report": {"roles": [{"name": "A", "documented": False}]}}), ok=False)
+            self.assertIn("an entry of report.roles has no documented", said)
             self.run_script(page, "done", "9-9", ok=False)
             self.run_script(page, "set", "report.roles", stdin=json.dumps({"report": {"roles": []}}), ok=False)
             self.assertEqual(page.read_bytes(), before)

@@ -140,6 +140,11 @@ def check_merge(html, new):
                 found += shape_problems(entry, {**template[block][key], **example.get(key, {})}, "%s.%s" % (block, key))
             elif isinstance(template[block][key], list) and not isinstance(entry, list):
                 found.append("%s.%s takes an array" % (block, key))
+            elif isinstance(template[block][key], list):
+                known = {field for there in example.get(key) or [] if isinstance(there, dict) for field in there}
+                unknown = sorted({field for new_entry in entry if isinstance(new_entry, dict) for field in new_entry} - known)
+                if known and unknown:
+                    found.append("an entry of %s.%s has no %s (it has %s)" % (block, key, ", ".join(unknown), ", ".join(sorted(known))))
     if found:
         raise Problem("; ".join(found))
 
