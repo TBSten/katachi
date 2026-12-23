@@ -72,6 +72,7 @@ file://<project root>/<meta.workdir>/check-list.html
     - **Review** ProjectArchitecture.kt under file://<project root>/<meta.moduleDir>/
     - Run one real implementation task and confirm that the definition works            (6-A, unless 6-1 is done)
     - Add `:architecture-test:test` to CI                                                (6-B, unless 6-2 is done)
+    - Open the changes as two pull requests: the fixes to existing code, then katachi    (only when you changed existing sources or tests, 4-2)
     - You can set up documentation generation (`./gradlew :architecture-test:katachiDocs`) (6-C, unless 6-3 is done)
     - You can set up code generation from templates. Suggestions: <n>
         - <role>: <files> (parameters: <params>)                                         (6-D, only when templates is not empty)
@@ -84,7 +85,7 @@ Resume:
     - <each of 6-A to 6-D not done yet, with its title>
 ```
 
-Leave out a "Questions" line when that block has no questions. Mention the steps that carry a `warning` under the result line.
+Leave out a "Questions" line when that block has no questions. Leave out the "two pull requests" line when you changed no existing source or test file; then the katachi pull request is the only one. When the user asks you to commit or open the pull requests, follow [../../two-pull-requests/README.md](../../two-pull-requests/README.md). Mention the steps that carry a `warning` under the result line.
 
 **For the unanswered questions, ask the user to answer them**: show the URL of the page (`file://<project root>/<meta.workdir>/check-list.html`; the report's questions, ids starting with `cq`, are at `#report-questions`, the checklist's, ids starting with `q`, at `#questions`), and have them answered in the browser ("Copy all" or "Save as JSON" in the menu at the bottom right; on a Japanese page 「まとめてコピー」 or 「JSON を保存」), or in chat. Write what comes back into `answers` (0-3, "Answers").
 
