@@ -18,6 +18,7 @@ First find out whether katachi is already set up: look for a Gradle module whose
 | katachi is set up, and the definition has to follow the project: a new kind of file, a moved or renamed module or package, a new rule, a katachi upgrade | [references/add-and-update/README.md](references/add-and-update/README.md) |
 | The check fails (on CI or locally) and you have to decide what to fix | [references/fix-violations/README.md](references/fix-violations/README.md) |
 | You only have to run the check, read its result or compare two runs | [references/run-the-check/README.md](references/run-the-check/README.md) |
+| The changes are to be committed or opened as pull requests, and the existing code changed too | [references/two-pull-requests.md](references/two-pull-requests.md) |
 
 Read only the reference that fits, and inside it only the files it points you to. Do not load everything at once.
 
@@ -27,6 +28,7 @@ Read only the reference that fits, and inside it only the files it points you to
 - **Ask, do not decide, when the answer depends on the team.** Whether a file is in the wrong place or the definition is out of date, whether to add something to `.gitignore`, whether to fix existing code: put it in front of the user.
 - **Do not edit `.gitignore` yourself.** Suggest the line.
 - **Do not rewrite existing source code to satisfy the definition** without the user's consent. The definition describes the project; changing the project is a separate decision.
+- **Two pull requests, not one.** When the existing code had to change, the pull requests are (1) one that only fixes the existing code and (2) one that adds or changes katachi. Keep the fixes in their own commits as you work, and see [references/two-pull-requests.md](references/two-pull-requests.md).
 - **Do not rewrite what `katachi scaffold` generated**: the verification module's `build.gradle.kts`, the `include(...)` in the settings file, the aliases in `gradle/libs.versions.toml`, the Kotlin plugin line in the root build file. The exceptions are a katachi version bump ([references/add-and-update/upgrade-katachi.md](references/add-and-update/upgrade-katachi.md)) and `processors { }` in `katachi { }` once the user agrees (setup 6-C; the templates in 6-D need no change there).
 - **Do not guess an API.** Read the documentation (below) or the API reference. An API that is not in the documentation does not exist because a similar name does.
 - **Do not silence a violation by loosening the definition.** No catch-all Role (`anyFile()`, `"**" / "*.kt".file()` with nothing else), no line added to whichever Role is nearest. A file belongs to the Role whose `summary` describes it, or to a new Role.

@@ -45,7 +45,7 @@ Warnings never fail the check, but do not ignore them: fix them or tell the user
 
 Go through them one at a time, and sort each into one of three:
 
-1. **The project is wrong, and the fix is clear.** A file in a directory where its kind does not belong, a typo in a file name, an import a rule forbids. Fix the code only if the user asked you to fix the build or agreed; otherwise propose the fix.
+1. **The project is wrong, and the fix is clear.** A file in a directory where its kind does not belong, a typo in a file name, an import a rule forbids. Fix the code only if the user asked you to fix the build or agreed; otherwise propose the fix. When the fix and a change to the definition go out together, they are two pull requests ([../two-pull-requests.md](../two-pull-requests.md)).
 2. **The definition is out of date.** The project changed on purpose: a new kind of file, a moved module, a rule the team dropped. Change the definition, following [../add-and-update/README.md](../add-and-update/README.md).
 3. **You cannot tell.** Ask the user, with the violation, what you think each side would mean, and your recommendation. Do not guess in either direction.
 
