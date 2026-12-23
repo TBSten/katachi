@@ -81,8 +81,8 @@ internal object ScriptFileMessages {
     )
 
     val kotlinNotPathInstall: Msg = Msg(
-        ja = "kotlin が PATH にありません。macOS・Linux は brew install kotlin、Windows は winget install JetBrains.Kotlin.Compiler で入れてください。",
-        en = "kotlin is not on PATH. Install it with: brew install kotlin (macOS, Linux) or winget install JetBrains.Kotlin.Compiler (Windows)",
+        ja = "kotlinr（古い Kotlin は kotlin）が PATH にありません。macOS・Linux は brew install kotlin、Windows は winget install JetBrains.Kotlin.Compiler で入れてください。",
+        en = "kotlinr (kotlin for Kotlin before 2.4.10) is not on PATH. Install it with: brew install kotlin (macOS, Linux) or winget install JetBrains.Kotlin.Compiler (Windows)",
     )
 }
 
