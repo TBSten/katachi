@@ -15,14 +15,14 @@ If nothing in the existing code had to change (the definition describes the proj
 
 ## How to split
 
-1. **Keep the code fixes apart as you work.** Commit each kind of fix (moves, renames, a rewritten import) on its own, before the commit that adds or changes the definition. This is what makes the split a matter of branch names, not of untangling one diff. Where the fix is not yet agreed with the user, it is not yet a commit (Common rules in [../SKILL.md](../SKILL.md)).
+1. **Keep the code fixes apart as you work.** Commit each kind of fix (moves, renames, a rewritten import) on its own, before the commit that adds or changes the definition. This is what makes the split a matter of branch names, not of untangling one diff. Where the fix is not yet agreed with the user, it is not yet a commit (Common rules in [../SKILL.md](../../SKILL.md)).
 2. **Put every code fix on PR 1's branch, and every katachi file on PR 2's.** A fix that exists only because of a rule you wrote (a file moved so that a new Role matches it) still belongs to PR 1: the rule is in PR 2, the move is not.
 3. **PR 1 must be green without katachi.** Run the project's own tests on its branch. Moves and renames are where a test that reads a resource by a relative path breaks (setup 4-2).
-4. **PR 2 must be green with katachi.** On a branch that has PR 1's changes, run `./gradlew :architecture-test:test` ([run-the-check](run-the-check/README.md)). If it shows an `[UnexpectedFile]` that a PR 1 fix would have removed, the fix is in the wrong PR or is missing.
+4. **PR 2 must be green with katachi.** On a branch that has PR 1's changes, run `./gradlew :architecture-test:test` ([run-the-check](../run-the-check/README.md)). If it shows an `[UnexpectedFile]` that a PR 1 fix would have removed, the fix is in the wrong PR or is missing.
 5. **Say in each description what the other one is.** PR 1: "the definition that these changes satisfy is in <PR 2>". PR 2: "needs <PR 1> merged first".
 
 ## What this does not change
 
 - Open a PR only when the user asked for it. The setup's task ends at the report (setup 6).
-- Fixes to existing code still need the user's consent first (Common rules in [../SKILL.md](../SKILL.md)). This page is about where the fixes go once they are agreed.
+- Fixes to existing code still need the user's consent first (Common rules in [../SKILL.md](../../SKILL.md)). This page is about where the fixes go once they are agreed.
 - Follow the project's own PR conventions (title format, template, labels) in both.

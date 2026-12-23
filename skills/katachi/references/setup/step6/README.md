@@ -85,7 +85,7 @@ Resume:
     - <each of 6-A to 6-D not done yet, with its title>
 ```
 
-Leave out a "Questions" line when that block has no questions. Leave out the "two pull requests" line when you changed no existing source or test file; then the katachi pull request is the only one. When the user asks you to commit or open the pull requests, follow [../../two-pull-requests.md](../../two-pull-requests.md). Mention the steps that carry a `warning` under the result line.
+Leave out a "Questions" line when that block has no questions. Leave out the "two pull requests" line when you changed no existing source or test file; then the katachi pull request is the only one. When the user asks you to commit or open the pull requests, follow [../../two-pull-requests/README.md](../../two-pull-requests/README.md). Mention the steps that carry a `warning` under the result line.
 
 **For the unanswered questions, ask the user to answer them**: show the URL of the page (`file://<project root>/<meta.workdir>/check-list.html`; the report's questions, ids starting with `cq`, are at `#report-questions`, the checklist's, ids starting with `q`, at `#questions`), and have them answered in the browser ("Copy all" or "Save as JSON" in the menu at the bottom right; on a Japanese page 「まとめてコピー」 or 「JSON を保存」), or in chat. Write what comes back into `answers` (0-3, "Answers").
 
