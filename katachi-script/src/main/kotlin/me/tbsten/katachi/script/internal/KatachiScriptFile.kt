@@ -83,9 +83,11 @@ internal fun ScriptContext.runKatachiScriptFile(file: String, args: List<String>
     // -no-reflect: with a definition from -cp, `kotlin` 2.4.21 puts kotlin-reflect where the standard library
     // is not visible, and the first `::class` fails with NoClassDefFoundError. katachi needs no kotlin-reflect.
     // `kotlin` is `kotlin.bat` on Windows, which a process cannot start by the name without its extension.
+    // Kotlin 2.4.20 renamed the runner to `kotlinr` (the `kotlin` of the Kotlin Toolchain is another command, and the old name
+    // prints a deprecation warning), so `kotlinr` goes first and an older Kotlin's `kotlin` is the fallback.
     // The batch file splits its arguments at `;` too, so the class path (`a.jar;b.jar`) is quoted on Windows, as one argument.
     val command = listOf(
-        if (windows) "kotlin.bat" else "kotlin",
+        kotlinRunner(),
         "-no-reflect",
         "-cp",
         if (windows) "\"$classpath\"" else classpath,
@@ -96,6 +98,15 @@ internal fun ScriptContext.runKatachiScriptFile(file: String, args: List<String>
     } catch (_: IOException) {
         die(Messages.ScriptFile.kotlinNotPathInstall)
     }
+}
+
+/**
+ * The Kotlin runner on PATH: `kotlinr` when there is one, `kotlin` otherwise (Kotlin before 2.4.10 has no `kotlinr`).
+ * On Windows it is the `.bat`, which a process cannot start by the name without its extension. Keep in step with `bin/katachi`.
+ */
+internal fun ScriptContext.kotlinRunner(): String {
+    val name = if (findOnPath("kotlinr") != null) "kotlinr" else "kotlin"
+    return if (windows) "$name.bat" else name
 }
 
 /** Starts a process and waits for it. A seam for the tests, which cannot start `kotlin`. */
