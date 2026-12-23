@@ -14,7 +14,7 @@ Go over the 3-2 definition with the checklist below, and tidy it up **without ch
 - [ ] **No catch-all Roles are left.** Roles that gather `anyFile()` / `ignore()`, or whose `layout` means "anything, as long as it is here", have a file name pattern, or are noted in the report as needing a constraint in 3-4 ("Do not stop at placement" in 3-2; 3-4 closes this item once the constraint is written)
 - [ ] **The descriptions are complete.** `title` / `summary` / `description` on Roles and groups, and, where it helps a reader, `example()` (the name of a real file) on Roles. Take the content from `roles` in the step 1 report. The Roles you decided to give `documented = false` by the 1-2 guidelines say so. A group whose Roles are all `documented = false` says so too; otherwise the generated documentation gets a page for it with only its heading and summary
 - [ ] **Duplication is shared.** The same `layout` is not copied into several Roles (pull it out into a function). A value that keeps coming up, like a package directory, is pulled out into a `val`. The place both have is the `<Group>Group.kt` of the group that shares it: a plain `val` there, or a Role of its own for a shared function (the table in 3-2). Three or four short repetitions are fine as they are
-- [ ] **The check result is the same before and after.** "Compare before and after" below ends with "has not changed"
+- [ ] **The check result is the same before and after** (not in a project done in one pass). "Compare before and after" below ends with "has not changed"
 
 #### Compare before and after
 
@@ -30,7 +30,7 @@ Record the files you created or changed in `changedFiles` (the split files can b
 
 | `lint` prints | Do |
 |---|---|
-| `Files not split` 「分けていないファイル」 (with `oneRolePerFile: yes`), `Flat groups` 「平たい group」 | Always fix: they are mechanical. `Files not split` for two groups of the same name in different packages: give each its own name (`CoreTest`, `ServerTest`) |
+| `Files not split` 「分けていないファイル」 (with `oneRolePerFile: yes`), `Flat groups` 「平たい group」 | Always fix: they are mechanical. `Files not split` also names two groups or two Roles of the same name in different packages, although each has its file: give each its own name (`CoreTest`, `ServerTest`) |
 | `Roles that seem to hold files of different kinds` 「種類の違うファイルを1つの Role に抱えていそうなもの」, `Gradle files are declared in hand-written Roles` 「Gradle のファイルを手書きの Role で宣言…」, `Role and group names starting with a lowercase letter` 「小文字で始まる Role・group の名前」 | Fix, or write why you keep it in the warning on step 3; "not done" is not a reason |
 | `Groups with 3 or more Roles that start or end with the same word` 「同じ語で始まる・終わる Role が 3 個以上並ぶ group」 | The same. **The team's vocabulary wins**: when the word is part of the names the project uses (`Repository`, `RepositoryImpl`), keep them and write that as the reason |
 | `Candidates for documented = false` 「documented = false の候補」 | Review, not a count to bring to 0: set `documented = false` (`import me.tbsten.katachi.dsl.documented`) on the ones the 1-2 guidelines name |

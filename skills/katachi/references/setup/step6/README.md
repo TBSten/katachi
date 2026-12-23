@@ -6,7 +6,7 @@ In the links, `<project root>` is the checklist's `meta.projectRoot`, an absolut
 
 #### First — record template proposals, if there are any
 
-katachi can generate files from a Role's template. When the project has a Role with 5 or more files of one shape (UseCase, ViewModel, Repository, …), record up to three proposals as [propose-templates.md](../propose-templates.md) says. Otherwise go on to the report.
+katachi can generate files from a Role's template. When the project has a Role with 3 or more files of one shape (UseCase, ViewModel, Repository, …), record up to three proposals as [propose-templates.md](../propose-templates.md) says. Otherwise go on to the report.
 
 #### The report
 

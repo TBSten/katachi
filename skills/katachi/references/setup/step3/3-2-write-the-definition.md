@@ -68,9 +68,10 @@ fun DeclarationContainerScope.viewModel() = "ViewModel".role {
 
 - `title`, `summary`, `description` and `documented` are extension properties of a group block and a role block: each one you write there needs its import (or `me.tbsten.katachi.dsl.*`), or it fails with `Unresolved reference`. Directly in `architecture { }` they need none.
 - In a path, `*` is one directory level or a part of a name, the empty part included (`"feature" / "*" / …`, `"mipmap-*"`, `"*Main"`; `"?*Command"` leaves out `Command.kt`), and `**` any number of levels. Write the package out as far as it is fixed (`"com/example/app/feature" / "*" / "ui"`), and use `**` only where the depth really varies: `kotlin / "**" / "ui"` accepts an `ui` directory anywhere.
-- **`.ktFile()` and `.ktsFile()` add the extension themselves**: `"*ViewModel".ktFile()`, `"*".ktFile()`, `"build.gradle".ktsFile()`. `"*ViewModel.kt".ktFile()` looks for `*ViewModel.kt.kt`. Every other file is written in full: `"*.sql".file()`.
+- **`.ktFile()` and `.ktsFile()` add the extension themselves**: `"*ViewModel".ktFile()`, `"*".ktFile()`, `"build.gradle".ktsFile()`. `"*ViewModel.kt".ktFile()` looks for `*ViewModel.kt.kt`. Every other file is written in full: `"*.sql".file()`. One of these calls always ends a path to a file, for a fixed name too (`"Main".ktFile()`): a plain string is a directory.
 - A path starts at the project root, so in a project of several modules with the module's directory: `"core" / "model" / mainSourceSet / kotlin / …`. Only in a project of a single module it starts at the source set: `mainSourceSet / kotlin / "com/example/app" / …`, `mainSourceSet / "java" / …`, `mainSourceSet / "resources" / …`.
 - `me.tbsten.katachi.dsl.gradle.*` brings `mainSourceSet`, `testSourceSet`, `kotlin` and `gradle()`; `ktFile` and `ktsFile` are in `me.tbsten.katachi.dsl.kotlin`. `role { }`, `group { }`, `layout { }`, `capture()`, `fileConstraint`, `ignore()`, `file()`, `anyFile()`, `example()` and `/` are members of the scope: no import, but `capture()` and `fileConstraint` do need the `@file:OptIn` below.
+- A constraint on build files is planned (a `constraintOnly` entry of the report)? Then write `gradleGroup()` in place of `gradle()` right away, as [add-a-constraint.md](../../add-and-update/add-a-constraint.md) shows it.
 - **The same `capture("feature")` twice in one path** requires the two places to have the same value (`feature/cart` holds the package `….feature.cart`), and reports `[CaptureMismatch]` otherwise. Use it wherever a module's directory and its package repeat a name.
 - For a constraint (3-4): `import me.tbsten.katachi.konsist.declarations.ktFileContent` and `import me.tbsten.katachi.dsl.RoleScope`.
 - `capture()`, `fileConstraint`, `FileConstraintFailure`, `ktFileContent { }` and `katachiDefinition()` are experimental: a file that uses one starts with the `@file:OptIn(…)` line and the import of `ExperimentalKatachiApi` above. Always `@file:`; an `@OptIn` on `val projectArchitecture` itself is a violation of `katachiDefinition()`.
@@ -157,7 +158,7 @@ Fill in the `architecture { }` in `<verification module>/src/test/kotlin/<packag
 
 #### Run it and save the result
 
-Once written, run it once and **save the output as the reference log** (not to be confused with katachi's `baseline()` in 4-2). 3-3 and 3-4 compare against it.
+Once written, run it once and **save the output as the reference log** (not to be confused with katachi's `baseline()` in 4-2). 3-3 and 3-4 compare against it, except in a project done in one pass.
 
 ```sh
 mkdir -p build/katachi

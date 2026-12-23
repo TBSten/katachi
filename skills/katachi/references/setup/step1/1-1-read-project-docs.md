@@ -25,6 +25,6 @@ Write inconsistencies into **the report's** `questions` (ids `cq1`, `cq2`, …; 
 
 **Where the documentation and the code disagree, write it into `questions`.** Do not quietly side with the code. Whether the documentation is stale or the code has drifted is something only the user can say - and that disagreement is exactly what belongs in front of them before step 3.
 
-If there is no documentation at all, skip this section and infer from the code. Leave one line in `questions` saying so: that everything below is inferred, because the project documents nothing.
+If there is no documentation at all, skip this section and infer from the code. Say so in the report's `architecture.rationale`: everything is inferred, because the project documents nothing.
 
 Once you've read it all, mark `1-1` done.
