@@ -54,6 +54,7 @@ The candidates are already in the report: the `allowed` / `forbidden` of each en
 - Every `ktFileContent { }` needs a line for the package, the imports and `fileAnnotation("*")`, or it rejects the files that have one.
 - A rule about one feature not using another: `` not.`import`("com.example.feature.**").except("com.example.feature.${captureValue("feature")}.**") ``, when the Role's layout has `capture("feature")`.
 - "One class named like the file" is ``required(`class`, fileName) { allow(anythingElse) }``, for a data class ``required(data, `class`, fileName) { allow(anythingElse) }``, and `` `interface` `` or `` `object` `` in the place of `` `class` ``. **Without the `{ }` the class may have no member, its constructor properties included**, and every real file fails.
+- A function always takes its parameters in a second pair of brackets: ``required(public, operator, `fun`, "invoke")(anyArgs())``, or `()` for none. `.returns("…")` and `.count(1..1)` come after them.
 - Other lines that come up often in a `ktFileContent { }`: `` `package`(matchingDirectory) `` (the package equals the directory; use it when all the files do, `` `package`("**") `` otherwise), `.superclass("X")` (also for an implemented interface), `fileName.removeSuffix("Impl")` (`fileName` is a plain `String`), modifiers in front (`internal, `, `public, `, `data, `, `suspend.optional(), operator, `), `.count(1..1)` at the end.
 - A check that reads the files of other Roles is an ordinary Konsist / Konture test in the verification module (a second `*Test.kt` beside `ProjectArchitectureTest.kt`; Konsist is on its classpath already). Say so in the report (`by: none`, with `how` naming that test).
 - A Role inside `gradle { }` with the same name as one of katachi's (`"BuildScript".role { }`) raises a duplicate exception.
@@ -69,6 +70,8 @@ A constraint that never fires looks the same as one that holds. **For every cons
 A constraint that did not fire is wrong (a layout that does not reach the file, a wildcard that is too wide): fix it and run again. Do not go on to the next part with one that is silent.
 
 #### 4. Run it on the real code
+
+In a project done in one pass, go on to "A new constraint often finds" below.
 
 Run the check the same way as in 3-3, keeping the log as `test-after-constraints.log`, and compare it with `test-after.log` as "Compare two runs" in [run-the-check](../../run-the-check/README.md) says.
 
