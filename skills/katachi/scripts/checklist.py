@@ -175,10 +175,13 @@ def read_stdin():
         waiting = not select.select([sys.stdin], [], [], 10)[0]
     if waiting:
         raise Problem("this command reads JSON from stdin, and nothing came: pipe it in, or use <<'JSON' or < file")
+    text = sys.stdin.read()
     try:
-        return json.loads(sys.stdin.read())
-    except ValueError as error:
-        raise Problem("stdin is not valid JSON: %s" % error)
+        return json.loads(text)
+    except json.JSONDecodeError as error:
+        near = text[max(0, error.pos - 60):error.pos] + " >>> here >>> " + text[error.pos:error.pos + 30]
+        hint = " (the object was already closed before this: one closing bracket too many, or two objects)" if error.msg == "Extra data" else ""
+        raise Problem("stdin is not valid JSON: %s%s: %s" % (error, hint, " ".join(near.split())))
 
 
 def items(data):
@@ -238,10 +241,29 @@ def left(data):
     return "\n".join(found) or "nothing is left"
 
 
+# What the page must hold once an item is done: a "done" right after a merge that failed would hide the failure.
+WRITTEN_BY = {
+    "0-2": ("checklist.meta.git", "report.meta.projectName"),
+    "1-2": ("report.overview.language", "report.architecture.name", "report.modules", "report.roles"),
+    "1-3": ("checklist.preferences",),
+}
+
+
+def done_without_data(data):
+    found = []
+    for _, item in items(data):
+        for path in WRITTEN_BY.get(item["id"], ()) if item["done"] else ():
+            container, key = resolve(data, path)
+            if container[key] in (None, "", [], {}):
+                found.append("%s (%s)" % (path, item["id"]))
+    return found
+
+
 def main(arguments):
-    if len(arguments) < 2 or arguments[0] in ("-h", "--help"):
+    asked = any(argument in ("-h", "--help") for argument in arguments[:2])
+    if asked or len(arguments) < 2:
         print(__doc__.strip())
-        return 0 if arguments and arguments[0] in ("-h", "--help") else 2
+        return 0 if asked else 2
     path, command, rest = arguments[0], arguments[1], arguments[2:]
     with open(path, encoding="utf-8", newline="") as file:
         html = file.read()
@@ -268,6 +290,7 @@ def main(arguments):
         print(left(data))
         return 0
 
+    missing = []
     if command == "merge":
         new = read_stdin()
         check_merge(html, new)
@@ -286,6 +309,8 @@ def main(arguments):
             raise Problem("no item %s. The items are: %s" % (", ".join(unknown), " ".join(known)))
         for name in rest:
             known[name]["done"] = command == "done"
+        if command == "done":
+            missing = done_without_data(data)
     elif command == "warn" and rest:
         step = next((step for step in data["checklist"]["steps"] if step["id"] == rest[0]), None)
         if step is None:
@@ -295,6 +320,8 @@ def main(arguments):
         raise Problem("unknown command: %s (see --help)" % " ".join([command] + rest))
     save(path, html, data)
     print("written")
+    if missing:
+        print("But the page is still empty where these items write: %s. Did an earlier merge fail? Fill it in now." % "; ".join(missing))
     return 0
 
 

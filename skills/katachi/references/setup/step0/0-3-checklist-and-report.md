@@ -31,13 +31,13 @@ checklist merge <<'JSON'                         # add or change: write several 
 { "checklist": { "meta": { "version": "0.5.0", "git": "yes" } },
   "report": { "overview": { "language": "Kotlin" }, "roles": [ { "importance": 5, "name": "ViewModel", "…": "…" } ] } }
 JSON
-checklist done 0-1 0-2                           # mark items done (undone 0-2 takes it back)
+checklist done 0-1 0-2                           # mark items done (undone 0-2 takes it back); it says what those items left empty
 checklist warn 4 "2 violations are left"         # a warning on step 4; without the text, clear it
 echo '[]' | checklist set checklist.violations   # replace a whole value (to remove an entry, say); like merge, it reads stdin
 checklist left                                   # what is not filled in or not done yet (step 5)
 ```
 
-`merge` goes key by key: a list of objects gains the new entries, and an entry with the same `id`, `name` and `group`, or `path` is updated in place (after renaming a Role or moving it to another group, `set` the whole list, or the old entry stays), so sending a Role again with only `name`, `group` and `forbidden` changes only its `forbidden`. A shell function does not persist across calls: repeat the `checklist()` line at the top of each. When the JSON is long, write it to a file in `<workdir>/tmp/` and pass it with `< file`.
+`merge` goes key by key: a list of objects gains the new entries, and an entry with the same `id`, `name` and `group`, or `path` is updated in place (after renaming a Role or moving it to another group, `set` the whole list, or the old entry stays), so sending a Role again with only `name`, `group` and `forbidden` changes only its `forbidden`. A list of plain strings is replaced as a whole. A shell function does not persist across calls: repeat the `checklist()` line at the top of each. **A write that worked prints `written`.** Anything else means that nothing was written: repair the JSON and send it again before you go on, and do not put the next step (`scaffold`, say) into the same command. When the JSON is long, write it to a file in `<workdir>/tmp/` and pass it with `< file`.
 
 **Without Python 3**, edit the lines between the opening tag of the block and the next `</script>` with your file editing tool:
 
@@ -60,7 +60,7 @@ Add an entry by appending an object to the array; keep the entries already there
 | `questions` | checklist | `id` (`q1`, `q2`, …), `question`, `observed`, `options` (array), `recommendation` |
 | `questions` | report | `id` (`cq1`, `cq2`, …), `question`, `observed`, `options` (array), `recommendation` |
 | `modules` | report | `path`, `kind`, `responsibility`, `buildFile`, `deviation` (only when it differs from the other modules of its kind) |
-| `roles` | report | `importance`, `name`, `group`, `layout`, `naming`, `allowed` / `forbidden` / `examples` (arrays), `count`, `note`; `constraintOnly: true` for a constraint on a Gradle build file (1-2). An entry of `allowed` / `forbidden` is a string while it is only a rule in words (1-2), and 3-4 turns it into `{ "text", "by", "how" }`: `by` is `ktFileContent`, `fileConstraint` or `none`, `how` is the pattern the constraint holds files to (for `none`, the reason) |
+| `roles` | report | `importance`, `name`, `group`, `layout`, `naming`, `allowed` / `forbidden` / `examples` (arrays), `count`, `note`; `constraintOnly: true` for a constraint on a Gradle build file (1-2). An entry of `allowed` / `forbidden` is `{ "text", "by", "how" }`, or a plain string while nobody has decided how the rule is checked (1-2 says when; 3-4 turns the strings into objects): `by` is `ktFileContent`, `fileConstraint` or `none`, `how` is the pattern the constraint holds files to (for `none`, the reason) |
 | `excluded` | report | `path`, `reason` |
 | `templates` | report | `role`, `files` / `params` (arrays), `basedOn`, `reason` |
 | `templateSets` | report | `name`, `members` / `params` (arrays), `reason` |

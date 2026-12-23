@@ -111,6 +111,19 @@ class SkillChecklistTest(unittest.TestCase):
             self.run_script(page, "set", "report.roles", stdin=json.dumps({"report": {"roles": []}}), ok=False)
             self.assertEqual(page.read_bytes(), before)
 
+    def test_done_names_what_the_item_should_have_written(self):
+        for page in self.each_page():
+            said = self.run_script(page, "done", "0-1", "1-3")
+            self.assertIn("still empty where these items write: checklist.preferences (1-3)", said)
+            self.run_script(page, "merge", stdin=json.dumps({"checklist": {"preferences": {"oneRolePerFile": "yes"}}}))
+            self.assertEqual(self.run_script(page, "done", "1-3"), "written\n")
+
+    def test_broken_json_says_where_it_breaks(self):
+        for page in self.each_page():
+            message = self.run_script(page, "merge", stdin='{"checklist": {}}, "report": {}}', ok=False)
+            self.assertIn('{"checklist": {}} >>> here >>> , "report"', message)
+            self.assertIn("one closing bracket too many", message)
+
 
 if __name__ == "__main__":
     unittest.main()
