@@ -12,7 +12,7 @@
 - 手順書の `katachi` は `<katachi>` に読み替える。呼ぶたびに `PATH=<katachi のディレクトリ>:$PATH` を前置するか、絶対パスで呼ぶ
   （シェルの変数は呼び出しをまたいで残らない）。0-1 の `katachi --version` が今回の版を出すことを確かめる。
   brew で入れた別の版が動いていたら、そこまでの結果を捨てて `<katachi>` でやり直し、逸脱として記録する
-- 0-1 の「`katachi` が見つからなければ `brew install tbsten/tap/katachi`」は、リリース前なので飛ばす（手順書の問題には数えない）。
+- `katachi` が見つからないときの手順（setup/without-the-katachi-command.md の `brew install tbsten/tap/katachi` など）は、リリース前なので飛ばす（手順書の問題には数えない）。
   `kotlin` が無いと `<katachi>` は動かない。そのときは止まってオーケストレータに伝える
 
 ## 配信元（リリース前なので本番ではなくローカル）
