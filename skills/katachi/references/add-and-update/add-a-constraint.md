@@ -47,10 +47,10 @@ private fun RoleScope.viewModelFileContent() = "a ViewModel does not use the And
 
 | The team says | Shape |
 |---|---|
-| "must not import X" | As above: `` `import`("**") `` and one `` not.`import`("X.**") `` per X (`.except("X.y.**")` for an exception). Nothing else changes for the Role. **Do not add rules nobody asked for**, such as an allow-list of libraries: it fails the day somebody uses a new one |
+| "must not import X" | As above: `` `import`("**") `` and one `` not.`import`("X.**") `` per X (one pattern in each; `.except("X.y.**")` for an exception). Nothing else changes for the Role. **Do not add rules nobody asked for**, such as an allow-list of libraries: it fails the day somebody uses a new one |
 | "may import only A and B" (libraries included) | List what is allowed (`` `import`("com.example.model.**") ``) in place of `` `import`("**") `` and `` not.`import` ``. **Keep the lines for `` `package` ``, `fileAnnotation("*")` and `allow(anythingElse)`**: without one of them the next file with a `@file:Suppress` fails for a rule nobody made. What is forbidden needs no line of its own then, also when the request says both ("only A and B, and never X"). Only written `import` lines count, so `kotlin.**` is needed only if a file imports from it (`kotlin.time.Duration`), and a library only if the files use it now; do not list one "to be safe". A word like "repository" is what the project means by it: the `*Repository` names, not their package, when the rest of that package may be used. Say in one line how you read it, and tell the user that a new library needs a line here |
 | "of our own code, only A" (a layer rule: "depends on models and ports only"), and nothing is said about libraries | `` `import`("**") `` stays, with one line that closes the project's own packages: `` not.`import`("com.example.**").except("com.example.model.**", "com.example.port.**") ``. A new library needs no line then. When the request leaves open which of this row and the one above is meant, take one, and say which in the final message |
-| "one public class named like the file", "is `internal`" | Declaration lines instead of `allow(anythingElse)`: ``required(`class`, fileName) { allow(anythingElse) }``. Without the `{ }` the class may have no member at all. Modifiers are exact: this line rejects a `data class` (`data.optional()` accepts both) |
+| "one public class named like the file", "is `internal`" | Declaration lines instead of `allow(anythingElse)`: ``required(`class`, fileName) { allow(anythingElse) }``. Without the `{ }` the class may have no member at all. Modifiers are exact: this line rejects a `data class` (`data.optional()` accepts both). `internal` goes in front the same way: ``required(internal, `class`, fileName) { … }`` |
 
 In a pattern `*` is any text within one level (`com.example.data.*Repository` works, and leaves out `*RepositoryImpl`) and `**` is any number of levels. The rule sees `import` lines only, as they are written: `import com.example.data.*` is not caught by a `not.` line about `com.example.data.*Repository` (deny the package where that matters; an allow-list does reject it), and a class used by its fully qualified name, without an import, passes.
 
@@ -89,7 +89,7 @@ import me.tbsten.katachi.dsl.FileConstraintFailure
 import me.tbsten.katachi.dsl.gradle.gradle
 
 // project(":feature:cart"), project(path = ":feature:cart") and projects.feature.cart
-private val featureDependency = Regex("""^(?!\s*//).*\b(project\(\s*(path\s*=\s*)?":feature:|projects\.feature\.)""")
+private val featureDependency = Regex("""\b(project\(\s*(path\s*=\s*)?":feature:|projects\.feature\.)""")
 
 fun DeclarationContainerScope.gradleGroup() = gradle {
   buildScript {
@@ -98,7 +98,7 @@ fun DeclarationContainerScope.gradleGroup() = gradle {
         for (file in subject.files) {
           if (!file.startsWith("feature/")) continue
           subject.textOf(file).lines().forEachIndexed { index, text ->
-            if (!featureDependency.containsMatchIn(text)) return@forEachIndexed
+            if (!featureDependency.containsMatchIn(text.substringBefore("//"))) return@forEachIndexed
             add(
               FileConstraintFailure(
                 file = file,
@@ -119,6 +119,7 @@ fun DeclarationContainerScope.gradleGroup() = gradle {
 - `subject.files` are paths relative to the project root, with `/`. A `buildScript { }` constraint receives the build file of **every** module, so narrow it by path as above.
 - Read a file with `subject.textOf(file)`. Going through its lines, as above, reports every offence; `subject.lineOf(file, regex)` is the number of the first line that matches, or `null`, for a rule one line can break. A failure prints its `line` only together with a `declaration`. A file is plain text here: comments and other spellings of the same thing are yours to handle.
 - `reasons`, `allowed` and `howToFix` take plain values, as above (`allowed = "Allowed here" to listOf(entry)`), and need no import besides `FileConstraintFailure`.
+- With several rules, take each out into a `private` function under `gradleGroup()`. Its receiver is `me.tbsten.katachi.dsl.GradleRoleScope`, not `RoleScope`: `private fun GradleRoleScope.featureDependencyConstraint() = fileConstraint("…") { subject -> … }`.
 - For a file of a Role, the same `fileConstraint` goes in a function the Role calls: `private fun RoleScope.xNoHttp() = fileConstraint("…") { subject -> … }`.
 
 ## Do not skip a rule because another tool has it
