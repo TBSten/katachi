@@ -49,6 +49,8 @@ Go through them one at a time, and sort each into one of three:
 2. **The definition is out of date.** The project changed on purpose: a new kind of file, a moved module, a rule the team dropped. Change the definition, following [../add-and-update/README.md](../add-and-update/README.md).
 3. **You cannot tell.** Ask the user, with the violation, what you think each side would mean, and your recommendation. Do not guess in either direction.
 
+Where there are more than about 30 violations, do not read them one by one in the main context: have a subagent group them (kind × directory, with 3 sample paths each, as in "When the log is long" in [../run-the-check/README.md](../run-the-check/README.md)) and sort the groups, not the files. The same goes for the pull request or the commits behind the failure: a subagent reads the diff and returns the intent (which paths moved or were added, and why the author says so), and you decide from that.
+
 Look at the pull request or the recent commits for intent: a refactor PR that moved a package means "the definition is out of date"; a feature PR that dropped one file somewhere unusual more likely means "the project is wrong".
 
 **Never make a violation disappear by loosening the definition**: no new catch-all Role, no `ignore()` on files whose contents matter, no extra line in the nearest Role's `layout { }` when that Role's `summary` does not describe the file. A check that accepts everything is green and useless.

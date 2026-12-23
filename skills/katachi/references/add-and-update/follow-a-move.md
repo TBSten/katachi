@@ -6,6 +6,10 @@ A package was renamed, a module was split or merged, a directory was reorganized
 
 The check failing after a refactor is katachi doing its job: it noticed that the structure changed. Before you follow the move, confirm that the new place is what the team wants (the user asked for the refactor, or the PR says so). If files moved somewhere that contradicts the architecture, the move is what should be fixed; say so to the user instead of changing the definition.
 
+## Let a subagent map the move
+
+A refactor can touch thousands of files, and its `git diff` does not belong in the main context. Ask a subagent (the brief: "Keep the main context clean" in [../../SKILL.md](../../SKILL.md)) for the mapping only: which old directories or patterns became which new ones (`git diff --stat -M <base>..HEAD`, or `git status` for an uncommitted refactor), how many files each pair holds, and the exceptions (files that moved somewhere else, or that were deleted). You rewrite the layout from that table.
+
 ## Change the layout, not the meaning
 
 - **Rewrite the paths in the Roles that describe the moved files.** Keep their names, `summary`, constraints and grouping; only where the files live changed. If the definition pulls a shared directory out into a `val` or a function, change it there once.
