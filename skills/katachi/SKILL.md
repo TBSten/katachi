@@ -11,7 +11,7 @@ description: Install katachi (architecture checks for Kotlin/Gradle projects, wr
 
 **Asked only to run the check or to say what fails? Go straight to [run-the-check](references/run-the-check/README.md)**; nothing below is needed for that.
 
-Otherwise, first find out whether katachi is already set up: look for a Gradle module whose `build.gradle.kts` applies the `me.tbsten.katachi` plugin and has `katachi { architecture = "..." }` (usually `architecture-test/`). Then look for a setup that stopped half way: a working directory with a `check-list.html` (usually `.local/install-katachi/`, `.tmp/install-katachi/`, `tmp/install-katachi/` or `.scratch/install-katachi/`). The verification module exists from step 2 on, so it alone does not tell you that the setup is finished.
+Otherwise, first find out whether katachi is already set up: look for a Gradle module whose `build.gradle.kts` applies the `me.tbsten.katachi` plugin and has `katachi { architecture = "..." }` (usually `architecture-test/`). Then look for a setup that stopped half way: a working directory with a `check-list.html` (usually `.local/install-katachi/`, `.tmp/install-katachi/`, `tmp/install-katachi/` or `.scratch/install-katachi/`; the one in this skill's `assets/` is the empty template). The verification module exists from step 2 on, so it alone does not tell you that the setup is finished.
 
 | Situation | Read |
 |---|---|
@@ -34,7 +34,7 @@ Read only the reference that fits, and inside it only the files it points you to
 - **Do not rewrite existing source code to satisfy the definition** without the user's consent. The definition describes the project; changing the project is a separate decision. "Fix the violations" is consent for a fix the project's documents or its other files leave no doubt about (a file moved to where its kind goes, an import a written rule forbids); it is not consent for a redesign.
 - **Change only what the request needs**: the verification module, what `katachi scaffold` writes, and the fixes you have consent for. The project's documents (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/`) are not yours to update: say in the final message which line is out of date.
 - **A temporary file that proves a check fires comes and goes in steps of its own**: write it, run the check, delete it by name, each as a separate command (some agents refuse a command that does all three, and the file stays). Before the final message, `git status --short` shows nothing you did not mean to leave.
-- **Always end with a final message, also when you had to stop.** A command that is refused or keeps failing: stop there, and say what is done, what is not, the command that was refused, and what the user has to do next. Unfinished work is reported as unfinished, never as set up.
+- **Always end with a final message, also when you had to stop.** A command that is refused or keeps failing: stop there, and say what is done, what is not, the command that was refused, and what the user has to do next. Unfinished work is reported as unfinished, never as set up; before the final message of a setup, `scripts/checklist.py … left` says whether it is finished (a green check does not).
 - **Two pull requests, not one.** When the existing code had to change, the pull requests are (1) one that only fixes the existing code and (2) one that adds or changes katachi. When the user asked for commits, keep the fixes in their own as you work, and see [references/two-pull-requests/README.md](references/two-pull-requests/README.md).
 - **Do not rewrite what `katachi scaffold` generated**: the verification module's `build.gradle.kts`, the `include(...)` in the settings file, the aliases in `gradle/libs.versions.toml`, the Kotlin plugin line in the root build file. The exceptions are a katachi version bump ([references/add-and-update/upgrade-katachi.md](references/add-and-update/upgrade-katachi.md)) and `processors { }` in `katachi { }` once the user agrees (setup 6-C; the templates in 6-D need no change there). The definition files (`ProjectArchitecture.kt` and everything split out of it) are yours to edit.
 - **Do not guess an API.** Read the documentation (below) or the API reference. An API that is not in the documentation does not exist because a similar name does.
@@ -77,12 +77,12 @@ Reading a lot is fine; reading it all in the main context is the problem.
                                         (setup/without-the-katachi-command.md)
 ```
 
-The working directory is only for the setup and is ignored by git, so it may be gone later. Nothing below needs it: the logs of the check are kept in `build/katachi/` of the project root.
+The working directory is only for the setup and is ignored by git, so it may be gone later (leave it there at the end of a setup: the user reads the page in it, and deletes it when they like). Nothing below needs it: the logs of the check are kept in `build/katachi/` of the project root.
 
 | What | Command |
 |---|---|
 | Run the check, and compare two runs (before and after a change to the definition) | `mkdir -p build/katachi`, then `./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test-<name>.log 2>&1`, then read and compare the logs as [references/run-the-check/README.md](references/run-the-check/README.md) says |
-| Find Roles that hold different kinds of files, hand-written Gradle Roles, flat groups, groups whose Roles share a word, Role and group names that start lowercase | `katachi lint` (it runs Gradle, prints advice and exits 0 even when it finds something) |
+| Find Roles that hold different kinds of files, hand-written Gradle Roles, flat groups, groups whose Roles share a word, Role and group names that start lowercase | `katachi lint` (it runs Gradle, so it needs the same permission as `./gradlew`; it prints advice and exits 0 even when it finds something) |
 | Generate a page per Role | `./gradlew :architecture-test:katachiDocs` |
 | Generate a file from a Role's `.template { }` | `./gradlew :architecture-test:katachiTemplate --arg template=<Group.Role> --arg <name>=<value>` |
 | Generate the files of a template set (several Roles' templates written together by one `"Name".templateSet { }`) | `./gradlew :architecture-test:katachiTemplate --arg template=<Group.Set> --arg <name>=<value>` |
