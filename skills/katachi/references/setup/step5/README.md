@@ -1,16 +1,13 @@
 ## 5. Review the checklist
 
-Go through the JSON of both blocks (checklist and report) and list what is left. **Check every point below; do not stop at the first one.**
+```sh
+python3 <skill>/scripts/checklist.py <workdir>/check-list.html left
+```
 
-- Checklist: every item of steps 0 to 4 is `done: true` (step 6 is optional and does not count)
-- Checklist: no key of `meta` is `null` or empty
-- Report: no key of `meta` or `overview` is `null` or empty
-- Report: `architecture.name` and `architecture.rationale` are filled in
-- Report: `modules`, `directoryTree` and `roles` are filled in
-- Report: every entry of `roles` has `importance`, `name`, `layout`, `naming` and `group`
-- Report: every entry of `allowed` and `forbidden` of every Role is an object with `by` (3-4). An entry left as a plain string was not gone through: decide how it is checked, or give it `by: "none"` with the reason in `how`
-- Report: every Role without a pattern in its file name has at least one entry with `by` other than `none` (no catch-all Role)
+It lists what is not filled in or not done yet: the items of steps 0 to 4, the keys of `meta` and `overview`, `architecture`, `modules`, `directoryTree`, the required fields of every Role, and every rule in `allowed` / `forbidden` that does not say how it is checked (3-4). Without Python 3, go through the JSON of both blocks and check each of these yourself. `5-1` and `5-2` are in the list because you are doing them now.
 
-Anything left means you either forgot to investigate it or forgot to record it. Fill it in and go through the list again. Also look at the steps that carry a `warning`: each says what you left as it is, and step 6 reports it.
+One thing it cannot see: every Role whose layout is a wildcard without a name pattern has at least one entry with `by` other than `none` (no catch-all Role).
+
+Anything left means you either forgot to investigate it or forgot to record it. Fill it in and go through the list again. Also look at the steps that carry a `warning`: each says what you left as it is and why, and step 6 reports it. A warning that says a section was skipped means going back to that section now.
 
 Once nothing is left, mark `5-1` and `5-2` done.

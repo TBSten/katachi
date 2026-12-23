@@ -2,7 +2,7 @@
 
 Decide first the parts of the definition's style that depend on the user's preferences. They go into `preferences` of the checklist (`moduleDir` into `meta.moduleDir`), and `scaffold` and `lint` read them from there.
 
-Show the user this table, with the "Recommended" column filled in for this project, and ask once: "answer only the ones you want to change from the recommendation". Do not ask one item at a time.
+Show the user this table, with the "Recommended" column filled in for this project, and ask once: "answer only the ones you want to change from the recommendation". Do not ask one item at a time. If nobody can answer now, record the recommended values, mark `1-3` done, and say in step 6 that these are the defaults.
 
 | key | Question | Values | Recommended | Read by |
 |---|---|---|---|---|

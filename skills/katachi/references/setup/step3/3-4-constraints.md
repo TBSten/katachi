@@ -2,11 +2,13 @@
 
 3-2 wrote where files go, and 3-3 tidied that up without changing the result. **This is the section where the result is allowed to change**: a constraint on contents finds code that breaks the project's conventions, and that is what it is for. A definition that only says where files go only ever tells you that a file is in the right place.
 
-Start from the log 3-3 saved as `build/katachi/test-after-refactor.log` (the reference). Everything that is new in the check result after this section comes from a constraint you wrote here.
+**In a project done in one pass** (the table in [README.md](README.md)), do parts 1 and 2 before you write the Roles and part 3 after 3-3; of part 4 only what follows "A new constraint often finds" applies, read against `test-before.log`.
+
+Otherwise start from the log 3-3 saved as `build/katachi/test-after.log` (the reference). Everything that is new in the check result after this section comes from a constraint you wrote here.
 
 #### 1. Go through the rules of every Role and decide how each is checked
 
-The candidates are already in the report: the `allowed` / `forbidden` of each entry of `roles` (1-1, 1-2), and the entries marked `constraintOnly`. Add the rules the code showed you that the documents did not say ("exactly one class per file, named like the file"). **Go through every entry of `allowed` and `forbidden` of every Role, one by one,** and give each one of these answers.
+The candidates are already in the report: the `allowed` / `forbidden` of each entry of `roles` (1-1, 1-2), and the entries marked `constraintOnly`. Add a rule the documents do not say only when it is what makes the Role the kind it is and every file of the Role already follows it ("one class, named like the file"), and tell the user which ones came from the code. **Go through every entry of `allowed` and `forbidden` of every Role, one by one,** and give each one of these answers.
 
 | `by` | Use it when the rule is about | Written as |
 |---|---|---|
@@ -30,6 +32,7 @@ The candidates are already in the report: the `allowed` / `forbidden` of each en
 ```
 
 - `text` is the rule in the words the entry already had. Do not add a second entry for a rule that is there; turn that one into the object.
+- A rule checked in two places (imports and the build files, say) names the main one in `by` and both in `how`.
 - `how` is one short line: the pattern the constraint holds the files to (what it lets in, or what it rejects). For `none`, it is the reason. The code itself does not go here; it is in the definition.
 - A rule that has no entry yet (it came from reading the code now) is added to `allowed` or `forbidden` as an object.
 - For a `constraintOnly` entry the rule goes in `forbidden` / `allowed` the same way, with `by: "fileConstraint"` and the hook in `how`.
@@ -40,62 +43,20 @@ The candidates are already in the report: the `allowed` / `forbidden` of each en
 - **The only safe thing to drop (`none`) is a rule an existing tool already fails the build on, with no per-file suppression.** If it can be suppressed file by file, katachi's copy still earns its place
 - When unsure, write it. A constraint is easy to delete later
 
-**No catch-all Roles.** A layout like `commonMain/**/*.kt` — "anything, as long as it is here" — looks like a check and is not one. In a real adoption this let **a test for the same responsibility be created somewhere else entirely, and accepted.** Every Role that has no pattern in its file name (`"*ViewModel".ktFile()`) needs at least one constraint on its contents here. If you cannot write one, say so in the warning on step 3 (0-3, "Progress").
+**Every Role for Kotlin files whose layout is a wildcard without a name pattern** (`"model" / "*".ktFile()`; not `"*ViewModel".ktFile()`, and not a single file such as `README.md`) needs at least one constraint on its contents here (3-2, "Do not stop at placement"): a rule from the documents, or what all its files share already (one public class named like the file, only functions). If there is neither, invent none and say why in the warning on step 3 (0-3, "Progress").
 
 #### 2. Write them
 
-**Write each constraint as a function the Role calls, not inside the Role's braces.** `ktFileContent { }`, `fileConstraint(…)`, `konsist { }` and `konture { }` all follow this, however short the constraint is. A Role that carries its constraints inline is hard to read: the `layout { }` that says where its files go is buried under what they may hold, and a long `ktFileContent { }` is where a Role definition grows to hundreds of lines.
+**How to write each kind, with an example to copy, is in [add-a-constraint.md](../../add-and-update/add-a-constraint.md)**: read it now (its last section, "Then", is replaced by parts 3 and 4 below). For rules about declarations, read the `kt-file-content` page (3-1) too. What matters most here (the words inside `ktFileContent { }`, such as `data`, `internal`, `fileName`, `matchingDirectory`, `anyArgs()` and `captureValue()`, need no import):
 
-- The function is `private fun RoleScope.<role>FileContent() = ktFileContent { … }` for a `ktFileContent { }`, and `private fun RoleScope.<role><Rule>Constraint() = fileConstraint("…") { … }` for the others (`viewModelFileContent`, `stringResourceNoHttp`). Put it in the Role's own file, under the Role. The Role then reads as its `layout { }` followed by one call per constraint
-- Do not make it `inline` (3-3: katachi reads a violation's declaration site off the stack trace)
-- This is about a Role's braces. A constraint in a hook of `gradle()` (`buildScript { }`, `settingsScript { }`, `versionCatalog { }`) stays where it is: there is no Role of yours to read around it
-- **A check that reads the files of other Roles is not a Role's constraint.** A `"...".konsist { }`, `konture { }` or `fileConstraint` that goes looking for files outside its own Role (a pairing between two Roles, a dependency from one Role's files to another's) is not written in a Role, nor in a function the Role calls. Write it as an ordinary Konsist / Konture test in the verification module, next to the `architecture-test`. If you find one while deciding the rules, put it there and say so in the report (`by: none`, with `how` naming that test)
-
-The file that uses a constraint starts with the lines of the "experimental APIs" paragraph of 3-2 and has the imports of its list (`ktFileContent`, `FileConstraintFailure`). Read the `kt-file-content` page (3-1) before you write a `ktFileContent { }`.
-
-A constraint on a file's imports goes in the `import` entries of `ktFileContent { }`. Only the `import`s you write are allowed, so "do not import this" is expressed by not listing that import. Many of a project's conventions are of this form.
-
-```kt
-fun DeclarationContainerScope.viewModel() = "ViewModel".role {
-  layout { /* ... */ }
-
-  viewModelFileContent()
-}
-
-private fun RoleScope.viewModelFileContent() = ktFileContent {
-  `package`("com.example.viewModel")
-
-  // android.** is not listed. Importing it is a violation
-  `import`("kotlin.**")
-  `import`("kotlinx.coroutines.**")
-  `import`("androidx.lifecycle.**")
-  `import`("com.example.**")
-
-  required(`class`, fileName) {
-    allow(anythingElse)
-  }
-}
-```
-
-For the contents of any other file, `fileConstraint` receives the files of the Role in `subject.files` (project relative) and answers with the ones it rejects. Read a file from `subject.projectRoot`. It answers with an empty list when nothing is wrong, and throws when it could not check.
-
-```kt
-import java.io.File
-
-fun DeclarationContainerScope.stringResource() = "StringResource".role {
-  layout { /* "app/src/main/res/values/strings.xml" … */ }
-
-  stringResourceNoHttp()
-}
-
-private fun RoleScope.stringResourceNoHttp() = fileConstraint("no hard-coded http:// URL in strings") { subject ->
-  subject.files
-    .filter { File("${subject.projectRoot}/$it").readText().contains("http://") }
-    .map { FileConstraintFailure(it) }
-}
-```
-
-A constraint on a build file goes in a hook of the `gradle()` block, as in `gradle { buildScript { fileConstraint("...") { subject -> ... } } }`. A `buildScript { }` constraint receives the `build.gradle(.kts)` of every module, the root included, in `subject.files`. To look at one module only, narrow `subject.files` by path inside the constraint (for example `subject.files.filter { it == "app/build.gradle.kts" }`). Writing a Role inside `gradle { }` with the same name as one of katachi's (`"BuildScript".role { }` and so on) raises a duplicate exception.
+- A constraint is a `private` function under the Role, which the Role calls; never inside the Role's braces, and not `inline`. A constraint in a hook of `gradle()` goes in `gradle/GradleGroup.kt`.
+- **Write the rule the team has, no stricter.** "Must not import X" is `` `import`("**") `` with `` not.`import`("X.**") ``. A list of allowed imports is for a rule that says what may be used; tell the user in step 6 that a new library then needs a line.
+- Every `ktFileContent { }` needs a line for the package, the imports and `fileAnnotation("*")`, or it rejects the files that have one.
+- A rule about one feature not using another: `` not.`import`("com.example.feature.**").except("com.example.feature.${captureValue("feature")}.**") ``, when the Role's layout has `capture("feature")`.
+- "One class named like the file" is ``required(`class`, fileName) { allow(anythingElse) }``, for a data class ``required(data, `class`, fileName) { allow(anythingElse) }``, and `` `interface` `` or `` `object` `` in the place of `` `class` ``. **Without the `{ }` the class may have no member, its constructor properties included**, and every real file fails.
+- Other lines that come up often in a `ktFileContent { }`: `` `package`(matchingDirectory) `` (the package equals the directory; use it when all the files do, `` `package`("**") `` otherwise), `.superclass("X")` (also for an implemented interface), `fileName.removeSuffix("Impl")` (`fileName` is a plain `String`), modifiers in front (`internal, `, `public, `, `data, `, `suspend.optional(), operator, `), `.count(1..1)` at the end.
+- A check that reads the files of other Roles is an ordinary Konsist / Konture test in the verification module (a second `*Test.kt` beside `ProjectArchitectureTest.kt`; Konsist is on its classpath already). Say so in the report (`by: none`, with `how` naming that test).
+- A Role inside `gradle { }` with the same name as one of katachi's (`"BuildScript".role { }`) raises a duplicate exception.
 
 Constraint names follow `constraintNames` from 1-3. With `numbered`, prefix the name with the id of the question the constraint came from (`q3`, `cq2` and so on), as in `"q3: Does not import the android package".ktFileContent { }`. With `plain`, write the name without the id (`"Does not import the android package".ktFileContent { }`). Name the constraint after the rule, so a violation says which rule it broke.
 
@@ -103,13 +64,13 @@ A `fileConstraint` is only run when the test passes `FileConstraintCheck()` to `
 
 #### 3. Make sure each constraint really fires
 
-A constraint that never fires looks the same as one that holds. **For every constraint you wrote, make one temporary change that breaks it** (a file with the forbidden import, a line the `fileConstraint` rejects), in one go for all of them. Run the check, and see that each constraint reports it. Then delete every temporary file and confirm with `git status` that nothing of it is left. Do this before you look at what the constraints found in the real code.
+A constraint that never fires looks the same as one that holds. **For every constraint you wrote, make one temporary change that breaks it** (a file with the forbidden import, a line the `fileConstraint` rejects), in one go for all of them. A rule with several parts needs one for each: every forbidden import, and for a `required` line a file that has no such declaration (`Missing`) besides one with a wrong name or modifier (`Not allowed`). Run the check, and see that each constraint reports it: the violations are indented in the log, so search with `grep -E '^ *\['`. Then delete every temporary file. A probe file need not compile: the verification module does not depend on it. With dozens of constraints, break them with a script that first copies the files it edits into `<workdir>/tmp/`, and copy them back. A rule about a file that has to exist (a build file, a single file) can only be broken by editing it: that is fine for the length of the run, and you take the edit back by hand, not with `git checkout`, which would also drop changes that were there before. Compare `git status --short` and `git diff --stat` with what they were before the probes. Do this before you look at what the constraints found in the real code.
 
 A constraint that did not fire is wrong (a layout that does not reach the file, a wildcard that is too wide): fix it and run again. Do not go on to the next part with one that is silent.
 
 #### 4. Run it on the real code
 
-Run the check the same way as in 3-3, keeping the log as `test-after-constraints.log`, and compare it with `test-after-refactor.log` as "Compare two runs" in [run-the-check](../../run-the-check/README.md) says.
+Run the check the same way as in 3-3, keeping the log as `test-after-constraints.log`, and compare it with `test-after.log` as "Compare two runs" in [run-the-check](../../run-the-check/README.md) says.
 
 ```sh
 ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test-after-constraints.log 2>&1; echo "gradle exit status: $?"

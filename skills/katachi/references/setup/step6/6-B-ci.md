@@ -2,6 +2,8 @@
 
 Handle this as follows, based on the CI system in use. If `meta.moduleDir` is not `architecture-test`, read `:architecture-test` below as the Gradle path of `meta.moduleDir` (`static-analysis/katachi` is `:static-analysis:katachi`).
 
+**First look at what CI runs now.** A job that runs `./gradlew test`, `check` or `build` for the whole project already includes `:architecture-test:test`. Tell the user so and change nothing, unless they want a job of its own (a separate red mark, or one run instead of one per matrix entry).
+
 ### If using GitHub Actions
 
 Add a workflow like the one below. If a CI workflow already exists, use the following as a reference and modify it to run `./gradlew :architecture-test:test` (do not proliferate new yaml files just for `:architecture-test:test`).

@@ -12,11 +12,7 @@
 
 Even if more than 10 violations are left, the log holds all of them when the check runs with `-Dkatachi.maxViolations=all` ([run-the-check](../../run-the-check/README.md)). There is no need to write `maxViolations` in the test code.
 
-**If many violations remain and the user wants to "tolerate what is there now and fail only on new ones", you can propose the baseline.** It is an experimental feature (`@ExperimentalKatachiApi`), so ask the user in `questions` before putting it in. To use it:
-
-- Write `baseline()` in `architecture { }` in `ProjectArchitecture.kt`. It is an experimental API, so the file needs the `@file:OptIn(ExperimentalKatachiApi::class)` and `import` lines of 3-2 at the top (add them if they are not there yet). The baseline file defaults to `katachi-baseline.json` (at the project root)
-- The baseline file is checked too, so add a Role that declares it in `layout { }` (e.g. `"BaselineFile".role { layout { "katachi-baseline.json".file() } }`). Without it the baseline file itself becomes an `[UnexpectedFile]`, and that one cannot go into the baseline
-- Running the check with `-Dkatachi.baseline.update=true` added to the `./gradlew` command ([run-the-check](../../run-the-check/README.md)) writes the violations there now into the baseline file. From then on only violations missing from the baseline file fail the test. Once a violation is fixed, its entry fails as `[StaleBaselineEntry]`, so remove it by running the check with `-Dkatachi.baseline.prune=true` (on CI (`CI=true`) both update and prune are refused)
+**If many violations remain and the user wants to "tolerate what is there now and fail only on new ones", you can propose the baseline.** Ask in `questions` before putting it in, unless the user already asked for it. How: "Tolerating what is there now" in [fix-violations](../../fix-violations/README.md).
 
 Write the tolerated violations in `violations` too. Putting them in the baseline file does not make them go away.
 
