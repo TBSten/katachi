@@ -7,10 +7,18 @@ setlocal EnableExtensions DisableDelayedExpansion
 
 if not defined KATACHI_HOME for %%I in ("%~dp0..") do set "KATACHI_HOME=%%~fI"
 
+rem Kotlin 2.4.20 renamed the runner from `kotlin` to `kotlinr`: the `kotlin` of the Kotlin Toolchain is another command, and the
+rem old name prints a deprecation warning on every run. Use `kotlinr` when there is one; an older Kotlin only has `kotlin`.
+rem Keep in step with kotlinRunner() in katachi-script.
+set "KATACHI_KOTLIN_RUNNER=kotlinr.bat"
+where kotlinr.bat >nul 2>nul
+if not errorlevel 1 goto :runner_found
+set "KATACHI_KOTLIN_RUNNER=kotlin.bat"
 where kotlin.bat >nul 2>nul
 if errorlevel 1 goto :no_kotlin
+:runner_found
 
-rem `kotlin` takes every -D... / -J... on its command line for its own JVM, and reads every @... as an argfile, so katachi's
+rem `kotlinr` (`kotlin`) takes every -D... / -J... on its command line for its own JVM, and reads every @... as an argfile, so katachi's
 rem arguments do not go through it one by one. Not through %1 either: cmd.exe splits an unquoted --option=value at the "=".
 rem The command line goes in an environment variable exactly as typed (%*), and katachi-script's main() splits it
 rem (WINDOWS_COMMAND_LINE_ENV, WINDOWS_COMMAND_LINE_ARG: keep the two in sync).
@@ -19,7 +27,7 @@ set KATACHI_WINDOWS_COMMAND_LINE=%*
 rem Pass on this shell's JAVA_HOME (empty when it has none: SHELL_JAVA_HOME_ENV in katachi-script).
 set "KATACHI_SHELL_JAVA_HOME=%JAVA_HOME%"
 
-rem `kotlin` runs katachi on this shell's JAVA_HOME. katachi-script is compiled for JDK 17, so on an older JDK it dies with an
+rem `kotlinr` (`kotlin`) runs katachi on this shell's JAVA_HOME. katachi-script is compiled for JDK 17, so on an older JDK it dies with an
 rem UnsupportedClassVersionError stack trace before `katachi doctor` can say what to do. Keep 17 in sync with JDK_MIN_MAJOR.
 rem No ( ) block from here to :check_done: a JAVA_HOME such as "C:\Program Files (x86)\..." would end it early.
 if not defined JAVA_HOME goto :check_done
@@ -45,7 +53,7 @@ if defined KATACHI_CODEPAGE set "KATACHI_CODEPAGE=%KATACHI_CODEPAGE: =%"
 if defined KATACHI_CODEPAGE set "KATACHI_CODEPAGE=%KATACHI_CODEPAGE:.=%"
 chcp 65001 >nul 2>nul
 
-call kotlin.bat "%KATACHI_HOME%\katachi.main.kts" katachi-windows-command-line
+call %KATACHI_KOTLIN_RUNNER% "%KATACHI_HOME%\katachi.main.kts" katachi-windows-command-line
 set "KATACHI_STATUS=%ERRORLEVEL%"
 
 if defined KATACHI_CODEPAGE chcp %KATACHI_CODEPAGE% >nul 2>nul
@@ -58,7 +66,7 @@ goto :eof
 
 :no_kotlin
 >&2 echo.
->&2 echo [x] kotlin is not on PATH. Install it with: winget install JetBrains.Kotlin.Compiler
+>&2 echo [x] kotlinr (kotlin) is not on PATH. Install it with: winget install JetBrains.Kotlin.Compiler
 exit /b 1
 
 :old_jdk

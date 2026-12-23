@@ -30,6 +30,24 @@ class WrapperArgsSpec : FreeSpec({
         }
     }
 
+    "bin/katachi は、Kotlin のランナーに kotlinr があればそれを使い、無ければ kotlin を使う（KATACHI-562）" - {
+        "kotlinr と kotlin が両方あれば kotlinr を使う" {
+            runnerWrapperStarts(setOf("kotlinr", "kotlin")) shouldBe "kotlinr"
+        }
+
+        "kotlinr だけでも動く" {
+            runnerWrapperStarts(setOf("kotlinr")) shouldBe "kotlinr"
+        }
+
+        "kotlinr が無い古い Kotlin では kotlin を使う" {
+            runnerWrapperStarts(setOf("kotlin")) shouldBe "kotlin"
+        }
+
+        "どちらも無ければ何も起動せず、入れ方を出して止まる" {
+            runnerWrapperStarts(emptySet()) shouldBe null
+        }
+    }
+
     "bin/katachi は、kotlin が JAVA_HOME を埋める前のシェルの JAVA_HOME を KATACHI_SHELL_JAVA_HOME で渡す（KATACHI-434）" - {
         "JAVA_HOME が無ければ空で渡り、kotlin が入れた JAVA_HOME とは別に残る" {
             val seen = envKotlinReceives(emptyMap())
@@ -82,6 +100,37 @@ private fun argsKotlinReceives(args: List<String>): List<String> {
     val log = process.inputStream.bufferedReader().readText()
     check(process.waitFor() == 0) { "bin/katachi failed: $log" }
     return out.toFile().readText().split('\u0000').dropLast(1)
+}
+
+/**
+ * Runs the real `cli/bin/katachi` with a stand-in for each of [runners] on PATH, and returns the one it started, or `null`
+ * when it started none (and said how to install Kotlin).
+ */
+private fun runnerWrapperStarts(runners: Set<String>): String? {
+    val bin = createTempDirectory("katachi-wrapper")
+    val out = bin.resolve("started")
+    runners.forEach { name ->
+        bin.resolve(name).apply {
+            writeText("#!/bin/sh\nprintf '%s' '$name' > '$out'\n")
+            toFile().setExecutable(true)
+        }
+    }
+    val process = ProcessBuilder(listOf("sh", File("cli/bin/katachi").absolutePath, "doctor"))
+        .apply {
+            environment().clear()
+            environment()["PATH"] = "$bin${File.pathSeparator}/usr/bin${File.pathSeparator}/bin"
+            environment()["KATACHI_HOME"] = File("cli").absolutePath
+        }
+        .redirectErrorStream(true)
+        .start()
+    val log = process.inputStream.bufferedReader().readText()
+    val status = process.waitFor()
+    if (runners.isEmpty()) {
+        check(status == 1 && "brew install kotlin" in log) { "bin/katachi without a runner: $status $log" }
+        return null
+    }
+    check(status == 0) { "bin/katachi failed: $log" }
+    return out.toFile().readText()
 }
 
 /** Where Homebrew's `kotlin` points an unset or empty JAVA_HOME. */
