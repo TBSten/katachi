@@ -68,6 +68,7 @@ class SkillChecklistTest(unittest.TestCase):
     def test_done_and_left(self):
         for page in self.each_page():
             self.assertIn("0-1 is not done", self.run_script(page, "left"))
+            self.assertIn("`done all` marks them", self.run_script(page, "left"))
             self.run_script(page, "done", "0-1", "0-2")
             self.assertNotIn("0-1 is not done", self.run_script(page, "left"))
             self.run_script(page, "undone", "0-1")
