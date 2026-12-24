@@ -20,7 +20,7 @@ fun DeclarationContainerScope.contentFormatInternalModules() = "ContentFormatInt
     example("json/internal/JsonParser.kt", "行と列を持つ木に読むパーサ")
     // Declarations in an internal package are not the module's surface.
     diffWeight = 0.5
-    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json)
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml)
     layout {
         contentFormats().forEach { format ->
             "katachi-$format" {
@@ -39,6 +39,7 @@ private fun RoleScope.nothingPublicWithoutTheMarker() =
         // The libraries a parser or a checker is made of. A new one is a decision written here.
         `import`("io.github.optimumcode.json.schema.*")
         `import`("kotlinx.serialization.json.*")
+        `import`("it.krzeminski.snakeyaml.engine.kmp.**")
         // What fetches a JSON Schema from a path or a URL. Nothing else of the JDK, so that the parsers stay plain Kotlin.
         `import`("java.io.{File,IOException}")
         `import`("java.net.URI")
