@@ -4,7 +4,7 @@
 劣化を早く拾うのが目的で、prerelease の 13 の代わりではない（リリース直前には 13 を回す）。IDE plugin は Mac が要るので回さない
 （IDE は ide-plugin-nightly.yml の property-based tests と実 IDE の smoke が見ている）。
 
-- 回す単位: `exploratory.py week` が返すチャーター 1 つ（`ROTATION` の 6 つを ISO 週の番号で順に。6 週で一巡）
+- 回す単位: `exploratory.py week` が返すチャーター 1 つ（`ROTATION` の 7 つを ISO 週の番号で順に。7 週で一巡）
 - 頻度: 週 1 回、土曜の夜（JST 03:17 ごろ）。クラウドの定期実行（scheduled task）で、毎回まっさらなセッションを立てる
 - 上限: 1 回 40 分。越えそうなら途中で切り上げ、触れなかったところを書く
 - GitHub Actions では回さない（API キーとエージェント実行の管理が要るため。巡回と同じクラウドの定期実行に寄せる）
@@ -39,7 +39,7 @@
 
 ## 効果の測り方
 
-prerelease の 13 と同じ指標で見る（[exploratory.md](exploratory.md) の「効果の測り方」）。一巡（6 週）の集計で、p7 以上がほぼ 0 件なら、チャーターを見直すか頻度を月 1 に下げる。
+prerelease の 13 と同じ指標で見る（[exploratory.md](exploratory.md) の「効果の測り方」）。一巡（7 週）の集計で、p7 以上がほぼ 0 件なら、チャーターを見直すか頻度を月 1 に下げる。
 毎回出るなら、増やす（コンポーネントを週 2 つにする）より先に、見つけたものを検査へ昇格させる（9-1 の fixture・spec に足す）。
 
 ## 定期実行の本文（scheduled task に貼るもの）

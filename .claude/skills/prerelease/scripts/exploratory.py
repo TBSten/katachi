@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 
 CHARTER_DIR = Path(__file__).resolve().parent.parent / "references" / "exploratory"
 # nightly 探索の順番。クラウドで回せるチャーターを、利用者に近い入口から奥へ。
-ROTATION = ["core", "konsist-konture", "gradle-plugin", "cli-script", "diff", "docs"]
+ROTATION = ["core", "konsist-konture", "file-content", "gradle-plugin", "cli-script", "diff", "docs"]
 REQUIRED_META = ("利用者像", "場所", "目安")
 REQUIRED_SECTIONS = ("観点", "入口", "やってみること", "過去に見つかったもの")
 

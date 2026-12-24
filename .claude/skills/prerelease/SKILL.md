@@ -50,7 +50,7 @@ flowchart LR
 - 9 も Gradle を長く使う（15〜20 分）。6-1 の `generateApiDocs` が終わってから始める（巡回を先に始めたいので 6-1 を先にする）。
   5 のサンプルを動かす作業とは、どちらかが終わるのを待って重ねない。
 - 13 は 9-1 が終わってから始める（9-1 の配布物が入口）。入口が利用者と同じ配布物（`bin/katachi`・mavenLocal・ビルド済み docs）だけでリポジトリの
-  `build/` を使わないので、9-2 と重ねてよい。チャーターごとの subagent を並列に起こす（クラウドの 6 つ）。IDE plugin は Mac で人が触る回
+  `build/` を使わないので、9-2 と重ねてよい。チャーターごとの subagent を並列に起こす（クラウドの 7 つ）。IDE plugin は Mac で人が触る回
   （観点カードを TODO.html に載せる）。詳細は [references/exploratory.md](references/exploratory.md)。
 - 10-4 は Gradle を使わず数秒で材料が出て、判定の subagent もファイルを書き換えないので、どの手順とも重ねてよい。
 - 12 は Gradle を使わず数秒で材料が出る（main の履歴を読むだけで、JMH は走らせない）ので、どの手順とも重ねてよい。

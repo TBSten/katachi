@@ -167,7 +167,7 @@
 
 ## 13. 探索的検証
 
-- [ ] 回したチャーター: {TODO core / konsist-konture / gradle-plugin / cli-script / diff / docs / ide-plugin（人）}（`exploratory.py list` の書式の検査 {TODO} 件）
+- [ ] 回したチャーター: {TODO core / konsist-konture / file-content / gradle-plugin / cli-script / diff / docs / ide-plugin（人）}（`exploratory.py list` の書式の検査 {TODO} 件）
 - [ ] 発見: p7 以上 {TODO} 件 / p6 以下 {TODO} 件 / 再現手順が書けず捨てた {TODO} 件
 - [ ] 検査に昇格できた（直す PR で fixture・spec に足した）: {TODO} 件
 - [ ] かかった時間: {TODO チャーターごと}

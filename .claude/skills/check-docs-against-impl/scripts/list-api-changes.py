@@ -30,6 +30,10 @@ IMPL_DIRS = (
     "katachi/src/main",
     "katachi-konsist/src/main",
     "katachi-konture/src/main",
+    "katachi-json/src/main",
+    "katachi-yaml/src/main",
+    "katachi-xml/src/main",
+    "katachi-markdown/src/main",
     "katachi-gradle-plugin/src/main",
     "tool/dokka/src/main",
 )

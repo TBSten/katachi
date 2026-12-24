@@ -2,13 +2,13 @@
 
 [SKILL.md](../SKILL.md) の手順 3 の詳細。
 
-ライブラリ（`:katachi`・`:katachi-konsist`・`:katachi-konture`）の公開 API を、次の3つに分けて **すべて**列挙し、1つずつ妥当かを判断する。
+ライブラリ（`:katachi`・`:katachi-konsist`・`:katachi-konture`・形式ごとの `:katachi-json`・`:katachi-yaml`・`:katachi-xml`・`:katachi-markdown`）の公開 API を、次の3つに分けて **すべて**列挙し、1つずつ妥当かを判断する。
 判断の基準は `docs/internal/kotlin/kotlin.md` の「可視性」の節（`.internal` パッケージの決まりを含む）。
 
 | 区分                               | 何のためのものか                                                                                                   | 妥当でない例                                                                                                                                              |
 |------------------------------------|--------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | public（注釈なし）                 | 利用者が書く・読む・実装する安定した API                                                                           | 実装の配管が見えている／別の public API の別名にすぎない（既定値を言い直すだけの関数など）／誰も使わない語彙／`Katachi` prefix の無い例外                 |
-| public + `@InternalKatachiApi`     | ライブラリの他モジュール（`:katachi-konsist`、`:katachi-konture`、Gradle プラグインが生成するコード、`tool/dokka` など）だけが使うもの | 他モジュールから使われていない（→ `internal` にできる）／利用者向けの語彙になっている（→ `@ExperimentalKatachiApi` へ）／`.internal` パッケージの外にある |
+| public + `@InternalKatachiApi`     | ライブラリの他モジュール（`:katachi-konsist`、`:katachi-konture`、形式ごとの module、Gradle プラグインが生成するコード、`tool/dokka` など）だけが使うもの | 他モジュールから使われていない（→ `internal` にできる）／利用者向けの語彙になっている（→ `@ExperimentalKatachiApi` へ）／`.internal` パッケージの外にある |
 | public + `@ExperimentalKatachiApi` | 利用者に開くが、まだ形が変わりうるもの                                                                             | 実は他モジュール専用（→ `@InternalKatachiApi`）／長く形が変わっておらず安定させてよい（→ 注釈を外す）／`.internal` パッケージの中にある                   |
 
 - 列挙はスクリプトで行う（判断はしない。材料を出すだけ）。
@@ -34,7 +34,7 @@
     - 1件ごとに「判断（OK / 要検討）・理由」を書かせる。宣言の場所と使われている場所はスクリプトの出力をそのまま使わせる。
       subagent に下書きのファイル（`part-*.md` など）を書かせるなら `tmp/` の下に置かせる。
     - 印の付いたもの（直前のリリースから増えた・変わった公開 API）は必ず目を通させる（差分は
-      `git diff <基準> -- katachi/src/main katachi-konsist/src/main katachi-konture/src/main`）。
+      `git diff <基準> -- katachi/src/main katachi-konsist/src/main katachi-konture/src/main katachi-{json,yaml,xml,markdown}/src/main`）。
     - **直させない。**判断が要るものは警告として報告させる。
     - **過去の判断を渡す**: [decisions/api.md](../decisions/api.md) と [decisions/README.md](../decisions/README.md) の「照らし方」。
       判断と同じ宣言（名前と所属が同じ）は要検討にせず「過去の判断どおり」に、前提が変わったもの（宣言の形が変わった・

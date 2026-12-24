@@ -56,6 +56,8 @@ Kotlin/Native も要らないのはこの空っぽさのおかげなので、ル
 実ファイルシステムを使う fixture 方式で、一時ディレクトリは `.local/tmp/katachi-fixtures/<JVM の pid>/<連番>/` に
 書き出して `finally` で消す。書き出す `fixtureProject` は `:katachi` の testFixtures に 1 つだけあり、形式の module も同じものを使う
 （Konsist も Konture も実ファイルのパスを要求するので、偽のファイルシステムでは動かない）。
+形式ごとの `:katachi-json`・`:katachi-yaml`・`:katachi-xml`・`:katachi-markdown`（v0.5 で追加）の `test` も同じく `check` が拾う。
+共通の層（`me.tbsten.katachi.filecontent`）は `:katachi` にあるので、そこを直したら 4 つとも回す。
 2 つのバックエンドは kotlin-compiler-embeddable の版が違うので同じ test classpath に乗れないが、
 別モジュールなのでリポジトリのビルドでは問題にならない。
 

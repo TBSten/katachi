@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""リリース前チェックの 3（可視性）の材料: `:katachi`・`:katachi-konsist`・`:katachi-konture` の公開宣言を、3つの区分に分けて全部並べる。
+"""リリース前チェックの 3（可視性）の材料: ライブラリの各 module（`public_api.py` の `MODULES`）の公開宣言を、3つの区分に分けて全部並べる。
 
 区分:
   public        注釈なし

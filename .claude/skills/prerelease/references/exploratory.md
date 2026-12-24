@@ -32,6 +32,7 @@ flowchart LR
 |---|---|---|---|---|
 | `core.md` | core/DSL・検査 | クラウド | 60 分 | subagent |
 | `konsist-konture.md` | konsist・konture | クラウド | 45 分 | subagent |
+| `file-content.md` | json・yaml・xml・markdown | クラウド | 45 分 | subagent |
 | `gradle-plugin.md` | Gradle plugin | クラウド（AGP を使うものは Mac） | 60 分 | subagent |
 | `cli-script.md` | CLI・script | クラウド | 45 分 | subagent |
 | `diff.md` | core/katachiDiff・Actions | クラウド（Actions は GitHub 上） | 45 分 | subagent |
@@ -62,7 +63,7 @@ sample（Android・iOS）は既存の確認のまま。**新しいコンポー�
 - 入口は**利用者と同じ配布物だけ**: 9-1 の `build-katachi-cli.sh` が組む `bin/katachi`・mavenLocal に publish した katachi・6-1 で配信しているビルド済み docs。
   リポジトリの `build/` を使わないので、SKILL.md の「Gradle を使う作業は同時に 1 つ」と重ならず、9-2 と並列にできる。
   各セッションは自分の作業ディレクトリ（`.local/release-v<版>/tmp/exploratory/<コンポーネント>/`）で、プロジェクトの**写し**を触る
-- 9-1 が終わってから始める（配布物が要る）。クラウドの 6 つは並列。全体の待ちはおよそ +1 時間
+- 9-1 が終わってから始める（配布物が要る）。クラウドの 7 つは並列。全体の待ちはおよそ +1 時間
 - 触ってはいけないもの: katachi のリポジトリの `git add/commit/push/stash/checkout/restore/clean`、`.local/sample-app/` の原本、4321 番（利用者の astro dev）、本番のサイトへの書き込み
 - 本物のコード（`katachi/`・`katachi-script/`・`docs/`）は直さず、見つけたものを報告する
 - 環境は 9-2 と同じ（[install-kit-e2e-brief.md](install-kit-e2e-brief.md) の「katachi コマンド」「配信元」「やってはいけないこと」）。クラウドで届かないもの・環境要因は [decisions/environment.md](../decisions/environment.md)
