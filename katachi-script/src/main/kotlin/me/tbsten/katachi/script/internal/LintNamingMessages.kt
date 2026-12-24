@@ -73,8 +73,8 @@ internal object LintNamingMessages {
     )
 
     fun inlineConstraintsInRoles(size: Any?): Msg = Msg(
-        ja = "Role の中に制約（ktFileContent・fileConstraint・konsist・konture）を直書きしているものが $size 件あります。",
-        en = "Roles with a constraint written inline (ktFileContent, fileConstraint, konsist, konture): $size.",
+        ja = "Role の中に制約（ktFileContent・<形式>FileContent・<形式>FileSchema・fileConstraint・konsist・konture）を直書きしているものが $size 件あります。",
+        en = "Roles with a constraint written inline (ktFileContent, <format>FileContent, <format>FileSchema, fileConstraint, konsist, konture): $size.",
     )
 
     val splitConstraintsIntoFunctions: Msg = Msg(
