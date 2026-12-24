@@ -8,7 +8,7 @@ The check failing after a refactor is katachi doing its job: it noticed that the
 
 ## Map the move
 
-`git show --stat -M <commit>` (`git diff --stat -M <base>..HEAD` for several commits, `git status` for an uncommitted refactor) prints one line per moved file. Up to a few dozen lines, read it yourself. A refactor of hundreds of files does not belong in the main context: ask a subagent (the brief: "Keep the main context clean" in [../../SKILL.md](../../SKILL.md)) for the mapping only: which old directories or patterns became which new ones, how many files each pair holds, and the exceptions (files that moved somewhere else, or that were deleted). You rewrite the layout from that table.
+`git show --stat -M <commit>` (`git diff --stat -M <base>..HEAD` for several commits, `git status` for an uncommitted refactor) prints one line per moved file. Up to a few dozen lines, read it yourself. A refactor of hundreds of files does not belong in the main context: ask a subagent (the brief: "The brief" in [dividing-the-work.md](../setup/dividing-the-work.md)) for the mapping only: which old directories or patterns became which new ones, how many files each pair holds, and the exceptions (files that moved somewhere else, or that were deleted). You rewrite the layout from that table.
 
 Then find every line of the definition that names the old place. A path is spelled three ways there, and constraints and `example()` carry it too:
 

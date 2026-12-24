@@ -12,7 +12,7 @@ curl -fsSL https://api.github.com/repos/TBSten/katachi/releases/tags/v<version> 
 
 `…/releases?per_page=30` with `jq -r '.[].tag_name'` lists the versions in between. Without a target from the user, take the latest release (`…/releases/latest`). Note the breaking changes (they say what to write instead), the experimental APIs the definition uses, and the requirements.
 
-One version's notes are a few KB: read them yourself. For three or more versions, ask a subagent (the brief: "Keep the main context clean" in [../../SKILL.md](../../SKILL.md)): give it the versions and the verification module's directory, and ask for the breaking changes and deprecations that touch an API the definition calls, each with the version, the old name and what to write instead, at most 30 lines.
+One version's notes are a few KB: read them yourself. For three or more versions, ask a subagent (the brief: "The brief" in [dividing-the-work.md](../setup/dividing-the-work.md)): give it the versions and the verification module's directory, and ask for the breaking changes and deprecations that touch an API the definition calls, each with the version, the old name and what to write instead, at most 30 lines.
 
 The current version is in the verification module's dependencies: `me.tbsten.katachi:katachi:<version>` and the `me.tbsten.katachi` plugin in `architecture-test/build.gradle.kts`, or the `katachi` entry in `[versions]` of `gradle/libs.versions.toml` when they are written through the catalog.
 

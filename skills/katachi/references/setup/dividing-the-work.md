@@ -1,6 +1,21 @@
 # Dividing the work between the main agent and subagents
 
-This is for a project of more than about 150 source files. A main agent that reads it all itself has used a large part of its context before step 3 (the rules for briefing a subagent, and what never to read whole, are under "Keep the main context clean" in [SKILL.md](../../SKILL.md)): where subagents are available, split the work as in the table below. Only the main agent writes the checklist and the report; subagents never do. The one place a subagent writes in the working directory is its own `<workdir>/tmp/verify/<name>/` in 6-A.
+For a project of more than about 150 source files (images and other resources do not count), a log of more than about 30 violations, or the release notes of several versions, where subagents are available. Below that a subagent costs more than it saves.
+
+## The brief
+
+**It is all a subagent has.** Give it:
+
+- the goal, and what you will do with the answer
+- where to look, as absolute paths, and what to skip (`build/`, generated code)
+- **the shape and the size of the answer**: a table or JSON with named fields, at most about 40 lines, every item with its path, no file contents
+- that it only reads (6-A is the one exception)
+
+Start the ones that do not depend on each other in a single turn. What comes back is a claim: open the one or two paths a decision rests on yourself. Talking to the user, deciding what a finding means, and editing the definition, the checklist and the report stay with you.
+
+## The setup, section by section
+
+Only the main agent writes the checklist and the report. The one place a subagent writes in the working directory is its own `<workdir>/tmp/verify/<name>/` in 6-A.
 
 | Section | Main agent | Delegated to subagents | What the main agent receives |
 |---|---|---|---|

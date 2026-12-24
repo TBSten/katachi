@@ -2,7 +2,7 @@
 
 **Read it before the code.** The code shows what the project *is*; the documentation shows what it is *meant to be*, and `architecture { }` declares the latter. Write the definition from the code alone and you get **a definition that rubber-stamps the present state**, freezing existing drift in place as if it were the rule.
 
-**When the documents run to more than a few files, send this reading to subagents** (the brief and the size of the answer: "Keep the main context clean" in [SKILL.md](../../../SKILL.md)): you need only what is in the table below. Ask each subagent (one per group of documents when there are many) for a digest of at most about 40 lines: the vocabulary, the rules, the architecture's name and reasons, and each place where a document and the code disagree (with the file and line). Open the one or two documents a decision rests on yourself.
+**When the documents run to more than a few files, send this reading to subagents** (the brief and the size of the answer: "The brief" in [dividing-the-work.md](../dividing-the-work.md)): you need only what is in the table below. Ask each subagent (one per group of documents when there are many) for a digest of at most about 40 lines: the vocabulary, the rules, the architecture's name and reasons, and each place where a document and the code disagree (with the file and line). Open the one or two documents a decision rests on yourself.
 
 Look in the following places (whatever exists).
 

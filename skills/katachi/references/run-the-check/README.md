@@ -58,7 +58,7 @@ Never `cat` or read the whole log: a violation takes about 18 lines, most of the
 list build/katachi/test-<name>.log | sed -E 's|/[^/]*$||' | sort | uniq -c | sort -rn    # list() as above
 ```
 
-If that table is still long, give the log to a subagent (the brief: "Keep the main context clean" in [SKILL.md](../../SKILL.md)) and ask for a table of **kind × directory** with the count and 3 sample paths per row, plus any violation whose message differs from the rest of its kind. Decide from the table, and read the full text of a violation only for the samples you act on.
+If that table is still long, give the log to a subagent (the brief: "The brief" in [dividing-the-work.md](../setup/dividing-the-work.md)) and ask for a table of **kind × directory** with the count and 3 sample paths per row, plus any violation whose message differs from the rest of its kind. Decide from the table, and read the full text of a violation only for the samples you act on.
 
 ## Report the result without fixing anything
 
