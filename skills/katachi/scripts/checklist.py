@@ -254,6 +254,11 @@ def left(data):
             loose = [rule for rule in role.get(key) or [] if not (isinstance(rule, dict) and rule.get("by"))]
             if loose:
                 found.append("%s.%s: %d rules do not say how they are checked (by / how, 3-4)" % (name, key, len(loose)))
+    if report["roles"] and not any(role.get("allowed") or role.get("forbidden") for role in report["roles"]):
+        # A definition that only says where files go passed as a finished setup, with the rules of AGENTS.md unwritten.
+        found.append("no Role has a rule: write the constraints for the rules of the project's documents (small-project.md 4 "
+                     "\"Constraints\", or 3-4), see them fail, and record them in report.roles. Only where the documents "
+                     "and the code have none: one `allowed` entry with `by` `none` that says so")
     for block in BLOCKS:
         open_ids = [q.get("id", "?") for q in data[block]["questions"] if q.get("id") not in data[block]["answers"]]
         if open_ids:
@@ -347,6 +352,18 @@ def tree_of(files):
     return "\n".join(lines[:300] + (["…"] if len(lines) > 300 else []))
 
 
+def tracked_files(root, git):
+    listed = output_of("git", "-c", "core.quotePath=false", "ls-files") if git else None
+    return listed.splitlines() if listed is not None else sorted(
+        found.relative_to(root).as_posix() for found in root.rglob("*")
+        if found.is_file() and not {".git", ".gradle", "build", "install-katachi"} & set(found.relative_to(root).parts)
+    )
+
+
+def source_count(files):
+    return sum(1 for name in files if name.endswith((".kt", ".java", ".kts", ".groovy")) and not name.endswith(".gradle.kts"))
+
+
 def start(language, module):
     assets = pathlib.Path(__file__).resolve().parent.parent / "assets" / language / "check-list.html"
     if not assets.is_file():
@@ -357,7 +374,22 @@ def start(language, module):
     for place in PLACES:
         there = pathlib.Path(place, "install-katachi", "check-list.html")
         if there.is_file():
-            raise Problem("%s is there already: an earlier setup. Go on from it (`%s left`)" % (there.as_posix(), there.as_posix()))
+            # An earlier session stopped here. Say where to go on, so that the agent neither starts over nor has to
+            # guess the size of the project to choose its page.
+            with open(there, encoding="utf-8", newline="") as file:
+                data = load(file.read())
+            open_items = [item["id"] for section, item in items(data) if not section.get("optional") and not item["done"]]
+            sources = source_count(tracked_files(pathlib.Path.cwd(), output_of("git", "rev-parse", "--show-toplevel")))
+            print("%s is there already: an earlier setup stopped here. Nothing was changed. Go on from it, do not start over" % there.as_posix())
+            if sources <= SMALL:
+                # The ids of the open items are the names of the step pages: listing them here sent a small model
+                # to those pages, 65 KB more than the one page it needs.
+                print("source files: %d -> read references/setup/small-project.md and no step page: the %d items that are not done "
+                      "are the work of its sections, from its paragraph on a setup that stopped half way" % (sources, len(open_items)))
+            else:
+                print("not done: %s (`%s left` says what each one is)" % (" ".join(open_items) or "nothing", there.as_posix()))
+                print("source files: %d -> references/setup/README.md, from its paragraph on a setup that stopped half way" % sources)
+            return
     version = output_of("katachi", "--version")
     if version is None:
         raise Problem("the katachi command is not there or does not run: read references/setup/without-the-katachi-command.md")
@@ -385,11 +417,7 @@ def start(language, module):
 
     doctor = subprocess.run([shutil.which("katachi"), "doctor", "--lang", language], capture_output=True, encoding="utf-8", errors="replace")
     kotlin = re.search(r"Kotlin: *([0-9][^\s(（]*)", doctor.stdout)
-    listed = output_of("git", "-c", "core.quotePath=false", "ls-files") if git else None
-    files = listed.splitlines() if listed is not None else sorted(
-        found.relative_to(root).as_posix() for found in root.rglob("*")
-        if found.is_file() and not {".git", ".gradle", "build", "install-katachi"} & set(found.relative_to(root).parts)
-    )
+    files = tracked_files(root, git)
     name = re.search(r"rootProject\.name\s*=\s*[\"']([^\"']+)", text_of(settings[0]))
     now = datetime.datetime.now().astimezone()
     with open(page, encoding="utf-8", newline="") as file:
@@ -410,7 +438,7 @@ def start(language, module):
             item["done"] = True
     save(page, html, data)
 
-    sources = sum(1 for name in files if name.endswith((".kt", ".java", ".kts", ".groovy")) and not name.endswith(".gradle.kts"))
+    sources = source_count(files)
     print("made %s/check-list.html (0-1 and 0-2 are done, preferences hold the recommended values)" % workdir)
     print("\n".join(line for line in (doctor.stdout + doctor.stderr).splitlines() if not line.startswith("Picked up")).strip())
     if not kotlin:

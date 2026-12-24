@@ -4,9 +4,11 @@
 
 **The setup is finished when the last command of section 7 (`left`) names nothing but questions for the user.** Do not stop before it to ask whether to go on: a definition without the rules of the project's documents, or a page without its record, is an unfinished setup.
 
+**Going on with a setup that stopped half way** (`start` said that a `check-list.html` is there already): the items it names are the work of the sections below. `architecture-test/` exists: go on at section 4, after a short section 2. What the page's report says about Roles and rules is a draft of the earlier session: check it against the documents and the code, and let `roles` (6) rewrite the Roles from your definition.
+
 ## 1. Start
 
-In the Gradle root directory (`<skill>` is the directory of `SKILL.md`; `ja` instead of `en` when the user wrote to you in Japanese):
+In the Gradle root directory, if you have not run it yet (`<skill>` is the directory of `SKILL.md`; `ja` instead of `en` when the user wrote to you in Japanese):
 
 ```sh
 python3 <skill>/scripts/checklist.py start en
@@ -66,7 +68,7 @@ val projectArchitecture: Architecture = architecture {
 }
 ```
 
-**Every other file of the definition starts with the same header**, a group's file and the file of a Role outside any group too: the `OptIn` line, the `package`, and all five imports, in this order. A file without them stops the build with `Unresolved reference 'mainSourceSet'` or `Expression expected, but package name found`; an import a file does not use does no harm.
+**Every other file of the definition starts with the same header**, a group's file and the file of a Role outside any group too: the `OptIn` line, the `package`, and all five imports, in this order. A file without them stops the build with `Unresolved reference 'mainSourceSet'` or `Expression expected, but package name found`; an import a file does not use does no harm. A function in another package (a nested group's, a Role's) needs its own import as well, as `featureGroup` above.
 
 ```kt
 // feature/FeatureGroup.kt

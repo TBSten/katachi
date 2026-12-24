@@ -12,8 +12,9 @@ katachi checks every file of a Kotlin / Gradle project against an `architecture 
 | Situation | Read |
 |---|---|
 | Only run the check, or say what fails | [references/run-the-check/README.md](references/run-the-check/README.md) |
-| Not set up yet (no module applies the `me.tbsten.katachi` plugin). It needs Kotlin 2.2, Gradle 7.6.3 and JDK 17, or later | Up to about 150 source files: [references/setup/small-project.md](references/setup/small-project.md) and nothing else. More: [references/setup/README.md](references/setup/README.md) |
-| A setup stopped half way: a `check-list.html` in `.local/`, `.tmp/`, `tmp/` or `.scratch/install-katachi/` has open items in steps 0 to 5 (the one in this skill's `assets/` is the empty template). Or one of 6-A to 6-D is asked for after a setup | [references/setup/README.md](references/setup/README.md) |
+| Not set up yet (no module applies the `me.tbsten.katachi` plugin). It needs Kotlin 2.2, Gradle 7.6.3 and JDK 17, or later | First run `python3 scripts/checklist.py start en` (of this skill; `ja` for a user who writes in Japanese) in the Gradle root directory. Its output ends with the one page to read: [references/setup/small-project.md](references/setup/small-project.md) up to about 150 source files, [references/setup/README.md](references/setup/README.md) above. Without Python 3: the second |
+| A setup stopped half way: a `check-list.html` in `.local/`, `.tmp/`, `tmp/` or `.scratch/install-katachi/` has open items in steps 0 to 5 (the one in this skill's `assets/` is the empty template) | The same command: it changes nothing, and names what is not done and the page to go on with |
+| One of 6-A to 6-D is asked for after a setup | [references/setup/README.md](references/setup/README.md) |
 | The definition has to follow the project: a new kind of file, a move, a new rule, a katachi upgrade, templates | [references/add-and-update/README.md](references/add-and-update/README.md) |
 | The check fails and you have to decide what to fix; or it should fail only on new violations | [references/fix-violations/README.md](references/fix-violations/README.md) |
 | Commits or pull requests, when existing code changed too | [references/two-pull-requests/README.md](references/two-pull-requests/README.md) |

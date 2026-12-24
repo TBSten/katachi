@@ -19,7 +19,7 @@ The two examples below cover most requests. Read https://tbsten.github.io/katach
 Write the constraint as a function the Role calls, not inside the Role's braces, however short it is. It goes under the Role in the same file, `private`, not `inline`, named `<role>FileContent()` (`<role><Rule>Constraint()` for a `fileConstraint`). Give the constraint a name that says the rule: a violation then prints it, not just `ktFileContent`.
 
 ```kt
-@file:OptIn(ExperimentalKatachiApi::class)
+@file:OptIn(ExperimentalKatachiApi::class)  // a file that had no constraint yet gets this line and the imports too
 
 package com.example.test.architecture.ui
 

@@ -4,7 +4,7 @@ These are the steps to install [katachi](https://tbsten.github.io/katachi) in a 
 
 **Up to about 150 source files, read [small-project.md](small-project.md) instead of this page and the step pages:** it is the same setup in one page. This page is for a bigger project, for a setup that stopped half way, and for 6-A to 6-D.
 
-**Begin with `python3 <skill>/scripts/checklist.py start en`** (`ja` for a user who works in Japanese; in the Gradle root directory). It does 0-1 and 0-2: open these two only when it stops, or without Python 3. Then read 0-3 and go on with 1-1.
+**Begin with `python3 <skill>/scripts/checklist.py start en`, if you have not run it yet** (`ja` for a user who works in Japanese; in the Gradle root directory). It does 0-1 and 0-2: open these two only when it stops, or without Python 3. Then read 0-3 and go on with 1-1.
 
 **Go through the sections in the order of the table below, one step at a time.** Open the files of a step when you reach it, all of them in one read (every read is one more round that sends your whole context again), and none of a later step. Only step 3 is longer than the roughly 25 KB many tools return at once: open its README, 3-1 and 3-2 in one read, and 3-3 and 3-4 in a second. Most sections end by telling you to mark their items done in the checklist (0-3 says how); then open the next row of the table.
 
