@@ -5,6 +5,9 @@ kotlin = "2.4.10"
 kotest = "6.2.6"
 konsist = "0.18.1"
 konture = "1.0.1"
+# Read by :katachi-kotlin-engine only, in a class loader of its own: these jars carry the same
+# org.jetbrains.kotlin.fir.* classes as kotlin-compiler-embeddable, which Konsist brings.
+kotlinAnalysisApi = "2.5.0"
 # 1.9.0 から上げない。1.10 以降は kotlin-stdlib 2.3 / 2.4 を推移的に持ち込み、:katachi はこれを api で公開するので、
 # Kotlin 2.2 の利用者がコンパイルできなくなる（metadata 2.4 を読めない）。README の「Kotlin 2.2+」を守るための固定（KATACHI-323）。
 kotlinxSerialization = "1.9.0"
@@ -23,6 +26,7 @@ katachiKonsist = { module = "me.tbsten.katachi:katachi-konsist", version.ref = "
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 katachiKonture = { module = "me.tbsten.katachi:katachi-konture", version.ref = "katachi" }
 konture = { module = "io.github.baole:konture", version.ref = "konture" }
+kotlinAnalysisApi = { module = "org.jetbrains.kotlin:kotlin-analysis-api", version.ref = "kotlinAnalysisApi" }
 kotlinxSerializationCore = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 kotlinxSerializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

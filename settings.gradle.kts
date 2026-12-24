@@ -15,6 +15,8 @@ include(":katachi")
 
 include(":katachi-konsist")
 include(":katachi-konture")
+include(":katachi-kotlin")
+include(":katachi-kotlin-engine")
 include(":katachi-gradle-plugin")
 include(":katachi-script")
 
