@@ -290,6 +290,7 @@
             "konsist",
             "konture",
             "json",
+            "yaml",
             "Gradle plugin",
             "Actions",
             "CLI",

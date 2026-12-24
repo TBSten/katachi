@@ -21,6 +21,7 @@ enum class ScopeOfImpactComponent {
     Konsist,
     Konture,
     Json,
+    Yaml,
     CliAndScript,
     GradlePlugin,
     IdePlugin,
