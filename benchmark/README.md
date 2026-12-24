@@ -30,5 +30,5 @@ katachi の性能を測るモジュール。公開しない。`check` には入�
 | IDE plugin | ガター・ツールウィンドウ・MCP | `katachi-intellij-plugin/src` | なし | JMH の外。IDE の側のテスト（uiTest・integrationTest）が別にある | v0.4.0 |
 | skill | `skills/katachi/` | `skills/katachi` | なし | 文書だけで、実行するコードが無い | v0.4.0 |
 | docs | ドキュメントサイト・README | `docs` | なし | katachi の実行時間に関わらない | v0.4.0 |
-| CI・開発 (ユーザ影響無し) | workflow・architecture-test・benchmark・`tool/` | `.github`・`architecture-test`・`benchmark`・`tool` | なし | 測る側の道具で、利用者の手元では動かない | v0.4.0 |
+| CI・開発 (ユーザ影響無し) | workflow・architecture-test・benchmark・`tool/`・`kotlinReferences { }`（KATACHI-570 の試作、未公開） | `.github`・`architecture-test`・`benchmark`・`tool`・`katachi-kotlin`・`katachi-kotlin-engine` | なし | 測る側の道具で、利用者の手元では動かない。`katachi-kotlin`・`katachi-kotlin-engine` は公開していない試作で、数字は `./gradlew :katachi-konsist:measureKotlinEngine` で手で取る（JMH には採用を決めてから載せる） | 未確認 |
 | sample | サンプル | `sample` | なし | katachi を使う側の例。`sample/jvm` は gradle-profiler が測る土台に使う | v0.4.0 |
