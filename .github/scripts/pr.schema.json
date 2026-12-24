@@ -292,6 +292,7 @@
             "json",
             "yaml",
             "xml",
+            "markdown",
             "Gradle plugin",
             "Actions",
             "CLI",

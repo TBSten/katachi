@@ -23,6 +23,7 @@ enum class ScopeOfImpactComponent {
     Json,
     Yaml,
     Xml,
+    Markdown,
     CliAndScript,
     GradlePlugin,
     IdePlugin,

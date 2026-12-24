@@ -11,6 +11,7 @@
   { "name": "影響:json", "color": "1d76db", "description": "jsonFileContent { }・jsonFileSchema(...)" },
   { "name": "影響:yaml", "color": "1d76db", "description": "yamlFileContent { }・yamlFileSchema(...)" },
   { "name": "影響:xml", "color": "1d76db", "description": "xmlFileContent { }" },
+  { "name": "影響:markdown", "color": "1d76db", "description": "markdownFileContent { }" },
   { "name": "影響:Gradle plugin", "color": "0e8a16", "description": "Gradle のタスク・katachi { }" },
   { "name": "影響:Actions", "color": "0e8a16", "description": "利用者が uses: で呼ぶ GitHub Action（diff-report・diff-report-comment）" },
   { "name": "影響:CLI・script", "color": "0e8a16", "description": "katachi コマンド・brew・*.main.kts / *.katachi.kts の DSL" },
