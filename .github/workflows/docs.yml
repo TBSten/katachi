@@ -21,6 +21,7 @@ on:
       - 'katachi-json/**'
       - 'katachi-yaml/**'
       - 'katachi-xml/**'
+      - 'katachi-markdown/**'
       # The Dokka plugin and the build that wires it into generateApiDocs.
       - 'tool/**'
       - 'build.gradle.kts'

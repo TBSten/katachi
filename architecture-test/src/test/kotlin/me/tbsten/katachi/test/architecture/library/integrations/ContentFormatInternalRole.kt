@@ -20,7 +20,7 @@ fun DeclarationContainerScope.contentFormatInternalModules() = "ContentFormatInt
     example("json/internal/JsonParser.kt", "行と列を持つ木に読むパーサ")
     // Declarations in an internal package are not the module's surface.
     diffWeight = 0.5
-    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml, ScopeOfImpactComponent.Xml)
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml, ScopeOfImpactComponent.Xml, ScopeOfImpactComponent.Markdown)
     layout {
         contentFormats().forEach { format ->
             "katachi-$format" {
@@ -40,6 +40,7 @@ private fun RoleScope.nothingPublicWithoutTheMarker() =
         `import`("io.github.optimumcode.json.schema.*")
         `import`("kotlinx.serialization.json.*")
         `import`("it.krzeminski.snakeyaml.engine.kmp.**")
+        `import`("org.intellij.markdown.**")
         // What fetches a JSON Schema from a path or a URL. Nothing else of the JDK, so that the parsers stay plain Kotlin.
         `import`("java.io.{File,IOException}")
         `import`("java.net.URI")
