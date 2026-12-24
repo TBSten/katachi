@@ -17,13 +17,15 @@ import me.tbsten.katachi.dsl.gradle.*                    // mainSourceSet / test
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.kotlin.ktsFile
 import me.tbsten.katachi.konsist.declarations.ktFileContent   // when writing ktFileContent { } (an experimental API)
+import me.tbsten.katachi.dsl.json.jsonFile               // "name".jsonFile(); likewise dsl.yaml.yamlFile, dsl.xml.xmlFile, dsl.markdown.markdownFile
+import me.tbsten.katachi.json.jsonFileContent            // when writing jsonFileContent { } (katachi-json, an experimental API; 3-4 has the other formats)
 ```
 
 `title`, `summary`, `description` and `documented` are extension properties of a group block and a role block, so each one you write needs its own import (or `import me.tbsten.katachi.dsl.*`); a file that writes `summary = "…"` without it fails to compile with an unresolved reference. `fileConstraint` itself needs no import (it is a member of the scopes you call it in); the `FileConstraintFailure` its check returns does. Give it the reasons, the allowed entries and the fixes as plain values (`reasons = listOf("Missing" to text)`, `allowed = "Allowed here" to listOf(entry)`, `howToFix = listOf("sentence")`), so nothing else needs an import; `FileConstraintFix` from the same package is only for a fix that also shows code to paste. To read a covered file, call `subject.textOf(file)`, and `subject.lineOf(file, regex)` for the line a failure points at. For a check that looks at one file at a time and skips the ones that are fine, write `buildList { for (file in subject.files) { … continue … add(FileConstraintFailure(…)) } }` rather than `mapNotNull` with `return@mapNotNull null`.
 
 **Star-import `me.tbsten.katachi.dsl.gradle`:** one line brings `mainSourceSet`, `testSourceSet`, `kotlin` and `gradle()`. Importing them one by one also works (`/` needs no import).
 
-**`capture()`, `fileConstraint`, `FileConstraintFailure` and `ktFileContent { }` are experimental APIs.** A file that uses any of them starts like this:
+**`capture()`, `fileConstraint`, `FileConstraintFailure`, `ktFileContent { }` and the blocks of the format modules (`jsonFileContent { }`, `yamlFileSchema(…)` and so on) are experimental APIs.** A file that uses any of them starts like this:
 
 ```kt
 @file:OptIn(ExperimentalKatachiApi::class)
@@ -90,7 +92,7 @@ In the field tests of the install kit, these shapes turned up in 13 projects.
 
 #### Do not stop at placement
 
-In 3-2 you write **where the files go**. The constraints on their contents (`ktFileContent { }`, `fileConstraint`) are decided and written in 3-4, after 3-3 has tidied the definition up without changing its result. Do not write them here; they would change the check result that 3-3 compares against.
+In 3-2 you write **where the files go**. The constraints on their contents (`ktFileContent { }`, `jsonFileContent { }` and the other format blocks, `fileConstraint`) are decided and written in 3-4, after 3-3 has tidied the definition up without changing its result. Do not write them here; they would change the check result that 3-3 compares against.
 
 **Do not write catch-all Roles.** A layout like `commonMain/**/*.kt` — "anything, as long as it is here" — looks like a check and is not one. In a real adoption this let **a test for the same responsibility be created somewhere else entirely, and accepted.** Give a Role a pattern in the file name wherever one exists (`"*ViewModel".ktFile()`). A Role that has none (everything in one directory, say) is not left as it is: it needs a constraint on its contents, which 3-4 writes. Note the Role in the `note` of its `roles` entry in the report ("needs a constraint, 3-4") so 3-4 does not miss it.
 
