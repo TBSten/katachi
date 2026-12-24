@@ -203,7 +203,7 @@ priority 10 の警告。結果は `ci-checks.md`、ログは `tmp/ci-checks/`。
   もう1体が手順書・katachi コマンド・チェックリストの食い違いを読んで確かめる。katachi コマンドは 9-1 で組んだ今回の版を使う。**手順書が適切か**を見る。結果は `install-e2e.md`。
   6-1 の配信を配信元に使うので、9-2 が終わるまで配信を止めない。
 - 9-3: 各社のいちばん小さいモデル（claude haiku・小さい codex・小さい Gemini）に katachi skill を使わせ、決まった課題（導入・Role 追加・制約の追加）を
-  決まった採点で測る。`skill-eval.py` が作業場所を作り・採点し・前回の数字（`skill-eval-baseline.json`）と並べる。見るのは点・読んだ skill の量・入力トークン。
+  決まった採点で測る。`skill-eval.py` が作業場所を作り・採点し・前回の数字（`skill-eval-baseline.json`）と並べる。判定するのは点と読んだ skill の量（入力トークンは並べて見るだけ）。
   **測るだけ**で、落ちた行が 2 本続いたときに初めて skill の磨き込みに入る（点: priority 8、読む量だけ: priority 6）。
   9-2 は強いモデルで手順書の適切さを読むので、小さいモデルが途中で止まること・読ませる量が増えたことは映らない。結果は `skill-eval.md`。
 

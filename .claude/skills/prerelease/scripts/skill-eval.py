@@ -565,12 +565,16 @@ def load_results(root):
 
 
 def compare(row, before, tolerance):
-    """前回より落ちたところを言葉で返す（無ければ空）。1 本ずつの計測なので、ぶれの幅は見逃す。"""
+    """前回より落ちたところを言葉で返す（無ければ空）。1 本ずつの計測なので、ぶれの幅は見逃す。
+
+    線（tolerance）に無い数字は並べるだけで、判定しない。入力トークンは既定では判定しない
+    （同じ skill・同じモデルの codex が 86 万〜274 万の間で動いた）。
+    """
     worse = []
     if row["score"] < before["score"] - tolerance["score"]:
         worse.append(f"点 {before['score']} → {row['score']}")
     for key, label in (("readKb", "読んだ量"), ("inputTokens", "入力トークン")):
-        if before.get(key) and row.get(key) and row[key] > before[key] * tolerance[key]:
+        if tolerance.get(key) and before.get(key) and row.get(key) and row[key] > before[key] * tolerance[key]:
             worse.append(f"{label} {before[key]} → {row[key]}")
     return worse
 
@@ -588,7 +592,7 @@ def cmd_table(args):
     baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
     before = {(row["tool"], row["scenario"]): row for row in baseline["rows"]}
     print(f"前回: {baseline['measured']}（{baseline['skill']}）\n")
-    print("| 道具・モデル | 課題 | 点（前回 → 今回） | 読んだ skill（前回 → 今回） | 入力トークン（前回 → 今回） | 呼び出し・時間 | 判定 |")
+    print("| 道具・モデル | 課題 | 点（前回 → 今回） | 読んだ skill（前回 → 今回） | 入力トークン（参考。前回 → 今回） | 呼び出し・時間 | 判定 |")
     print("|---|---|---|---|---|---|---|")
     dropped = 0
     for key in sorted(set(results) | set(before), key=lambda key: (list(SCENARIOS).index(key[1]) if key[1] in SCENARIOS else 99, key[0])):
@@ -620,7 +624,7 @@ def cmd_baseline(args):
     rows = [{key: row[key] for key in keys if row.get(key) not in (None, 0, "")} for _, row in sorted(results.items())]
     commits = sorted({row["skillCommit"] for row in results.values()})
     print(json.dumps({"measured": time.strftime("%Y-%m-%d"), "skill": "コミット " + "・".join(commits),
-                      "tolerance": old.get("tolerance") or {"score": 0.1, "readKb": 1.3, "inputTokens": 1.5},
+                      "tolerance": old.get("tolerance") or {"score": 0.1, "readKb": 1.3},
                       "rows": rows}, ensure_ascii=False, indent=2))
 
 

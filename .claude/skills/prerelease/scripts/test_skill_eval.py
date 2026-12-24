@@ -185,6 +185,11 @@ class TableTest(unittest.TestCase):
         self.assertEqual(len(worse), 3)
         self.assertIn("点 1.0 → 0.875", worse)
 
+    def test_a_number_without_a_line_is_shown_but_not_judged(self):
+        before = {"score": 1.0, "readKb": 25.0, "inputTokens": 864907}
+        row = {"score": 1.0, "readKb": 25.0, "inputTokens": 2742701}  # 同じ skill の codex の 2 本
+        self.assertEqual(E.compare(row, before, {"score": 0.1, "readKb": 1.3}), [])
+
     def table(self, rows, baseline_rows):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
