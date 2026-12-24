@@ -364,10 +364,16 @@ def start(language, module):
         # Not ignored, it would be an [UnexpectedDirectory] of the check. This file belongs to the clone and is never committed.
         exclude = pathlib.Path(output_of("git", "rev-parse", "--git-path", "info/exclude"))
         line = "/" + (root.resolve() / workdir).relative_to(pathlib.Path(git).resolve()).as_posix() + "/"
-        exclude.parent.mkdir(parents=True, exist_ok=True)
-        before = text_of(exclude)
-        exclude.write_text(before + ("" if before.endswith("\n") or not before else "\n") + line + "\n", encoding="utf-8")
-        print("git now leaves out %s: the line %s in %s, only in this clone" % (workdir, line, exclude.as_posix()))
+        try:
+            exclude.parent.mkdir(parents=True, exist_ok=True)
+            before = text_of(exclude)
+            exclude.write_text(before + ("" if before.endswith("\n") or not before else "\n") + line + "\n", encoding="utf-8")
+            print("git now leaves out %s: the line %s in %s, only in this clone" % (workdir, line, exclude.as_posix()))
+        except OSError as error:
+            # A sandbox that keeps .git read-only. The setup goes on; only this one line is left to do.
+            print("TO DO, with the permission to write into .git: add the line %s to %s (%s). Until then the check reports %s as [UnexpectedDirectory]" % (
+                line, exclude.as_posix(), error.strerror or error, workdir,
+            ))
     page = root / workdir / "check-list.html"
     (page.parent / "tmp").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(assets, page)

@@ -218,6 +218,22 @@ class SkillChecklistTest(unittest.TestCase):
         self.assertIn("1-1", left)
         self.assertIn("there already", self.start(root, "ja", ok=False))
 
+    @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
+    def test_start_goes_on_when_git_does_not_let_it_write(self):
+        root = pathlib.Path(self.directory.name) / "sandboxed"
+        root.mkdir()
+        (root / "settings.gradle.kts").write_text('rootProject.name = "sandboxed"\n', encoding="utf-8")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        # sandbox が .git への書き込みを断るのと同じく、書き込みが OSError になる形にする
+        exclude = root / ".git" / "info" / "exclude"
+        if exclude.exists():
+            exclude.unlink()
+        exclude.mkdir(parents=True)
+
+        printed = self.start(root, "en")
+        self.assertIn("TO DO, with the permission to write into .git: add the line /tmp/install-katachi/", printed)
+        self.assertEqual(self.value(root / "tmp" / "install-katachi" / "check-list.html", "checklist.meta.git"), "yes")
+
 
 if __name__ == "__main__":
     unittest.main()
