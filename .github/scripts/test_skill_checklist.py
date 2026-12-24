@@ -4,6 +4,7 @@
 実行: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 """
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -74,6 +75,14 @@ class SkillChecklistTest(unittest.TestCase):
             self.assertIn("0-1 is not done", left)
             self.assertNotIn("0-2 is not done", left)
 
+    def test_done_all_marks_the_items_of_steps_0_to_5(self):
+        for page in self.each_page():
+            self.run_script(page, "done", "all")
+            steps = self.value(page, "checklist.steps")
+            for step in steps:
+                self.assertEqual({item["done"] for item in step["items"]}, {not step.get("optional")}, step["id"])
+            self.assertNotIn("is not done", self.run_script(page, "left"))
+
     def test_left_asks_for_naming_only_where_a_name_can_vary(self):
         for page in self.each_page():
             common = {"importance": 1, "group": "Meta"}
@@ -85,6 +94,13 @@ class SkillChecklistTest(unittest.TestCase):
             left = self.run_script(page, "left")
             self.assertNotIn("ProjectReadme has no naming", left)
             self.assertIn("Script has no naming", left)
+
+    def test_left_asks_a_rule_on_build_files_for_no_layout(self):
+        for page in self.each_page():
+            rule = {"name": "BuildScript", "group": "Gradle", "constraintOnly": True, "importance": 4}
+            self.run_script(page, "merge", stdin=json.dumps({"report": {"roles": [rule]}}))
+            asked = [line for line in self.run_script(page, "left").splitlines() if line.startswith("BuildScript")]
+            self.assertEqual(asked, ["BuildScript has no note"])
 
     def test_left_names_a_role_that_a_merge_added_twice(self):
         for page in self.each_page():
@@ -125,6 +141,82 @@ class SkillChecklistTest(unittest.TestCase):
             message = self.run_script(page, "merge", stdin='{"checklist": {}}, "report": {}}', ok=False)
             self.assertIn('{"checklist": {}} >>> here >>> , "report"', message)
             self.assertIn("one closing bracket too many", message)
+
+    def definition(self, page, roles):
+        """`katachi lint` が検証モジュールに残す定義の JSON を、仮のプロジェクトに置く。"""
+        root = pathlib.Path(self.directory.name) / "project"
+        path = root / "architecture-test" / "build" / "katachi" / "internalDefinitionJson" / "definition.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"schemaVersion": 1, "roles": roles}), encoding="utf-8")
+        meta = {"projectRoot": str(root), "moduleDir": "architecture-test"}
+        self.run_script(page, "merge", stdin=json.dumps({"checklist": {"meta": meta}}))
+
+    def test_roles_come_from_the_definition(self):
+        def role(name, groups, *paths, gradle=False):
+            layout = [{"path": "feature", "kind": "Directory", "matchedCount": None}]
+            layout += [{"path": path, "kind": "File", "matchedCount": 3} for path in paths]
+            return {"name": name, "groupPath": groups, "declaredByGradle": gradle, "layout": layout}
+
+        for page in self.each_page():
+            self.definition(page, [
+                role("ViewModel", ["Feature", "Ui"], "feature/*/ui/*ViewModel.kt"),
+                role("ProjectReadme", [], "README.md"),
+                role("BuildScript", ["Gradle"], "build.gradle.kts", gradle=True),
+                role("RoleDefinition", ["KatachiDefinition"], "architecture-test/**/*Role.kt"),
+            ])
+            rule = {"text": "android", "by": "ktFileContent", "how": "not.import"}
+            written = [{"name": "ViewModel", "group": "Feature.Ui", "naming": "one class", "forbidden": [rule]}, {"name": "Gone"}]
+            self.run_script(page, "merge", stdin=json.dumps({"report": {"roles": written}}))
+            self.assertIn("Gone", self.run_script(page, "roles", "ViewModel=5"))
+            self.assertEqual(self.value(page, "report.roles"), [
+                {
+                    "name": "ViewModel", "group": "Feature.Ui", "naming": "one class", "forbidden": [rule],
+                    "importance": 5, "layout": "feature/*/ui/*ViewModel.kt", "count": 3,
+                },
+                {"importance": 3, "name": "ProjectReadme", "group": "(root)", "layout": "README.md", "naming": None, "count": 3},
+            ])
+            self.assertIn("no Role Nope", self.run_script(page, "roles", "Nope=2", ok=False))
+
+    def test_roles_without_the_definition_say_what_to_run(self):
+        page = self.page("en")
+        self.assertIn("katachi lint", self.run_script(page, "roles", ok=False))
+        self.assertEqual(self.value(page, "report.roles"), [])
+
+    def start(self, root, *arguments, ok=True):
+        """`katachi` の代わりに、版と doctor の 1 行だけを返す script を PATH の先頭に置いて start を呼ぶ。"""
+        tools = pathlib.Path(self.directory.name) / "tools"
+        tools.mkdir(exist_ok=True)
+        fake = tools / "katachi"
+        fake.write_text("#!/bin/sh\n[ \"$1\" = --version ] && echo 'katachi 0.5.0' || echo 'Kotlin: 2.4.10 (from the catalog)'\n", encoding="utf-8")
+        fake.chmod(0o755)
+        done = subprocess.run(
+            [sys.executable, "-B", str(SCRIPT), "start", *arguments], cwd=root, capture_output=True, encoding="utf-8",
+            env={**os.environ, "PATH": "%s%s%s" % (tools, os.pathsep, os.environ["PATH"])},
+        )
+        self.assertEqual(done.returncode == 0, ok, done.stdout + done.stderr)
+        return done.stdout if ok else done.stderr
+
+    @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
+    def test_start_makes_the_page_and_fills_in_what_a_command_can_tell(self):
+        root = pathlib.Path(self.directory.name) / "shop"
+        (root / "app" / "src").mkdir(parents=True)
+        self.assertIn("settings.gradle", self.start(root, "en", ok=False))
+        (root / "settings.gradle.kts").write_text('rootProject.name = "shop"\n', encoding="utf-8")
+        (root / "app" / "src" / "Main.kt").write_text("fun main() {}\n", encoding="utf-8")
+        self.assertIn("en or ja", self.start(root, "fr", ok=False))
+
+        printed = self.start(root, "ja")
+        self.assertIn("source files: 1 -> references/setup/small-project.md", printed)
+        self.assertIn("app/src/Main.kt", printed)
+        page = root / "tmp" / "install-katachi" / "check-list.html"
+        self.assertEqual(self.value(page, "checklist.meta.version"), "0.5.0")
+        self.assertEqual(self.value(page, "checklist.meta.kotlin"), "2.4.10")
+        self.assertEqual(self.value(page, "report.meta.projectName"), "shop")
+        left = self.run_script(page, "left")
+        self.assertNotIn("0-1", left)
+        self.assertNotIn("0-2", left)
+        self.assertIn("1-1", left)
+        self.assertIn("there already", self.start(root, "ja", ok=False))
 
 
 if __name__ == "__main__":
