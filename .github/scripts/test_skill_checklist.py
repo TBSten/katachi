@@ -77,7 +77,7 @@ class SkillChecklistTest(unittest.TestCase):
 
     def test_done_all_marks_the_items_of_steps_0_to_5(self):
         for page in self.each_page():
-            self.run_script(page, "done", "all")
+            self.assertIn("Leave the marks", self.run_script(page, "done", "all"))
             steps = self.value(page, "checklist.steps")
             for step in steps:
                 self.assertEqual({item["done"] for item in step["items"]}, {not step.get("optional")}, step["id"])
