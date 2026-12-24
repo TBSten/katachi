@@ -129,7 +129,7 @@ Shapes that turned up again and again in real projects, and what to write instea
 
 #### Do not stop at placement
 
-In 3-2 you write **where the files go**. The constraints on their contents (`ktFileContent { }`, `fileConstraint`) are decided and written in 3-4, once the placement is right. In a project small enough for one pass (the table in [README.md](README.md)), write them now, as 3-4 says.
+In 3-2 you write **where the files go**. The constraints on their contents (`ktFileContent { }`, `fileConstraint`) are decided and written in 3-4, once the placement is right.
 
 **Do not write catch-all Roles.** A layout like `commonMain/**/*.kt` — "anything, as long as it is here" — looks like a check and is not one. In a real adoption this let **a test for the same responsibility be created somewhere else entirely, and accepted.** Give a Role a pattern in the file name wherever one exists (`"*ViewModel".ktFile()`). A Role that has none (everything in one directory, say) is not left as it is: it needs a constraint on its contents, which 3-4 writes. Note the Role in the `note` of its `roles` entry in the report ("needs a constraint, 3-4") so 3-4 does not miss it.
 
@@ -158,7 +158,7 @@ Fill in the `architecture { }` in `<verification module>/src/test/kotlin/<packag
 
 #### Run it and save the result
 
-Once written, run it once and **save the output as the reference log** (not to be confused with katachi's `baseline()` in 4-2). 3-3 and 3-4 compare against it, except in a project done in one pass.
+Once written, run it once and **save the output as the reference log** (not to be confused with katachi's `baseline()` in 4-2). 3-3 and 3-4 compare against it.
 
 ```sh
 mkdir -p build/katachi

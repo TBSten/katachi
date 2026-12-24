@@ -2,9 +2,7 @@
 
 3-2 wrote where files go, and 3-3 tidied that up without changing the result. **This is the section where the result is allowed to change**: a constraint on contents finds code that breaks the project's conventions, and that is what it is for. A definition that only says where files go only ever tells you that a file is in the right place.
 
-**In a project done in one pass** (the table in [README.md](README.md)), do parts 1 and 2 before you write the Roles and part 3 after 3-3; of part 4 only what follows "A new constraint often finds" applies, read against `test-before.log`.
-
-Otherwise start from the log 3-3 saved as `build/katachi/test-after.log` (the reference). Everything that is new in the check result after this section comes from a constraint you wrote here.
+Start from the log 3-3 saved as `build/katachi/test-after.log` (the reference). Everything that is new in the check result after this section comes from a constraint you wrote here.
 
 #### 1. Go through the rules of every Role and decide how each is checked
 
@@ -70,8 +68,6 @@ A constraint that never fires looks the same as one that holds. **For every cons
 A constraint that did not fire is wrong (a layout that does not reach the file, a wildcard that is too wide): fix it and run again. Do not go on to the next part with one that is silent.
 
 #### 4. Run it on the real code
-
-In a project done in one pass, go on to "A new constraint often finds" below.
 
 Run the check the same way as in 3-3, keeping the log as `test-after-constraints.log`, and compare it with `test-after.log` as "Compare two runs" in [run-the-check](../../run-the-check/README.md) says.
 

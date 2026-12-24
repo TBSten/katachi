@@ -14,11 +14,9 @@ Go over the 3-2 definition with the checklist below, and tidy it up **without ch
 - [ ] **No catch-all Roles are left.** Roles that gather `anyFile()` / `ignore()`, or whose `layout` means "anything, as long as it is here", have a file name pattern, or are noted in the report as needing a constraint in 3-4 ("Do not stop at placement" in 3-2; 3-4 closes this item once the constraint is written)
 - [ ] **The descriptions are complete.** `title` / `summary` / `description` on Roles and groups, and, where it helps a reader, `example()` (the name of a real file) on Roles. Take the content from `roles` in the step 1 report. The Roles you decided to give `documented = false` by the 1-2 guidelines say so. A group whose Roles are all `documented = false` says so too; otherwise the generated documentation gets a page for it with only its heading and summary
 - [ ] **Duplication is shared.** The same `layout` is not copied into several Roles (pull it out into a function). A value that keeps coming up, like a package directory, is pulled out into a `val`. The place both have is the `<Group>Group.kt` of the group that shares it: a plain `val` there, or a Role of its own for a shared function (the table in 3-2). Three or four short repetitions are fine as they are
-- [ ] **The check result is the same before and after** (not in a project done in one pass). "Compare before and after" below ends with "has not changed"
+- [ ] **The check result is the same before and after**. "Compare before and after" below ends with "has not changed"
 
 #### Compare before and after
-
-Not in a project done in one pass: go on to `katachi lint`.
 
 **If going over the list changed nothing in the definition,** copy the log (`cp build/katachi/test-before.log build/katachi/test-after.log`; 3-4 starts from it). Otherwise run the check the same way as in 3-2 into `build/katachi/test-after.log`, and compare the two as "Compare two runs" in [run-the-check](../../run-the-check/README.md) says (`[Kind] path` for each violation, not the line numbers). **If there is a difference, fix the definition rather than taking the earlier log again.** A log that shows only the first violations (`Showing first ...`) cannot be compared: take it again with `-Dkatachi.maxViolations=all`.
 
@@ -36,4 +34,4 @@ Record the files you created or changed in `changedFiles` (the split files can b
 | `Candidates for documented = false` 「documented = false の候補」 | Review, not a count to bring to 0: set `documented = false` (`import me.tbsten.katachi.dsl.documented`) on the ones the 1-2 guidelines name |
 | Only `Role check: no role seems to hold files of different kinds` 「種類の違うファイルを抱えていそうな Role は見つかりませんでした」 | Nothing was found |
 
-Once each line is dealt with, mark `3-3` done. The constraints on contents come next, in 3-4: they change the check result, which this section must not. **Go on to 3-4 (its part 3, in a project done in one pass)**: it goes through every rule of the report, and a definition without them only checks where files are. A constraint that is already inline when you get here (a definition that existed before, or one the user wrote) is pulled out the same way in 3-4, which is also where this refactoring leaves it.
+Once each line is dealt with, mark `3-3` done. The constraints on contents come next, in 3-4: they change the check result, which this section must not. **Go on to 3-4**: it goes through every rule of the report, and a definition without them only checks where files are. A constraint that is already inline when you get here (a definition that existed before, or one the user wrote) is pulled out the same way in 3-4, which is also where this refactoring leaves it.
