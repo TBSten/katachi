@@ -91,6 +91,10 @@ mavenPublishing {
                     "XML backend for katachi. Adds `xmlFileContent { }` so an architecture " +
                         "definition can constrain what the XML files of a role hold."
 
+                "katachi-markdown" ->
+                    "Markdown backend for katachi. Adds `markdownFileContent { }` so an architecture " +
+                        "definition can constrain the front matter, headings and links of the Markdown files of a role."
+
                 "katachi-script" ->
                     "The `katachi` command. What `katachi.main.kts` pulls in with " +
                         "`@file:DependsOn`: the install kit's subcommands, written in Kotlin."

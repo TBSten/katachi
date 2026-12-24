@@ -18,6 +18,7 @@ include(":katachi-konture")
 include(":katachi-json")
 include(":katachi-yaml")
 include(":katachi-xml")
+include(":katachi-markdown")
 include(":katachi-gradle-plugin")
 include(":katachi-script")
 
