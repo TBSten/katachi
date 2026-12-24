@@ -44,6 +44,7 @@ object LayerDependency {
         ),
         listOf(Layer("Json", "me.tbsten.katachi.json..")),
         listOf(Layer("Yaml", "me.tbsten.katachi.yaml..")),
+        listOf(Layer("Xml", "me.tbsten.katachi.xml..")),
         listOf(Layer("Script", "me.tbsten.katachi.script..")),
     )
 

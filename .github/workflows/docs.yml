@@ -20,6 +20,7 @@ on:
       - 'katachi-konture/**'
       - 'katachi-json/**'
       - 'katachi-yaml/**'
+      - 'katachi-xml/**'
       # The Dokka plugin and the build that wires it into generateApiDocs.
       - 'tool/**'
       - 'build.gradle.kts'
