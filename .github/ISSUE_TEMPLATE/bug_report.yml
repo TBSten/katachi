@@ -48,7 +48,7 @@ body:
         - Core DSL / layout check (:katachi)
         - Konsist integration (:katachi-konsist)
         - Konture integration (:katachi-konture)
-        - File content checks for JSON / YAML (:katachi-json, :katachi-yaml)
+        - File content checks for JSON / YAML / XML (:katachi-json, :katachi-yaml, :katachi-xml)
         - Gradle plugin
         - Document generation / processors
         - Templates / code generation

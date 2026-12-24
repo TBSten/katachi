@@ -291,6 +291,7 @@
             "konture",
             "json",
             "yaml",
+            "xml",
             "Gradle plugin",
             "Actions",
             "CLI",
