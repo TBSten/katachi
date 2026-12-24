@@ -34,6 +34,10 @@ fun DeclarationContainerScope.konsistModule() = "Konsist".role {
             // `katachiDefinition()`: the group that keeps a project's own definition files in the recommended shape.
             mainSourceSet / kotlin / KONSIST_MAIN_PACKAGE / "katachi" / "*".ktFile()
         }
+        // KATACHI-570: the prototype of an engine that may take Konsist's place. Its files get roles of their own when it is
+        // adopted; until then nothing below these is checked, and a change there counts for this role.
+        "katachi-kotlin" / "src".ignore()
+        "katachi-kotlin-engine" / "src".ignore()
     }
     packageMatchesDirectory()
 }
