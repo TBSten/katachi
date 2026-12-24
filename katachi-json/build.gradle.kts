@@ -6,6 +6,7 @@ plugins {
 dependencies {
     api(project(":katachi"))
     api(libs.kotlinxSerializationJson)
+    implementation(libs.optimumJsonSchemaValidator)
 
     testImplementation(testFixtures(project(":katachi")))
     testImplementation(libs.kotestRunnerJunit5)
