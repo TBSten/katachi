@@ -8,6 +8,7 @@ import me.tbsten.katachi.dsl.FileConstraintFailure
 import me.tbsten.katachi.dsl.FileConstraintReason
 import me.tbsten.katachi.dsl.FileConstraintScope
 import me.tbsten.katachi.dsl.FileConstraintSubject
+import me.tbsten.katachi.dsl.internal.KindedFileConstraint
 import me.tbsten.katachi.filecontent.KatachiContentNoMatchingFilesException
 
 /**
@@ -95,12 +96,20 @@ public fun filesOfFormat(subject: FileConstraintSubject, format: ContentFormat):
  * Declares [constraint] the way every `<format>FileContent { }` does.
  *
  * An unnamed block is named after [kind]; a named one is `<name> (<kind>)`, so a role's several
- * constraints can be told apart and the reader still sees what kind of check each is.
+ * constraints can be told apart and the reader still sees what kind of check each is. [kind] is also
+ * what the definition JSON gives as the constraint's backend, and [spelling] is how a message
+ * writes the block (two unnamed `jsonFileContent { }` on one role are refused as two
+ * `jsonFileContent { }`, not as two `fileConstraint { }`).
  *
  * ## Example 1: declare the unnamed and the named form of a block
  * ```kt
  * declareContentFileConstraint(scope, "jsonFileContent", null, DeclarationSite.capture(), constraint)
  * declareContentFileConstraint(scope, "jsonFileContent", "the shape of a config", DeclarationSite.capture(), constraint)
+ * ```
+ *
+ * ## Example 2: a block that is not written with braces
+ * ```kt
+ * declareContentFileConstraint(scope, "jsonFileSchema", null, DeclarationSite.capture(), constraint, spelling = "jsonFileSchema(...)")
  * ```
  */
 @InternalKatachiApi
@@ -110,13 +119,14 @@ public fun declareContentFileConstraint(
     name: String?,
     declaredAt: DeclarationSite,
     constraint: FileConstraint,
+    spelling: String = "$kind { }",
 ) {
     val shown = when {
         name == null -> kind
         isRefusedName(name) -> name
         else -> "$name ($kind)"
     }
-    scope.fileConstraint(name = shown, declaredAt = declaredAt, check = constraint)
+    scope.fileConstraint(name = shown, declaredAt = declaredAt, check = KindedFileConstraint(kind, spelling, constraint))
 }
 
 /**

@@ -10,7 +10,10 @@ import io.kotest.matchers.string.shouldStartWith
 import java.io.File
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.gradle.gradle
+import me.tbsten.katachi.dsl.FileConstraint
+import me.tbsten.katachi.dsl.internal.KindedFileConstraint
 import me.tbsten.katachi.dsl.internal.backendOf
+import me.tbsten.katachi.dsl.internal.kindSpellingOf
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.ide.internal.KatachiDefinitionJsonIoException
@@ -173,6 +176,15 @@ class DescribeDefinitionSpec : FreeSpec({
             backendOf("me.tbsten.katachi.konture.internal.KontureFileConstraint") shouldBe "konture"
             backendOf("com.example.OurOwnConstraint") shouldBe "custom"
             backendOf("me.tbsten.katachi.konsistent.Other") shouldBe "custom"
+        }
+
+        "形式の block（jsonFileContent { } など）は、書いた block の名前が backend になる" {
+            // どの形式も :katachi の同じラムダに行き着くので、クラス名では見分けられない。
+            val check = KindedFileConstraint("jsonFileContent", "jsonFileContent { }", FileConstraint { emptyList() })
+            backendOf(check) shouldBe "jsonFileContent"
+            kindSpellingOf(check) shouldBe "jsonFileContent { }"
+            kindSpellingOf(KindedFileConstraint("jsonFileSchema", "jsonFileSchema(...)", FileConstraint { emptyList() })) shouldBe
+                "jsonFileSchema(...)"
         }
     }
 })

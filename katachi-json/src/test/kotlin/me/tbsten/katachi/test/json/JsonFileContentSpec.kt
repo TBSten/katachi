@@ -2,6 +2,7 @@
 
 package me.tbsten.katachi.test.json
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -14,6 +15,7 @@ import me.tbsten.katachi.check.UncheckedFileConstraint
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
 import me.tbsten.katachi.check.validate
 import me.tbsten.katachi.dsl.DeclarationSite
+import me.tbsten.katachi.dsl.KatachiDuplicateFileConstraintNameException
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.json.jsonFile
@@ -173,5 +175,23 @@ class JsonFileContentSpec : FreeSpec({
             }
             definition.validate(RealFileSystem(root), FileConstraintCheck()).shouldBeEmpty()
         }
+    }
+
+    "名前の無い jsonFileContent { } を 1 つの Role に 2 つ書くと、fileConstraint { } ではなく jsonFileContent { } として断る" {
+        val thrown = shouldThrow<KatachiDuplicateFileConstraintNameException> {
+            architecture {
+                "Manifest".role {
+                    jsonFileContent { allow("name") }
+                    jsonFileContent { allow("version") }
+                    layout { "package".jsonFile() }
+                }
+            }
+        }
+        thrown.name shouldBe "jsonFileContent"
+        thrown.firstKind shouldBe "jsonFileContent { }"
+        thrown.kind shouldBe "jsonFileContent { }"
+        thrown.message.orEmpty().lines().last() shouldBe
+            "Give each a distinct name, as in \"<what it checks>\".jsonFileContent { }. " +
+            "A jsonFileContent { } written without a name is named \"jsonFileContent\"."
     }
 })

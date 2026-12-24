@@ -88,7 +88,7 @@ internal fun constraintJsonOf(
     val checkClass = declared.check::class.java.name
     return ConstraintJson(
         name = declared.name,
-        backend = backendOf(checkClass),
+        backend = backendOf(declared.check),
         checkClass = checkClass,
         range = declared.range.name,
         declaredAt = siteOf(declared.declaredAt),
