@@ -30,6 +30,7 @@ dependencies {
     dokka(project(":katachi-konture"))
     dokka(project(":katachi-json"))
     dokka(project(":katachi-yaml"))
+    dokka(project(":katachi-xml"))
     dokka(project(":katachi-script"))
     dokka(project(":katachi-gradle-plugin"))
 
@@ -38,7 +39,7 @@ dependencies {
 
 tasks.register("generateApiDocs") {
     group = "documentation"
-    description = "Aggregates the :katachi, :katachi-konsist, :katachi-konture, :katachi-json, :katachi-yaml and :katachi-script Dokka HTML into " +
+    description = "Aggregates the :katachi, :katachi-konsist, :katachi-konture, :katachi-json, :katachi-yaml, :katachi-xml and :katachi-script Dokka HTML into " +
             "docs/public/api-docs/ for the docs site's API reference page."
     dependsOn("dokkaGenerateHtml")
     finalizedBy("addApiDocsHead", "verifyApiDocs")
@@ -63,7 +64,7 @@ tasks.register("verifyApiDocs") {
             "Featured sections, the llms files and the Markdown pages, and that their links lead somewhere."
     mustRunAfter("dokkaGenerateHtml", "addApiDocsHead")
     val apiDocs = layout.projectDirectory.dir("docs/public/api-docs").asFile
-    val modules = listOf("katachi", "katachi-konsist", "katachi-konture", "katachi-json", "katachi-yaml", "katachi-script")
+    val modules = listOf("katachi", "katachi-konsist", "katachi-konture", "katachi-json", "katachi-yaml", "katachi-xml", "katachi-script")
     val baseUrl = providers.gradleProperty("katachi.apiDocsBaseUrl").map { it.removeSuffix("/") + "/" }.orNull
     doLast {
         val problems = mutableListOf<String>()
@@ -542,6 +543,13 @@ fun Task.runsAfterRootBuilds() {
         ":katachi-yaml:build",
         ":katachi-yaml:jar",
         ":katachi-yaml:test",
+    )
+
+    mustRunAfter(
+        ":katachi-xml:check",
+        ":katachi-xml:build",
+        ":katachi-xml:jar",
+        ":katachi-xml:test",
     )
 
     mustRunAfter(
