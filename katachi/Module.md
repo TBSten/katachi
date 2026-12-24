@@ -51,6 +51,12 @@ DSL vocabulary for a Gradle multi-module project: module discovery, source sets,
 File name helpers written on top of the core DSL, such as `ktFile()`, as a worked example of the
 kind of utility layer a project writes for itself.
 
+# Package me.tbsten.katachi.filecontent
+
+The vocabulary of a content block (`allow`, `required`, `string()`, `obj { }`, ...), and the pieces
+a format module such as `katachi-json` uses to turn it into a `fileConstraint { }`. Experimental
+(`@ExperimentalKatachiApi`): its shape can still change between releases.
+
 # Package me.tbsten.katachi.processor
 
 The extension point a definition is read through: something that takes an
