@@ -1,0 +1,490 @@
+==> architecture-test/build.gradle.kts <==
+plugins {
+    kotlin("jvm")
+    alias(libs.plugins.katachi)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+katachi {
+    architecture = "com.example.shop.test.architecture.projectArchitecture"
+}
+
+tasks.test {
+    outputs.upToDateWhen { false }
+    outputs.cacheIf { false }
+
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStandardStreams = true
+    }
+}
+
+dependencies {
+    testImplementation(libs.katachi)
+    testImplementation(libs.katachiKonsist)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/ProjectArchitecture.kt <==
+package com.example.shop.test.architecture
+
+import com.example.shop.test.architecture.app.appGroup
+import com.example.shop.test.architecture.core.coreGroup
+import com.example.shop.test.architecture.feature.featureGroup
+import com.example.shop.test.architecture.tool.toolGroup
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.dsl.Architecture
+import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.gradle.gradle
+import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.konsist.katachi.katachiDefinition
+
+@OptIn(ExperimentalKatachiApi::class)
+val projectArchitecture: Architecture = architecture {
+    title = "shop"
+    katachiDefinition(rootPackage = "com.example.shop.test.architecture")
+    gradle()
+
+    appGroup()
+    featureGroup()
+    coreGroup()
+    toolGroup()
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/ProjectArchitectureTest.kt <==
+package com.example.shop.test.architecture
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.check.FileConstraintCheck
+import me.tbsten.katachi.check.assert
+import org.junit.jupiter.api.Test
+
+class ProjectArchitectureTest {
+    @OptIn(ExperimentalKatachiApi::class)
+    @Test
+    fun `the project follows its architecture`() {
+        projectArchitecture.assert(FileConstraintCheck())
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/app/AppGroup.kt <==
+package com.example.shop.test.architecture.app
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+
+fun DeclarationContainerScope.appGroup() = "App".group {
+    entrypoint()
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/app/EntrypointRole.kt <==
+package com.example.shop.test.architecture.app
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.entrypoint() = "Entrypoint".role {
+    summary = "The main function that starts the app"
+
+    layout {
+        "app" / mainSourceSet / kotlin / "com/example/shop/app" / "Main".ktFile()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/core/ApiClientRole.kt <==
+package com.example.shop.test.architecture.core
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.apiClient() = "ApiClient".role {
+    summary = "The HTTP client every repository implementation uses"
+
+    layout {
+        "core/network" / mainSourceSet / kotlin / "com/example/shop/core/network" / "ApiClient".ktFile()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/core/ApiExceptionRole.kt <==
+package com.example.shop.test.architecture.core
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.apiException() = "ApiException".role {
+    summary = "The failure the API client throws"
+
+    layout {
+        "core/network" / mainSourceSet / kotlin / "com/example/shop/core/network" / "ApiException".ktFile()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/core/CoreGroup.kt <==
+package com.example.shop.test.architecture.core
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+
+fun DeclarationContainerScope.coreGroup() = "Core".group {
+    model()
+    apiClient()
+    apiException()
+    repositoryInterface()
+    repositoryImplementation()
+    repositoryTest()
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/core/ModelRole.kt <==
+@file:OptIn(ExperimentalKatachiApi::class)
+
+package com.example.shop.test.architecture.core
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.konsist.declarations.ktFileContent
+
+fun DeclarationContainerScope.model() = "Model".role {
+    summary = "A plain data class shared by every module"
+
+    layout {
+        "core/model" / mainSourceSet / kotlin / "com/example/shop/core/model" / "*".ktFile()
+    }
+
+    modelFileContent()
+}
+
+private fun RoleScope.modelFileContent() = ktFileContent {
+    `package`("com.example.shop.core.model")
+
+    required(public, data, `class`, fileName) {
+        allow(anythingElse)
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/core/RepositoryImplementationRole.kt <==
+@file:OptIn(ExperimentalKatachiApi::class)
+
+package com.example.shop.test.architecture.core
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.konsist.declarations.ktFileContent
+
+fun DeclarationContainerScope.repositoryImplementation() = "RepositoryImplementation".role {
+    summary = "The internal implementation of a repository"
+
+    layout {
+        "core/data" / mainSourceSet / kotlin / "com/example/shop/core/data" / "*RepositoryImpl".ktFile()
+    }
+
+    repositoryImplementationFileContent()
+}
+
+private fun RoleScope.repositoryImplementationFileContent() = ktFileContent {
+    `package`("com.example.shop.core.data")
+
+    `import`("com.example.shop.core.model.**")
+    `import`("com.example.shop.core.network.**")
+
+    required(internal, `class`, fileName) {
+        allow(anythingElse)
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/core/RepositoryInterfaceRole.kt <==
+@file:OptIn(ExperimentalKatachiApi::class)
+
+package com.example.shop.test.architecture.core
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.konsist.declarations.ktFileContent
+
+fun DeclarationContainerScope.repositoryInterface() = "RepositoryInterface".role {
+    summary = "The entry point for loading one kind of data"
+
+    layout {
+        "core/data" / mainSourceSet / kotlin / "com/example/shop/core/data" / "*Repository".ktFile()
+    }
+
+    repositoryInterfaceFileContent()
+}
+
+private fun RoleScope.repositoryInterfaceFileContent() = ktFileContent {
+    `package`("com.example.shop.core.data")
+
+    `import`("com.example.shop.core.model.**")
+
+    required(public, `interface`, fileName) {
+        allow(`fun`, "*")
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/core/RepositoryTestRole.kt <==
+package com.example.shop.test.architecture.core
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.testSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.repositoryTest() = "RepositoryTest".role {
+    summary = "A unit test of a repository implementation"
+
+    layout {
+        "core/data" / testSourceSet / kotlin / "com/example/shop/core/data" / "*Test".ktFile()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/feature/FeatureGroup.kt <==
+package com.example.shop.test.architecture.feature
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+
+fun DeclarationContainerScope.featureGroup() = "Feature".group {
+    viewModel()
+    uiState()
+    useCase()
+    featureTest()
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/feature/FeatureTestRole.kt <==
+package com.example.shop.test.architecture.feature
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.testSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.featureTest() = "FeatureTest".role {
+    summary = "A unit test of a feature class"
+
+    layout {
+        "feature" / "*" / testSourceSet / kotlin / "com/example/shop/feature" / "**" / "*Test".ktFile()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/feature/UiStateRole.kt <==
+package com.example.shop.test.architecture.feature
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.uiState() = "UiState".role {
+    summary = "What one screen shows, as an immutable data class"
+
+    layout {
+        "feature" / "*" / mainSourceSet / kotlin / "com/example/shop/feature" / "*" / "ui" / "*UiState".ktFile()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/feature/UseCaseRole.kt <==
+package com.example.shop.test.architecture.feature
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.useCase() = "UseCase".role {
+    summary = "One action of a feature, with a single public invoke"
+
+    layout {
+        "feature" / "*" / mainSourceSet / kotlin / "com/example/shop/feature" / "*" / "domain" / "*UseCase".ktFile()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/feature/ViewModelRole.kt <==
+@file:OptIn(ExperimentalKatachiApi::class)
+
+package com.example.shop.test.architecture.feature
+
+import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.RoleScope
+import me.tbsten.katachi.dsl.gradle.kotlin
+import me.tbsten.katachi.dsl.gradle.mainSourceSet
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.summary
+import me.tbsten.katachi.konsist.declarations.ktFileContent
+
+fun DeclarationContainerScope.viewModel() = "ViewModel".role {
+    summary = "The state holder of one screen; it calls use cases and exposes a UiState"
+
+    layout {
+        "feature" / "*" / mainSourceSet / kotlin / "com/example/shop/feature" / "*" / "ui" / "*ViewModel".ktFile()
+    }
+
+    viewModelFileContent()
+}
+
+private fun RoleScope.viewModelFileContent() = ktFileContent {
+    `package`("com.example.shop.feature.*.ui")
+
+    `import`("kotlin.**")
+    `import`("com.example.shop.core.model.**")
+    `import`("com.example.shop.feature.*.domain.**")
+
+    required(`class`, fileName) {
+        allow(anythingElse)
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/tool/AgentInstructionsRole.kt <==
+package com.example.shop.test.architecture.tool
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.agentInstructions() = "AgentInstructions".role {
+    summary = "The conventions AI agents follow"
+    documented = false
+
+    layout {
+        "AGENTS.md".file()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/tool/CiWorkflowRole.kt <==
+package com.example.shop.test.architecture.tool
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.ciWorkflow() = "CiWorkflow".role {
+    summary = "A GitHub Actions workflow"
+    documented = false
+
+    layout {
+        ".github/workflows" / "*.yml".file()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/tool/EditorConfigRole.kt <==
+package com.example.shop.test.architecture.tool
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.editorConfig() = "EditorConfig".role {
+    summary = "The formatting settings"
+    documented = false
+
+    layout {
+        ".editorconfig".file()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/tool/GitIgnoreRole.kt <==
+package com.example.shop.test.architecture.tool
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.gitIgnore() = "GitIgnore".role {
+    summary = "What git leaves out"
+    documented = false
+
+    layout {
+        ".gitignore".file()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/tool/LicenseRole.kt <==
+package com.example.shop.test.architecture.tool
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.license() = "License".role {
+    summary = "The license"
+    documented = false
+
+    layout {
+        "LICENSE".file()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/tool/ProjectReadmeRole.kt <==
+package com.example.shop.test.architecture.tool
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+import me.tbsten.katachi.dsl.documented
+import me.tbsten.katachi.dsl.summary
+
+fun DeclarationContainerScope.projectReadme() = "ProjectReadme".role {
+    summary = "The README of the project"
+    documented = false
+
+    layout {
+        "README.md".file()
+    }
+}
+==> architecture-test/src/test/kotlin/com/example/shop/test/architecture/tool/ToolGroup.kt <==
+package com.example.shop.test.architecture.tool
+
+import me.tbsten.katachi.dsl.DeclarationContainerScope
+
+fun DeclarationContainerScope.toolGroup() = "Tool".group {
+    projectReadme()
+    license()
+    agentInstructions()
+    gitIgnore()
+    editorConfig()
+    ciWorkflow()
+}
+==> gradle/libs.versions.toml <==
+[versions]
+kotlin = "2.4.10"
+junit = "5.13.4"
+katachi = "@KATACHI_VERSION@"
+
+[libraries]
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.13.4" }
+katachi = { module = "me.tbsten.katachi:katachi", version.ref = "katachi" }
+katachiKonsist = { module = "me.tbsten.katachi:katachi-konsist", version.ref = "katachi" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+katachi = { id = "me.tbsten.katachi", version.ref = "katachi" }
+==> settings.gradle.kts <==
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+rootProject.name = "shop"
+include(":app")
+include(":core:model")
+include(":core:network")
+include(":core:data")
+include(":feature:cart")
+include(":feature:catalog")
+include(":feature:profile")
+include(":architecture-test")
