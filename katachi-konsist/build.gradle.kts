@@ -22,3 +22,14 @@ tasks.test {
     providers.systemProperty("katachi.golden.update").orNull?.let { systemProperty("katachi.golden.update", it) }
     if ((providers.gradleProperty("katachi.pbt.scale").orNull?.toDoubleOrNull() ?: 1.0) > 1.0) maxHeapSize = "4g"
 }
+
+// Not part of any build: prints how the Analysis API engine and Konsist compare. `-Pmeasure="<mode> <root> [limit]"`.
+tasks.register<JavaExec>("measureKotlinEngine") {
+    group = "verification"
+    description = "Measures the Analysis API engine against Konsist on the Kotlin files under a directory."
+    classpath = sourceSets["test"].runtimeClasspath
+    mainClass = "me.tbsten.katachi.test.konsist.engine.KotlinEngineMeasureSpecSupportKt"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    args = providers.gradleProperty("measure").orNull?.split(" ").orEmpty()
+    maxHeapSize = "4g"
+}
