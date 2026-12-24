@@ -103,6 +103,9 @@
 - [ ] 9-2 手順書どおりに最後まで導入できた: ja {TODO} / en {TODO}
 - [ ] 9-2 所見: {TODO} 件（priority 7 以上: {TODO} 件）
 - [ ] 9-2 結果: {TODO file://.local/release-v0.0.0/install-e2e.md の絶対パス}
+- [ ] 9-3 弱いモデルで skill を測った: {TODO} 本（測っていない道具: {TODO}）
+- [ ] 9-3 前回より落ちた行: {TODO} 件（もう 1 本測って「ぶれ」だった行: {TODO} 件）
+- [ ] 9-3 結果: {TODO file://.local/release-v0.0.0/skill-eval.md の絶対パス}
 - [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/install.md・environment.md）
 
 <details>
