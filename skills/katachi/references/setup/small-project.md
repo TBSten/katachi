@@ -66,7 +66,7 @@ val projectArchitecture: Architecture = architecture {
 }
 ```
 
-**Every other file of the definition starts with the same header**, a group's file too: the `OptIn` line, the `package`, and all five imports, in this order. A file without them stops the build with `Unresolved reference 'mainSourceSet'` or `Expression expected, but package name found`; an import a file does not use does no harm.
+**Every other file of the definition starts with the same header**, a group's file and the file of a Role outside any group too: the `OptIn` line, the `package`, and all five imports, in this order. A file without them stops the build with `Unresolved reference 'mainSourceSet'` or `Expression expected, but package name found`; an import a file does not use does no harm.
 
 ```kt
 // feature/FeatureGroup.kt
@@ -121,7 +121,7 @@ private fun RoleScope.viewModelFileContent() = "a ViewModel does not use the dat
 
 **One Role or one group in each file.** Roles and groups are UpperCamelCase, and each name is used once in the whole definition (`CoreTest` and `ServerTest`, not `Test` twice). The file and its function follow the name: `ViewModelRole.kt` has `viewModel()` (the Role's name, lowerCamelCase) and its `private` helpers, `FeatureGroup.kt` has `featureGroup()`; the package equals the directory, whose name starts lowercase. No group called `Build` or `Out` (`.gitignore` hides `build/`), no Role called `Readme` (use `ProjectReadme`).
 
-**One Role = one kind of file,** which one `summary` describes and one set of constraints fits: all `*UseCase.kt` are one Role, a class and its test are two. At most 5 Roles directly in a group; nest groups as module → layer → kind. `documented = false` on generated files, tool configuration and single files such as `README.md`, `AGENTS.md` or LICENSE.
+**One Role = one kind of file,** which one `summary` describes and one set of constraints fits: all `*UseCase.kt` are one Role, a class and its test are two. At most 5 Roles directly in a group; nest groups as module → layer → kind. `documented = false` on generated files, tool configuration and single files such as `README.md`, `AGENTS.md` or LICENSE (one Role for each of them).
 
 **Paths** are written only inside a Role's `layout { }`, and start at the project root (in a project of one module, at the source set: `mainSourceSet / kotlin / "com/example/app" / …`).
 
