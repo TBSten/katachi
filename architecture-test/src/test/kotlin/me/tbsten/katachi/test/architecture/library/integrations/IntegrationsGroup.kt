@@ -11,6 +11,8 @@ fun DeclarationContainerScope.integrationsGroup() = "Integrations".group {
     konsistInternalModule()
     kontureModule()
     kontureInternalModule()
+    contentFormatModules()
+    contentFormatInternalModules()
     gradlePluginModule()
     cliModule()
     cliInternalModule()

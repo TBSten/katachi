@@ -26,6 +26,7 @@ object LayerDependency {
         listOf(Layer("Internal", "me.tbsten.katachi.internal..")),
         listOf(Layer("Util", "me.tbsten.katachi.util..")),
         listOf(Layer("Dsl", "me.tbsten.katachi.dsl..")),
+        listOf(Layer("FileContent", "me.tbsten.katachi.filecontent..")),
         listOf(
             Layer("Processor", "me.tbsten.katachi.processor.."),
             Layer("Check", "me.tbsten.katachi.check.."),
@@ -41,6 +42,7 @@ object LayerDependency {
             Layer("Konsist", "me.tbsten.katachi.konsist.."),
             Layer("Konture", "me.tbsten.katachi.konture.."),
         ),
+        listOf(Layer("Json", "me.tbsten.katachi.json..")),
         listOf(Layer("Script", "me.tbsten.katachi.script..")),
     )
 
