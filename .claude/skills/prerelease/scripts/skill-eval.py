@@ -568,7 +568,7 @@ def compare(row, before, tolerance):
     """前回より落ちたところを言葉で返す（無ければ空）。1 本ずつの計測なので、ぶれの幅は見逃す。
 
     線（tolerance）に無い数字は並べるだけで、判定しない。入力トークンは既定では判定しない
-    （同じ skill・同じモデルの codex が 86 万〜274 万の間で動いた）。
+    （読む量が同じ 25.0 KB の 2 本で、同じモデルの codex が 86 万と 274 万に分かれた）。
     """
     worse = []
     if row["score"] < before["score"] - tolerance["score"]:
