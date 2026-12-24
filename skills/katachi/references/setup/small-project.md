@@ -189,7 +189,7 @@ fun DeclarationContainerScope.gradleGroup() = gradle {
 ## 5. Run it until only real violations are left
 
 ```sh
-mkdir -p build/katachi; ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test.log 2>&1; grep -E '^e: |^ *\[[A-Z][A-Za-z]+\] |Katachi check|BUILD|What went wrong' build/katachi/test.log | grep -v MissingDescription | sort | uniq | head -60
+mkdir -p build/katachi; ./gradlew :architecture-test:test --console=plain -Dkatachi.maxViolations=all > build/katachi/test.log 2>&1; grep -E '^e: |^ *\[[A-Z][A-Za-z]+\] |Katachi check|BUILD|Could not connect|What went wrong' build/katachi/test.log | grep -v MissingDescription | sort | uniq | head -60
 katachi lint
 ```
 
@@ -245,6 +245,6 @@ The final message, in the user's language, from what is recorded:
 - The page: `file://<absolute path of the working directory>/check-list.html`
 - The rules now enforced, each in a few words, and that every one was seen to fail
 - The questions with your recommendation, and what you decided while nobody could answer (the preferences of the page are the recommended ones)
-- What changed (`architecture-test/`, the settings file, the catalog); that the definition needs a review; a line `start` put into git's local exclude file; a line `.gitignore` should get
+- What changed (`architecture-test/`, the settings file, the catalog); that the definition needs a review; a line `start` put into git's local exclude file, or the `TO DO` it printed when it could not; a line `.gitignore` should get
 - Whether CI runs the check already (`./gradlew test`, `check` and `build` do; a list of named tasks does not)
 - What can come next, when they ask for it: a trial task, CI, documentation, code generation from templates (6-A to 6-D in [README.md](README.md))
