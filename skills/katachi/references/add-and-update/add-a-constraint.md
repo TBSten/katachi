@@ -128,7 +128,7 @@ If detekt, ktlint, Android Lint or a compiler plugin checks something similar, t
 
 ## Then
 
-Run the check (steps 4 to 8 of the loop in [README.md](README.md)). For a new rule, new violations are a normal result:
+Run the check (steps 4 to 7 of the loop in [README.md](README.md)). For a new rule, new violations are a normal result:
 
 - **It found existing code that breaks the rule.** That also proves that the part of the rule it breaks fires; the other parts still need the probe below. Do not loosen the rule to get to 0, and do not rewrite the code without asking. Leave the rule in and the check red, and list the violations for the user with what each would take to fix. Say that **CI fails until they are fixed** if it runs the check (`./gradlew test` and `./gradlew check` do), and offer the baseline ([../fix-violations/README.md](../fix-violations/README.md), "Tolerating what is there now") if they want to merge the rule first.
 - **It found nothing.** Then see it fire once: write one temporary file that breaks it, run the check, delete the file. A rule with several parts needs each part broken once: every forbidden package, and for an allow-list one import of each kind the team wants out. To break a rule about a build file, add a line and take the same line out again (`projects.feature.cart` compiles only where the settings file enables `TYPESAFE_PROJECT_ACCESSORS`; elsewhere probe `project(":feature:cart")` alone). One run can prove several rules.
