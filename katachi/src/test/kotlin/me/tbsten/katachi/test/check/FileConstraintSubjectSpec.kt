@@ -80,5 +80,40 @@ class FileConstraintSubjectSpec : FreeSpec({
             // An ignored directory and one no role declares are never entered, so nothing below them is listed.
             subject.projectFiles shouldBe listOf("alpha/A.kt", "alpha/B.kt", "alpha/notes.txt", "beta/C.kt")
         }
+
+        "subject.projectFilesByRole は定義のすべての役割を宣言順に持ち、ファイルの無い役割は空・重なったファイルは両方に載る" {
+            val recording = RecordingFileConstraint()
+            val arch = architectureOf {
+                "domain".group {
+                    "UseCase".role {
+                        layout {
+                            "alpha" {
+                                fileConstraint("alpha only", check = recording)
+                                "*.kt".file()
+                            }
+                        }
+                    }
+                    "Repository".role { layout { "beta" / "*.kt".file() } }
+                    "Shared".role { layout { "alpha" / "A.kt".file() } }
+                    "Later".role { layout { "gamma" / "*.kt".file() } }
+                }
+            }
+
+            arch.validate(
+                repositoryOf {
+                    "alpha" { "B.kt"(); "A.kt"(); "notes.txt"() }
+                    "beta" { "C.kt"() }
+                },
+                FileConstraintCheck(),
+            ).labels() shouldBe listOf("[UnexpectedFile] alpha/notes.txt", "[AmbiguousLayout] alpha/A.kt")
+
+            val subject = recording.subjects.single()
+            subject.projectFilesByRole.mapKeys { it.key.qualifiedName }.toList() shouldBe listOf(
+                "domain.UseCase" to listOf("alpha/A.kt", "alpha/B.kt"),
+                "domain.Repository" to listOf("beta/C.kt"),
+                "domain.Shared" to listOf("alpha/A.kt"),
+                "domain.Later" to emptyList(),
+            )
+        }
     }
 })

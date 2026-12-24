@@ -19,4 +19,5 @@ internal fun fileConstraintSubjectOf(
     shared = walk.scratch(),
     captureNames = declared.coverage.captureNames,
     captureValues = declared.coverage::captureValuesOf,
+    projectFilesByRole = walk.filesByRole,
 )

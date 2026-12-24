@@ -92,6 +92,13 @@ public class FileConstraintSubject internal constructor(
      */
     public val captureNames: Set<String> = emptySet(),
     private val captureValues: (String) -> Map<String, String> = { emptyMap() },
+    /**
+     * [projectFiles][FileConstraintSubject.projectFiles] by the role whose `layout { }` allows them, for a rule about another role.
+     *
+     * Every role is a key, in the order declared, and maps to an empty list when nothing matches; a file two roles allow is
+     * under both, one no role allows under none.
+     */
+    public val projectFilesByRole: Map<Role, List<String>> = emptyMap(),
 ) {
     /**
      * Scratch space shared by every constraint of one run, and thrown away with it.

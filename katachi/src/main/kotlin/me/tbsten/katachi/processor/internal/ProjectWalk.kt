@@ -63,6 +63,9 @@ internal class ProjectWalk(
         return scan.filesByRole[role].orEmpty()
     }
 
+    // Every role of the definition, not only those the walk found a file for: a rule about another role has to tell "no file yet" from "no such role".
+    val filesByRole: Map<Role, List<String>> by lazy { roles.associateWith { scan.filesByRole[it].orEmpty() } }
+
     val walkedFiles: List<String> get() = scan.files
 
     val layoutViolations: List<Violation> get() = scan.violations
