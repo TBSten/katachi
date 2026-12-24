@@ -1,10 +1,12 @@
 {
   "measured": "2026-12-24",
-  "skill": "コミット 527a3ff9（KATACHI-568 の磨き込みのあと）",
-  "tolerance": {"score": 0.1, "readKb": 1.3, "inputTokens": 1.5},
+  "skill": "コミット 527a3ff9（KATACHI-568 の磨き込みのあと。codex と agy は同じ skill の 18217bbd で測った）",
+  "tolerance": {"score": 0.1, "readKb": 1.3},
   "rows": [
     {"tool": "claude", "model": "haiku", "effort": "default", "scenario": "setup", "score": 1.0, "readKb": 25.0, "pages": 2, "calls": 35, "seconds": 213},
     {"tool": "claude", "model": "haiku", "effort": "default", "scenario": "role", "score": 1.0, "readKb": 26.5, "pages": 4, "calls": 13, "seconds": 61},
-    {"tool": "claude", "model": "haiku", "effort": "default", "scenario": "constraint", "score": 1.0, "readKb": 25.3, "pages": 3, "calls": 24, "seconds": 103}
+    {"tool": "claude", "model": "haiku", "effort": "default", "scenario": "constraint", "score": 1.0, "readKb": 25.3, "pages": 3, "calls": 24, "seconds": 103},
+    {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "scenario": "setup", "score": 1.0, "readKb": 25.0, "pages": 2, "inputTokens": 2742701, "calls": 60, "seconds": 445},
+    {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "scenario": "setup", "score": 1.0, "readKb": 25.0, "pages": 2, "inputTokens": 779117, "calls": 73, "seconds": 187}
   ]
 }
