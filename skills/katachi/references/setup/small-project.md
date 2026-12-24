@@ -2,6 +2,8 @@
 
 **This page is all you need; do not open the step pages of [README.md](README.md) as well.** A link below is for the one case it names. Work in the numbered order, one round for each number where you can: every extra round sends everything you have read once more.
 
+**The setup is finished when the last command of section 7 (`left`) names nothing but questions for the user.** Do not stop before it to ask whether to go on: a definition without the rules of the project's documents, or a page without its record, is an unfinished setup.
+
 ## 1. Start
 
 In the Gradle root directory (`<skill>` is the directory of `SKILL.md`; `ja` instead of `en` when the user wrote to you in Japanese):
@@ -56,7 +58,7 @@ import me.tbsten.katachi.konsist.katachi.katachiDefinition
 val projectArchitecture: Architecture = architecture {
   title = "Example app"
 
-  katachiDefinition(rootPackage = "com.example.app.test.architecture")  // the Roles of these files
+  katachiDefinition(rootPackage = "com.example.app.test.architecture")  // keep: the Roles for the files of architecture-test
   gradleGroup()  // without a rule on build files: gradle(), import me.tbsten.katachi.dsl.gradle.gradle
 
   featureGroup()
@@ -119,9 +121,9 @@ private fun RoleScope.viewModelFileContent() = "a ViewModel does not use the dat
 
 **One Role or one group in each file.** Roles and groups are UpperCamelCase, and each name is used once in the whole definition (`CoreTest` and `ServerTest`, not `Test` twice). The file and its function follow the name: `ViewModelRole.kt` has `viewModel()` (the Role's name, lowerCamelCase) and its `private` helpers, `FeatureGroup.kt` has `featureGroup()`; the package equals the directory, whose name starts lowercase. No group called `Build` or `Out` (`.gitignore` hides `build/`), no Role called `Readme` (use `ProjectReadme`).
 
-**One Role = one kind of file,** which one `summary` describes and one set of constraints fits: all `*UseCase.kt` are one Role, a class and its test are two. At most 5 Roles directly in a group; nest groups as module → layer → kind. `documented = false` on generated files, tool configuration and single files such as LICENSE.
+**One Role = one kind of file,** which one `summary` describes and one set of constraints fits: all `*UseCase.kt` are one Role, a class and its test are two. At most 5 Roles directly in a group; nest groups as module → layer → kind. `documented = false` on generated files, tool configuration and single files such as `README.md`, `AGENTS.md` or LICENSE.
 
-**Paths** start at the project root (in a project of one module, at the source set: `mainSourceSet / kotlin / "com/example/app" / …`).
+**Paths** are written only inside a Role's `layout { }`, and start at the project root (in a project of one module, at the source set: `mainSourceSet / kotlin / "com/example/app" / …`).
 
 - `"*ViewModel".ktFile()` adds `.kt` (so `"Main".ktFile()`, not `"Main.kt"`), `"build.gradle".ktsFile()` adds `.kts`; any other file is written in full: `"*.sql".file()`, `"README.md".file()`. A plain string at the end is a directory without its files: `"deploy" / "**" / "*".file()` declares the files.
 - `*` is one level or part of a name, the empty part too (`"?*Command"` leaves out `Command.kt`); `**` is any number of levels. Use `**` only where the depth varies. Two Roles must not claim the same file. No catch-all (`"**" / "*".ktFile()`) without a constraint.
@@ -191,13 +193,13 @@ mkdir -p build/katachi; ./gradlew :architecture-test:test --console=plain -Dkata
 katachi lint
 ```
 
-- `Could not connect to the Gradle daemon`: a sandbox. Run Gradle and `katachi lint` with the permission that lifts it, now and later.
+- `Could not connect to the Gradle daemon`, or `Operation not permitted` on a path in `.git`: a sandbox. Run Gradle, `katachi lint` and that command with the permission that lifts it, now and later.
 - `[Unexpected…]`: a file no Role covers. Declare it in the Role that describes it or in a new one. For a file that has a Role: is the Role's function called from its group, and is the layout `"*".ktFile()` and not `"*.ktFile()"`? `[UnsatisfiedFileConstraint]`: read its paragraph in the log (`grep -A14`). Most files of a Role fail: your rule is wrong. A few fail: a finding. **Leave the code as it is**, and record it (6).
 - `lint` prints advice (where it names step 3-2 or 3-3, the rules are those of section 4). Always fix `Roles that seem to hold files of different kinds` (one Role for each kind), `Files not split` (one Role or group in each file) and `Flat groups` (nest them), and put `documented = false` under the `summary` of the Roles it lists. For the rest a reason is enough (names the team uses, such as `Repository` / `RepositoryImpl`, stay). Run the check once more after a change.
 
 ## 6. Prove that it fails, and record
 
-**A constraint that never fires looks the same as one that holds.** Write one file for each constraint that breaks it, and one stray file no Role covers (`Probe…` names; for a build file, a line at its end that compiles, such as `val probe = project(":feature:home")`). They need not compile, except the line in the build file. Where a Role is one fixed file, break that file. Run the check of 5 once for all of them, see each constraint's name in the log, then delete the probe files by their names (no wildcard) and bring a changed file back with `git checkout -- <file>`.
+**A constraint that never fires looks the same as one that holds.** Write one file for each constraint that breaks it, and one stray file no Role covers (`Probe…` names; for a build file, a line at its end that compiles, such as `val probe = project(":feature:home")` with a module that exists). They need not compile, except the line in the build file. Where a Role is one fixed file, break that file. Run the check of 5 once for all of them, see each constraint's name in the log, then delete the probe files by their names (no wildcard) and take your line out of a changed file again (not `git checkout`: it would also drop the user's own uncommitted edits).
 
 Then fill in the page. The definition holds the details, so keep it short. First the Roles, from the definition (`katachi lint` has to have run; the Roles you name get that importance, 1 to 5, the others 3):
 
@@ -235,7 +237,7 @@ python3 <skill>/scripts/checklist.py <workdir>/check-list.html done all
 python3 <skill>/scripts/checklist.py <workdir>/check-list.html left
 ```
 
-Take the first task from the project's CI (`check` or `build` in place of `test`). Run `done all` when sections 2 to 6 are done and the first command ended with `BUILD SUCCESSFUL` or with violations you recorded: the items of the page are worded for the long route, and on this page those sections are their work. Not there yet: do what is missing first. Fill in what `left` names, except the questions for the user.
+In place of `test`, take the tasks the project's CI runs (`check`, `build`, or all of a list). Run `done all` when sections 2 to 6 are done and the first command ended with `BUILD SUCCESSFUL` or with violations you recorded: the items of the page are worded for the long route, and on this page those sections are their work. Not there yet: do what is missing first. Fill in what `left` names, except the questions for the user.
 
 The final message, in the user's language, from what is recorded:
 
