@@ -154,6 +154,7 @@ Pick names from this list. The source of truth for the names an impact section o
 | 　└ katachiDiff | Diff report and pull request comment | `diff/` | `diff` |
 | konsist | `ktFileContent`, `konsist { }` | `katachi-konsist/` | `konsist` |
 | konture | `konture { }` | `katachi-konture/` | `konture` |
+| json | `jsonFileContent { }`, `jsonFileSchema(...)` | `katachi-json/` | `json` |
 | Gradle plugin | Tasks, `katachi { }` | `katachi-gradle-plugin/` | `gradle` |
 | Actions | GitHub Actions users call with `uses:` (`diff-report`, `diff-report-comment`) | `diff-report/`, `diff-report-comment/` | `action` |
 | CLI | The `katachi` command, brew | `katachi-script/cli/` | `cli` |

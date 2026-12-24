@@ -20,6 +20,7 @@ enum class ScopeOfImpactComponent {
     CoreKatachiDiff,
     Konsist,
     Konture,
+    Json,
     CliAndScript,
     GradlePlugin,
     IdePlugin,

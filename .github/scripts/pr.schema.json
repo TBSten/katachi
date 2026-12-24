@@ -289,6 +289,7 @@
             "core/katachiDiff",
             "konsist",
             "konture",
+            "json",
             "Gradle plugin",
             "Actions",
             "CLI",
