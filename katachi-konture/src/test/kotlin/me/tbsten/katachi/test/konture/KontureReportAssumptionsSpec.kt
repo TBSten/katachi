@@ -17,6 +17,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
 import me.tbsten.katachi.konture.internal.audited
 import me.tbsten.katachi.konture.konture
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Continues [KontureAssumptionsSpec]: what a violation carries (subject names, suppression), what the baseline leaves in the report, and the HTML report. */
 class KontureReportAssumptionsSpec : FreeSpec({

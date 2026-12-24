@@ -14,6 +14,7 @@ import me.tbsten.katachi.dsl.gradle.gradle
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * The constraints this artifact adds resolve inside a `gradle { }` hook, whose receiver is

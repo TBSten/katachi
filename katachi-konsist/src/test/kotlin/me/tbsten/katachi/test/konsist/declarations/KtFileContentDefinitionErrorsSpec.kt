@@ -22,7 +22,7 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.declarations.KatachiKtFileContentDuplicateException
 import me.tbsten.katachi.konsist.declarations.KatachiKtFileContentPatternException
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Definitions that cannot be evaluated: detected twice, empty blocks, and patterns that only fail with the placeholder value. */
 class KtFileContentDefinitionErrorsSpec : FreeSpec({

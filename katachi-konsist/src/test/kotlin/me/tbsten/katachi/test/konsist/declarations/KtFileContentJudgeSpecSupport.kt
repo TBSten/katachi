@@ -15,7 +15,7 @@ import me.tbsten.katachi.konsist.declarations.internal.failuresOf
 import me.tbsten.katachi.konsist.declarations.internal.judgeKtFile
 import me.tbsten.katachi.konsist.declarations.internal.ktFileFactsOf
 import me.tbsten.katachi.konsist.declarations.internal.renderFact
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /*
  * What the specs of the matching share: one Kotlin source parsed by Konsist into the facts the

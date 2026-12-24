@@ -19,6 +19,8 @@ import me.tbsten.katachi.konture.KatachiKontureUnlocatableViolationException
 import me.tbsten.katachi.konture.internal.KontureCoveredFiles
 import me.tbsten.katachi.konture.internal.SuiteKind
 import me.tbsten.katachi.konture.internal.siteOf
+import me.tbsten.katachi.test.fixture.fixturePath
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** A violation outside the covered files (8) and a file Konture's parser cannot read (9), as [KontureFailureSpec] numbers them. */
 class KontureUnlocatableSpec : FreeSpec({

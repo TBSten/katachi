@@ -25,7 +25,7 @@ import me.tbsten.katachi.konsist.declarations.internal.PackageTarget
 import me.tbsten.katachi.konsist.declarations.internal.PatternCache
 import me.tbsten.katachi.konsist.declarations.internal.Shape
 import me.tbsten.katachi.konsist.declarations.internal.evaluateRules
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /*
  * What the specs of `ktFileContent { }` share: running a block into its model the way one file's

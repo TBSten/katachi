@@ -14,7 +14,7 @@ import me.tbsten.katachi.ide.internal.DescribeDefinition
 import me.tbsten.katachi.konsist.declarations.KtFileContentScope
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.processor.internal.process
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 val healthService = "$SERVICE_DIRECTORY/HealthService.kt" to kt("class HealthService\nfun stray() {}")
 

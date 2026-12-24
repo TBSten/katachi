@@ -21,6 +21,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
 import me.tbsten.katachi.konture.internal.KontureSymbols
 import me.tbsten.katachi.konture.internal.audited
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Continues [KontureAssumptionsSpec]: Konture's parse cache and the declared names it reads, file by file. */
 class KontureCacheAssumptionsSpec : FreeSpec({

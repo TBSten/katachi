@@ -18,6 +18,7 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.KonsistScope
 import me.tbsten.katachi.konsist.konsist
 import me.tbsten.katachi.test.baseline.assertWithBaselineForTest
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * Records a baseline over [before], rewrites the file to [after] and checks again, answering

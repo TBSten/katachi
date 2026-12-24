@@ -15,6 +15,7 @@ import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.declarations.ktFileContent
 import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** What `konsist { }` refuses: two constraints of one name in a Role, and the places it cannot be written. */
 class KonsistDslLimitsSpec : FreeSpec({

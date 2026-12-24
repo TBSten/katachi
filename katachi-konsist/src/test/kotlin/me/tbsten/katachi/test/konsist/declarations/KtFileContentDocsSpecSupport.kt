@@ -10,7 +10,7 @@ import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.KatachiFileSystem
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * The pages `katachiDocs` builds for the roles [roles] declares, over a throwaway project holding

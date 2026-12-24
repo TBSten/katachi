@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicReference
 import me.tbsten.katachi.konture.KontureConstraintScope
 import me.tbsten.katachi.konture.internal.audited
 import me.tbsten.katachi.konture.konture
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Continues [KontureAssumptionsSpec]: how `*RuleBuilder.check()` runs — on the calling thread, with thread-local settings, throwing its own `AssertionError`s, and with the vocabulary the KDoc shows. */
 class KontureRuleCheckAssumptionsSpec : FreeSpec({

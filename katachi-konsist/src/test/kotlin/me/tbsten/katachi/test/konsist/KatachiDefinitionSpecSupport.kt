@@ -16,6 +16,7 @@ import me.tbsten.katachi.konsist.katachi.KatachiDefinitionConfig
 import me.tbsten.katachi.konsist.katachi.KatachiDefinitionRoleConfig
 import me.tbsten.katachi.konsist.katachi.KatachiInvalidDefinitionArgumentException
 import me.tbsten.katachi.konsist.katachi.katachiDefinition
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 // The fixture project and the runs that KatachiDefinitionSpec, KatachiDefinitionOptionsSpec and KatachiDefinitionBorrowSpec share.
 

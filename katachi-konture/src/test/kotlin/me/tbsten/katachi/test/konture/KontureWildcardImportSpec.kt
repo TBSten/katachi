@@ -19,6 +19,7 @@ import me.tbsten.katachi.konture.internal.KontureSymbolTables
 import me.tbsten.katachi.konture.internal.KontureSymbolTablesKey
 import me.tbsten.katachi.konture.internal.KontureSymbols
 import me.tbsten.katachi.konture.konture
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Names under two wildcard imports: which one Konture's graph resolves them to. */
 class KontureWildcardImportSpec : FreeSpec({
