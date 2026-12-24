@@ -58,7 +58,7 @@ python3 $E grade <作業場所> --calls <tool_uses> --seconds <duration_ms / 100
 
 # codex・agy: CLI を 1 回走らせて採点まで（手元の機械で。1 本 4〜9 分）
 python3 $E run codex <モデル> medium setup --maven-local --gradle-home /tmp/katachi-skill-eval/gradle-home
-python3 $E run agy <モデル> medium setup --maven-local --gradle-home /tmp/katachi-skill-eval/gradle-home
+python3 $E run agy <モデル>-medium medium setup --maven-local --gradle-home /tmp/katachi-skill-eval/gradle-home
 
 # 前回と並べる（落ちた行があれば終了コード 1）
 python3 $E table > .local/release-v<版>/skill-eval.md
@@ -69,6 +69,7 @@ python3 $E table > .local/release-v<版>/skill-eval.md
 - katachi コマンドは、9-1 が組んだもの（`katachi-script/build/cli/katachi-cli-<版>/bin/katachi`）を自動で使う。別のものは `--cli <path>`
 - subagent には TASK.md の 1 行だけを渡す。前提・ヒント・この skill の説明を足さない（足すと測りたいものが変わる）。
   subagent が返す `tool_uses` と `duration_ms` は `grade` の `--calls`・`--seconds` に渡す
+- agy はモデルの名前に effort が入っている（`…-medium`）。`run` の effort の引数は agy には渡さず、表に出す名前にだけ使う
 - 手元の機械では `--gradle-home` で Gradle の置き場を分ける（走らせた CLI に自分の `~/.gradle` を触らせない）。
   agy に権限まわりの引数が要るときは、その機械の持ち主に決めてもらい、`SKILL_EVAL_AGY_FLAGS`（JSON の配列）で渡す。無制限の権限を勝手に足さない
 - skill が指す docs のページは、本番のサイトのまま読ませる（9-2 のような読み替えを頼まない。毎回の条件をそろえるため）。
@@ -119,6 +120,8 @@ python3 $E table > .local/release-v<版>/skill-eval.md
 
 - 作業場所の skill の写しは、作った時点で読み取り時刻（atime）を 2020 年に戻してある。あとで時刻が進んだ `.md` を「開いたページ」と数える。
   `checklist.py` は実行するだけなので数えない
+- CLI を走らせた回は、ログの最後の書き込みより前に読まれたものだけを数える。macOS では CLI が終わった瞬間か少しあとに、
+  写しの全部のファイルの時刻が進む（agy の 1 本が 18 ページ・110 KB と出た。ログに出てくるのは 2 ページ）
 - **grep で触っただけのファイルも数える。**`references/add-and-update/*.md` を grep した回は 6 ページ・40 KB 多く出た。
   trace の「開いたファイル」と食い違うときは、`reads.json` の時刻が同じ秒に並んでいないかを見る（並んでいれば grep）
 - 点は決まった項目の採点で、Role の切り方が妥当か・`summary` の文が良いかは見ない。それは 9-2 の所見と 13 で見る

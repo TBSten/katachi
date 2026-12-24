@@ -106,7 +106,49 @@ class ReadPagesTest(unittest.TestCase):
             self.assertEqual(E.read_pages(run), {"SKILL.md": 1000})
 
 
+    def test_what_is_touched_when_the_cli_ends_does_not_count(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "skill"
+            E.write(source, "SKILL.md", "a" * 1000)
+            E.write(source, "references/setup/README.md", "c" * 3000)
+            run = Path(directory) / "run"
+            E.copy_skill(source, run / "katachi")
+            now = time.time()
+            E.write(run, "log.jsonl", "{}\n")
+            os.utime(run / "log.jsonl", (now, now))
+            os.utime(run / "katachi" / "SKILL.md", (now - 60, now - 60))  # 作業の途中で読んだ
+            os.utime(run / "katachi" / "references" / "setup" / "README.md", (now, now))  # CLI が終わる瞬間に進んだ
+            self.assertEqual(E.read_pages(run), {"SKILL.md": 1000})
+
+
+class GradeTest(unittest.TestCase):
+    def test_the_template_inside_an_installed_skill_is_not_the_checklist_of_the_project(self):
+        # grade は Gradle を走らせるので、ここでは一覧の作り方だけを確かめる（同じ式を grade が使う）
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory) / "shop"
+            E.write(project, ".local/install-katachi/check-list.html", "x")
+            for home in (".agents", ".claude"):
+                for language in ("ja", "en"):
+                    E.write(project, f"{home}/skills/katachi/assets/{language}/check-list.html", "x")
+            E.write(project, "app/build/check-list.html", "x")
+            found = E.project_checklists(str(project))
+            self.assertEqual([str(path.relative_to(project)) for path in found], [".local/install-katachi/check-list.html"])
+
+
 class UsageTest(unittest.TestCase):
+    def test_agy_adds_the_cache_and_counts_the_tool_steps(self):
+        log = "\n".join(json.dumps(event) for event in (
+            {"step_update": {"step_type": "tool", "state": "ACTIVE"}},
+            {"step_update": {"step_type": "tool", "state": "DONE"}},
+            {"step_update": {"step_type": "agent_response", "usage": {"input_tokens": 100, "cache_read_tokens": 900, "output_tokens": 30, "thinking_tokens": 5, "total_tokens": 1035}}},
+            {"step_update": {"step_type": "tool", "state": "ACTIVE"}},
+            {"step_update": {"step_type": "agent_response", "usage": {"input_tokens": 200, "cache_read_tokens": 1800, "output_tokens": 20}}},
+            {"event": "result", "result": {"response": "installed"}},
+        ))
+        usage, final = E.read_usage("agy", log)
+        self.assertEqual(usage, {"inputTokens": 3000, "outputTokens": 50, "calls": 2})
+        self.assertEqual(final, "installed")
+
     def test_codex_adds_up_the_turns(self):
         log = "\n".join(json.dumps(event) for event in (
             {"type": "item.completed", "item": {"type": "command_execution"}},

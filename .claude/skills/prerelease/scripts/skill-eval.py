@@ -14,7 +14,8 @@ skill を読んで最後まで進めるか、どれだけ読まされるかは�
 サブコマンド:
   new <課題>                    1 本ぶんの作業場所を作る（プロジェクト・skill の写し・TASK.md）。subagent に TASK.md を渡す回に使う
   run <codex|agy|claude> <モデル> <effort> <課題>
-                                作業場所を作り、その CLI を 1 回走らせ、採点して結果を 1 行足す（CLI のある手元の機械で）
+                                作業場所を作り、その CLI を 1 回走らせ、採点して結果を 1 行足す（CLI のある手元の機械で）。
+                                agy はモデルの名前に effort が入っている（…-medium）ので、effort は表に出す名前としてだけ使う
   grade <作業場所>...           採点し、読んだ量を数えて、結果を 1 行足す（new で作って subagent に渡した回のあとに）
   table                         結果を前回の数字と並べる。落ちた行があれば終了コード 1
   baseline                      今の結果から `skill-eval-baseline.json` の中身を作って標準出力に出す
@@ -273,8 +274,9 @@ def tool_command(tool, model, effort, prompt, run, gradle_home):
         return ["claude", "-p", prompt, "--model", model, "--effort", effort, "--output-format", "stream-json", "--verbose",
                 "--setting-sources", "project", "--strict-mcp-config", "--permission-mode", "acceptEdits",
                 "--allowedTools", "Bash", "Read", "Edit", "Write", "Glob", "Grep", "WebFetch", "Task", "Agent", "Skill"]
-    # agy（Gemini）。権限まわりの追加の引数は、その機械の持ち主が決めるものなので環境変数で受ける（JSON の配列）。
-    return ["agy", "-p", prompt, "--model", model, "--effort", effort, "--output-format", "stream-json",
+    # agy（Gemini）。effort はモデルの名前に入っている（…-medium）ので渡さない。引数の effort は結果の表に出すだけ。
+    # 権限まわりの追加の引数は、その機械の持ち主が決めるものなので環境変数で受ける（JSON の配列）。
+    return ["agy", "-p", prompt, "--model", model, "--output-format", "stream-json",
             *json.loads(os.environ.get("SKILL_EVAL_AGY_FLAGS", "[]"))]
 
 
@@ -306,13 +308,15 @@ def read_usage(tool, log_text):
                 usage["outputTokens"] = used.get("output_tokens") or 0
                 final = event.get("result")
         else:
-            used = event.get("usage") or event.get("stats") or {}
-            if isinstance(used, dict) and used:
-                usage["inputTokens"] = max(usage["inputTokens"], used.get("input_tokens") or used.get("prompt_tokens") or used.get("input") or 0)
-                usage["outputTokens"] = max(usage["outputTokens"], used.get("output_tokens") or used.get("candidates_tokens") or used.get("output") or 0)
-            if event.get("type") in ("tool_use", "tool_call"):
+            step = event.get("step_update") or {}
+            used = step.get("usage")
+            if isinstance(used, dict):
+                usage["inputTokens"] += (used.get("input_tokens") or 0) + (used.get("cache_read_tokens") or 0)
+                usage["outputTokens"] += used.get("output_tokens") or 0
+            if step.get("step_type") == "tool" and step.get("state") == "ACTIVE":
                 usage["calls"] += 1
-            final = event.get("response") or event.get("result") or final
+            if event.get("event") == "result":
+                final = (event.get("result") or {}).get("response") or final
     return usage, final
 
 
@@ -349,12 +353,17 @@ def skill_copies(run):
 
 
 def read_pages(run):
-    """読み取り時刻が進んだ skill の `.md`（相対パス → バイト数）。写しが 2 つあるときは合わせる。"""
+    """読み取り時刻が進んだ skill の `.md`（相対パス → バイト数）。写しが 2 つあるときは合わせる。
+
+    CLI を走らせた回は、ログの最後の書き込みより前に読まれたものだけを数える。macOS では CLI が終わった瞬間か少しあとに、
+    写しの全部のファイルの読み取り時刻が進む（agy の終了処理か索引づくり。18 ページ・110 KB と出た）。"""
+    log = run / "log.jsonl"
+    until = log.stat().st_mtime - 2 if log.exists() else float("inf")
     pages = {}
     for copy in skill_copies(run):
         for path in copy.rglob("*.md"):
             status = path.stat()
-            if status.st_atime > ATIME_READ_AFTER:
+            if ATIME_READ_AFTER < status.st_atime <= until:
                 pages[str(path.relative_to(copy))] = status.st_size
     return pages
 
@@ -403,6 +412,12 @@ def changed_files(project, base):
     changed = {line[3:].split(" -> ")[-1].strip('"') for line in status.splitlines()}
     changed |= set(subprocess.run(["git", "diff", "--name-only", base], cwd=project, capture_output=True, text=True).stdout.split("\n"))
     return sorted(path for path in changed if path and not any(part in BUILD_OUTPUT for part in path.split("/")))
+
+
+def project_checklists(project):
+    """導入のチェックリストのページ。プロジェクトに入れた skill の写し（.agents・.claude）にある雛形は数えない。"""
+    return [path for path in Path(project).rglob("check-list.html")
+            if not any(part in (*BUILD_OUTPUT, ".agents", ".claude") for part in path.relative_to(project).parts)]
 
 
 def embedded_json(html, block):
@@ -490,7 +505,7 @@ def grade(run, gradle_home=None):
         without_comments = re.sub(r"//.*", "", definition)
         checks["uses_gradle_fn"] = bool(re.search(r"(^|= *|\s)gradle(\(\)| \{)", without_comments, re.M))
         checks["no_catch_all"] = not re.search(r'"\*+"\s*/\s*"\*(\.kt)?"\.(ktFile|file)\(\)|anyFile\(\)', without_comments)
-        checklists = [path for path in Path(project).rglob("check-list.html") if not any(part in BUILD_OUTPUT for part in path.parts)]
+        checklists = project_checklists(project)
         checks["checklist_exists"] = len(checklists) == 1
         if checklists:
             html = checklists[0].read_text(errors="replace")
