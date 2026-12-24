@@ -229,6 +229,11 @@ def moved_roles(roles):
 def left(data):
     checklist, report = data["checklist"], data["report"]
     found = ["%s is not done: %s" % (i["id"], i["label"]) for s, i in items(data) if not s.get("optional") and not i["done"]]
+    if found:
+        # The items are worded for the step-by-step route. A small model on the one-page route read them as work
+        # it had not done and reported an unfinished setup, so the place it looks at last says what they mean there.
+        found.append("on the one-page setup (small-project.md) the items above are the work of its sections 2 to 6: "
+                     "when those are done, `done all` marks them, then run `left` again. On the step-by-step route, do each item")
     for name, group in (("checklist.meta", checklist["meta"]), ("report.meta", report["meta"]), ("report.overview", report["overview"])):
         found += ["%s.%s is empty" % (name, key) for key, value in group.items() if value in (None, "", [])]
     found += ["report.architecture.%s is empty" % key for key in ("name", "rationale") if not report["architecture"].get(key)]
