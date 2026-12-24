@@ -50,6 +50,30 @@ public fun contentFileConstraint(
     parse: (String) -> ContentParseResult,
     checker: (FileConstraintSubject) -> (ContentNode) -> List<ContentViolation>,
 ): FileConstraint = FileConstraint { subject ->
+    val files = filesOfFormat(subject, format)
+    val check = checker(subject)
+    files.flatMap { file -> failuresOf(format.name, check, parse, subject, file) }
+}
+
+/**
+ * The files [subject] covers that [format] reads: those whose name ends in one of its extensions.
+ *
+ * For a format whose parser gives its own tree (XML, Markdown), which writes its `FileConstraint`
+ * by hand. The two [contentFileConstraint] call it for the formats that share [ContentNode].
+ *
+ * ## Example 1: read only the `.xml` files of a role
+ * ```kt
+ * val xml = ContentFormat(name = "XML", extensions = listOf(".xml"))
+ * val constraint = FileConstraint { subject ->
+ *     filesOfFormat(subject, xml).flatMap { file -> failuresOf(file, subject.textOf(file)) }
+ * }
+ * ```
+ *
+ * @throws me.tbsten.katachi.filecontent.KatachiContentNoMatchingFilesException when [subject] covers
+ *   files and none of them is one [format] reads. A subject that covers no file gives an empty list.
+ */
+@InternalKatachiApi
+public fun filesOfFormat(subject: FileConstraintSubject, format: ContentFormat): List<String> {
     val files = subject.files.filter { file -> format.extensions.any { file.endsWith(it) } }
     // Covered files and none this format reads: the block would pass without looking at anything, so it is said out
     // loud. Nothing covered at all is a place that has not filled up yet, and says nothing.
@@ -64,8 +88,7 @@ public fun contentFileConstraint(
             given = subject.files.size,
         )
     }
-    val check = checker(subject)
-    files.flatMap { file -> failuresOf(format.name, check, parse, subject, file) }
+    return files
 }
 
 /**
