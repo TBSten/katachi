@@ -1,6 +1,8 @@
 plugins {
     id("buildsrc.convention.katachi-kotlin-library")
     id("buildsrc.convention.katachi-publish")
+    // Tests only: the specs that read one source with Konsist and with the Analysis API engine, in one JVM.
+    id("buildsrc.convention.katachi-kotlin-engine-classpath")
 }
 
 dependencies {
@@ -8,6 +10,7 @@ dependencies {
     api(libs.konsist)
 
     testImplementation(testFixtures(project(":katachi")))
+    testImplementation(project(":katachi-kotlin"))
     testImplementation(libs.kotestRunnerJunit5)
     testImplementation(libs.kotestAssertionsCore)
 }
