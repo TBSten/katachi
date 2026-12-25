@@ -245,7 +245,8 @@ def left(data):
         found.append("on the one-page setup (small-project.md) the items above are the work of its sections 2 to 6: "
                      "when those are done, `done all` marks them, then run `left` again. On the step-by-step route, do each item")
     for name, group in (("checklist.meta", checklist["meta"]), ("report.meta", report["meta"]), ("report.overview", report["overview"])):
-        found += ["%s.%s is empty" % (name, key) for key, value in group.items() if value in (None, "", [])]
+        found += ["%s.%s is empty" % (name, key) for key, value in group.items()
+                  if value in (None, "", []) and not (key == "gitRoot" and checklist["meta"].get("git") == "no")]
     found += ["report.architecture.%s is empty" % key for key in ("name", "rationale") if not report["architecture"].get(key)]
     found += ["report.%s is empty" % key for key in ("modules", "directoryTree", "roles") if not report[key]]
     if not checklist["preferences"]:
@@ -259,7 +260,11 @@ def left(data):
         required = [key for key in ("importance", "name", "layout", "naming", "group") if not (fixed and key == "naming")]
         if role.get("constraintOnly"):
             required = ["importance", "name", "note"]  # a rule on build files: gradle() says where they are
-        found += ["%s has no %s" % (name, key) for key in required if not role.get(key)]
+        found += ["%s has no %s" % (name, key) + (
+            # Asked for without a word on what it is, it sent runs back to the pages: the page has no `naming` in its example.
+            ": what its files are called, in a word or as a pattern (\"*ViewModel.kt\", \"any name\"). Merge "
+            "{ \"report\": { \"roles\": [ { \"name\": \"%s\", \"group\": \"%s\", \"naming\": \"…\" } ] } }" % (name, role.get("group") or "")
+            if key == "naming" else "") for key in required if not role.get(key)]
         for key in ("allowed", "forbidden"):
             loose = [rule for rule in role.get(key) or [] if not (isinstance(rule, dict) and rule.get("by"))]
             if loose:
@@ -618,7 +623,8 @@ def roles_of(data, importance):
         paths = [line.get("path") or "" for line in files]
         # The first path whose name can vary: a Role of one fixed file and a pattern (buildSrc) has a naming too.
         varying = next((path for path in paths if re.search(r"[*?]", path)), None)
-        naming = pathlib.PurePosixPath(varying).name.rsplit(".", 1)[0] if varying else None
+        # `**/.gitignore`: the name of a dotfile is all extension, and an empty naming was asked for again by `left`.
+        naming = (lambda name: name.rsplit(".", 1)[0] or name)(pathlib.PurePosixPath(varying).name) if varying else None
         found.append({
             "importance": importance.get(role["name"], 3), "name": role["name"], "group": ".".join(groups) or "(root)",
             "layout": ", ".join(paths), "naming": naming, "count": sum(line.get("matchedCount") or 0 for line in files),
@@ -729,6 +735,10 @@ def imports(data):
             problems.append("%s has no package line: write it (the package equals the directory)" % path.name)
             continue
         package = package_of[path].group(1)
+        # `katachiDefinition()` asks for the type on the entry. The page says so in a comment of its example, and runs
+        # that missed it spent a whole check on `Expected: val projectArchitecture: Architecture`.
+        typed = re.sub(r"^(val\s+projectArchitecture)\s*=\s*(architecture\b)", r"\1: Architecture = \2", text, count=1, flags=re.M) if path == entry else text
+        typed, text = typed != text, typed
         there = set(re.findall(r"^import\s+(\S+)", text, re.M))
         # Without the import lines and what is between quotes: a word in a summary is not a call.
         body = re.sub(r'"[^"\n]*"', '""', re.sub(r"^(import|package)\s.*$", "", text, flags=re.M))
@@ -747,6 +757,8 @@ def imports(data):
             "%s.%s" % (next(iter(declared[name])), name) for name in called
             if len(declared.get(name, ())) == 1 and package not in declared[name]
         )
+        if path == entry and re.search(r"\bprojectArchitecture\s*:\s*Architecture\b", body):
+            wanted.append("me.tbsten.katachi.dsl.Architecture")
         missing = [name for name in wanted if name not in there and name.rsplit(".", 1)[0] + ".*" not in there]
         lines = text.split("\n")
         block = ["import %s" % name for name in missing]
@@ -767,9 +779,9 @@ def imports(data):
         if opt_in:
             at = next(index for index, line in enumerate(lines) if re.match(r"package\s", line))
             lines[at:at] = [OPT_IN, ""]
-        for what in ([OPT_IN] if opt_in else []) + block:
+        for what in ([OPT_IN] if opt_in else []) + block + (["`: Architecture` to `val projectArchitecture`"] if typed else []):
             added.setdefault(what, []).append(path.name)
-        if block or opt_in:
+        if block or opt_in or typed:
             with open(path, "w", encoding="utf-8", newline="") as file:
                 file.write("\n".join(lines))
     if not added and not problems:

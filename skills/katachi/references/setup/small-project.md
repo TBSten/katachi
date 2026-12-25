@@ -21,7 +21,7 @@ It makes the working directory (`<workdir>` in the commands below; the output na
 In one or two commands: the documents (`README`, `CONTRIBUTING`, `AGENTS.md`, `CLAUDE.md`, `docs/`, ADRs), the CI workflow, the build file of one module of each kind, and **one or two files of each kind** of source file, not all of them. For the rest `grep -rn '^import\|class \|interface \|object '` on a directory tells you what you need.
 
 - The documents say what is meant to be, the code what is. Use the team's words as names. A rule the documents state goes into the definition; where the code breaks it or the documents are silent, that is a question for the user, not a rule of yours.
-- Every tracked file needs a Role, not only the Kotlin ones: SQL, YAML, scripts, resources, `.gitignore`.
+- Every file git does not ignore needs a Role, an untracked one too, and not only the Kotlin ones: SQL, YAML, scripts, resources, `.gitignore`.
 
 ## 3. Create the verification module
 
@@ -201,7 +201,7 @@ katachi lint
 
 ## 6. Prove that it fails, and record
 
-**A constraint that never fires looks the same as one that holds.** Write one file for each constraint that breaks it, and one stray file no Role covers (`Probe` in each name, and a name the Role's layout takes: `ProbeViewModel.kt`; for a build file, first `cp` it into `<workdir>`, then a line at its end that compiles, such as `val probe = project(":feature:home")` with a module that exists). They need not compile, except the line in the build file. Where a Role is one fixed file, break that file. Run the check of 5 once for all of them, see each constraint's name in the log, then delete the probe files by their names (no wildcard) and `cp` the build file back from `<workdir>` (not `git checkout`: it would also drop the user's own uncommitted edits).
+**A constraint that never fires looks the same as one that holds.** Write one file for each constraint that breaks it, and one stray file no Role covers (`Probe` in each name, and a name the Role's layout takes: `ProbeViewModel.kt`; for a build file, first `cp` it into `<workdir>` under a name of its own (`cp feature/home/build.gradle.kts <workdir>/home.build.gradle.kts`), then a line at its end that compiles, such as `val probe = project(":feature:home")` with a module that exists). They need not compile, except the line in the build file. Where a Role is one fixed file, break that file. Run the check of 5 once for all of them, see each constraint's name in the log, then delete the probe files by their names (no wildcard) and `cp` each build file back from `<workdir>` (not `git checkout`: it would also drop the user's own uncommitted edits).
 
 Then fill in the page. The definition holds the details, so keep it short. First the Roles: this command writes all of them to the page from the definition and prints them (`katachi lint` has to have run since the definition last changed; the Roles you name get that importance, 1 to 5, the others 3):
 

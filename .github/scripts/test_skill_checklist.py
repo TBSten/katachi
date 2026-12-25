@@ -96,7 +96,8 @@ class SkillChecklistTest(unittest.TestCase):
             self.run_script(page, "merge", stdin=json.dumps({"report": {"roles": roles}}))
             left = self.run_script(page, "left")
             self.assertNotIn("ProjectReadme has no naming", left)
-            self.assertIn("Script has no naming", left)
+            self.assertIn('Script has no naming: what its files are called', left)
+            self.assertIn('{ "name": "Script", "group": ', left)
 
     def test_left_asks_a_rule_on_build_files_for_no_layout(self):
         for page in self.each_page():
@@ -166,6 +167,7 @@ class SkillChecklistTest(unittest.TestCase):
                 role("ViewModel", ["Feature", "Ui"], "feature/*/ui/*ViewModel.kt"),
                 role("ProjectReadme", [], "README.md"),
                 role("BuildLogic", [], "buildSrc/build.gradle", "buildSrc/src/main/groovy/*.gradle"),
+                role("GitIgnore", [], "**/.gitignore"),
                 role("BuildScript", ["Gradle"], "build.gradle.kts", gradle=True),
                 role("RoleDefinition", ["KatachiDefinition"], "architecture-test/**/*Role.kt"),
             ])
@@ -183,6 +185,8 @@ class SkillChecklistTest(unittest.TestCase):
                     "importance": 3, "name": "BuildLogic", "group": "(root)", "naming": "*", "count": 6,
                     "layout": "buildSrc/build.gradle, buildSrc/src/main/groovy/*.gradle",
                 },
+                # 名前が拡張子だけのファイル（.gitignore）は、名前そのものを naming にする（空だと left がもう一度求めた）
+                {"importance": 3, "name": "GitIgnore", "group": "(root)", "layout": "**/.gitignore", "naming": ".gitignore", "count": 3},
             ])
             self.assertIn("no Role Nope", self.run_script(page, "roles", "Nope=2", ok=False))
 
@@ -442,6 +446,8 @@ class SkillChecklistTest(unittest.TestCase):
             "added @file:OptIn(ExperimentalKatachiApi::class): ProjectArchitecture.kt ViewModelRole.kt",
             "added import me.tbsten.katachi.ExperimentalKatachiApi: ProjectArchitecture.kt ViewModelRole.kt",
             "added import com.example.test.architecture.feature.featureGroup: ProjectArchitecture.kt",
+            "added import me.tbsten.katachi.dsl.Architecture: ProjectArchitecture.kt",
+            "added `: Architecture` to `val projectArchitecture`: ProjectArchitecture.kt",
             "added import me.tbsten.katachi.dsl.kotlin.*: ViewModelRole.kt",
             "added import me.tbsten.katachi.konsist.declarations.ktFileContent: ViewModelRole.kt",
         ])
@@ -450,7 +456,8 @@ class SkillChecklistTest(unittest.TestCase):
         self.assertTrue(written.startswith("@file:OptIn(ExperimentalKatachiApi::class)\n\npackage com.example.test.architecture\n"))
         self.assertIn(
             "import me.tbsten.katachi.dsl.architecture\nimport me.tbsten.katachi.ExperimentalKatachiApi\n"
-            "import com.example.test.architecture.feature.featureGroup\n\nval projectArchitecture", written,
+            "import com.example.test.architecture.feature.featureGroup\nimport me.tbsten.katachi.dsl.Architecture\n\n"
+            "val projectArchitecture: Architecture = architecture {", written,
         )
         written = (definition / "feature" / "ui" / "ViewModelRole.kt").read_text(encoding="utf-8")
         self.assertIn(
@@ -532,6 +539,8 @@ class SkillChecklistTest(unittest.TestCase):
         printed = self.start(root, "en")
         self.assertIn("`.gitignore` does nothing here: `.gradle`, `.kotlin` and `tmp`", printed)
         self.assertEqual(self.value(root / "tmp" / "install-katachi" / "check-list.html", "checklist.meta.git"), "no")
+        # git が無いプロジェクトで、埋めようのない gitRoot を「残り」に数えない
+        self.assertNotIn("gitRoot", self.run_script(root / "tmp" / "install-katachi" / "check-list.html", "left"))
 
     @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
     def test_imports_refuses_a_package_of_the_definition_that_git_ignores(self):
