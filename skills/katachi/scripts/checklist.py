@@ -446,12 +446,12 @@ def brief(names, long=LONG, keep=8):
 
 def listing(files):
     """The paths, one line for each directory: a path of 60 characters is not printed once for every file in it."""
-    if any(" " in name for name in files):
-        return "\n".join(files)
     directories = {}
     for name in files:
         directory, _, base = name.rpartition("/")
-        directories.setdefault(directory, []).append(base)
+        # A name with a space is put in quotes. Two such files (a PDF among the documents) once turned the whole list
+        # of a real project into one line for each file: 61 KB.
+        directories.setdefault(directory, []).append('"%s"' % base if " " in base else base)
     whole = directories
     if len(files) >= BRIEF_FROM:
         directories = {directory: brief(names) if len(names) > LONG else names for directory, names in directories.items()}
@@ -646,6 +646,8 @@ def start(language, module, again=False):
     if sources <= SMALL and len(files) <= 3 * SMALL:
         cut = len(files) >= BRIEF_FROM and "; a long directory is cut: `*Dto.kt x21 (...)` is 21 files that end alike with two of them, `(+9)` is 9 more files" or ""
         listed = listing(files)
+        if any(" " in name for name in files):
+            cut += "; a name with a space in it is in quotes"
         if "/**: " in listed:
             cut += "; an indented line is below the directory above it; `docs/**: 40 files, no source` is a directory without a source file anywhere in it (`git ls-files docs` lists it)"
         print("tracked files: %d (a directory, then its files%s)" % (len(files), cut))

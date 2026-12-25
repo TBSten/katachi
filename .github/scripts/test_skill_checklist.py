@@ -367,13 +367,17 @@ class SkillChecklistTest(unittest.TestCase):
             (root / "docs" / "guide" / ("chapter%d" % chapter)).mkdir(parents=True)
             for page in range(5):
                 (root / "docs" / "guide" / ("chapter%d" % chapter) / ("page%d.md" % page)).write_text("", encoding="utf-8")
+        (root / "docs" / "guide" / "chapter0" / "how to write a page .pdf").write_text("", encoding="utf-8")  # 空白のある名前
+        (root / "module00" / "release notes.txt").write_text("", encoding="utf-8")
         (root / "settings.gradle.kts").write_text('rootProject.name = "wide"\n', encoding="utf-8")
         (root / ".gitignore").write_text(".kotlin\n.local\n", encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
         subprocess.run(["git", "add", "-A"], cwd=root, check=True)
         printed = self.start(root, "en")
         lines = printed.splitlines()
-        self.assertIn("docs/**: 40 files, no source (.md x40)", lines)
+        self.assertIn("docs/**: 41 files, no source (.md x40 .pdf x1)", lines)
+        self.assertIn('module00/: "release notes.txt"', lines)  # 空白のある名前が 2 つあるだけで、全部を 1 行ずつ出していた
+        self.assertIn("a name with a space in it is in quotes", printed)
         self.assertIn("module07/src/main/kotlin/com/example/outdoors/application/module07/", lines)  # 子が 1 つの道は 1 行にまとめる
         self.assertIn("  data/: Alert07Da.kt Badge07Da.kt Hiker07Da.kt Photo07Da.kt Region07Da.kt Review07Da.kt", lines)
         self.assertIn("  internal/mapper/: Alert07In.kt Badge07In.kt Hiker07In.kt Photo07In.kt Region07In.kt Review07In.kt", lines)
