@@ -423,7 +423,7 @@ BRIEF_FROM = 300  # tracked files from which a long directory is not printed in 
 LONG = 12  # files in one directory
 
 
-def brief(names):
+def brief(names, long=LONG, keep=8):
     """A long directory: names that end alike as one pattern with a count and two of them, of the rest the first eight."""
     groups = {}
     for name in names:
@@ -432,8 +432,8 @@ def brief(names):
     alike = {ending: members for ending, members in groups.items() if ending and len(members) >= 4}
     words = ["*%s x%d (%s ...)" % (ending, len(members), " ".join(members[:2])) for ending, members in alike.items()]
     rest = [name for name in names if not any(name in members for members in alike.values())]
-    if len(rest) > LONG:
-        rest = rest[:8] + ["(+%d)" % (len(rest) - 8)]
+    if len(rest) > long:
+        rest = rest[:keep] + ["(+%d)" % (len(rest) - keep)]
     return words + rest
 
 
@@ -445,9 +445,64 @@ def listing(files):
     for name in files:
         directory, _, base = name.rpartition("/")
         directories.setdefault(directory, []).append(base)
+    whole = directories
     if len(files) >= BRIEF_FROM:
         directories = {directory: brief(names) if len(names) > LONG else names for directory, names in directories.items()}
-    return "\n".join(("%s/: %s" % (directory, " ".join(names))) if directory else " ".join(names) for directory, names in directories.items())
+    flat = "\n".join(("%s/: %s" % (directory, " ".join(names))) if directory else " ".join(names) for directory, names in directories.items())
+    if len(files) < BRIEF_FROM or len(flat.encode("utf-8")) <= BUDGET:
+        return flat
+    as_tree = tree(files, directories)
+    if len(as_tree.encode("utf-8")) <= BUDGET:
+        return as_tree
+    # Still long: of a directory with more than six files, four names and the count of the rest.
+    return tree(files, {directory: brief(names, 6, 4) if len(names) > 6 else names for directory, names in whole.items()})
+
+
+BUDGET = 16000  # bytes of the list from which it is printed as a tree (a real project of 451 sources came to 61 KB)
+SOURCE = (".kt", ".java", ".kts", ".groovy")
+
+
+def tree(files, directories):
+    """The list of a project of many directories: a path is printed once and what is below it indented under it, and a
+    directory with no source file anywhere below it (documents, test resources, a web site) is one line with counts.
+    Names that do not repeat are not cut by `brief`, and one line for each directory repeated a long path 600 times."""
+    below = {}  # directory -> the files in it and under it, how many of them are source, and their endings
+    for name in files:
+        parts = name.split("/")[:-1]
+        base = name.rsplit("/", 1)[-1]
+        ending = "." + base.rsplit(".", 1)[1] if "." in base[1:] else "(no extension)"
+        for depth in range(len(parts) + 1):
+            count = below.setdefault("/".join(parts[:depth]), [0, 0, {}])
+            count[0] += 1
+            count[1] += name.endswith(SOURCE)
+            count[2][ending] = count[2].get(ending, 0) + 1
+    children = {}
+    for directory in below:
+        if directory:
+            children.setdefault(directory.rpartition("/")[0], []).append(directory)
+    lines = []
+
+    def walk(directory, shown, indent):
+        """`shown` is what the line above already says of this path."""
+        own = directories.get(directory)
+        kids = children.get(directory, [])
+        label = directory[len(shown):].lstrip("/")
+        if directory and not below[directory][1] and (kids or below[directory][0] > LONG):
+            kinds = sorted(below[directory][2].items(), key=lambda kind: -kind[1])
+            lines.append("%s%s/**: %d files, no source (%s)" % (indent, label, below[directory][0], " ".join("%s x%d" % kind for kind in kinds[:6])))
+            return
+        if directory and not own and len(kids) == 1:
+            return walk(kids[0], shown, indent)  # a/b/c with nothing in a and b: one line for the three
+        if directory:
+            lines.append("%s%s/%s" % (indent, label, ": " + " ".join(own) if own else ""))
+            shown, indent = directory, indent + "  "
+        elif own:
+            lines.append(" ".join(own))
+        for kid in kids:
+            walk(kid, shown, indent)
+
+    walk("", "", "")
+    return "\n".join(lines)
 
 
 def source_count(files):
@@ -583,8 +638,11 @@ def start(language, module, again=False):
         print("`.kotlin` is not in .gitignore and Gradle makes it in the first run: the definition gets a Role whose layout is `\".kotlin\".ignore()`")
     if sources <= SMALL and len(files) <= 3 * SMALL:
         cut = len(files) >= BRIEF_FROM and "; a long directory is cut: `*Dto.kt x21 (...)` is 21 files that end alike with two of them, `(+9)` is 9 more files" or ""
+        listed = listing(files)
+        if "/**: " in listed:
+            cut += "; an indented line is below the directory above it; `docs/**: 40 files, no source` is a directory without a source file anywhere in it (`git ls-files docs` lists it)"
         print("tracked files: %d (a directory, then its files%s)" % (len(files), cut))
-        print(listing(files))
+        print(listed)
     else:
         print("tracked files: %d" % len(files))
     # The last line, where SKILL.md says the page is named: after the list a small model did not find it.

@@ -313,6 +313,37 @@ class SkillChecklistTest(unittest.TestCase):
                 self.assertNotIn("Order319Dto.kt", printed)
 
     @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
+    def test_start_prints_a_long_list_as_a_tree(self):
+        # 実プロジェクト（ソース 451 ファイル）は名前が繰り返さないので何も縮まらず、一覧が 60.9 KB になった。
+        # 16 KB を超える一覧は、道を 1 度だけ書く木の形にし、ソースが 1 つも無いディレクトリは 1 行にする
+        root = pathlib.Path(self.directory.name) / "wide"
+        words = ("Alert", "Badge", "Hiker", "Photo", "Region", "Review")
+        for module in range(30):
+            for layer in ("data", "domain", "ui", "internal/mapper"):
+                directory = root / ("module%02d" % module) / "src" / "main" / "kotlin" / "com" / "example" / "outdoors" / "application" / ("module%02d" % module) / layer
+                directory.mkdir(parents=True)
+                for word in words:
+                    (directory / ("%s%02d%s.kt" % (word, module, layer[:2].title()))).write_text("", encoding="utf-8")
+        for chapter in range(8):
+            (root / "docs" / "guide" / ("chapter%d" % chapter)).mkdir(parents=True)
+            for page in range(5):
+                (root / "docs" / "guide" / ("chapter%d" % chapter) / ("page%d.md" % page)).write_text("", encoding="utf-8")
+        (root / "settings.gradle.kts").write_text('rootProject.name = "wide"\n', encoding="utf-8")
+        (root / ".gitignore").write_text(".kotlin\n.local\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+        printed = self.start(root, "en")
+        lines = printed.splitlines()
+        self.assertIn("docs/**: 40 files, no source (.md x40)", lines)
+        self.assertIn("module07/src/main/kotlin/com/example/outdoors/application/module07/", lines)  # 子が 1 つの道は 1 行にまとめる
+        self.assertIn("  data/: Alert07Da.kt Badge07Da.kt Hiker07Da.kt Photo07Da.kt Region07Da.kt Review07Da.kt", lines)
+        self.assertIn("  internal/mapper/: Alert07In.kt Badge07In.kt Hiker07In.kt Photo07In.kt Region07In.kt Review07In.kt", lines)
+        self.assertIn("an indented line is below the directory above it", printed)
+        self.assertEqual(printed.count("com/example/outdoors"), 30)  # 行ごとに繰り返すと 120 回
+        listed = printed[printed.index("tracked files: "):]
+        self.assertLess(len(listed.encode("utf-8")), 16000)
+
+    @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
     def test_start_makes_the_page_and_fills_in_what_a_command_can_tell(self):
         root = pathlib.Path(self.directory.name) / "shop"
         (root / "app" / "src").mkdir(parents=True)
