@@ -37,6 +37,7 @@ object LayerDependency {
             Layer("Diff", "me.tbsten.katachi.diff.."),
         ),
         listOf(Layer("Template", "me.tbsten.katachi.template..")),
+        listOf(Layer("Resolve", "me.tbsten.katachi.resolve..")),
         listOf(Layer("Ide", "me.tbsten.katachi.ide..")),
         listOf(
             Layer("Konsist", "me.tbsten.katachi.konsist.."),

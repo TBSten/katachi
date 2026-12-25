@@ -359,6 +359,7 @@ class KatachiPluginFunctionalTest {
                         "katachiLayoutCheck",
                         // The one task that is not per key: several processors in one JVM.
                         "katachiProcessors",
+                        "katachiResolveRole",
                         "katachiTemplate",
                         "katachiTemplates"),
                 tasksOfGroup(output, "Katachi tasks"),
@@ -383,6 +384,10 @@ class KatachiPluginFunctionalTest {
                         "katachiTemplates - Runs the katachi processor "
                                 + "me.tbsten.katachi.template.DescribeTemplates"),
                 "katachiTemplates is missing:\n" + output);
+        assertTrue(
+                output.contains(
+                        "katachiResolveRole - Runs the katachi processor me.tbsten.katachi.resolve.ResolveRole"),
+                "katachiResolveRole is missing:\n" + output);
     }
 
     @ParameterizedTest(name = "Gradle {0}")

@@ -38,9 +38,10 @@ import org.gradle.api.model.ObjectFactory;
  *
  * <h2>Which processors are there without being registered</h2>
  *
- * <p>{@code docs}, {@code template} and {@code templates} are registered for every module this
- * plugin is applied to, so {@code katachiDocs}, {@code katachiTemplate} and
- * {@code katachiTemplates} work with an empty {@code katachi { } } block. So is
+ * <p>{@code docs}, {@code template}, {@code templates} and {@code resolveRole} are registered for
+ * every module this plugin is applied to, so {@code katachiDocs}, {@code katachiTemplate},
+ * {@code katachiTemplates} and {@code katachiResolveRole} work with an empty
+ * {@code katachi { } } block. So is
  * {@code internalTemplatesJson} and {@code internalDefinitionJson}, which the katachi IDE plugin
  * runs to read the templates and the whole definition as JSON; their tasks have no group, since
  * they are not meant to be run by hand. They are the only ones: the
@@ -100,6 +101,7 @@ public class KatachiProcessors {
         defaults.put("diff", "me.tbsten.katachi.diff.DiffReport");
         defaults.put("template", "me.tbsten.katachi.template.GenerateCodeFromTemplate");
         defaults.put("templates", "me.tbsten.katachi.template.DescribeTemplates");
+        defaults.put("resolveRole", "me.tbsten.katachi.resolve.ResolveRole");
         defaults.put(INTERNAL_TEMPLATES_JSON_KEY, "me.tbsten.katachi.template.DescribeTemplates");
         defaults.put(INTERNAL_DEFINITION_JSON_KEY, "me.tbsten.katachi.ide.internal.DescribeDefinition");
         return defaults;
