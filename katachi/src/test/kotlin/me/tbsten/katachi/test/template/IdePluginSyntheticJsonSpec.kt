@@ -4,8 +4,7 @@ import io.kotest.core.spec.style.FreeSpec
 import java.io.File
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.processor.internal.FakeArchitectureProcessContext
-import me.tbsten.katachi.template.DescribeTemplates
-import me.tbsten.katachi.template.DescribeTemplatesFormat
+import me.tbsten.katachi.ide.internal.DescribeTemplatesJson
 import me.tbsten.katachi.dsl.files.KatachiFileSystem
 import me.tbsten.katachi.test.dsl.files.fakeFileSystem
 
@@ -35,10 +34,10 @@ private fun Architecture.templateDescriptionJson(): String = withTempProject { r
     val output = File(root, "templateDescription.json")
     val context = FakeArchitectureProcessContext(
         architecture = this,
-        args = DescribeTemplates.Args(format = DescribeTemplatesFormat.Json, output = output.path),
+        args = DescribeTemplatesJson.Args(output = output.path),
         fileSystem = syntheticProject(),
     )
-    DescribeTemplates.process(context).getOrThrow()
+    DescribeTemplatesJson.process(context).getOrThrow()
     output.readText()
 }
 

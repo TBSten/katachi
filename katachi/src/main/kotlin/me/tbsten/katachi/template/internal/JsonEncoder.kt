@@ -7,7 +7,6 @@ import kotlinx.serialization.encoding.AbstractEncoder
 import kotlinx.serialization.encoding.CompositeEncoder
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
-import me.tbsten.katachi.template.KatachiUnsupportedTemplateJsonValueException
 
 // UTF-8 without a BOM, two-space indent, ending in one line break.
 internal fun <T> encodeToJson(serializer: SerializationStrategy<T>, value: T): String {
