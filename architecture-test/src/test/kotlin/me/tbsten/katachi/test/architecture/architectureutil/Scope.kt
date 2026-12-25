@@ -18,6 +18,7 @@ enum class ScopeOfImpactComponent {
     CoreKatachiDocs,
     CoreKatachiTemplate,
     CoreKatachiDiff,
+    CoreKatachiResolveRole,
     Konsist,
     Konture,
     CliAndScript,
