@@ -67,7 +67,7 @@ val projectArchitecture: Architecture = architecture {
 }
 ```
 
-**Every other file of the definition starts with the same header**, a group's file and the file of a Role outside any group too: the `OptIn` line, the `package`, and all five imports, in this order. A function in another package (a nested group's, a Role's) needs its own import as well, as `featureGroup` above. The command of section 5 starts by adding what a file lacks of these: `Unresolved reference 'mainSourceSet'` or `Expression expected, but package name found` means that it did not run.
+**Every other file of the definition starts with the `OptIn` line and its `package`**, a group's file and the file of a Role outside any group too. The imports of katachi you need not write: the command of section 5 starts by adding the ones a file uses, and those of functions in another package of the definition (`featureGroup` above): `Unresolved reference 'mainSourceSet'` or `Expression expected, but package name found` means that it did not run: start every check with it, after an edit by hand too.
 
 ```kt
 // feature/FeatureGroup.kt
@@ -122,7 +122,7 @@ private fun RoleScope.viewModelFileContent() = "a ViewModel does not use the dat
 
 **One Role or one group in each file.** Roles and groups are UpperCamelCase, and each name is used once in the whole definition (`CoreTest` and `ServerTest`, not `Test` twice). The file and its function follow the name: `ViewModelRole.kt` has `viewModel()` (the Role's name with a lowercase first letter: `GitHubWorkflow` has `gitHubWorkflow()`) and its `private` helpers, `FeatureGroup.kt` has `featureGroup()`; the package equals the directory, whose name starts lowercase. No group called `Build` or `Out` (`.gitignore` hides `build/`), no Role called `Readme` (use `ProjectReadme`).
 
-**One Role = one kind of file,** which one `summary` describes and one set of constraints fits: all `*UseCase.kt` are one Role, a class and its test are two. At most 5 Roles directly in a group; nest groups as module → layer → kind. `documented = false` on generated files, tool configuration and single files such as `README.md`, `AGENTS.md` or LICENSE (one Role for each of them).
+**One Role = one kind of file,** which one `summary` describes and one set of constraints fits: all `*UseCase.kt` are one Role, a class and its test are two. At most 5 Roles directly in a group; nest groups as module → layer → kind. `documented = false` (a line in the Role's braces, under its `summary`) on generated files, tool configuration and single files such as `README.md`, `AGENTS.md` or LICENSE (one Role for each of them).
 
 **Paths** are written only inside a Role's `layout { }`, and start at the project root (in a project of one module, at the source set: `mainSourceSet / kotlin / "com/example/app" / …`).
 
@@ -144,7 +144,7 @@ private fun RoleScope.viewModelFileContent() = "a ViewModel does not use the dat
 | one class named like the file | ``required(`class`, fileName) { allow(anythingElse) }``, and **no** `allow(anythingElse)` beside it: that would let any second class in. Without the `{ }` the class may have no member |
 | with modifiers or another kind | exact, in front: ``required(internal, `class`, …)``, `data`, `expect`, `actual`, `` `interface` ``, `` `object` ``, each with its `{ allow(anythingElse) }`; `internal.optional()` accepts both |
 | no rule on the declarations (functions only, mixed files) | `allow(anythingElse)` alone: without any such line every declaration is rejected |
-| implements X | ``required(`class`, fileName).superclass("X") { … }``; `fileName.removeSuffix("Impl")` is a plain `String` |
+| implements X | ``required(`class`, fileName).superclass("X") { … }``, with modifiers ``required(internal, `class`, fileName).superclass("X") { … }``; `fileName.removeSuffix("Impl")` is a plain `String` |
 | has one function | inside the `{ }`: ``required(operator, `fun`, "invoke")(anyArgs()).count(1..1)`` with `allow(anythingElse)`. The brackets with the parameters are never left out, and a function gets no `{ }`; `suspend.optional()` as the first argument accepts both |
 
 These words need no import. Something else about Kotlin declarations: `grep` it in https://tbsten.github.io/katachi/guides/kt-file-content/kotlin-mapping.md .
@@ -196,7 +196,7 @@ katachi lint
 
 - `imports` writes the header and the imports that a file of the definition lacks.
 - `Could not connect to the Gradle daemon`, or `Operation not permitted` on a path in `.git`: a sandbox. Run Gradle, `katachi lint` and that command with the permission that lifts it, now and later.
-- `[Unexpected…]`: a file no Role covers. Declare it in the Role that describes it or in a new one. For a file that has a Role: is the Role's function called from its group, and is the layout `"*".ktFile()` and not `"*.ktFile()"`? `[UnsatisfiedFileConstraint]`: read its paragraph in the log (`grep -A14`). Most files of a Role fail: your rule is wrong. A few fail: a finding. **Leave the code as it is**, and record it (6).
+- `[Unexpected…]`: a file no Role covers (`[UnexpectedDirectory]`: a directory no layout reaches, with all its files). Declare it in the Role that describes it or in a new one. For a file that has a Role: is the Role's function called from its group, and is the layout `"*".ktFile()` and not `"*.ktFile()"`? `[UnsatisfiedFileConstraint]`: read its paragraph in the log (`grep -A14`). Most files of a Role fail: your rule is wrong. A few fail: a finding. **Leave the code as it is**, and record it (6).
 - `lint` prints advice (where it names step 3-2 or 3-3, the rules are those of section 4). Always fix `Roles that seem to hold files of different kinds` (one Role for each kind), `Files not split` (one Role or group in each file) and `Flat groups` (nest them), and put `documented = false` under the `summary` of the Roles it lists. For the rest, `Roles that start or end with the same word` too, rename nothing the team named (`Repository` / `RepositoryImpl`, `ServerMain` in a group `Server`): a line of reason in your final message is enough. Run the check once more after a change.
 
 ## 6. Prove that it fails, and record
