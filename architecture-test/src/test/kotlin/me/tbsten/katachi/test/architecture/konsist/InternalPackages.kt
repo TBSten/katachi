@@ -20,6 +20,7 @@ val PUBLISHED_MODULES: List<String> = listOf(
     "katachi-json",
     "katachi-yaml",
     "katachi-xml",
+    "katachi-markdown",
     "katachi-script",
 )
 
