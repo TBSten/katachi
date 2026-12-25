@@ -7,7 +7,7 @@ katachi is set up, and the `architecture { }` definition has to follow the proje
 | The change | Read |
 |---|---|
 | A new kind of file appears (a new layer, a new kind of module, a new tool's config) | [add-a-role.md](add-a-role.md) |
-| Files moved: a package or module was renamed, split or merged, a directory was reorganized | [follow-a-move.md](follow-a-move.md) |
+| Files moved: a package or module was renamed, split or merged, a directory was reorganized (not a file you move yourself to where the definition wants it: that needs no page) | [follow-a-move.md](follow-a-move.md) |
 | The team wants a rule enforced (what a file may import or declare, a naming rule, a constraint on build files) | [add-a-constraint.md](add-a-constraint.md) |
 | Generate new files of an existing Role (or of several Roles at once, with a template set) from a template, or add a template or template set | [use-templates.md](use-templates.md) |
 | A newer katachi | [upgrade-katachi.md](upgrade-katachi.md) |
