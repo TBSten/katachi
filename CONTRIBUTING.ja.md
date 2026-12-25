@@ -153,6 +153,7 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 | 　└ katachiDocs | ドキュメント生成 | `docs/` | `core` |
 | 　└ katachiTemplate | テンプレートからのコード生成 | `template/` | `core` |
 | 　└ katachiDiff | 差分レポート・PR コメント | `diff/` | `diff` |
+| 　└ katachiResolveRole | パスに合致する Role の問い合わせ | `resolve/` | `core` |
 | konsist | `ktFileContent`・`konsist { }` | `katachi-konsist/` | `konsist` |
 | konture | `konture { }` | `katachi-konture/` | `konture` |
 | json | `jsonFileContent { }`・`jsonFileSchema(...)` | `katachi-json/` | `json` |
@@ -166,7 +167,7 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 | CI・開発 (ユーザ影響無し) | workflow・PR テンプレート・CONTRIBUTING・architecture-test・benchmark・`tool/`（利用者に配る action は含まない。Actions へ） | `.github/`・`architecture-test/`・`benchmark/`・`tool/` ほか | `ci` |
 | sample | サンプル | `sample/` | `sample` |
 
-katachiDocs・katachiTemplate・katachiDiff は core の中の processor なので、コンポーネントとしては core に入れる。core の中の部品は、一覧のいちばん内側の名前を箇所の頭に「›」でつないで書く（例: core の下に `update: katachiDiff › Importance … 基準値 400 行で測る`。`DSL › layout ›` のように外側からたどらなくてよい）。
+katachiDocs・katachiTemplate・katachiDiff・katachiResolveRole は core の中の processor なので、コンポーネントとしては core に入れる。core の中の部品は、一覧のいちばん内側の名前を箇所の頭に「›」でつないで書く（例: core の下に `update: katachiDiff › Importance … 基準値 400 行で測る`。`DSL › layout ›` のように外側からたどらなくてよい）。
 
 ### 変更の種類
 
@@ -204,7 +205,7 @@ PR には `影響:〜` と `規模:〜` のラベルを付ける。PR の一覧�
 
 ### 影響ラベル
 
-コンポーネント名は「影響範囲を書く」の一覧から選び、core だけは 2 段目まで書く（`影響:core/DSL`・`影響:core/検査`・`影響:core/processor API`・`影響:core/IDE 連携`・`影響:core/katachiDocs`・`影響:core/katachiTemplate`・`影響:core/katachiDiff`）。Notion のチケットの「影響コンポーネント」列と同じ名前。
+コンポーネント名は「影響範囲を書く」の一覧から選び、core だけは 2 段目まで書く（`影響:core/DSL`・`影響:core/検査`・`影響:core/processor API`・`影響:core/IDE 連携`・`影響:core/katachiDocs`・`影響:core/katachiTemplate`・`影響:core/katachiDiff`・`影響:core/katachiResolveRole`）。Notion のチケットの「影響コンポーネント」列と同じ名前。
 
 - core の中のさらに内側の部品は 2 段目に丸める（layout・role・group・fileConstraint・template → `影響:core/DSL`、baseline・SARIF → `影響:core/検査`）
 - CLI と script は 1 つのラベル（`影響:CLI・script`）
