@@ -10,6 +10,7 @@ import java.io.File
 import java.nio.file.Files
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.konsist.internal.ParsedFileCache
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Konsist's parse cache returns an old parse only for a file that has not changed, however it was changed. */
 class KonsistParseCacheSpec : FreeSpec({

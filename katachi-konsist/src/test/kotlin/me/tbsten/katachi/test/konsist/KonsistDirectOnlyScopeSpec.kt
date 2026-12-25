@@ -14,6 +14,7 @@ import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** `scope = DirectOnly`: a `konsist { }` sees only the files of its own Role. */
 class KonsistDirectOnlyScopeSpec : FreeSpec({

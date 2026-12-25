@@ -10,6 +10,8 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import java.lang.reflect.Modifier
 import me.tbsten.katachi.konsist.KonsistScope
+import me.tbsten.katachi.test.fixture.fixturePath
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Continues [KonsistAssumptionsSpec]: the API katachi reads and shadows — locations, the 12 extensions of `api.verify`, and the KDoc vocabulary. */
 class KonsistApiAssumptionsSpec : FreeSpec({

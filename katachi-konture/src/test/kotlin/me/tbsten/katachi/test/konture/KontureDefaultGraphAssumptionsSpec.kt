@@ -27,6 +27,7 @@ import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.konture.KontureConstraintScope
 import me.tbsten.katachi.konture.KontureDefaultGraphShadows
 import me.tbsten.katachi.konture.konture
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Continues [KontureAssumptionsSpec]: how Konture's default graph is reached, and what katachi's shadows of it see. */
 class KontureDefaultGraphAssumptionsSpec : FreeSpec({

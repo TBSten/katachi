@@ -408,6 +408,12 @@ fun String.sqlFile(): LayoutFile {
 }
 ```
 
+# Package me.tbsten.katachi.filecontent
+
+The vocabulary of a content block (`allow`, `required`, `string()`, `obj { }`, ...), and the pieces
+a format module such as `katachi-json` uses to turn it into a `fileConstraint { }`. Experimental
+(`@ExperimentalKatachiApi`): its shape can still change between releases.
+
 # Package me.tbsten.katachi.processor
 
 The extension point a definition is read through: something that takes an

@@ -11,6 +11,7 @@ import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.KonsistScope
 import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * What every end-to-end spec of this module shares: a throwaway project, one role, one

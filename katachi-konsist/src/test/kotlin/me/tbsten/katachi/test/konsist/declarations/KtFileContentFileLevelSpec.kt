@@ -16,7 +16,7 @@ import me.tbsten.katachi.konsist.declarations.KatachiKtFileContentLineException
 import me.tbsten.katachi.konsist.declarations.KtFileContentLineProblem
 import me.tbsten.katachi.konsist.declarations.KtFileContentScope
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** What a file holds besides its declarations: file annotations, and the `actual` declarations its `expect` ones need. */
 

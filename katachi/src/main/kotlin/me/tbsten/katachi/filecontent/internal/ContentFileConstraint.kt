@@ -1,0 +1,139 @@
+package me.tbsten.katachi.filecontent.internal
+
+import me.tbsten.katachi.InternalKatachiApi
+import me.tbsten.katachi.dsl.DeclarationSite
+import me.tbsten.katachi.dsl.FileConstraint
+import me.tbsten.katachi.dsl.FileConstraintAllowedList
+import me.tbsten.katachi.dsl.FileConstraintFailure
+import me.tbsten.katachi.dsl.FileConstraintReason
+import me.tbsten.katachi.dsl.FileConstraintScope
+import me.tbsten.katachi.dsl.FileConstraintSubject
+import me.tbsten.katachi.filecontent.KatachiContentNoMatchingFilesException
+
+/**
+ * A `fileConstraint { }` that parses the files of [format] with [parse] and holds each to [shape].
+ *
+ * A file the parser rejects is one failure, with the line the parser gave up at. A covered file
+ * whose name does not end in one of the format's extensions is skipped.
+ *
+ * ## Example 1: the constraint behind a format's entry point
+ * ```kt
+ * val json = ContentFormat(name = "JSON", extensions = listOf(".json"))
+ * val constraint = contentFileConstraint(json, buildContentShape(block)) { text -> parseJson(text) }
+ * ```
+ *
+ * @throws me.tbsten.katachi.filecontent.KatachiContentNoMatchingFilesException (from the check) when
+ *   the constraint covers files and none of them is one the format reads.
+ */
+@InternalKatachiApi
+public fun contentFileConstraint(format: ContentFormat, shape: ContentShape, parse: (String) -> ContentParseResult): FileConstraint =
+    contentFileConstraint(format, parse) { _ -> { root -> checkContent(root, shape) } }
+
+/**
+ * A `fileConstraint { }` that parses the files of [format] with [parse] and holds each tree to
+ * what [checker] makes of the run.
+ *
+ * [checker] is called once per run with the subject, so what is costly to get (a schema read from a
+ * URL) is got once however many files are covered; the function it returns is called for each file.
+ *
+ * ## Example 1: the constraint behind a schema check
+ * ```kt
+ * val constraint = contentFileConstraint(json, ::parseJson) { subject -> schemaChecker(source.load(subject)) }
+ * ```
+ *
+ * @throws me.tbsten.katachi.filecontent.KatachiContentNoMatchingFilesException (from the check) when
+ *   the constraint covers files and none of them is one the format reads.
+ */
+@InternalKatachiApi
+public fun contentFileConstraint(
+    format: ContentFormat,
+    parse: (String) -> ContentParseResult,
+    checker: (FileConstraintSubject) -> (ContentNode) -> List<ContentViolation>,
+): FileConstraint = FileConstraint { subject ->
+    val files = subject.files.filter { file -> format.extensions.any { file.endsWith(it) } }
+    // Covered files and none this format reads: the block would pass without looking at anything, so it is said out
+    // loud. Nothing covered at all is a place that has not filled up yet, and says nothing.
+    if (files.isEmpty() && subject.files.isNotEmpty()) {
+        throw KatachiContentNoMatchingFilesException(
+            role = subject.role.qualifiedName,
+            constraintName = subject.name,
+            declaredAt = subject.declaredAt,
+            format = format.name,
+            extensions = format.extensions,
+            alternatives = format.alternatives,
+            given = subject.files.size,
+        )
+    }
+    val check = checker(subject)
+    files.flatMap { file -> failuresOf(format.name, check, parse, subject, file) }
+}
+
+/**
+ * Declares [constraint] the way every `<format>FileContent { }` does.
+ *
+ * An unnamed block is named after [kind]; a named one is `<name> (<kind>)`, so a role's several
+ * constraints can be told apart and the reader still sees what kind of check each is.
+ *
+ * ## Example 1: declare the unnamed and the named form of a block
+ * ```kt
+ * declareContentFileConstraint(scope, "jsonFileContent", null, DeclarationSite.capture(), constraint)
+ * declareContentFileConstraint(scope, "jsonFileContent", "the shape of a config", DeclarationSite.capture(), constraint)
+ * ```
+ */
+@InternalKatachiApi
+public fun declareContentFileConstraint(
+    scope: FileConstraintScope,
+    kind: String,
+    name: String?,
+    declaredAt: DeclarationSite,
+    constraint: FileConstraint,
+) {
+    val shown = when {
+        name == null -> kind
+        isRefusedName(name) -> name
+        else -> "$name ($kind)"
+    }
+    scope.fileConstraint(name = shown, declaredAt = declaredAt, check = constraint)
+}
+
+/**
+ * Turns the violations found in one file into the failures a report prints.
+ *
+ * ## Example 1: report what a schema check found
+ * ```kt
+ * val failures = failuresOfViolations("config/app.json", violations)
+ * ```
+ */
+@InternalKatachiApi
+public fun failuresOfViolations(file: String, violations: List<ContentViolation>): List<FileConstraintFailure> =
+    violations.map {
+        FileConstraintFailure(
+            file = file,
+            declaration = it.path,
+            line = it.location.line,
+            reasons = it.reasons.map { (label, text) -> FileConstraintReason(label, text) },
+            allowed = it.allowed?.let { (heading, entries) -> FileConstraintAllowedList(heading, entries) },
+            howToFix = it.howToFix,
+            ruleDeclaredAt = it.declaredAt,
+        )
+    }
+
+private fun failuresOf(
+    format: String,
+    check: (ContentNode) -> List<ContentViolation>,
+    parse: (String) -> ContentParseResult,
+    subject: FileConstraintSubject,
+    file: String,
+): List<FileConstraintFailure> = when (val parsed = parse(subject.textOf(file))) {
+    is ContentParseResult.Parsed -> failuresOfViolations(file, check(parsed.root))
+    is ContentParseResult.Invalid -> listOf(
+        FileConstraintFailure(
+            file = file,
+            line = parsed.location?.line,
+            reasons = listOf("Invalid $format" to parsed.message),
+            howToFix = listOf("Fix the syntax of the file; nothing else can be checked until it parses"),
+        ),
+    )
+}
+
+private fun isRefusedName(name: String): Boolean = me.tbsten.katachi.dsl.internal.isRefusedFileConstraintName(name)

@@ -11,6 +11,7 @@ import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.FileConstraintCheck
 import me.tbsten.katachi.check.UncheckedFileConstraint
 import me.tbsten.katachi.check.UncheckedFileConstraintReason
+import me.tbsten.katachi.test.fixture.fixtureProject
 import me.tbsten.katachi.test.report.reportForTest
 import me.tbsten.katachi.check.validate
 import me.tbsten.katachi.dsl.FileConstraint

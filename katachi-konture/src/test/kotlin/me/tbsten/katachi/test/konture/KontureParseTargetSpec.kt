@@ -10,6 +10,7 @@ import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.UncheckedFileConstraint
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
 import me.tbsten.katachi.konture.internal.KontureSymbols
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * Konture's graph is made of the files a constraint covers and nothing else — not their

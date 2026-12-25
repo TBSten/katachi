@@ -15,6 +15,7 @@ import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.KatachiKonsistNoExpectationException
 import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** One failing `konsist { }` does not take the others down: a second block is still evaluated, and so is a Role-level one. */
 class KonsistBlockIsolationSpec : FreeSpec({

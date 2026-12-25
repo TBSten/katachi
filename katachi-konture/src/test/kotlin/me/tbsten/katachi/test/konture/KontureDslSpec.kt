@@ -14,6 +14,7 @@ import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konture.konture
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * Where `konture { }` can be written, and where it refuses to be.

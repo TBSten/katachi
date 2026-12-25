@@ -10,6 +10,7 @@ import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.UncheckedFileConstraint
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
 import me.tbsten.katachi.konture.KontureConstraintScope
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * KATACHI-204: `classes { should() notDependOnPackages "java.io.." }` stays green on a class that

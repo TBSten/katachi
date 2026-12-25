@@ -290,6 +290,7 @@
             "core/katachiResolveRole",
             "konsist",
             "konture",
+            "json",
             "Gradle plugin",
             "Actions",
             "CLI",

@@ -19,7 +19,7 @@ import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.declarations.ktFileContent
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * The baseline holds back what `ktFileContent { }` rejects today, keyed by the declaration

@@ -12,5 +12,6 @@ fun DeclarationContainerScope.internalGroup() = "Internal".group {
     diffWeight = 0.5
 
     processorGroup()
+    fileContentInternal()
     util()
 }

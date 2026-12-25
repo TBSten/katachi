@@ -8,6 +8,8 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.io.File
+import me.tbsten.katachi.test.fixture.fixturePath
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * What katachi is allowed to assume about Konsist 0.17.3, measured rather than remembered.

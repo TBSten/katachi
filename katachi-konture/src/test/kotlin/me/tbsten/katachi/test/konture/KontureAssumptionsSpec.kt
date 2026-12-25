@@ -21,6 +21,7 @@ import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * What katachi is allowed to assume about Konture 1.0.1, measured rather than remembered.

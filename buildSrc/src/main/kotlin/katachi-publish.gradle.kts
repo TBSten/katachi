@@ -79,6 +79,10 @@ mavenPublishing {
                     "Konture backend for katachi. Adds `konture { }` so an architecture " +
                         "definition can apply Konture's rules to the files a role covers."
 
+                "katachi-json" ->
+                    "JSON backend for katachi. Adds `jsonFileContent { }` and `jsonFileSchema(...)` so an " +
+                        "architecture definition can constrain what the JSON files of a role hold."
+
                 "katachi-script" ->
                     "The `katachi` command. What `katachi.main.kts` pulls in with " +
                         "`@file:DependsOn`: the install kit's subcommands, written in Kotlin."

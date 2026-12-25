@@ -19,7 +19,7 @@ import me.tbsten.katachi.konsist.declarations.internal.KtFileContentConstraint
 import me.tbsten.katachi.konsist.declarations.internal.explainKtFile
 import me.tbsten.katachi.konsist.declarations.internal.failuresOf
 import me.tbsten.katachi.konsist.declarations.internal.judgeKtFile
-import me.tbsten.katachi.test.konsist.fixtureProject
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /*
  * What `DeclarationExplanationSpec` shares: one file explained and judged from the same facts and

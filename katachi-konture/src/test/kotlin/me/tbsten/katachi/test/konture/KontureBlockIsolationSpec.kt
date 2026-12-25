@@ -15,6 +15,7 @@ import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konture.KatachiKontureNoExpectationException
 import me.tbsten.katachi.konture.konture
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** One failing `konture { }` does not take the others down: a second block is still evaluated, and so is a Role-level one. */
 class KontureBlockIsolationSpec : FreeSpec({

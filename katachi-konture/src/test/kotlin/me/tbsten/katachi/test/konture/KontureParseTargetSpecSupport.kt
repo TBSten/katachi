@@ -12,6 +12,7 @@ import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konture.KontureConstraintScope
 import me.tbsten.katachi.konture.konture
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** [use] run over a fixture holding the explorer's wildcard shape: `src/wild/`, `src/data/` and `src/domain/`, plus [extra]. */
 internal fun <T> wildcardProject(vararg extra: Pair<String, String>, use: (File) -> T): T = fixtureProject(

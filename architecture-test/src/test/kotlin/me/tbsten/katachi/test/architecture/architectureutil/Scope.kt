@@ -21,6 +21,7 @@ enum class ScopeOfImpactComponent {
     CoreKatachiResolveRole,
     Konsist,
     Konture,
+    Json,
     CliAndScript,
     GradlePlugin,
     IdePlugin,

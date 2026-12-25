@@ -5,6 +5,7 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.types.shouldNotBeSameInstanceAs
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.konsist.internal.ParsedFileCache
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** What the parse cache does not keep: a file written a moment ago, and anything while it is disabled. */
 class KonsistParseCacheToggleSpec : FreeSpec({

@@ -10,6 +10,7 @@ fun DeclarationContainerScope.apiGroup() = "Api".group {
     marker()
     exceptions()
     dsl()
+    fileContent()
     processorGroup()
     util()
 }

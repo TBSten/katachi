@@ -14,6 +14,7 @@ import me.tbsten.katachi.test.architecture.ARCHITECTURE_TEST_PACKAGE
 import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
 import me.tbsten.katachi.test.architecture.architectureutil.plus
 import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
+import me.tbsten.katachi.test.architecture.contentFormats
 
 fun DeclarationContainerScope.spec() = "Spec".role {
     title = "スペック"
@@ -46,6 +47,15 @@ fun DeclarationContainerScope.spec() = "Spec".role {
             testSourceSet / kotlin / "**" / "*Spec".ktFile()
             testSourceSet / kotlin / "me/tbsten/katachi/test/konture" / "${capture("name")}Spec".ktFile().template(id = "katachi-konture", title = "katachi-konture の Spec") {
                 specSkeleton("me.tbsten.katachi.test.konture")
+            }
+        }
+        contentFormats().forEach { format ->
+            "katachi-$format" {
+                description = "$format の中身の検査の振る舞い。パーサの読み方と、実ファイルを書き出して検査した結果を確かめるもの"
+                testSourceSet / kotlin / "**" / "*Spec".ktFile()
+                testSourceSet / kotlin / "me/tbsten/katachi/test/$format" / "${capture("name")}Spec".ktFile().template(id = "katachi-$format", title = "katachi-$format の Spec") {
+                    specSkeleton("me.tbsten.katachi.test.$format")
+                }
             }
         }
         "katachi-script" {

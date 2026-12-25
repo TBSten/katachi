@@ -8,6 +8,8 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import java.io.File
+import me.tbsten.katachi.test.fixture.fixturePath
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /** Continues [KonsistAssumptionsSpec]: Konsist core's `KotlinFileParser` and `KoScopeCore`, which no API guarantees. */
 class KonsistCoreParserAssumptionsSpec : FreeSpec({

@@ -18,6 +18,7 @@ import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.konsist.KonsistScope
 import me.tbsten.katachi.konsist.internal.ParsedFileCache
 import me.tbsten.katachi.konsist.konsist
+import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
  * Konsist is handed the files a constraint covers and nothing else — not their directories.

@@ -17,6 +17,7 @@ val PUBLISHED_MODULES: List<String> = listOf(
     "katachi",
     "katachi-konsist",
     "katachi-konture",
+    "katachi-json",
     "katachi-script",
 )
 
