@@ -3,6 +3,7 @@ package me.tbsten.katachi.test.template
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
+import me.tbsten.katachi.ide.internal.DescribeTemplatesJson
 import me.tbsten.katachi.processor.KatachiDuplicateProcessorArgException
 import me.tbsten.katachi.processor.decodeFromStringMap
 import me.tbsten.katachi.processor.internal.parseProcessorCommandLine
@@ -11,7 +12,7 @@ import me.tbsten.katachi.template.GenerateCodeFromTemplate
 import me.tbsten.katachi.template.OnExisting
 
 /**
- * `GenerateCodeFromTemplate.Args` / `DescribeTemplates.Args`: `--arg template=` decoded, and the
+ * `GenerateCodeFromTemplate.Args` / `DescribeTemplates.Args` / `DescribeTemplatesJson.Args`: `--arg template=` decoded, and the
  * command line's own rules around it -- design draft section 2.
  */
 class TemplateProcessorArgsSpec : FreeSpec({
@@ -71,14 +72,12 @@ class TemplateProcessorArgsSpec : FreeSpec({
         "省略すると null（一覧）" {
             decodeFromStringMap(DescribeTemplates.Args.serializer(), emptyMap()) shouldBe DescribeTemplates.Args()
         }
+    }
 
-        "format / output も読める" {
-            val args = decodeFromStringMap(
-                DescribeTemplates.Args.serializer(),
-                mapOf("format" to "json", "output" to "out.json"),
-            )
-            args.format shouldBe me.tbsten.katachi.template.DescribeTemplatesFormat.Json
-            args.output shouldBe "out.json"
+    "DescribeTemplatesJson.Args" - {
+        "output を読む" {
+            decodeFromStringMap(DescribeTemplatesJson.Args.serializer(), mapOf("output" to "out.json")) shouldBe
+                DescribeTemplatesJson.Args(output = "out.json")
         }
     }
 })

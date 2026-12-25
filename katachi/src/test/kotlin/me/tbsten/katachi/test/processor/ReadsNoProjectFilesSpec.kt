@@ -21,7 +21,7 @@ import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.dsl.template
 import me.tbsten.katachi.dsl.wholeTree
 import me.tbsten.katachi.processor.internal.runProcessors
-import me.tbsten.katachi.template.DescribeTemplates
+import me.tbsten.katachi.ide.internal.DescribeTemplatesJson
 import me.tbsten.katachi.test.docs.withTempDirectory
 import me.tbsten.katachi.test.dsl.files.fakeFileSystem
 
@@ -99,8 +99,8 @@ private class DeclaredNotToRead(
  * `readsProjectFiles = false` while their key still points at katachi's own class.
  */
 private val declaredNotToRead: List<DeclaredNotToRead> = listOf(
-    DeclaredNotToRead("internalTemplatesJson", DescribeTemplates::class.java) { output ->
-        mapOf("format" to "json", "output" to File(output, "templateDescription.json").path)
+    DeclaredNotToRead("internalTemplatesJson", DescribeTemplatesJson::class.java) { output ->
+        mapOf("output" to File(output, "templateDescription.json").path)
     },
 )
 

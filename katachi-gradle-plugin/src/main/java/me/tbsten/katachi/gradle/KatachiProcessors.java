@@ -102,7 +102,7 @@ public class KatachiProcessors {
         defaults.put("template", "me.tbsten.katachi.template.GenerateCodeFromTemplate");
         defaults.put("templates", "me.tbsten.katachi.template.DescribeTemplates");
         defaults.put("resolveRole", "me.tbsten.katachi.resolve.ResolveRole");
-        defaults.put(INTERNAL_TEMPLATES_JSON_KEY, "me.tbsten.katachi.template.DescribeTemplates");
+        defaults.put(INTERNAL_TEMPLATES_JSON_KEY, "me.tbsten.katachi.ide.internal.DescribeTemplatesJson");
         defaults.put(INTERNAL_DEFINITION_JSON_KEY, "me.tbsten.katachi.ide.internal.DescribeDefinition");
         return defaults;
     }
@@ -134,15 +134,13 @@ public class KatachiProcessors {
      * The arguments a default registration runs with, by key, while it still points at katachi's
      * own class.
      *
-     * <p>The same {@code DescribeTemplates} serves {@code templates} and
-     * {@code internalTemplatesJson}; only these arguments tell the two apart. The processor cannot
-     * pick its own output path, because it does not know the key it was registered under.
+     * <p>A processor cannot pick its own output path, because it does not know the key it was
+     * registered under, so the plugin passes {@code output} for the internal ones.
      */
     private static final Map<String, Map<String, String>> DEFAULT_ARGS = defaultArgs();
 
     private static Map<String, Map<String, String>> defaultArgs() {
         Map<String, String> templatesJson = new LinkedHashMap<>();
-        templatesJson.put("format", "json");
         templatesJson.put("output", INTERNAL_TEMPLATES_JSON_DIR + "/templateDescription.json");
         Map<String, String> definitionJson = new LinkedHashMap<>();
         definitionJson.put("output", INTERNAL_DEFINITION_JSON_DIR + "/definition.json");
@@ -410,11 +408,10 @@ public class KatachiProcessors {
         KatachiProcessorOutputs base = new KatachiProcessorOutputs(key);
         base.setReadsProjectFiles(true);
         if (INTERNAL_TEMPLATES_JSON_KEY.equals(key) && isDefaultRegistration(key)) {
-            // DescribeTemplates reads the declarations only, like the documentation processor,
-            // and with format=json writes the one file under this directory.
+            // DescribeTemplatesJson reads the declarations only, like the documentation processor,
+            // and writes the one file under this directory.
             base.setReadsProjectFiles(false);
             base.setOutputDir(INTERNAL_TEMPLATES_JSON_DIR);
-            base.writesNothingWhen("format", "text");
         }
         if (KatachiDocsOptions.KEY.equals(key)
                 && DEFAULT_REGISTRATIONS.get(key).equals(getRegistrations().get(key))) {
@@ -582,7 +579,7 @@ public class KatachiProcessors {
             }
         }
         for (Map.Entry<String, KatachiProcessorArgs> entry : configuredArgs.entrySet()) {
-            // Laid over the defaults name by name, so that changing `output` keeps `format=json`.
+            // Laid over the defaults name by name, so that an arg the user did not set keeps its default.
             Map<String, String> merged = new LinkedHashMap<>();
             Map<String, String> defaults = copy.get(entry.getKey());
             if (defaults != null) {

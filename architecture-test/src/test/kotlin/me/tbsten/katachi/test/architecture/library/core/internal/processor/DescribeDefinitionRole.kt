@@ -18,12 +18,14 @@ fun DeclarationContainerScope.describeDefinition() = "DescribeDefinition".role {
     title = "定義の書き出しの入口"
     summary = "IDE プラグインが走らせる、定義を definition.json に書き出す入口"
     example("DescribeDefinition.kt", "katachiInternalDefinitionJson の入口。IDE プラグインが走らせる")
+    example("DescribeTemplatesJson.kt", "katachiInternalTemplatesJson の入口。テンプレート一覧を JSON に書く")
     example("DeclarationExplanations.kt", "宣言の説明文を definition.json に載せる形に直す")
     scopeOfImpactComponents += listOf(ScopeOfImpactComponent.CoreIdeLink)
     layout {
         "katachi" {
             mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "ide" / "internal" / "DescribeDefinition".ktFile()
             mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "ide" / "internal" / "DeclarationExplanations".ktFile()
+            mainSourceSet / kotlin / KATACHI_MAIN_PACKAGE / "ide" / "internal" / "DescribeTemplatesJson".ktFile()
         }
     }
     packageAndLayerImports()

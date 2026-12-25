@@ -1,6 +1,6 @@
-package me.tbsten.katachi.template
+package me.tbsten.katachi.template.internal
 
-import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.KatachiInternalException
 
 /**
@@ -13,17 +13,17 @@ import me.tbsten.katachi.KatachiInternalException
  * ```kt
  * try {
  *     projectArchitecture.process(
- *         DescribeTemplates,
- *         DescribeTemplates.Args(format = DescribeTemplatesFormat.Json, output = "out.json"),
+ *         DescribeTemplatesJson,
+ *         DescribeTemplatesJson.Args(output = "out.json"),
  *     ).getOrThrow()
  * } catch (bug: KatachiUnsupportedTemplateJsonValueException) {
  *     println("Please report this at https://github.com/TBSten/katachi/issues: ${bug.kind}")
  * }
  * ```
  *
- * @see DescribeTemplates
+ * @see me.tbsten.katachi.ide.internal.DescribeTemplatesJson
  */
-@ExperimentalKatachiApi
+@InternalKatachiApi
 public class KatachiUnsupportedTemplateJsonValueException internal constructor(
     /** What could not be written: a serial kind such as `MAP`, or a type such as `Double`. */
     public val kind: String,

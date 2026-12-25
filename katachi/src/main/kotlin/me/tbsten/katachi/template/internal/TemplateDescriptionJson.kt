@@ -9,7 +9,6 @@ import java.nio.file.StandardCopyOption
 import kotlinx.serialization.Serializable
 import me.tbsten.katachi.internal.catching
 import me.tbsten.katachi.processor.ArchitectureProcessContext
-import me.tbsten.katachi.template.KatachiTemplateJsonIoException
 import me.tbsten.katachi.template.TemplateDetail
 import me.tbsten.katachi.template.TemplateSetDetail
 import me.tbsten.katachi.template.TemplateSetSummary
@@ -73,10 +72,6 @@ internal fun templateDescriptionOf(
 }
 
 private const val STAGING_SUFFIX: String = ".katachi-new"
-
-internal fun writeTemplateDescriptionJson(output: String, json: String) {
-    writeFileAtomically(output, json) { failure -> KatachiTemplateJsonIoException(output = output, cause = failure) }
-}
 
 // Written next to the target first, then moved over it in one call, so a refused write leaves no half-written file.
 internal fun writeFileAtomically(output: String, text: String, failureOf: (Exception) -> Exception) {

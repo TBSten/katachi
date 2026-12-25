@@ -1,20 +1,17 @@
 package me.tbsten.katachi.test.template
 
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import me.tbsten.katachi.dsl.pascalCase
 import me.tbsten.katachi.dsl.template
+import me.tbsten.katachi.ide.internal.DescribeTemplatesJson
+import me.tbsten.katachi.ide.internal.KatachiTemplatesJsonIoException
 import me.tbsten.katachi.processor.process
-import me.tbsten.katachi.template.DescribeTemplates
-import me.tbsten.katachi.template.DescribeTemplatesFormat
-import me.tbsten.katachi.template.KatachiTemplateJsonOutputMissingException
-import me.tbsten.katachi.template.KatachiTemplateJsonWithTemplateException
 import me.tbsten.katachi.test.check.architectureOf
 
-/** `DescribeTemplates.Args(format = Json)`, end to end: writes `output`, still prints the list. */
+/** `DescribeTemplatesJson`, end to end: writes `output`, still prints the list. */
 class DescribeTemplatesJsonSpec : FreeSpec({
     val arch = architectureOf {
         "domain".group {
@@ -33,8 +30,8 @@ class DescribeTemplatesJsonSpec : FreeSpec({
             val output = projectDir.resolve("templateDescription.json")
 
             arch.process(
-                DescribeTemplates,
-                DescribeTemplates.Args(format = DescribeTemplatesFormat.Json, output = output.path),
+                DescribeTemplatesJson,
+                DescribeTemplatesJson.Args(output = output.path),
             ).getOrThrow()
 
             output.exists() shouldBe true
@@ -42,28 +39,23 @@ class DescribeTemplatesJsonSpec : FreeSpec({
         }
     }
 
-    "output を省くと KatachiTemplateJsonOutputMissingException" {
-        shouldThrow<KatachiTemplateJsonOutputMissingException> {
-            arch.process(DescribeTemplates, DescribeTemplates.Args(format = DescribeTemplatesFormat.Json)).getOrThrow()
-        }
-    }
+    "書けない先は KatachiTemplatesJsonIoException の failure で、例外は外に出ない" {
+        withTempProject { projectDir ->
+            val directory = projectDir.resolve("taken").apply { mkdirs() }
 
-    "template と format=json を両方渡すと KatachiTemplateJsonWithTemplateException" {
-        val thrown = shouldThrow<KatachiTemplateJsonWithTemplateException> {
-            arch.process(
-                DescribeTemplates,
-                DescribeTemplates.Args(template = "UseCase", format = DescribeTemplatesFormat.Json, output = "out.json"),
-            ).getOrThrow()
+            val failure = arch.process(DescribeTemplatesJson, DescribeTemplatesJson.Args(output = directory.path)).exceptionOrNull()
+
+            (failure is KatachiTemplatesJsonIoException) shouldBe true
+            failure?.message.orEmpty() shouldContain "Cannot write the template JSON"
         }
-        thrown.template shouldBe "UseCase"
     }
 
     "JSON にはテンプレート単位の template / id / conflict / pattern / segment があり、fileCount / unresolvedPatterns は無い" {
         withTempProject { projectDir ->
             val output = projectDir.resolve("templateDescription.json")
             arch.process(
-                DescribeTemplates,
-                DescribeTemplates.Args(format = DescribeTemplatesFormat.Json, output = output.path),
+                DescribeTemplatesJson,
+                DescribeTemplatesJson.Args(output = output.path),
             ).getOrThrow()
 
             val json = output.readText()
@@ -89,8 +81,8 @@ class DescribeTemplatesJsonSpec : FreeSpec({
         withTempProject { projectDir ->
             val output = projectDir.resolve("templateDescription.json")
             derived.process(
-                DescribeTemplates,
-                DescribeTemplates.Args(format = DescribeTemplatesFormat.Json, output = output.path),
+                DescribeTemplatesJson,
+                DescribeTemplatesJson.Args(output = output.path),
             ).getOrThrow()
 
             val json = output.readText()

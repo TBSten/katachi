@@ -49,6 +49,9 @@ class KatachiProcessorsTest {
     /** Where the default template describer lives, as the generated source has to spell it. */
     private static final String DESCRIBE_TEMPLATES = "me.tbsten.katachi.template.DescribeTemplates";
 
+    /** Where the default template JSON writer for the IDE plugin lives, as the generated source has to spell it. */
+    private static final String DESCRIBE_TEMPLATES_JSON = "me.tbsten.katachi.ide.internal.DescribeTemplatesJson";
+
     /** Where the default role resolver lives, as the generated source has to spell it. */
     private static final String RESOLVE_ROLE = "me.tbsten.katachi.resolve.ResolveRole";
 
@@ -88,20 +91,19 @@ class KatachiProcessorsTest {
     }
 
     @Test
-    @DisplayName("何も register しなくても internalTemplatesJson が DescribeTemplates で引ける")
+    @DisplayName("何も register しなくても internalTemplatesJson が DescribeTemplatesJson で引ける")
     void internalTemplatesJsonIsRegisteredByDefault() {
         Map<String, String> registrations = registrations(newProcessors());
 
-        assertEquals(DESCRIBE_TEMPLATES, registrations.get("internalTemplatesJson"));
+        assertEquals(DESCRIBE_TEMPLATES_JSON, registrations.get("internalTemplatesJson"));
     }
 
     @Test
-    @DisplayName("internalTemplatesJson には既定で format=json と output が渡る")
+    @DisplayName("internalTemplatesJson には既定で output だけが渡る")
     void internalTemplatesJsonHasDefaultArgs() {
         Map<String, String> args = configuredArgs(newProcessors()).get("internalTemplatesJson");
 
         Map<String, String> expected = new HashMap<>();
-        expected.put("format", "json");
         expected.put("output", "build/katachi/internalTemplatesJson/templateDescription.json");
         assertEquals(expected, args);
     }
@@ -128,11 +130,14 @@ class KatachiProcessorsTest {
     @DisplayName("args(\"internalTemplatesJson\") { } は既定の引数に名前ごとに重なり、利用者が勝つ")
     void userArgsWinOverTheDefaultArgsByName() {
         KatachiProcessors processors = newProcessors();
-        processors.args("internalTemplatesJson", args -> args.arg("output", "build/elsewhere.json"));
+        processors.args("internalTemplatesJson", args -> {
+            args.arg("output", "build/elsewhere.json");
+            args.arg("extra", "kept");
+        });
 
         Map<String, String> args = configuredArgs(processors).get("internalTemplatesJson");
 
-        assertEquals("json", args.get("format"), "the default the user did not touch was lost");
+        assertEquals("kept", args.get("extra"), "an arg the user added next to the default was lost");
         assertEquals("build/elsewhere.json", args.get("output"), "the default beat the user's own value");
     }
 
@@ -161,7 +166,7 @@ class KatachiProcessorsTest {
         expected.put("template", GENERATE_CODE_FROM_TEMPLATE);
         expected.put("templates", DESCRIBE_TEMPLATES);
         expected.put("resolveRole", RESOLVE_ROLE);
-        expected.put("internalTemplatesJson", DESCRIBE_TEMPLATES);
+        expected.put("internalTemplatesJson", DESCRIBE_TEMPLATES_JSON);
         expected.put("internalDefinitionJson", DESCRIBE_DEFINITION);
         assertEquals(
                 expected,

@@ -3,17 +3,12 @@ package me.tbsten.katachi.template
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import me.tbsten.katachi.ExperimentalKatachiApi
-import me.tbsten.katachi.internal.absolutePathOf
-import me.tbsten.katachi.internal.fileUri
 import me.tbsten.katachi.internal.runProcessorCatching
 import me.tbsten.katachi.processor.ArchitectureProcessContext
 import me.tbsten.katachi.processor.ArchitectureProcessor
-import me.tbsten.katachi.template.internal.DeclaredTemplate
 import me.tbsten.katachi.template.internal.TemplateTarget
 import me.tbsten.katachi.template.internal.declaredTemplatesOf
-import me.tbsten.katachi.template.internal.encodeTemplateDescriptionJson
 import me.tbsten.katachi.template.internal.resolveTemplateTarget
-import me.tbsten.katachi.template.internal.templateDescriptionJsonOf
 import me.tbsten.katachi.template.internal.templateDetailLines
 import me.tbsten.katachi.template.internal.templateDetailOf
 import me.tbsten.katachi.template.internal.templateListLines
@@ -21,7 +16,6 @@ import me.tbsten.katachi.template.internal.templateSetDetailLines
 import me.tbsten.katachi.template.internal.templateSetDetailOf
 import me.tbsten.katachi.template.internal.templateSetSummaryOf
 import me.tbsten.katachi.template.internal.templateSummaryOf
-import me.tbsten.katachi.template.internal.writeTemplateDescriptionJson
 
 /**
  * Lists the templates of a definition, or explains one: its parameters and the file it produces.
@@ -41,8 +35,7 @@ import me.tbsten.katachi.template.internal.writeTemplateDescriptionJson
  * In the preview, a String parameter or a capture shows as `${name}`. A Boolean, Int or enum
  * parameter is given its default (or `true`, `0` or its first entry), and the output says which.
  *
- * It reads only the declarations and writes nothing, except with `--arg format=json`, which is
- * for the katachi IDE plugin.
+ * It reads only the declarations and writes nothing.
  *
  * ## What it answers
  *
@@ -76,11 +69,7 @@ public object DescribeTemplates : ArchitectureProcessor<DescribeTemplates.Args, 
     override fun process(context: ArchitectureProcessContext<Args>): Result<TemplateDescription> =
         runProcessorCatching {
             val template = context.args.template
-            if (context.args.format == DescribeTemplatesFormat.Json) {
-                if (template != null) throw KatachiTemplateJsonWithTemplateException(template)
-                val output = context.args.output ?: throw KatachiTemplateJsonOutputMissingException()
-                writeJson(context, output)
-            } else if (template == null) {
+            if (template == null) {
                 val list = listAll(context)
                 templateListLines(list).forEach(context::log)
                 list
@@ -112,15 +101,6 @@ public object DescribeTemplates : ArchitectureProcessor<DescribeTemplates.Args, 
                 detail
             }
         }
-    }
-
-    private fun writeJson(context: ArchitectureProcessContext<Args>, output: String): TemplateList {
-        val table: List<DeclaredTemplate> = declaredTemplatesOf(context.declaredEntries)
-        val list = listAll(context)
-        templateListLines(list).forEach(context::log)
-        writeTemplateDescriptionJson(output, encodeTemplateDescriptionJson(templateDescriptionJsonOf(context, table)))
-        context.log("Wrote ${fileUri(absolutePathOf(output))}")
-        return list
     }
 
     /**
@@ -158,13 +138,5 @@ public object DescribeTemplates : ArchitectureProcessor<DescribeTemplates.Args, 
          * `katachiTemplate` accepts it. `null` lists every template.
          */
         val template: String? = null,
-        /** Whether to only print the answer, or also write every template as JSON for the katachi IDE plugin. */
-        val format: DescribeTemplatesFormat = DescribeTemplatesFormat.Text,
-        /**
-         * The file `format=json` writes; required with `format=json`, unused otherwise.
-         *
-         * Relative to the working directory (under Gradle, the module directory), or absolute.
-         */
-        val output: String? = null,
     )
 }

@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * {@code katachiInternalTemplatesJson}: the task the katachi IDE plugin runs to read the
  * templates of a module, registered for every module and kept out of the way of people.
  *
- * <p>The fixture's entry point imitates {@code DescribeTemplates} with {@code format=json}: it
+ * <p>The fixture's entry point imitates {@code DescribeTemplatesJson}: it
  * writes a file to wherever {@code --arg=output=} points, and records its command line next to
  * it. What the real processor writes into that file is {@code :katachi}'s own spec.
  */
@@ -67,7 +67,7 @@ class KatachiInternalTemplatesJsonFunctionalTest {
 
     @ParameterizedTest(name = "Gradle {0}")
     @MethodSource("gradleVersions")
-    @DisplayName("実行すると format=json と既定の output を渡して JSON ができ、2回目は UP-TO-DATE")
+    @DisplayName("実行すると既定の output を渡して JSON ができ、2回目は UP-TO-DATE")
     void writesTheJsonAndIsUpToDateTheSecondTime(String gradleVersion, @TempDir Path projectDir)
             throws IOException {
         writeFixture(projectDir, "");
@@ -77,7 +77,6 @@ class KatachiInternalTemplatesJsonFunctionalTest {
         assertTrue(Files.exists(projectDir.resolve(JSON_PATH)), "the JSON was not written to " + JSON_PATH);
         List<String> args = Arrays.asList(read(projectDir.resolve("build/katachi/args.txt")).split("\n"));
         assertTrue(args.contains("--processor=internalTemplatesJson"), "wrong processor:\n" + args);
-        assertTrue(args.contains("--arg=format=json"), "format=json was not passed:\n" + args);
         assertTrue(args.contains("--arg=output=" + JSON_PATH), "the default output was not passed:\n" + args);
 
         assertEquals(TaskOutcome.UP_TO_DATE, outcome(runner(projectDir, gradleVersion, TASK_NAME).build()));
