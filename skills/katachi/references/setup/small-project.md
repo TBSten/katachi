@@ -77,9 +77,6 @@ package com.example.app.test.architecture.feature
 
 import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.*
-import me.tbsten.katachi.dsl.gradle.*
-import me.tbsten.katachi.dsl.kotlin.*
-import me.tbsten.katachi.konsist.declarations.ktFileContent
 
 fun DeclarationContainerScope.featureGroup() = "Feature".group {
   summary = "One module per screen"
@@ -126,8 +123,8 @@ private fun RoleScope.viewModelFileContent() = "a ViewModel does not use the dat
 
 **Paths** are written only inside a Role's `layout { }`, and start at the project root (in a project of one module, at the source set: `mainSourceSet / kotlin / "com/example/app" / …`).
 
-- `"*ViewModel".ktFile()` adds `.kt` (so `"Main".ktFile()` and `"*".ktFile()`, never `"Main.kt".ktFile()` or the call inside the quotes, `"*.ktFile()"`: that one compiles and matches nothing), `"build.gradle".ktsFile()` adds `.kts`; any other file is written in full: `"*.sql".file()`, `"README.md".file()`. A plain string at the end is a directory without its files: `"scripts" / "*.sh".file()` declares the files.
-- `*` is one level or part of a name, the empty part too (`"?*Command"` leaves out `Command.kt`); `**` is any number of levels. Use `**` only where the depth varies. Two Roles must not claim the same file. No catch-all (`"**" / "*".ktFile()`) without a constraint, under one directory neither, and none over several packages of a module even with one (`roles` refuses it: a Role for each package or kind of file): name the kinds (`"deploy" / "**" / "*.yaml".file()`, not `"deploy" / "**" / "*".file()`).
+- `"*ViewModel".ktFile()` adds `.kt` (so `"Main".ktFile()` and `"*".ktFile()`, the call outside the quotes), `"build.gradle".ktsFile()` adds `.kts`; any other file is written in full: `"*.sql".file()`, `"README.md".file()`. A plain string at the end is a directory without its files: `"scripts" / "*.sh".file()` declares the files.
+- `*` is one level or part of a name, the empty part too (`"?*Command"` leaves out `Command.kt`); `**` is any number of levels. Use `**` only where the depth varies. Two Roles must not claim the same file. No catch-all (`"**" / "*".ktFile()`) without a constraint, under one directory neither, and none over several packages of a module even with one (`roles` refuses it): name the kinds (`"deploy" / "**" / "*.yaml".file()`, not `"deploy" / "**" / "*".file()`).
 - `capture("feature")` twice in a path: both places must have the same value.
 - Source sets: `mainSourceSet`, `testSourceSet`, `kotlin`, `"java"`, `"resources"`. `"commonMain".sourceSet` is `src/commonMain` (no `"src"` in front of it; `"*Main".sourceSet` takes each of them): `"shared" / "core" / "commonMain".sourceSet / kotlin / "com/example/core" / "*".ktFile()`.
 - `gradle()` covers all Gradle files (build and settings files, `gradle.properties`, the version catalog) and the wrapper with `gradlew` and `gradlew.bat` (`gradle(requireWrapper = false)` without one), not `buildSrc`. No Role of yours declares one of them. `"docs".ignore()` leaves out a whole directory whose content nobody checks.
