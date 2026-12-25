@@ -253,6 +253,13 @@ def left(data):
         found.append("checklist.preferences is empty")
     for name, there in moved_roles(report["roles"]):
         found.append("%s is there more than once (in %s): set report.roles without the old one" % (name, ", ".join(there)))
+    try:  # a `set report.roles` with the few Roles that have a rule replaced the list, and 4 of 33 Roles were left
+        lacking = [role["name"] for role in roles_of(data, {}) if role["name"] not in {there.get("name") for there in report["roles"]}]
+    except Problem:
+        lacking = []
+    if lacking and report["roles"]:
+        found.append("report.roles lacks %d Role(s) of the definition (%s): run `roles`, which adds them and keeps what the others hold"
+                     % (len(lacking), ", ".join(lacking[:6]) + (" ..." if len(lacking) > 6 else "")))
     for role in report["roles"]:
         name = role.get("name") or "a Role without a name"
         # A Role for one fixed file (README.md) has no naming rule to write down.

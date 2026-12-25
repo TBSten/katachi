@@ -189,6 +189,13 @@ class SkillChecklistTest(unittest.TestCase):
                 {"importance": 3, "name": "GitIgnore", "group": "(root)", "layout": "**/.gitignore", "naming": ".gitignore", "count": 3},
             ])
             self.assertIn("no Role Nope", self.run_script(page, "roles", "Nope=2", ok=False))
+            # `set report.roles` で一覧を置き換えて 33 個のうち 4 個だけ残した run があった。left が足りない Role を言う
+            self.assertNotIn("report.roles lacks", self.run_script(page, "left"))
+            self.run_script(page, "set", "report.roles", stdin=json.dumps([{"name": "ViewModel", "group": "Feature.Ui", "forbidden": [rule]}]))
+            self.assertIn("report.roles lacks 3 Role(s) of the definition (ProjectReadme, BuildLogic, GitIgnore): run `roles`", self.run_script(page, "left"))
+            self.run_script(page, "roles")
+            self.assertNotIn("report.roles lacks", self.run_script(page, "left"))
+            self.assertEqual(self.value(page, "report.roles[name=ViewModel].forbidden"), [rule])
 
     def test_roles_name_the_entry_of_a_rule_on_build_files(self):
         # build ファイルのルールは一覧に出ないので、記録の項目の名前を検査のログから探す run があった
