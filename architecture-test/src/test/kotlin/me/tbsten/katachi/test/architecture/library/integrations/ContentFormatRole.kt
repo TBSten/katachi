@@ -23,11 +23,11 @@ fun DeclarationContainerScope.contentFormatModules() = "ContentFormat".role {
         パーサのライブラリの型は、ここには出しません。import できるのは katachi と、JSON Schema を値で受け取るための `JsonElement` だけです。
     """.trimIndent()
     example("JsonFileContent.kt", "jsonFileContent { } の 2 つの入口（role と layout の中の 1 ファイル）")
-    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml)
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml, ScopeOfImpactComponent.Xml)
     layout {
         contentFormats().forEach { format ->
             "katachi-$format" {
-                mainSourceSet / kotlin / "me/tbsten/katachi/$format" / "*{FileContent,FileSchema,Exceptions}".ktFile()
+                mainSourceSet / kotlin / "me/tbsten/katachi/$format" / "*{FileContent,FileSchema,Scope,ScopeImpl,Exceptions}".ktFile()
             }
         }
     }
@@ -47,6 +47,11 @@ private fun RoleScope.entriesOfOneFormatOnly() =
         // The context is what keeps an entry inside `layout { }` and a role.
         allow(`fun`, "*File{Content,Schema}").context("*: FileConstraintScope")
         allow(`fun`, "String", "*File{Content,Schema}").context("*: FileConstraintScope")
+
+        // A format with a vocabulary of its own declares it as sealed interfaces. What implements one is an internal
+        // class beside it, the one place Kotlin lets a sealed interface be implemented.
+        allow(sealed, `interface`, "*Scope") { allow(`fun`, "*") }
+        allow(internal, `class`, "*ScopeImpl") { allow(anythingElse) }
 
         allow(`class`, "Katachi*Exception").superclass("KatachiDeclarationException") { allow(`val`, "*") }
 

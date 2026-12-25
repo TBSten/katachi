@@ -87,6 +87,10 @@ mavenPublishing {
                     "YAML backend for katachi. Adds `yamlFileContent { }` and `yamlFileSchema(...)` so an " +
                         "architecture definition can constrain what the YAML files of a role hold."
 
+                "katachi-xml" ->
+                    "XML backend for katachi. Adds `xmlFileContent { }` so an architecture " +
+                        "definition can constrain what the XML files of a role hold."
+
                 "katachi-script" ->
                     "The `katachi` command. What `katachi.main.kts` pulls in with " +
                         "`@file:DependsOn`: the install kit's subcommands, written in Kotlin."

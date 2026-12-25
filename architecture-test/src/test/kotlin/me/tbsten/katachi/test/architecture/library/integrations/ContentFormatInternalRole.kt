@@ -20,7 +20,7 @@ fun DeclarationContainerScope.contentFormatInternalModules() = "ContentFormatInt
     example("json/internal/JsonParser.kt", "行と列を持つ木に読むパーサ")
     // Declarations in an internal package are not the module's surface.
     diffWeight = 0.5
-    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml)
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml, ScopeOfImpactComponent.Xml)
     layout {
         contentFormats().forEach { format ->
             "katachi-$format" {
