@@ -1,7 +1,5 @@
 package me.tbsten.katachi.check.internal
 
-import me.tbsten.katachi.check.CaptureMismatch
-import me.tbsten.katachi.check.CaptureOccurrence
 import me.tbsten.katachi.check.MissingFile
 import me.tbsten.katachi.check.UncheckedDirectory
 import me.tbsten.katachi.check.UncheckedDirectoryReason
@@ -19,8 +17,6 @@ import me.tbsten.katachi.dsl.files.internal.findProjectRoot
 import me.tbsten.katachi.dsl.internal.DeclaredFileConstraint
 import me.tbsten.katachi.dsl.internal.LayoutEvaluation
 import me.tbsten.katachi.dsl.internal.evaluateLayout
-import me.tbsten.katachi.dsl.internal.fillCaptures
-import me.tbsten.katachi.dsl.internal.placeholder
 import me.tbsten.katachi.internal.catching
 import java.util.Collections
 
@@ -185,15 +181,6 @@ private class Scan(
             violations += UnexpectedFile(path = path, nearby = layout.nearbyOf(path), suggestedRole = roleNames.nameFor(path))
             return
         }
-        violations += CaptureMismatch(
-            path = path,
-            role = entry.role,
-            declaredAt = entry.declaredAt,
-            pattern = fillCaptures(entry.path, mismatch.variant.pathCaptures) { it.placeholder() },
-            occurrences = mismatch.occurrences.map {
-                CaptureOccurrence(name = it.name, transform = it.transform?.spelling, level = it.level, value = it.value, expected = it.expected)
-            },
-            expectedPath = mismatch.expectedPath,
-        )
+        violations += captureMismatchViolation(path, entry, mismatch)
     }
 }
