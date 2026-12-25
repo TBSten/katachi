@@ -23,7 +23,7 @@ fun DeclarationContainerScope.contentFormatModules() = "ContentFormat".role {
         パーサのライブラリの型は、ここには出しません。import できるのは katachi と、JSON Schema を値で受け取るための `JsonElement` だけです。
     """.trimIndent()
     example("JsonFileContent.kt", "jsonFileContent { } の 2 つの入口（role と layout の中の 1 ファイル）")
-    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json)
+    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.Json, ScopeOfImpactComponent.Yaml)
     layout {
         contentFormats().forEach { format ->
             "katachi-$format" {

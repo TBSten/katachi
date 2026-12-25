@@ -157,6 +157,7 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 | konsist | `ktFileContent`・`konsist { }` | `katachi-konsist/` | `konsist` |
 | konture | `konture { }` | `katachi-konture/` | `konture` |
 | json | `jsonFileContent { }`・`jsonFileSchema(...)` | `katachi-json/` | `json` |
+| yaml | `yamlFileContent { }`・`yamlFileSchema(...)` | `katachi-yaml/` | `yaml` |
 | Gradle plugin | タスク・`katachi { }` | `katachi-gradle-plugin/` | `gradle` |
 | Actions | 利用者が `uses:` で呼ぶ GitHub Action（`diff-report`・`diff-report-comment`） | `diff-report/`・`diff-report-comment/` | `action` |
 | CLI | `katachi` コマンド・brew | `katachi-script/cli/` | `cli` |
