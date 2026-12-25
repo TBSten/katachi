@@ -239,7 +239,7 @@ python3 <skill>/scripts/checklist.py <workdir>/check-list.html done all
 python3 <skill>/scripts/checklist.py <workdir>/check-list.html left
 ```
 
-In place of `test`, take the tasks the project's CI runs (`check`, `build`, or all of a list). Run `done all` when sections 2 to 6 are done and the first command ended with `BUILD SUCCESSFUL` or with violations you recorded: the items of the page are the work of those sections. Not there yet: do what is missing first. Fill in what `left` names, except the questions for the user.
+In place of `test`, take the tasks the project's CI runs (`check`, `build`, or all of a list). Where the project's own linter (ktlint, detekt, spotless) flags a file of the definition, the `*` imports that `imports` wrote for one, do not rewrite them by hand: name it in the final message as a question (the module can be left out of that linter). Run `done all` when sections 2 to 6 are done and the first command ended with `BUILD SUCCESSFUL` or with violations you recorded: the items of the page are the work of those sections. Not there yet: do what is missing first. Fill in what `left` names, except the questions for the user.
 
 The final message, in the user's language, from what is recorded:
 
