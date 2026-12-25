@@ -281,7 +281,7 @@ class SkillChecklistTest(unittest.TestCase):
     def test_roles_and_done_all_refuse_a_role_that_takes_a_whole_module(self):
         # 実プロジェクトで、haiku の 5 本とも module を `"**" / "*".ktFile()` の 1 行で受ける定義を書き、検査は通った。
         # 違う package に置いたファイルも通るので、締めに必ず通る `roles` と `done all` が止める。
-        # package を書いた下の `**`・名前の形・test の source set・build の Role・定義の Role・制約のある Role には言わない
+        # package を書いた下の `**`・名前の形・test の source set・build の Role・定義の Role には言わない
         def role(name, *paths, gradle=False, group="Library"):
             layout = [{"path": "core", "kind": "Directory", "matchedCount": None}]
             layout += [{"path": path, "kind": "File", "matchedCount": 3} for path in paths]
@@ -295,13 +295,14 @@ class SkillChecklistTest(unittest.TestCase):
             role("Docs", "docs/**/*", "docs/**/*.md"),
             role("BuildScript", "**/*.kts", gradle=True, group="Gradle"),
             role("RoleDefinition", "architecture-test/**/*.kt", group="KatachiDefinition"),
-            {**role("Generated", "generated/**/*.kt"), "constraints": [{"name": "a generated file says so in its first line"}]},
         ]
         for page in self.each_page():
             self.definition(page, fine)
-            self.assertIn("5 Roles", self.run_script(page, "roles"))
+            self.assertIn("4 Roles", self.run_script(page, "roles"))
+            # 制約を付けても止める（止められた run が、各 Role に制約を 1 つ足して layout はそのままにした）
             self.definition(page, fine + [
-                role("Core", "core/src/main/kotlin/**/*.kt"), role("Cli", "cli/**/*.kt"), role("Legacy", "legacy/src/main/java/**/*.java"),
+                role("Core", "core/src/main/kotlin/**/*.kt"), role("Cli", "cli/**/*.kt"),
+                {**role("Legacy", "legacy/src/main/java/**/*.java"), "constraints": [{"name": "a source file of legacy"}]},
             ])
             for command in (("roles",), ("done", "all")):
                 refused = self.run_script(page, *command, ok=False)

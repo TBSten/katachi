@@ -770,7 +770,7 @@ def refuse_wide(data):
     """A Role whose layout takes every Kotlin or Java file below a main source set or a module (`kotlin / "**" / "*".ktFile()`).
     In a real project of 451 sources every run of a small model wrote the modules so, the check passed, and a file put
     into a wrong package of the module passed with it. A `**` below a package that is written out is not asked about,
-    nor a name pattern, nor a test source set, nor a Role with a constraint."""
+    nor a name pattern, nor a test source set."""
     module, _ = entry_of(data)
     try:
         definition = json.loads(text_of(module / DEFINITION) or "{}")
@@ -778,8 +778,8 @@ def refuse_wide(data):
         return
     wide = []
     for role in definition.get("roles") or []:
-        if role.get("declaredByGradle") or (role.get("groupPath") or [""])[:1] == [BUILT_IN] or role.get("constraints"):
-            continue  # with a constraint the Role says something of every file it takes (the page allows that)
+        if role.get("declaredByGradle") or (role.get("groupPath") or [""])[:1] == [BUILT_IN]:
+            continue  # with a constraint too: a run that was refused gave each such Role one and kept its layout
         for line in role.get("layout") or []:
             path = line.get("path") or ""
             found = re.match(r"(.*?)/?\*\*/\*\.(kt|java)$", path)
@@ -795,7 +795,8 @@ def refuse_wide(data):
                       "package passes there, so the check proves nothing of that module. Give each package, or each kind "
                       "of file, a Role with the package written out (`kotlin / \"com/example/app/data\" / \"*\".ktFile()`, "
                       "below it `\"**\"` only where the depth varies) or with a name pattern (`\"**\" / \"*Rule\".ktFile()`), "
-                      "run `katachi lint`, then this again. This is part of the setup, not a question for the user"
+                      "run `katachi lint`, then this again. A constraint on such a Role does not change this. "
+                      "This is part of the setup, not a question for the user"
                       % (len(wide), "; ".join(wide[:8]) + (" and %d more" % (len(wide) - 8) if len(wide) > 8 else "")))
 
 
