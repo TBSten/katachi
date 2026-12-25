@@ -52,6 +52,9 @@ class KatachiProcessorsTest {
     /** Where the default template JSON writer for the IDE plugin lives, as the generated source has to spell it. */
     private static final String DESCRIBE_TEMPLATES_JSON = "me.tbsten.katachi.ide.internal.DescribeTemplatesJson";
 
+    /** Where the default role resolver lives, as the generated source has to spell it. */
+    private static final String RESOLVE_ROLE = "me.tbsten.katachi.resolve.ResolveRole";
+
     /** Where the default definition describer lives, as the generated source has to spell it. */
     private static final String DESCRIBE_DEFINITION = "me.tbsten.katachi.ide.internal.DescribeDefinition";
 
@@ -77,6 +80,14 @@ class KatachiProcessorsTest {
         Map<String, String> registrations = registrations(newProcessors());
 
         assertEquals(DESCRIBE_TEMPLATES, registrations.get("templates"));
+    }
+
+    @Test
+    @DisplayName("何も register しなくても resolveRole が引ける")
+    void resolveRoleIsRegisteredByDefault() {
+        Map<String, String> registrations = registrations(newProcessors());
+
+        assertEquals(RESOLVE_ROLE, registrations.get("resolveRole"));
     }
 
     @Test
@@ -142,7 +153,7 @@ class KatachiProcessorsTest {
     }
 
     @Test
-    @DisplayName("既定で登録されるのは docs と diff と template と templates と internalTemplatesJson と internalDefinitionJson だけ -- layout も konsist も入らない")
+    @DisplayName("既定で登録されるのは docs と diff と template と templates と resolveRole と internalTemplatesJson と internalDefinitionJson だけ -- layout も konsist も入らない")
     void docsAndTemplateAreTheOnlyDefaults() {
         Map<String, String> registrations = registrations(newProcessors());
 
@@ -154,6 +165,7 @@ class KatachiProcessorsTest {
         expected.put("diff", DIFF_REPORT);
         expected.put("template", GENERATE_CODE_FROM_TEMPLATE);
         expected.put("templates", DESCRIBE_TEMPLATES);
+        expected.put("resolveRole", RESOLVE_ROLE);
         expected.put("internalTemplatesJson", DESCRIBE_TEMPLATES_JSON);
         expected.put("internalDefinitionJson", DESCRIBE_DEFINITION);
         assertEquals(
@@ -180,8 +192,8 @@ class KatachiProcessorsTest {
         // without giving it a second name.
         processors.register("docs", "com.example.processors.OurOwnDocs");
 
-        // Still the six defaults, with `docs` now pointing at the user's own class.
-        assertEquals(6, registrations(processors).size());
+        // Still the seven defaults, with `docs` now pointing at the user's own class.
+        assertEquals(7, registrations(processors).size());
     }
 
     @Test
