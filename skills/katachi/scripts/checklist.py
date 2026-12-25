@@ -767,36 +767,44 @@ def refuse_unsplit(data):
 
 
 def refuse_wide(data):
-    """A Role whose layout takes every Kotlin or Java file below a main source set or a module (`kotlin / "**" / "*".ktFile()`).
+    """A Role whose layout takes every Kotlin or Java file of several packages at once: all below a main source set or a
+    module (`kotlin / "**" / "*".ktFile()`), or all below a package that has two or more directories in it.
     In a real project of 451 sources every run of a small model wrote the modules so, the check passed, and a file put
-    into a wrong package of the module passed with it. A `**` below a package that is written out is not asked about,
-    nor a name pattern, nor a test source set."""
+    into a wrong package of the module passed with it. Not asked about: a `**` that reaches one directory below it,
+    a name pattern, a test source set. A constraint does not excuse it, nor the common package written before `**`:
+    runs that were refused did the one or the other and kept what the Role takes."""
     module, _ = entry_of(data)
     try:
         definition = json.loads(text_of(module / DEFINITION) or "{}")
     except ValueError:
         return
+    root = pathlib.Path(data["checklist"]["meta"].get("projectRoot") or ".")
+    listed = output_of("git", "-C", str(root), "-c", "core.quotePath=false", "ls-files", "--cached", "--others", "--exclude-standard")
+    files = listed.splitlines() if listed is not None else tracked_files(root, False)
     wide = []
     for role in definition.get("roles") or []:
         if role.get("declaredByGradle") or (role.get("groupPath") or [""])[:1] == [BUILT_IN]:
-            continue  # with a constraint too: a run that was refused gave each such Role one and kept its layout
+            continue
         for line in role.get("layout") or []:
             path = line.get("path") or ""
             found = re.match(r"(.*?)/?\*\*/\*\.(kt|java)$", path)
-            if not found or line.get("kind") != "File":
+            if not found or line.get("kind") != "File" or re.search(r"(^|/)(src/)?\w*[tT]est\w*(/|$)", found.group(1)):
                 continue
-            before = found.group(1).split("/")
+            before = found.group(1).split("/") if found.group(1) else []
             language = max((index for index, part in enumerate(before) if part in ("kotlin", "java")), default=None)
-            package = before[language + 1:] if language is not None else []
-            if not package and not re.search(r"(^|/)(src/)?\w*[tT]est\w*(/|$)", found.group(1)):
-                wide.append("%s (%s)" % (role.get("name") or "?", path))
+            # The directories directly below the `**` that hold a file the line takes.
+            taken = re.compile("^%s((?:[^/]+/)*)[^/]*\\.%s$" % (
+                "".join(re.escape(part).replace("\\*", "[^/]*").replace("\\?", "[^/]") + "/" for part in before), found.group(2)))
+            below = sorted({match.group(1).split("/")[0] for match in map(taken.match, files) if match} - {""})
+            if language is None or not before[language + 1:] or len(below) >= 2:
+                wide.append("%s (%s%s)" % (role.get("name") or "?", path, ": " + ", ".join(below[:4]) + (" ..." if len(below) > 4 else "") if below else ""))
     if wide:
-        raise Problem("%d Role(s) take every file below a source set or a module, at any depth: %s. A file in a wrong "
-                      "package passes there, so the check proves nothing of that module. Give each package, or each kind "
-                      "of file, a Role with the package written out (`kotlin / \"com/example/app/data\" / \"*\".ktFile()`, "
-                      "below it `\"**\"` only where the depth varies) or with a name pattern (`\"**\" / \"*Rule\".ktFile()`), "
-                      "run `katachi lint`, then this again. A constraint on such a Role does not change this. "
-                      "This is part of the setup, not a question for the user"
+        raise Problem("%d Role(s) take every file of several packages at once: %s. A file put into a wrong one of them "
+                      "passes, so the check proves nothing there. Give each of those directories, or each kind of file, "
+                      "a Role of its own (`kotlin / \"com/example/app/data\" / \"*\".ktFile()`; `\"**\"` only below one "
+                      "of them, where the depth varies) or a name pattern (`\"**\" / \"*Rule\".ktFile()`), run `katachi lint`, "
+                      "then this again. A constraint on such a Role does not change this, nor does the common package "
+                      "before `\"**\"`. This is part of the setup, not a question for the user"
                       % (len(wide), "; ".join(wide[:8]) + (" and %d more" % (len(wide) - 8) if len(wide) > 8 else "")))
 
 

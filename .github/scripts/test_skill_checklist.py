@@ -278,10 +278,10 @@ class SkillChecklistTest(unittest.TestCase):
         self.assertIn("katachi lint", self.run_script(page, "roles", ok=False))
         self.assertEqual(self.value(page, "report.roles"), [])
 
-    def test_roles_and_done_all_refuse_a_role_that_takes_a_whole_module(self):
+    def test_roles_and_done_all_refuse_a_role_that_takes_several_packages(self):
         # 実プロジェクトで、haiku の 5 本とも module を `"**" / "*".ktFile()` の 1 行で受ける定義を書き、検査は通った。
         # 違う package に置いたファイルも通るので、締めに必ず通る `roles` と `done all` が止める。
-        # package を書いた下の `**`・名前の形・test の source set・build の Role・定義の Role には言わない
+        # `**` の下が 1 ディレクトリだけ・名前の形・test の source set・build の Role・定義の Role には言わない
         def role(name, *paths, gradle=False, group="Library"):
             layout = [{"path": "core", "kind": "Directory", "matchedCount": None}]
             layout += [{"path": path, "kind": "File", "matchedCount": 3} for path in paths]
@@ -290,7 +290,7 @@ class SkillChecklistTest(unittest.TestCase):
 
         fine = [
             role("Rule", "rules/src/main/kotlin/com/example/rules/**/*Rule.kt"),
-            role("RuleSupport", "rules/src/main/kotlin/com/example/rules/**/*.kt"),
+            role("Api", "core/src/main/kotlin/com/example/core/api/**/*.kt"),
             role("UnitTest", "**/src/test/kotlin/**/*.kt", "core/src/commonTest/kotlin/**/*.kt"),
             role("Docs", "docs/**/*", "docs/**/*.md"),
             role("BuildScript", "**/*.kts", gradle=True, group="Gradle"),
@@ -298,16 +298,24 @@ class SkillChecklistTest(unittest.TestCase):
         ]
         for page in self.each_page():
             self.definition(page, fine)
+            root = pathlib.Path(self.directory.name) / "project"
+            for name in ("api/Rule.kt", "api/editorconfig/IndentStyle.kt", "internal/RuleRunner.kt", "internal/filter/RuleFilter.kt", "ast/Node.kt"):
+                (root / "core/src/main/kotlin/com/example/core" / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / "core/src/main/kotlin/com/example/core" / name).write_text("", encoding="utf-8")
+            for name in ("rules/src/main/kotlin/com/example/rules/a/NoTabsRule.kt", "rules/src/main/kotlin/com/example/rules/b/IndentRule.kt",
+                         "rules/src/test/kotlin/com/example/rules/a/NoTabsRuleTest.kt", "rules/src/test/kotlin/com/example/rules/b/IndentRuleTest.kt"):
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("", encoding="utf-8")
             self.assertIn("4 Roles", self.run_script(page, "roles"))
-            # 制約を付けても止める（止められた run が、各 Role に制約を 1 つ足して layout はそのままにした）
+            # 制約を付けても、共通の package を `**` の前に書いても止める（止められた run が、そのどちらかで layout の広さを保った）
             self.definition(page, fine + [
-                role("Core", "core/src/main/kotlin/**/*.kt"), role("Cli", "cli/**/*.kt"),
-                {**role("Legacy", "legacy/src/main/java/**/*.java"), "constraints": [{"name": "a source file of legacy"}]},
+                role("Cli", "cli/**/*.kt"), {**role("Legacy", "legacy/src/main/java/**/*.java"), "constraints": [{"name": "a source file of legacy"}]},
+                role("Core", "core/src/main/kotlin/com/example/core/**/*.kt"),
             ])
             for command in (("roles",), ("done", "all")):
                 refused = self.run_script(page, *command, ok=False)
-                self.assertIn("3 Role(s) take every file below a source set or a module, at any depth: "
-                              "Core (core/src/main/kotlin/**/*.kt); Cli (cli/**/*.kt); Legacy (legacy/src/main/java/**/*.java). ", refused)
+                self.assertIn("3 Role(s) take every file of several packages at once: Cli (cli/**/*.kt); Legacy (legacy/src/main/java/**/*.java); "
+                              "Core (core/src/main/kotlin/com/example/core/**/*.kt: api, ast, internal). ", refused)
                 self.assertIn("This is part of the setup, not a question for the user", refused)
 
     def start(self, root, *arguments, ok=True, kotlin="2.4.10"):
