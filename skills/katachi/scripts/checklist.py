@@ -839,6 +839,11 @@ def imports(data):
         # that missed it spent a whole check on `Expected: val projectArchitecture: Architecture`.
         typed = re.sub(r"^(val\s+projectArchitecture)\s*=\s*(architecture\b)", r"\1: Architecture = \2", text, count=1, flags=re.M) if path == entry else text
         typed, text = typed != text, typed
+        # The call inside the quotes (`"*.ktFile()"`) compiles and matches nothing: 91 violations on a first check, in
+        # 3 runs of 20, though the page names it twice. `"Main.kt".ktFile()` looks for Main.kt.kt.
+        moved = re.sub(r'"([^"\n]*?)\.(\w*[fF]ile)\(\)"', r'"\1".\2()', text)
+        moved = re.sub(r'"([^"\n]*?)\.(kt|kts)"\.(ktFile|ktsFile)\(\)', lambda found: found.group(0) if found.group(2) + "File" != found.group(3) else '"%s".%s()' % (found.group(1), found.group(3)), moved)
+        moved, text = moved != text, moved
         there = set(re.findall(r"^import\s+(\S+)", text, re.M))
         # Without the import lines and what is between quotes: a word in a summary is not a call.
         body = re.sub(r'"[^"\n]*"', '""', re.sub(r"^(import|package)\s.*$", "", text, flags=re.M))
@@ -879,9 +884,11 @@ def imports(data):
         if opt_in:
             at = next(index for index, line in enumerate(lines) if re.match(r"package\s", line))
             lines[at:at] = [OPT_IN, ""]
-        for what in ([OPT_IN] if opt_in else []) + block + (["`: Architecture` to `val projectArchitecture`"] if typed else []):
+        notes = (["`: Architecture` to `val projectArchitecture`"] if typed else []) + (
+            ["nothing, but moved a call out of the quotes (`\"*\".ktFile()`, not `\"*.ktFile()\"` or `\"Main.kt\".ktFile()`)"] if moved else [])
+        for what in ([OPT_IN] if opt_in else []) + block + notes:
             added.setdefault(what, []).append(path.name)
-        if block or opt_in or typed:
+        if block or opt_in or typed or moved:
             with open(path, "w", encoding="utf-8", newline="") as file:
                 file.write("\n".join(lines))
     if not added and not problems:

@@ -194,9 +194,9 @@ python3 <skill>/scripts/checklist.py <workdir>/check-list.html imports; mkdir -p
 katachi lint
 ```
 
-- `imports` writes the header and the imports that a file of the definition lacks.
+- `imports` writes the header and the imports that a file of the definition lacks, and moves a call out of the quotes (`"*.ktFile()"`).
 - `Could not connect to the Gradle daemon`, or `Operation not permitted` on a path in `.git`: a sandbox. Run Gradle, `katachi lint` and that command with the permission that lifts it, now and later.
-- `[Unexpected…]`: a file no Role covers (`[UnexpectedDirectory]`: a directory no layout reaches, with all its files). Declare it in the Role that describes it or in a new one. For a file that has a Role: is the Role's function called from its group, and is the layout `"*".ktFile()` and not `"*.ktFile()"`? `[UnsatisfiedFileConstraint]`: read its paragraph in the log (`grep -A14`). Most files of a Role fail: your rule is wrong. A few fail: a finding. **Leave the code as it is**, and record it (6).
+- `[Unexpected…]`: a file no Role covers (`[UnexpectedDirectory]`: a directory no layout reaches, with all its files). Declare it in the Role that describes it or in a new one. For a file that has a Role: is the Role's function called from its group? `[UnsatisfiedFileConstraint]`: read its paragraph in the log (`grep -A14`). Most files of a Role fail: your rule is wrong. A few fail: a finding. **Leave the code as it is**, and record it (6).
 - `lint` prints advice (where it names step 3-2 or 3-3, the rules are those of section 4). Always fix `Roles that seem to hold files of different kinds` (one Role for each kind), `Files not split` (one Role or group in each file) and `Flat groups` (nest them), and put `documented = false` under the `summary` of the Roles it lists. For the rest, `Roles that start or end with the same word` too, rename nothing the team named (`Repository` / `RepositoryImpl`, `ServerMain` in a group `Server`): a line of reason in your final message is enough. Run the check once more after a change.
 
 ## 6. Prove that it fails, and record

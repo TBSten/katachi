@@ -560,6 +560,23 @@ class SkillChecklistTest(unittest.TestCase):
             "import me.tbsten.katachi.dsl.*\nimport me.tbsten.katachi.dsl.kotlin.*\n\nfun DeclarationContainerScope.uiState()",
             (definition / "feature" / "UiStateRole.kt").read_text(encoding="utf-8"),
         )
+        # 引用符の中に呼び出しを書く間違い（`"*.ktFile()"`: コンパイルは通り、何にも合わない）は、ここで直す。
+        # 20 本に 3 本が書き、最初の検査で 91 件の違反になった。`"*.yaml".file()` は正しいので触らない
+        wrong = (
+            "@file:OptIn(ExperimentalKatachiApi::class)\n\npackage com.example.test.architecture.feature\n\n"
+            "import me.tbsten.katachi.ExperimentalKatachiApi\nimport me.tbsten.katachi.dsl.*\n\n"
+            'fun DeclarationContainerScope.mapper() = "Mapper".role {\n'
+            '  layout { "app" / "*Mapper.ktFile()"; "app" / "Main.kt".ktFile(); "deploy" / "*.yaml".file(); "app" / "*.kt".file() }\n}\n'
+        )
+        (definition / "feature" / "MapperRole.kt").write_text(wrong, encoding="utf-8")
+        self.assertEqual(self.run_script(page, "imports").splitlines(), [
+            "added import me.tbsten.katachi.dsl.kotlin.*: MapperRole.kt",
+            'added nothing, but moved a call out of the quotes (`"*".ktFile()`, not `"*.ktFile()"` or `"Main.kt".ktFile()`): MapperRole.kt',
+        ])
+        self.assertIn(
+            'layout { "app" / "*Mapper".ktFile(); "app" / "Main".ktFile(); "deploy" / "*.yaml".file(); "app" / "*.kt".file() }',
+            (definition / "feature" / "MapperRole.kt").read_text(encoding="utf-8"),
+        )
 
     @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
     def test_start_goes_on_when_git_does_not_let_it_write(self):
