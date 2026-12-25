@@ -643,6 +643,27 @@ class SkillChecklistTest(unittest.TestCase):
         self.assertNotIn("gitRoot", self.run_script(root / "tmp" / "install-katachi" / "check-list.html", "left"))
 
     @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
+    def test_imports_adds_the_import_of_katachi_definition(self):
+        root = pathlib.Path(self.directory.name) / "own"
+        root.mkdir()
+        (root / "settings.gradle.kts").write_text('rootProject.name = "own"\n', encoding="utf-8")
+        self.start(root, "en")
+        page = root / "tmp" / "install-katachi" / "check-list.html"
+        definition = root / "architecture-test" / "src" / "test" / "kotlin" / "com" / "example" / "test" / "architecture"
+        definition.mkdir(parents=True)
+        # 例の import を書き落とした run が、検査を 1 回まるごと失っていた（header の 5 つとは別の package にある）
+        (definition / "ProjectArchitecture.kt").write_text(
+            "@file:OptIn(ExperimentalKatachiApi::class)\n\npackage com.example.test.architecture\n\n"
+            "import me.tbsten.katachi.ExperimentalKatachiApi\nimport me.tbsten.katachi.dsl.*\n\n"
+            'val projectArchitecture: Architecture = architecture {\n  katachiDefinition(rootPackage = "com.example.test.architecture")\n}\n',
+            encoding="utf-8",
+        )
+        self.assertEqual(
+            self.run_script(page, "imports").strip(),
+            "added import me.tbsten.katachi.konsist.katachi.katachiDefinition: ProjectArchitecture.kt",
+        )
+        self.assertIn("every file of the definition has its header", self.run_script(page, "imports"))
+
     def test_imports_refuses_a_package_of_the_definition_that_git_ignores(self):
         # 定義のパッケージを build と名付けると .gitignore の build/ に掛かり、手元では通るのにコミットされない
         root = pathlib.Path(self.directory.name) / "ignored"

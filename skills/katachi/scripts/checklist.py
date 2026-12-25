@@ -873,6 +873,9 @@ def imports(data):
         )
         if path == entry and re.search(r"\bprojectArchitecture\s*:\s*Architecture\b", body):
             wanted.append("me.tbsten.katachi.dsl.Architecture")
+        if path == entry and "katachiDefinition" in called:
+            # Its package is none of the header's: a run that left the import of the example out lost a whole check.
+            wanted.append("me.tbsten.katachi.konsist.katachi.katachiDefinition")
         missing = [name for name in wanted if name not in there and name.rsplit(".", 1)[0] + ".*" not in there]
         lines = text.split("\n")
         block = ["import %s" % name for name in missing]
