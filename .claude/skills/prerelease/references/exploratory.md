@@ -30,7 +30,7 @@ flowchart LR
 
 | ファイル | コンポーネント | 場所 | 目安 | 回す人 |
 |---|---|---|---|---|
-| `core.md` | core/DSL・検査 | クラウド | 60 分 | subagent |
+| `core.md` | core/DSL・検査・katachiResolveRole | クラウド | 60 分 | subagent |
 | `konsist-konture.md` | konsist・konture | クラウド | 45 分 | subagent |
 | `file-content.md` | json・yaml・xml・markdown | クラウド | 45 分 | subagent |
 | `gradle-plugin.md` | Gradle plugin | クラウド（AGP を使うものは Mac） | 60 分 | subagent |

@@ -83,6 +83,45 @@ internal class LayoutIndex(entries: List<LayoutEntry>) {
     }
 
     fun nearbyOf(file: String): List<NearbyLocation> = nearby.nearbyOf(file)
+
+    // One line per role, the first each role declared; `rolesOf` keeps a file line ahead of an `anyFile()` declared before it.
+    fun allowingEntriesOf(file: String): List<LayoutEntry> {
+        val directory = file.parentPath()
+        val open = if (directory.isEmpty()) emptyList() else openDirectories.matching(directory)
+        val firstByRole = LinkedHashMap<Role, LayoutEntry>()
+        for (entry in (allowedFiles.matching(file) + open).sortedBy { declarationOrder.getValue(it) }) {
+            if (entry.captureMismatchOf(file) == null) firstByRole.putIfAbsent(entry.role, entry)
+        }
+        return firstByRole.values.toList()
+    }
+
+    fun ignoreOf(directory: String): LayoutEntry? = ignoredDirectories.matching(directory).firstOrNull()
+
+    // Built on the first directory asked about: the walk never asks, and it compiles a glob per level of every entry.
+    private val directoryLevels: PrefixGlobIndex<DirectoryLevel> by lazy {
+        PrefixGlobIndex(
+            entries.flatMap { entry -> entry.directoryPatterns().map { DirectoryLevel(Glob.compile(it), entry) } },
+        ) { it.glob }
+    }
+
+    // Out of the entries that make `isKnown` true for the directory.
+    fun declarersOf(directory: String): List<LayoutEntry> = directoryLevels.matching(directory).map { it.entry }.onePerRole()
+}
+
+private class DirectoryLevel(val glob: Glob, val entry: LayoutEntry)
+
+// A role's first line that says what goes there, over a line that only names a directory on the way to it.
+// An `ignore()` line says what the role leaves out, so it declares nothing.
+internal fun List<LayoutEntry>.onePerRole(): List<LayoutEntry> {
+    val byRole = LinkedHashMap<Role, LayoutEntry>()
+    for (entry in this) {
+        if (entry.kind == LayoutEntryKind.Ignore) continue
+        val kept = byRole[entry.role]
+        if (kept == null || (kept.kind == LayoutEntryKind.Directory && entry.kind != LayoutEntryKind.Directory)) {
+            byRole[entry.role] = entry
+        }
+    }
+    return byRole.values.toList()
 }
 
 private fun List<LayoutEntry>.indexedByGlob(): PrefixGlobIndex<LayoutEntry> = PrefixGlobIndex(this) { it.glob }

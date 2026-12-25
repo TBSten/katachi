@@ -152,6 +152,7 @@ Pick names from this list. The source of truth for the names an impact section o
 | 　└ katachiDocs | Documentation generation | `docs/` | `core` |
 | 　└ katachiTemplate | Code generation from templates | `template/` | `core` |
 | 　└ katachiDiff | Diff report and pull request comment | `diff/` | `diff` |
+| 　└ katachiResolveRole | Asking which roles a path belongs to | `resolve/` | `core` |
 | konsist | `ktFileContent`, `konsist { }` | `katachi-konsist/` | `konsist` |
 | konture | `konture { }` | `katachi-konture/` | `konture` |
 | json | `jsonFileContent { }`, `jsonFileSchema(...)` | `katachi-json/` | `json` |
@@ -168,7 +169,7 @@ Pick names from this list. The source of truth for the names an impact section o
 | CI / development (no user impact) | Workflows, pull request template, CONTRIBUTING, architecture-test, benchmark, `tool/` (not the actions given to users: those are Actions) | `.github/`, `architecture-test/`, `benchmark/`, `tool/` and so on | `ci` |
 | sample | The samples | `sample/` | `sample` |
 
-katachiDocs, katachiTemplate and katachiDiff are processors inside core, so as components they belong to core. Name a part inside core by its innermost name in the list, at the head of the location and joined with "›" (for example, under core: `update: katachiDiff › Importance … measured against a fixed 400 lines`). There is no need to trace it from the outside, as in `DSL › layout ›`.
+katachiDocs, katachiTemplate, katachiDiff and katachiResolveRole are processors inside core, so as components they belong to core. Name a part inside core by its innermost name in the list, at the head of the location and joined with "›" (for example, under core: `update: katachiDiff › Importance … measured against a fixed 400 lines`). There is no need to trace it from the outside, as in `DSL › layout ›`.
 
 ### Kinds of change
 
@@ -206,7 +207,7 @@ Every pull request gets `影響:〜` (impact) and `規模:〜` (size) labels, so
 
 ### Impact labels
 
-Pick the component names from the list in "Writing the impact", and for core only, go down to the second level (`影響:core/DSL`, `影響:core/検査`, `影響:core/processor API`, `影響:core/IDE 連携`, `影響:core/katachiDocs`, `影響:core/katachiTemplate`, `影響:core/katachiDiff`). They are the same names as the "影響コンポーネント" column of the Notion tickets.
+Pick the component names from the list in "Writing the impact", and for core only, go down to the second level (`影響:core/DSL`, `影響:core/検査`, `影響:core/processor API`, `影響:core/IDE 連携`, `影響:core/katachiDocs`, `影響:core/katachiTemplate`, `影響:core/katachiDiff`, `影響:core/katachiResolveRole`). They are the same names as the "影響コンポーネント" column of the Notion tickets.
 
 - Parts deeper inside core are rounded up to the second level (layout, role, group, fileConstraint, template → `影響:core/DSL`; baseline, SARIF → `影響:core/検査`)
 - CLI and script share one label (`影響:CLI・script`)
