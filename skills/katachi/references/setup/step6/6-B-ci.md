@@ -2,6 +2,8 @@
 
 Handle this as follows, based on the CI system in use. If `meta.moduleDir` is not `architecture-test`, read `:architecture-test` below as the Gradle path of `meta.moduleDir` (`static-analysis/katachi` is `:static-analysis:katachi`).
 
+**First look at what CI runs now.** A job that runs `./gradlew test`, `check` or `build` for the whole project already includes `:architecture-test:test`: add no job, and tell the user so. Only if `pull_request` is missing from that workflow's triggers, add it. A job of its own is for a user who wants one (a separate red mark, or one run instead of one per matrix entry).
+
 ### If using GitHub Actions
 
 Add a workflow like the one below. If a CI workflow already exists, use the following as a reference and modify it to run `./gradlew :architecture-test:test` (do not proliferate new yaml files just for `:architecture-test:test`).
@@ -49,6 +51,6 @@ If you committed the generated documentation in 6-C, add the following line to t
 
 Modify the workflow so that `./gradlew :architecture-test:test` runs and reports at an appropriate, non-intrusive time, such as on pull request creation, merge request creation, or a pre-push hook.
 
-When done, mark `6-2` done.
+When done, mark `6-2` done: `python3 <skill>/scripts/checklist.py <workdir>/check-list.html done 6-2`.
 
 > **The session may end here.** The next session finds the working directory (the directory with `check-list.html` below the project root), reads the checklist's JSON, and goes on from there: from the first item that is not done, or, once step 5 is done, from what the user asks for (6-0, or one of 6-A to 6-D). The sections are in the table in `references/setup/README.md`. The previous session's results are in the checklist and the report; if `tmp/katachi-command.txt` is there, run katachi the way it says, and put a `JAVA_HOME=<path>` it starts with in front of `./gradlew` too (0-1). Do not rely on the conversation's memory.
