@@ -1,0 +1,440 @@
+==> .editorconfig <==
+root = true
+
+[*.kt]
+indent_size = 4
+==> .github/workflows/ci.yml <==
+name: ci
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./gradlew test
+==> .gitignore <==
+build/
+.gradle/
+.kotlin/
+.local/
+==> AGENTS.md <==
+# Conventions
+
+- One module per feature under `feature/`. A feature never depends on another feature.
+- `ui/` holds a `<Name>ViewModel` and its `<Name>UiState`. `domain/` holds the use cases, `<Verb><Noun>UseCase`, one public `invoke`.
+- A ViewModel talks to use cases only, never to a repository or to `core.network`.
+- Repositories live in `core/data`: the interface `<Noun>Repository` and its `internal` implementation `<Noun>RepositoryImpl`.
+- `core/model` is plain data classes, no dependency on other modules.
+==> LICENSE <==
+MIT License
+==> README.md <==
+# shop
+
+A small shop. `app` starts it, `feature/*` holds one module per screen, `core/*` is shared.
+
+Run the tests with `./gradlew test`.
+==> app/build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    implementation(project(":feature:cart"))
+    implementation(project(":feature:catalog"))
+    implementation(project(":feature:profile"))
+}
+==> app/src/main/kotlin/com/example/shop/app/Main.kt <==
+package com.example.shop.app
+
+fun main() {
+    println("shop")
+}
+==> build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm) apply false
+}
+==> core/data/build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    api(project(":core:model"))
+    implementation(project(":core:network"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+==> core/data/src/main/kotlin/com/example/shop/core/data/CartRepository.kt <==
+package com.example.shop.core.data
+
+import com.example.shop.core.model.CartItem
+
+interface CartRepository {
+    fun load(): List<CartItem>
+}
+==> core/data/src/main/kotlin/com/example/shop/core/data/CartRepositoryImpl.kt <==
+package com.example.shop.core.data
+
+import com.example.shop.core.model.CartItem
+import com.example.shop.core.network.ApiClient
+
+internal class CartRepositoryImpl(private val client: ApiClient) : CartRepository {
+    override fun load(): List<CartItem> {
+        client.get("cart")
+        return emptyList()
+    }
+}
+==> core/data/src/main/kotlin/com/example/shop/core/data/ProductRepository.kt <==
+package com.example.shop.core.data
+
+import com.example.shop.core.model.Product
+
+interface ProductRepository {
+    fun load(): List<Product>
+}
+==> core/data/src/main/kotlin/com/example/shop/core/data/ProductRepositoryImpl.kt <==
+package com.example.shop.core.data
+
+import com.example.shop.core.model.Product
+import com.example.shop.core.network.ApiClient
+
+internal class ProductRepositoryImpl(private val client: ApiClient) : ProductRepository {
+    override fun load(): List<Product> {
+        client.get("product")
+        return emptyList()
+    }
+}
+==> core/data/src/main/kotlin/com/example/shop/core/data/UserRepository.kt <==
+package com.example.shop.core.data
+
+import com.example.shop.core.model.User
+
+interface UserRepository {
+    fun load(): List<User>
+}
+==> core/data/src/main/kotlin/com/example/shop/core/data/UserRepositoryImpl.kt <==
+package com.example.shop.core.data
+
+import com.example.shop.core.model.User
+import com.example.shop.core.network.ApiClient
+
+internal class UserRepositoryImpl(private val client: ApiClient) : UserRepository {
+    override fun load(): List<User> {
+        client.get("user")
+        return emptyList()
+    }
+}
+==> core/data/src/test/kotlin/com/example/shop/core/data/CartRepositoryImplTest.kt <==
+package com.example.shop.core.data
+
+import com.example.shop.core.network.ApiClient
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class CartRepositoryImplTest {
+    @Test
+    fun empty() = assertEquals(0, CartRepositoryImpl(ApiClient("x")).load().size)
+}
+==> core/model/build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+==> core/model/src/main/kotlin/com/example/shop/core/model/CartItem.kt <==
+package com.example.shop.core.model
+
+data class CartItem(val product: Product, val quantity: Int)
+==> core/model/src/main/kotlin/com/example/shop/core/model/Product.kt <==
+package com.example.shop.core.model
+
+data class Product(val id: String, val name: String, val price: Int)
+==> core/model/src/main/kotlin/com/example/shop/core/model/User.kt <==
+package com.example.shop.core.model
+
+data class User(val id: String, val name: String)
+==> core/network/build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+==> core/network/src/main/kotlin/com/example/shop/core/network/ApiClient.kt <==
+package com.example.shop.core.network
+
+class ApiClient(private val baseUrl: String) {
+    fun get(path: String): String = "$baseUrl/$path"
+}
+==> core/network/src/main/kotlin/com/example/shop/core/network/ApiException.kt <==
+package com.example.shop.core.network
+
+class ApiException(message: String) : RuntimeException(message)
+==> feature/cart/build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    implementation(project(":core:data"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+==> feature/cart/src/main/kotlin/com/example/shop/feature/cart/domain/GetCartUseCase.kt <==
+package com.example.shop.feature.cart.domain
+
+import com.example.shop.core.data.CartRepository
+import com.example.shop.core.model.CartItem
+
+class GetCartUseCase(private val repository: CartRepository) {
+    operator fun invoke(): List<CartItem> = repository.load()
+}
+==> feature/cart/src/main/kotlin/com/example/shop/feature/cart/ui/CartUiState.kt <==
+package com.example.shop.feature.cart.ui
+
+import com.example.shop.core.model.CartItem
+
+data class CartUiState(val items: List<CartItem> = emptyList())
+==> feature/cart/src/main/kotlin/com/example/shop/feature/cart/ui/CartViewModel.kt <==
+package com.example.shop.feature.cart.ui
+
+import com.example.shop.feature.cart.domain.GetCartUseCase
+
+class CartViewModel(private val load: GetCartUseCase) {
+    var state = CartUiState()
+        private set
+
+    fun refresh() {
+        state = state.copy(items = load())
+    }
+}
+==> feature/cart/src/test/kotlin/com/example/shop/feature/cart/ui/CartViewModelTest.kt <==
+package com.example.shop.feature.cart.ui
+
+import com.example.shop.core.data.CartRepository
+import com.example.shop.core.model.CartItem
+import com.example.shop.feature.cart.domain.GetCartUseCase
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class CartViewModelTest {
+    @Test
+    fun refresh() {
+        val repository = object : CartRepository {
+            override fun load(): List<CartItem> = emptyList()
+        }
+        val viewModel = CartViewModel(GetCartUseCase(repository))
+        viewModel.refresh()
+        assertEquals(0, viewModel.state.items.size)
+    }
+}
+==> feature/catalog/build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    implementation(project(":core:data"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+==> feature/catalog/src/main/kotlin/com/example/shop/feature/catalog/domain/GetProductsUseCase.kt <==
+package com.example.shop.feature.catalog.domain
+
+import com.example.shop.core.data.ProductRepository
+import com.example.shop.core.model.Product
+
+class GetProductsUseCase(private val repository: ProductRepository) {
+    operator fun invoke(): List<Product> = repository.load()
+}
+==> feature/catalog/src/main/kotlin/com/example/shop/feature/catalog/ui/CatalogUiState.kt <==
+package com.example.shop.feature.catalog.ui
+
+import com.example.shop.core.model.Product
+
+data class CatalogUiState(val items: List<Product> = emptyList())
+==> feature/catalog/src/main/kotlin/com/example/shop/feature/catalog/ui/CatalogViewModel.kt <==
+package com.example.shop.feature.catalog.ui
+
+import com.example.shop.feature.catalog.domain.GetProductsUseCase
+
+class CatalogViewModel(private val load: GetProductsUseCase) {
+    var state = CatalogUiState()
+        private set
+
+    fun refresh() {
+        state = state.copy(items = load())
+    }
+}
+==> feature/catalog/src/test/kotlin/com/example/shop/feature/catalog/ui/CatalogViewModelTest.kt <==
+package com.example.shop.feature.catalog.ui
+
+import com.example.shop.core.data.ProductRepository
+import com.example.shop.core.model.Product
+import com.example.shop.feature.catalog.domain.GetProductsUseCase
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class CatalogViewModelTest {
+    @Test
+    fun refresh() {
+        val repository = object : ProductRepository {
+            override fun load(): List<Product> = emptyList()
+        }
+        val viewModel = CatalogViewModel(GetProductsUseCase(repository))
+        viewModel.refresh()
+        assertEquals(0, viewModel.state.items.size)
+    }
+}
+==> feature/profile/build.gradle.kts <==
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+dependencies {
+    implementation(project(":core:data"))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+==> feature/profile/src/main/kotlin/com/example/shop/feature/profile/domain/GetUserUseCase.kt <==
+package com.example.shop.feature.profile.domain
+
+import com.example.shop.core.data.UserRepository
+import com.example.shop.core.model.User
+
+class GetUserUseCase(private val repository: UserRepository) {
+    operator fun invoke(): List<User> = repository.load()
+}
+==> feature/profile/src/main/kotlin/com/example/shop/feature/profile/ui/ProfileUiState.kt <==
+package com.example.shop.feature.profile.ui
+
+import com.example.shop.core.model.User
+
+data class ProfileUiState(val items: List<User> = emptyList())
+==> feature/profile/src/main/kotlin/com/example/shop/feature/profile/ui/ProfileViewModel.kt <==
+package com.example.shop.feature.profile.ui
+
+import com.example.shop.feature.profile.domain.GetUserUseCase
+
+class ProfileViewModel(private val load: GetUserUseCase) {
+    var state = ProfileUiState()
+        private set
+
+    fun refresh() {
+        state = state.copy(items = load())
+    }
+}
+==> feature/profile/src/test/kotlin/com/example/shop/feature/profile/ui/ProfileViewModelTest.kt <==
+package com.example.shop.feature.profile.ui
+
+import com.example.shop.core.data.UserRepository
+import com.example.shop.core.model.User
+import com.example.shop.feature.profile.domain.GetUserUseCase
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class ProfileViewModelTest {
+    @Test
+    fun refresh() {
+        val repository = object : UserRepository {
+            override fun load(): List<User> = emptyList()
+        }
+        val viewModel = ProfileViewModel(GetUserUseCase(repository))
+        viewModel.refresh()
+        assertEquals(0, viewModel.state.items.size)
+    }
+}
+==> gradle.properties <==
+org.gradle.caching=true
+==> gradle/libs.versions.toml <==
+[versions]
+kotlin = "2.4.10"
+junit = "5.13.4"
+
+[libraries]
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version = "1.13.4" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+==> settings.gradle.kts <==
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+rootProject.name = "shop"
+include(":app")
+include(":core:model")
+include(":core:network")
+include(":core:data")
+include(":feature:cart")
+include(":feature:catalog")
+include(":feature:profile")
