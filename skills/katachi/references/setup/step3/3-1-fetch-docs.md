@@ -28,5 +28,6 @@ Once you've finished reading, mark `3-1` done.
 | Index (summaries of the key APIs and links to the modules) | https://tbsten.github.io/katachi/api-docs/llms.txt |
 | `:katachi` list / full text (signatures and KDoc) | https://tbsten.github.io/katachi/api-docs/katachi/llms.txt / https://tbsten.github.io/katachi/api-docs/katachi/llms-full.txt |
 | `:katachi-konsist` list / full text | https://tbsten.github.io/katachi/api-docs/katachi-konsist/llms.txt / https://tbsten.github.io/katachi/api-docs/katachi-konsist/llms-full.txt |
+| `:katachi-json`, `:katachi-yaml`, `:katachi-xml`, `:katachi-markdown` list / full text. Read the one whose `<format>FileContent { }` or `<format>FileSchema(…)` you write in 3-4 | https://tbsten.github.io/katachi/api-docs/katachi-json/llms.txt / https://tbsten.github.io/katachi/api-docs/katachi-json/llms-full.txt (replace `katachi-json` with the module) |
 
 To look at just one API, open the Markdown version of its page, linked from the index or the list. It is the HTML URL with `.md` appended (e.g. `RoleScope.layout` is https://tbsten.github.io/katachi/api-docs/katachi/me.tbsten.katachi.dsl/-role-scope/layout.html.md ). Keep what you fetched in `<workdir>/tmp/`, so you don't need to re-read the whole index every time.

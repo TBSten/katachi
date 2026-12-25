@@ -11,7 +11,9 @@ The candidates are already in the report: the `allowed` / `forbidden` of each en
 | `by` | Use it when the rule is about | Written as |
 |---|---|---|
 | `ktFileContent` | what a Kotlin file of the Role declares or imports (`package`, `import`, which classes and functions, their modifiers) | `ktFileContent { }` on the Role (`katachi-konsist`) |
-| `fileConstraint` | the contents of any other file (XML, YAML, Markdown, properties), or something about a Kotlin file that `ktFileContent { }` cannot say | `fileConstraint("…") { subject -> … }` in the Role |
+| `jsonFileContent` / `yamlFileContent` / `xmlFileContent` / `markdownFileContent` | what a JSON, YAML, XML or Markdown file of the Role holds (keys and the types of their values, elements and attributes, front matter, headings and links) | `<format>FileContent { }` on the Role (`katachi-json`, `katachi-yaml`, `katachi-xml`, `katachi-markdown`) |
+| `jsonFileSchema` / `yamlFileSchema` | a JSON or YAML file that already has a JSON Schema (a published one, or one kept in the repository) | `jsonFileSchema("…")` / `yamlFileSchema("…")` on the Role (`katachi-json`, `katachi-yaml`) |
+| `fileConstraint` | the contents of any other file (properties, TOML, plain text), or something about a file that the blocks above cannot say | `fileConstraint("…") { subject -> … }` in the Role |
 | `fileConstraint` | a build file (`build.gradle.kts`, settings, the version catalog) | `fileConstraint("…") { subject -> … }` in a hook of `gradle()`: `buildScript { }`, `settingsScript { }`, `versionCatalog { }` |
 | `none` | a rule no constraint can state (judgement: "keeps a screen small"), or one an existing tool already fails the build on, with no per-file suppression (below) | not written; say why in `how` |
 
@@ -44,9 +46,9 @@ The candidates are already in the report: the `allowed` / `forbidden` of each en
 
 #### 2. Write them
 
-**Write each constraint as a function the Role calls, not inside the Role's braces.** `ktFileContent { }`, `fileConstraint(…)`, `konsist { }` and `konture { }` all follow this, however short the constraint is. A Role that carries its constraints inline is hard to read: the `layout { }` that says where its files go is buried under what they may hold, and a long `ktFileContent { }` is where a Role definition grows to hundreds of lines.
+**Write each constraint as a function the Role calls, not inside the Role's braces.** `ktFileContent { }`, `<format>FileContent { }` and `<format>FileSchema(…)` (`jsonFileContent { }`, `yamlFileSchema(…)` and so on), `fileConstraint(…)`, `konsist { }` and `konture { }` all follow this, however short the constraint is. A Role that carries its constraints inline is hard to read: the `layout { }` that says where its files go is buried under what they may hold, and a long `ktFileContent { }` is where a Role definition grows to hundreds of lines.
 
-- The function is `private fun RoleScope.<role>FileContent() = ktFileContent { … }` for a `ktFileContent { }`, and `private fun RoleScope.<role><Rule>Constraint() = fileConstraint("…") { … }` for the others (`viewModelFileContent`, `stringResourceNoHttp`). Put it in the Role's own file, under the Role. The Role then reads as its `layout { }` followed by one call per constraint
+- The function is `private fun RoleScope.<role>FileContent() = ktFileContent { … }` for a `ktFileContent { }` or a `<format>FileContent { }`, `private fun RoleScope.<role>FileSchema() = jsonFileSchema(…)` for a schema, and `private fun RoleScope.<role><Rule>Constraint() = fileConstraint("…") { … }` for the others (`viewModelFileContent`, `workflowFileSchema`, `stringResourceNoHttp`). Put it in the Role's own file, under the Role. The Role then reads as its `layout { }` followed by one call per constraint
 - Do not make it `inline` (3-3: katachi reads a violation's declaration site off the stack trace)
 - This is about a Role's braces. A constraint in a hook of `gradle()` (`buildScript { }`, `settingsScript { }`, `versionCatalog { }`) stays where it is: there is no Role of yours to read around it
 - **A check that reads the files of other Roles is not a Role's constraint.** A `"...".konsist { }`, `konture { }` or `fileConstraint` that goes looking for files outside its own Role (a pairing between two Roles, a dependency from one Role's files to another's) is not written in a Role, nor in a function the Role calls. Write it as an ordinary Konsist / Konture test in the verification module, next to the `architecture-test`. If you find one while deciding the rules, put it there and say so in the report (`by: none`, with `how` naming that test)
@@ -77,7 +79,49 @@ private fun RoleScope.viewModelFileContent() = ktFileContent {
 }
 ```
 
-For the contents of any other file, `fileConstraint` receives the files of the Role in `subject.files` (project relative) and answers with the ones it rejects. Read a file from `subject.projectRoot`. It answers with an empty list when nothing is wrong, and throws when it could not check.
+A JSON, YAML, XML or Markdown file has a block of its own, one module per format. Like `ktFileContent { }` they are allow-list based: a key, an element, an attribute or a heading you did not write is a violation, and a violation points at the line of the file.
+
+| File | Block | Module and import |
+|---|---|---|
+| JSON | `jsonFileContent { }`, `jsonFileSchema(…)` | `katachi-json`, `me.tbsten.katachi.json.*` |
+| YAML | `yamlFileContent { }`, `yamlFileSchema(…)` for `.yaml`; `ymlFileContent { }`, `ymlFileSchema(…)` for `.yml` | `katachi-yaml`, `me.tbsten.katachi.yaml.*` |
+| XML | `xmlFileContent { }` | `katachi-xml`, `me.tbsten.katachi.xml.*` |
+| Markdown | `markdownFileContent { }` (or its short name `mdFileContent { }`) | `katachi-markdown`, `me.tbsten.katachi.markdown.*` |
+
+- `scaffold` does not add these modules. Add the one you use to the verification module, next to the `katachi` line and in the same form (catalog alias or literal) and version: `testImplementation("me.tbsten.katachi:katachi-json:<the katachi version>")`. This and the version (upgrade) are the only edits to the scaffold-generated build file
+- They are experimental APIs, as `ktFileContent { }` is (the "experimental APIs" paragraph of 3-2)
+- The layout entry says the extension: `"package".jsonFile()`, `"*".yamlFile()` / `"*".ymlFile()`, `"AndroidManifest".xmlFile()`, `"*".markdownFile()` (or `"*".mdFile()`) (`me.tbsten.katachi.dsl.json.jsonFile` and so on, in `katachi` itself)
+- **A block reads only the files of its own extension**, as `ktFileContent { }` reads only `.kt`: `.json`, `.yaml`, `.yml`, `.xml`, and `.md` / `.markdown`. For a Role that holds both `.yaml` and `.yml`, write `yamlFileContent(includeYml = true) { }` (or `yamlFileSchema(…, includeYml = true)`). A block whose Role has files and none of that extension (a `.babelrc`, an `.svg`) is reported as not checked: write a plain `fileConstraint { }` for such a file
+- Read the API reference of the module before you write one (3-1): the words inside the braces differ by format
+- A key, a name and a string value are patterns in the glob of a layout key and of a `ktFileContent { }` name (`*`, `?`, `[abc]`, `{a,b}`, and `\` before one of them to take it literally). A violation prints the line of the block that decided it as `Declared at:`, as `ktFileContent { }` does, so fix that line and not the block's first one
+
+```kt
+fun DeclarationContainerScope.packageManifest() = "PackageManifest".role {
+  layout { "package".jsonFile() }
+
+  packageManifestFileContent()
+}
+
+// The keys a package.json of this project has. A key that is not listed is a violation.
+private fun RoleScope.packageManifestFileContent() = jsonFileContent {
+  required("name") { string() }
+  required("version") { string("*.*.*") }
+  allow("scripts") { obj { allow("*") { string() } } }
+}
+```
+
+`yamlFileContent { }` takes the same words as `jsonFileContent { }`. `xmlFileContent { }` is written with elements and attributes (`required("manifest") { requiredElement("application") { … }; allowAttribute("xmlns:android") }`), and `markdownFileContent { }` with front matter, headings and links (`frontMatter(required = true) { … }`, `requiredHeading(2, "Install")`, `allowLink("https:*")`).
+
+**When the file already has a JSON Schema, check it against that instead of writing the keys again.** `jsonFileSchema(…)` and `yamlFileSchema(…)` take a URL, a path from the project root, or a `JsonElement`.
+
+```kt
+private fun RoleScope.workflowFileSchema() = yamlFileSchema("https://json.schemastore.org/github-workflow.json")
+```
+
+- A URL is fetched on every check, so the check needs the network. Prefer a schema file in the repository when the check also runs offline
+- A schema that refers to another URL with `$ref`, or whose `pattern` only JavaScript accepts, stops the check with an error (for example the published schemas of `package.json`, ESLint and Renovate). Run the check once right after you write it; if it stops, write the keys with `<format>FileContent { }` instead
+
+For what none of these can say (a file of another format, a rule about the text itself), `fileConstraint` receives the files of the Role in `subject.files` (project relative) and answers with the ones it rejects. Read a file from `subject.projectRoot`. It answers with an empty list when nothing is wrong, and throws when it could not check.
 
 ```kt
 import java.io.File
@@ -99,7 +143,7 @@ A constraint on a build file goes in a hook of the `gradle()` block, as in `grad
 
 Constraint names follow `constraintNames` from 1-3. With `numbered`, prefix the name with the id of the question the constraint came from (`q3`, `cq2` and so on), as in `"q3: Does not import the android package".ktFileContent { }`. With `plain`, write the name without the id (`"Does not import the android package".ktFileContent { }`). Name the constraint after the rule, so a violation says which rule it broke.
 
-A `fileConstraint` is only run when the test passes `FileConstraintCheck()` to `assert()` (2-1 says what happens with `--no-konsist`).
+A `fileConstraint` is only run when the test passes `FileConstraintCheck()` to `assert()` (2-1 says what happens with `--no-konsist`). The format blocks (`<format>FileContent { }`, `<format>FileSchema(…)`) are built on `fileConstraint`, so the same holds for them.
 
 #### 3. Make sure each constraint really fires
 
@@ -123,4 +167,4 @@ A new constraint often finds code that really breaks the rule. **Do not loosen t
 - **A constraint that rejects a few files** is a finding. Leave it as it is, and write in the `questions` of 4-2 (with the files and the options "fix the code", "tolerate with a baseline", "the rule is wrong") what you found
 - A constraint that rejects nothing is fine, once part 3 has shown it fires
 
-In the report, the entry's `how` matches what ended up in the definition. Once the rules are decided, written and firing, and the check result is what you expect, before you mark `3-4` done, read the definition once more and confirm that no `ktFileContent` / `fileConstraint` / `konsist` / `konture` is written inside a Role's braces (all of them are calls to the functions of part 2). Then mark `3-4` done.
+In the report, the entry's `how` matches what ended up in the definition. Once the rules are decided, written and firing, and the check result is what you expect, before you mark `3-4` done, read the definition once more and confirm that no `ktFileContent` / `<format>FileContent` / `<format>FileSchema` / `fileConstraint` / `konsist` / `konture` is written inside a Role's braces (all of them are calls to the functions of part 2). Then mark `3-4` done.

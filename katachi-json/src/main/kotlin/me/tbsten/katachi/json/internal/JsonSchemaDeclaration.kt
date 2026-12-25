@@ -14,5 +14,6 @@ internal const val JSON_FILE_SCHEMA_NAME: String = "jsonFileSchema"
 // `.json` file is parsed, and what the validator reports becomes the violations.
 internal fun declareJsonFileSchema(scope: FileConstraintScope, name: String?, source: JsonSchemaSource, declaredAt: DeclarationSite) {
     val constraint = contentFileConstraint(JSON_FORMAT, ::parseJson) { subject -> schemaChecker(source.load(subject)) }
-    declareContentFileConstraint(scope, JSON_FILE_SCHEMA_NAME, name, declaredAt, constraint)
+    // A schema check is written with parentheses, which is how a message about it writes the block.
+    declareContentFileConstraint(scope, JSON_FILE_SCHEMA_NAME, name, declaredAt, constraint, spelling = "$JSON_FILE_SCHEMA_NAME(...)")
 }

@@ -21,7 +21,7 @@ This is step 2 of "The loop every change follows" in [README.md](README.md): eve
 
 ## 3. Bump every katachi artifact together
 
-The plugin (`me.tbsten.katachi`), `katachi`, and `katachi-konsist` / `katachi-konture` if they are there, all to the same version. With the catalog that is usually one line in `[versions]`; written as literals, it is each line in the verification module's `build.gradle.kts`. Change only the version; this is the one edit to the scaffold-generated file that is expected.
+The plugin (`me.tbsten.katachi`), `katachi`, and `katachi-konsist` / `katachi-konture` / `katachi-json` / `katachi-yaml` / `katachi-xml` / `katachi-markdown` if they are there, all to the same version. With the catalog that is usually one line in `[versions]`; written as literals, it is each line in the verification module's `build.gradle.kts`. Change only the version; this is the one edit to the scaffold-generated file that is expected.
 
 Check the new version's requirements in its release notes (the Kotlin version katachi needs, JDK 17 or later). If the project's Kotlin is too old, stop and ask the user: upgrading Kotlin changes the existing build.
 

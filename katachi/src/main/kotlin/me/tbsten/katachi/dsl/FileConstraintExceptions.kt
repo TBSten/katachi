@@ -109,7 +109,8 @@ public class KatachiDuplicateFileConstraintNameException internal constructor(
     public val name: String,
     /**
      * The kind of the first constraint, as it is written: `konsist { }`, `konture { }`,
-     * `ktFileContent { }`, or `fileConstraint { }` for any other.
+     * `ktFileContent { }`, a format block such as `jsonFileContent { }` or `jsonFileSchema(...)`, or
+     * `fileConstraint { }` for any other.
      */
     public val firstKind: String,
     /**

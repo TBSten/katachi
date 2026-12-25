@@ -1,4 +1,4 @@
-"""katachi のライブラリ（`:katachi`、`:katachi-konsist`、`:katachi-konture`）の公開宣言を、ソースの素朴な字句走査で拾う。
+"""katachi のライブラリ（`:katachi`、`:katachi-konsist`、`:katachi-konture`、形式ごとの `:katachi-json`・`:katachi-yaml`・`:katachi-xml`・`:katachi-markdown`）の公開宣言を、ソースの素朴な字句走査で拾う。
 
 スクリプトではなく、ほかのスクリプトが読み込む部品。check-docs-against-impl の list-api-changes.py と、
 prerelease の list-public-api.py が使う。
@@ -22,6 +22,10 @@ MODULES = {
     ":katachi": "katachi/src/main",
     ":katachi-konsist": "katachi-konsist/src/main",
     ":katachi-konture": "katachi-konture/src/main",
+    ":katachi-json": "katachi-json/src/main",
+    ":katachi-yaml": "katachi-yaml/src/main",
+    ":katachi-xml": "katachi-xml/src/main",
+    ":katachi-markdown": "katachi-markdown/src/main",
 }
 INTERNAL_ANNOTATION = "InternalKatachiApi"
 EXPERIMENTAL_ANNOTATION = "ExperimentalKatachiApi"

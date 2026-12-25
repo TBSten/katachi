@@ -26,8 +26,27 @@ internal class InlineConstraint(val call: String, val line: Int)
 /** A `"Name".role { }` call: the name when it is a plain string, the line of the call, and the constraints inside its braces. */
 internal class RoleCall(val name: String?, val line: Int, val inlineConstraints: List<InlineConstraint>)
 
-/** Constraint calls `lint` points at. Anything else (a helper of your own that takes a lambda) is not guessed at. */
-private val CONSTRAINT_CALLS = setOf("fileConstraint", "konsist", "ktFileContent", "konture")
+/**
+ * Constraint calls `lint` points at. Anything else (a helper of your own that takes a lambda) is not guessed at.
+ *
+ * The file-content calls of the format modules are spelled out because `lint` reads names, not types: a format
+ * module that adds a call adds it here too.
+ */
+private val CONSTRAINT_CALLS = setOf(
+    "fileConstraint",
+    "konsist",
+    "konture",
+    "ktFileContent",
+    "jsonFileContent",
+    "jsonFileSchema",
+    "yamlFileContent",
+    "yamlFileSchema",
+    "ymlFileContent",
+    "ymlFileSchema",
+    "xmlFileContent",
+    "markdownFileContent",
+    "mdFileContent",
+)
 
 /** A `katachiDefinition.entry / group / role / architectureTest(...)` call (KATACHI-491): which of the four it borrows and the line it is on (1-based). */
 internal class DefinitionBorrow(val member: String, val line: Int)

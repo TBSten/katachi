@@ -3,6 +3,7 @@
 package me.tbsten.katachi.test.json
 
 import com.sun.net.httpserver.HttpServer
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -18,6 +19,7 @@ import me.tbsten.katachi.check.UnsatisfiedFileConstraint
 import me.tbsten.katachi.check.Violation
 import me.tbsten.katachi.check.validate
 import me.tbsten.katachi.dsl.FileConstraintScope
+import me.tbsten.katachi.dsl.KatachiDuplicateFileConstraintNameException
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.json.jsonFile
@@ -137,5 +139,21 @@ class JsonFileSchemaSpec : FreeSpec({
             run("""{}""", "schema.json" to schema) { jsonFileSchema(Json.parseToJsonElement("""{ "type": 5 }""")) }
         }.exceptionOrNull()
         (thrown is KatachiJsonSchemaException) shouldBe true
+    }
+
+    "名前の無い jsonFileSchema を 1 つの Role に 2 つ書くと、fileConstraint { } ではなく jsonFileSchema(...) として断る" {
+        val thrown = shouldThrow<KatachiDuplicateFileConstraintNameException> {
+            architecture {
+                "Config".role {
+                    jsonFileSchema(Json.parseToJsonElement("""{ "type": "object" }"""))
+                    jsonFileSchema(Json.parseToJsonElement("""{ "required": ["name"] }"""))
+                    layout { "config".jsonFile() }
+                }
+            }
+        }
+        thrown.name shouldBe "jsonFileSchema"
+        thrown.firstKind shouldBe "jsonFileSchema(...)"
+        thrown.kind shouldBe "jsonFileSchema(...)"
+        thrown.message.orEmpty().lines().last() shouldBe "Give each a distinct name, as in \"<what it checks>\".jsonFileSchema(...)."
     }
 })

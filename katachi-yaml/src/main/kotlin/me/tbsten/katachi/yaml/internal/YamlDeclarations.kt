@@ -55,5 +55,6 @@ internal fun declareYamlSchema(
     declaredAt: DeclarationSite,
 ) {
     val constraint = contentFileConstraint(files, ::parseYaml) { subject -> schemaChecker(source.load(subject)) }
-    declareContentFileConstraint(scope, kind, name, declaredAt, constraint)
+    // A schema check is written with parentheses, which is how a message about it writes the block.
+    declareContentFileConstraint(scope, kind, name, declaredAt, constraint, spelling = "$kind(...)")
 }

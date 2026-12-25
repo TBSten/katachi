@@ -18,12 +18,16 @@ private val BACKEND_PREFIXES: List<Pair<String, String>> = listOf(
 internal fun backendOf(className: String): String =
     BACKEND_PREFIXES.firstOrNull { (prefix, _) -> className.startsWith(prefix) }?.second ?: CUSTOM_BACKEND
 
-internal fun backendOf(check: FileConstraint): String = backendOf(check::class.java.name)
+internal fun backendOf(check: FileConstraint): String =
+    (check as? KindedFileConstraint)?.kind ?: backendOf(check::class.java.name)
 
 // The block a constraint of that backend is written with, as a message names it.
-internal fun kindSpellingOf(check: FileConstraint): String = when (val backend = backendOf(check)) {
-    CUSTOM_BACKEND -> CUSTOM_KIND_SPELLING
-    else -> "$backend { }"
+internal fun kindSpellingOf(check: FileConstraint): String {
+    if (check is KindedFileConstraint) return check.spelling
+    return when (val backend = backendOf(check)) {
+        CUSTOM_BACKEND -> CUSTOM_KIND_SPELLING
+        else -> "$backend { }"
+    }
 }
 
 internal const val CUSTOM_KIND_SPELLING: String = "fileConstraint { }"
