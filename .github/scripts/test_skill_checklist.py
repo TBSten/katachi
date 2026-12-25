@@ -219,6 +219,7 @@ class SkillChecklistTest(unittest.TestCase):
             for command in (("roles",), ("done", "all")):
                 refused = self.run_script(page, *command, ok=False)
                 self.assertIn("1 file(s) of the definition hold 2 or more Roles or groups: Roles.kt (ViewModel, UseCase)", refused)
+                self.assertIn("This is part of the setup, not a question for the user", refused)  # 締めで止められると尋ねて終える run があった
             self.run_script(page, "merge", stdin=json.dumps({"checklist": {"preferences": {"oneRolePerFile": "no"}}}))
             self.assertIn("3 Roles", self.run_script(page, "roles"))
 
@@ -269,6 +270,37 @@ class SkillChecklistTest(unittest.TestCase):
         page = self.page("en")
         self.assertIn("katachi lint", self.run_script(page, "roles", ok=False))
         self.assertEqual(self.value(page, "report.roles"), [])
+
+    def test_roles_and_done_all_refuse_a_role_that_takes_a_whole_module(self):
+        # 実プロジェクトで、haiku の 5 本とも module を `"**" / "*".ktFile()` の 1 行で受ける定義を書き、検査は通った。
+        # 違う package に置いたファイルも通るので、締めに必ず通る `roles` と `done all` が止める。
+        # package を書いた下の `**`・名前の形・test の source set・build の Role・定義の Role・制約のある Role には言わない
+        def role(name, *paths, gradle=False, group="Library"):
+            layout = [{"path": "core", "kind": "Directory", "matchedCount": None}]
+            layout += [{"path": path, "kind": "File", "matchedCount": 3} for path in paths]
+            return {"name": name, "qualifiedName": "%s.%s" % (group, name), "groupPath": [group], "declaredByGradle": gradle,
+                    "declaredAt": {"fileName": name + "Role.kt", "line": 1}, "layout": layout}
+
+        fine = [
+            role("Rule", "rules/src/main/kotlin/com/example/rules/**/*Rule.kt"),
+            role("RuleSupport", "rules/src/main/kotlin/com/example/rules/**/*.kt"),
+            role("UnitTest", "**/src/test/kotlin/**/*.kt", "core/src/commonTest/kotlin/**/*.kt"),
+            role("Docs", "docs/**/*", "docs/**/*.md"),
+            role("BuildScript", "**/*.kts", gradle=True, group="Gradle"),
+            role("RoleDefinition", "architecture-test/**/*.kt", group="KatachiDefinition"),
+            {**role("Generated", "generated/**/*.kt"), "constraints": [{"name": "a generated file says so in its first line"}]},
+        ]
+        for page in self.each_page():
+            self.definition(page, fine)
+            self.assertIn("5 Roles", self.run_script(page, "roles"))
+            self.definition(page, fine + [
+                role("Core", "core/src/main/kotlin/**/*.kt"), role("Cli", "cli/**/*.kt"), role("Legacy", "legacy/src/main/java/**/*.java"),
+            ])
+            for command in (("roles",), ("done", "all")):
+                refused = self.run_script(page, *command, ok=False)
+                self.assertIn("3 Role(s) take every file below a source set or a module, at any depth: "
+                              "Core (core/src/main/kotlin/**/*.kt); Cli (cli/**/*.kt); Legacy (legacy/src/main/java/**/*.java). ", refused)
+                self.assertIn("This is part of the setup, not a question for the user", refused)
 
     def start(self, root, *arguments, ok=True, kotlin="2.4.10"):
         """`katachi` の代わりに、版と doctor の 1 行だけを返す script を PATH の先頭に置いて start を呼ぶ。"""

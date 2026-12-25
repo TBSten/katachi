@@ -754,7 +754,40 @@ def refuse_unsplit(data):
     if unsplit:
         raise Problem("%d file(s) of the definition hold 2 or more Roles or groups: %s. Give each a file of its own "
                       "(`<Role>Role.kt`, `<Group>Group.kt`: its function and its private helpers), run `katachi lint`, "
-                      "then this again" % (len(unsplit), "; ".join(unsplit)))
+                      "then this again. This is part of the setup, not a question for the user" % (len(unsplit), "; ".join(unsplit)))
+
+
+def refuse_wide(data):
+    """A Role whose layout takes every Kotlin or Java file below a main source set or a module (`kotlin / "**" / "*".ktFile()`).
+    In a real project of 451 sources every run of a small model wrote the modules so, the check passed, and a file put
+    into a wrong package of the module passed with it. A `**` below a package that is written out is not asked about,
+    nor a name pattern, nor a test source set, nor a Role with a constraint."""
+    module, _ = entry_of(data)
+    try:
+        definition = json.loads(text_of(module / DEFINITION) or "{}")
+    except ValueError:
+        return
+    wide = []
+    for role in definition.get("roles") or []:
+        if role.get("declaredByGradle") or (role.get("groupPath") or [""])[:1] == [BUILT_IN] or role.get("constraints"):
+            continue  # with a constraint the Role says something of every file it takes (the page allows that)
+        for line in role.get("layout") or []:
+            path = line.get("path") or ""
+            found = re.match(r"(.*?)/?\*\*/\*\.(kt|java)$", path)
+            if not found or line.get("kind") != "File":
+                continue
+            before = found.group(1).split("/")
+            language = max((index for index, part in enumerate(before) if part in ("kotlin", "java")), default=None)
+            package = before[language + 1:] if language is not None else []
+            if not package and not re.search(r"(^|/)(src/)?\w*[tT]est\w*(/|$)", found.group(1)):
+                wide.append("%s (%s)" % (role.get("name") or "?", path))
+    if wide:
+        raise Problem("%d Role(s) take every file below a source set or a module, at any depth: %s. A file in a wrong "
+                      "package passes there, so the check proves nothing of that module. Give each package, or each kind "
+                      "of file, a Role with the package written out (`kotlin / \"com/example/app/data\" / \"*\".ktFile()`, "
+                      "below it `\"**\"` only where the depth varies) or with a name pattern (`\"**\" / \"*Rule\".ktFile()`), "
+                      "run `katachi lint`, then this again. This is part of the setup, not a question for the user"
+                      % (len(wide), "; ".join(wide[:8]) + (" and %d more" % (len(wide) - 8) if len(wide) > 8 else "")))
 
 
 def entry_of(data):
@@ -933,6 +966,7 @@ def main(arguments):
         if entry_of(data)[1]:
             refuse_ignored_packages(entry_of(data)[1])
         refuse_unsplit(data)
+        refuse_wide(data)
         wrong = [word for word in rest if not re.fullmatch(r"[^=]+=[1-5]", word)]
         if wrong:
             raise Problem("the importance of a Role is written Name=1 to Name=5, not %s" % ", ".join(wrong))
@@ -955,6 +989,7 @@ def main(arguments):
             if entry_of(data)[1]:
                 refuse_ignored_packages(entry_of(data)[1])
             refuse_unsplit(data)
+            refuse_wide(data)
             rest = [item["id"] for step, item in items(data) if not step.get("optional")]
             if data["checklist"]["meta"].get("route") == ONE_PAGE:
                 if not data["report"]["roles"]:
