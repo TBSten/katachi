@@ -115,7 +115,7 @@
 
 </details>
 
-## 10. IDE プラグインの nightly 相当のチェック・E2E・配る zip・文言の日英・Android Studio
+## 10. IDE プラグインの nightly 相当のチェック・E2E・配る zip・文言の日英・Android Studio・画面の網羅率
 
 - [ ] 10-1 通った: {TODO}（`run-ide-plugin-nightly.py`）
 - [ ] 10-1 seed / scale: {TODO}
@@ -129,6 +129,9 @@
 - [ ] 10-4 結果: {TODO file://.local/release-v0.0.0/ide-plugin-texts.md の絶対パス}
 - [ ] 10-5 通った: {TODO}（`run-ide-plugin-e2e.py --android-studio`、Android Studio の版: {TODO}）
 - [ ] 10-5 結果: {TODO file://.local/release-v0.0.0/ide-plugin-android-studio.md の絶対パス}
+- [ ] 10-6 画面の網羅率: 行 {TODO} 件 / 絵がある {TODO} 件（preview {TODO}・smoke だけ {TODO}）/ 未撮影 {TODO} 件 / 撮らない {TODO} 件
+- [ ] 10-6 表と実物の食い違い（A）: {TODO} 件（直した {TODO} 件）/ 基準から変わったのに絵が無い行: {TODO} 件 / 確認した版を今回の版に上げた行: {TODO} 件
+- [ ] 10-6 結果: {TODO file://.local/release-v0.0.0/ide-plugin-screens.md の絶対パス}
 - [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/ide-plugin.md・environment.md）
 
 <details>
@@ -194,6 +197,21 @@
 - [ ] 指摘: {TODO} 件（priority 7 以上: {TODO} 件）。直す PR をタグの前にマージした: {TODO}
 - [ ] 結果: {TODO file://.local/release-v0.0.0/skill-version.md の絶対パス}
 - [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/install.md・process.md）
+
+<details>
+    <summary>memo</summary>
+
+    {TODO}
+
+</details>
+
+## 15. サンプルの点検
+
+- [ ] 新しい機能: 増えた公開宣言 {TODO} 件のうちどのサンプルにも出ない {TODO} 件 / サンプルに足すと決めたもの {TODO} 件 / 見せないと決めたもの {TODO} 件
+- [ ] 見本として: 非推奨の使用 {TODO} 件 / 古いコメント・README {TODO} 件 / 切れたリンク {TODO} 件 / 配線の漏れ {TODO} 件 / サンプル同士の食い違い {TODO} 件
+- [ ] 指摘: {TODO} 件（priority 7 以上: {TODO} 件）。直す PR をタグの前にマージした: {TODO}
+- [ ] 結果: {TODO file://.local/release-v0.0.0/sample-coverage.md の絶対パス}
+- [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/process.md）
 
 <details>
     <summary>memo</summary>

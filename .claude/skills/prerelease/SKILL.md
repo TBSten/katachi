@@ -28,7 +28,9 @@ flowchart LR
     P --> DR["11. ドキュメントのルール適合<br/>チェックリスト → ページ群ごとに照合"]
     P --> TX["10-4. IDE プラグインの文言の日英<br/>list-ide-plugin-texts.py"]
     P --> BM["12. benchmark の棚卸し<br/>check-benchmark.py"]
+    P --> IS["10-6. IDE の画面の網羅率<br/>check-ide-screens.py"]
     P --> SV["14. skill の版チェック<br/>check-skill-version.py"]
+    P --> SC["15. サンプルの点検<br/>check-sample-coverage.py"]
     V --> V1["public"] & V2["@InternalKatachiApi"] & V3["@ExperimentalKatachiApi"]
     T --> B["6-1. ビルドと配信<br/>generateApiDocs → pnpm build → pnpm preview"]
     B --> C1["6. 巡回 en"] & C2["6. 巡回 ja"] & C3["6. 巡回 api-docs"]
@@ -40,10 +42,10 @@ flowchart LR
     IK --> IE["9-2. 統合テスト<br/>手順書どおりに導入 ja / en<br/>＋手順書のレビュー"]
     IK --> SE["9-3. skill を弱いモデルで測る<br/>skill-eval.py"]
     IK --> EX["13. 探索的検証<br/>コンポーネント別チャーター（並列）"]
-    V1 & V2 & V3 & R & D & DR & TX & BM & SV & C1 & C2 & C3 & CI & N & E2 & AS & IE & SE & EX --> Rep["7. 報告"]
+    V1 & V2 & V3 & R & D & DR & TX & BM & IS & SV & SC & C1 & C2 & C3 & CI & N & E2 & AS & IE & SE & EX --> Rep["7. 報告"]
 ```
 
-- 1 が通ったら、2・3・4・8・10-4・11・12・14 を並列に始める。3 と 6 の中は、区分ごとの subagent をさらに並列にする。
+- 1 が通ったら、2・3・4・8・10-4・10-6・11・12・14・15 を並列に始める。3 と 6 の中は、区分ごとの subagent をさらに並列にする。
 - 8 は Gradle を長く使う（10〜20 分）。8 が終わったら続けて 10-1（IDE プラグインの nightly 相当。既定 scale 20 で
   約30〜35分）、そのあと 10-2（IDE プラグインの E2E。実 IDE を起動する smoke を 1 クラスずつ、1 クラスあたり index 込みで数分〜15 分）を
   走らせ、続けて 10-5（Android Studio での E2E。10-2 と同じ smoke を Android Studio で。所要は 10-2 と同じくらいで、初回は
@@ -56,10 +58,16 @@ flowchart LR
 - 9-3 も 9-1 が終わってから始める。作業場所がリポジトリの外で `build/` を使わないので、9-2・13 と重ねてよい。claude の分はクラウドでも測れる。
   codex・agy の分は、その CLI のある手元の機械（Mac）で 1 本ずつ。詳細は [references/skill-eval.md](references/skill-eval.md)。
 - 10-4 は Gradle を使わず数秒で材料が出て、判定の subagent もファイルを書き換えないので、どの手順とも重ねてよい。
+- 10-6 は Gradle を使わず数秒で材料が出て（`SCREENS.md` と実物を字句で突き合わせるだけ）、ファイルを書き換えないので、どの手順とも重ねてよい。
+  ただし B-4（10-2 が撮った画像との突き合わせ）は 10-2 のあとでないと空になるので、10-2 が終わってからもう一度走らせる。
+  オーケストレータが自分で走らせ、表の行の見直しも自分でする。
 - 12 は Gradle を使わず数秒で材料が出る（main の履歴を読むだけで、JMH は走らせない）ので、どの手順とも重ねてよい。
   オーケストレータが自分で走らせ、対応表の行の見直しも自分でする。
 - 14 は Gradle を使わず 30 秒ほどで材料が出る（git の履歴と実装・docs を読むだけ）ので、どの手順とも重ねてよい。材料はオーケストレータが自分で走らせ、
   判断（古いか・足すべきか）も自分でするか、行が多ければ区分ごとの subagent（sonnet）に任せる。skill の直しは **タグより前にマージ** する（下の 14）。
+- 15 は Gradle を使わず数秒で材料が出る（`sample/` の書いたものと git の履歴を読むだけ）ので、どの手順とも重ねてよい。材料はオーケストレータが自分で走らせ、
+  判断は新しい機能の分をオーケストレータ（割れるなら opus 1 体）、見本としての分をサンプルごとの subagent（sonnet）4 体に任せる。サンプルが動くか（`checkSample*`）は 8 が見る。
+  サンプルの直しは**タグより前にマージ**する（利用者が写す見本なので、リリースの版に合わせて出す）。
 - 11 は Gradle を使わず、日本語の原本だけを読んでファイルを書き換えないので、2 を待たず、Gradle を使う作業とも重ねてよい
   （subagent が主で、オーケストレータの手はほぼ要らない）。
 - 6 は 2 を待つ。英語のページを訳し直してからビルドしないと、古い英語を巡回することになる。
@@ -79,7 +87,7 @@ flowchart LR
 - 1 の `prepare.py` が判断の件数と問題（`quote` が見つからない＝箇所が書き換わった、など）を出す。問題はチェックリストの 1 の memo に書く。
 - 手順を始めるとき（subagent に任せるならその subagent に）、[decisions/README.md](decisions/README.md) の表の「読む手順」のファイルと、
   README の「照らし方」を渡す。手順 3 は `api.md`、5・6・11 は `docs.md`、9 は `install.md`、10 は `ide-plugin.md`、
-  8・9・10 の失敗は `environment.md`、12 は `benchmark.md`、13 は `process.md`、14 は `install.md` と `process.md`（探索の発見の判断は `file: exploratory:<チャーター>` で書く）、オーケストレータは `process.md`。
+  8・9・10 の失敗は `environment.md`、12 は `benchmark.md`、13 は `process.md`、14 は `install.md` と `process.md`、15 は `process.md`（探索の発見の判断は `file: exploratory:<チャーター>`、サンプルの判断は `file: sample/<サンプル>/…` で書く）、オーケストレータは `process.md`。
 - 同じものは警告にせず、結果の末尾の「過去の判断どおり（n 件）」に見出しだけ並べる（`<details>`）。チェックリストにも件数を書く。
 - 前提が変わったもの（`revisit` の条件を満たした・中身が重くなった・箇所が書き換わった）は「見直し候補」にして、TODO.html の
   「2. 判断してほしい」に前の判断と一緒に載せる。
@@ -108,18 +116,20 @@ flowchart LR
 | `ide-plugin-zip.md`              | 10-3     |
 | `ide-plugin-texts.md`            | 10-4     |
 | `ide-plugin-android-studio.md`   | 10-5     |
+| `ide-plugin-screens.md`          | 10-6     |
 | `install-kit.md`                 | 9-1      |
 | `install-e2e.md`                 | 9-2      |
 | `skill-eval.md`                  | 9-3      |
 | `benchmark.md`                   | 12       |
 | `skill-version.md`               | 14       |
+| `sample-coverage.md`             | 15       |
 | `exploratory-<コンポーネント>.md` | 13       |
 | `TODO.html`                      | 途中から・オーケストレータ（利用者がやること・決めることだけ） |
 | `index.html`                     | 7（結果をひとまとめにしたもの） |
 
 ログ・材料・中間ファイルはすべて `.local/release-v<版>/tmp/` の下に置く。例: `tmp/release-note-material.txt`、
 `tmp/ci-checks/`（コマンドごとのログ）、`tmp/ide-plugin-nightly/`（uiTest のログ）、`tmp/ide-plugin-e2e/`
-（integrationTest のログ）、`tmp/ide-plugin-android-studio/`（integrationTestAndroidStudio のログ）、`tmp/install-kit/`（fixture とログ）、`tmp/docs-rules/`（ルールのチェックリストと `part-*.md`）、`tmp/ide-plugin-texts.md`（10-4 の材料）、`tmp/exploratory/<コンポーネント>/`（13 の作業用ディレクトリ・ログ）、`tmp/skill-version-material.md`（14 の材料）、`tmp/pages-<区分>.txt`、`tmp/crawl/`
+（integrationTest のログ）、`tmp/ide-plugin-android-studio/`（integrationTestAndroidStudio のログ）、`tmp/ide-screens-material.md`（10-6 の材料）、`tmp/install-kit/`（fixture とログ）、`tmp/docs-rules/`（ルールのチェックリストと `part-*.md`）、`tmp/ide-plugin-texts.md`（10-4 の材料）、`tmp/exploratory/<コンポーネント>/`（13 の作業用ディレクトリ・ログ）、`tmp/skill-version-material.md`（14 の材料）、`tmp/sample-coverage-material.md`（15 の材料）、`tmp/pages-<区分>.txt`、`tmp/crawl/`
 （巡回の生データ）、`tmp/logs/`（pnpm や gradle のログ）、`tmp/visibility-<区分>.md`（区分ごとの一覧）、subagent の
 `part-*.md` などの下書き。subagent に任せるときも、この置き場所を渡す。
 
@@ -163,7 +173,7 @@ Playwright で全ページを巡回させる（直させない）。結果は `s
 priority 10 の警告。結果は `ci-checks.md`、ログは `tmp/ci-checks/`。
 詳細: [references/ci-checks.md](references/ci-checks.md)
 
-## 10. IDE プラグインの nightly 相当のチェック・E2E・配る zip・文言の日英・Android Studio
+## 10. IDE プラグインの nightly 相当のチェック・E2E・配る zip・文言の日英・Android Studio・画面の網羅率
 
 - 10-1: `run-ide-plugin-nightly.py` で `ide-plugin-nightly.yml` の `pbt` ジョブ（uiTest の property-based tests を
   20倍の系列数で）を手元で走らせる。オーケストレータが自分で走らせてよい。1つでも落ちたら priority 10 の警告。
@@ -189,6 +199,11 @@ priority 10 の警告。結果は `ci-checks.md`、ログは `tmp/ci-checks/`。
   あるが、落ちても気づきにくいので、ここで必ず一度は通す。10-2 と同じくディスプレイのあるセッションが要り、
   オーケストレータが自分で走らせてよい。落ちたら priority 10 の警告。結果は
   `ide-plugin-android-studio.md`、ログは `tmp/ide-plugin-android-studio/`。
+- 10-6: 画面の網羅率。IDE プラグインの画面を「preview（`renderPreview` の PNG）」か「smoke（`integrationTest` のスクリーンショット）」の
+  どちらかで絵として見ているかを、`katachi-intellij-plugin/SCREENS.md`（画面ごとの行）と実物で突き合わせる。画面を足しても絵を足し忘れた
+  ことはどこにも出ず、ツールウィンドウと生成ダイアログのほかは、絵が 1 枚も無い画面が残りやすい。`check-ide-screens.py` が
+  表と実物の食い違い（A）と網羅率・基準から変わった行（B）を出し（`tmp/ide-screens-material.md`）、オーケストレータが自分で走らせてよい。
+  結果は `ide-plugin-screens.md`。
 
 詳細: [references/ide-plugin-nightly.md](references/ide-plugin-nightly.md)
 
@@ -256,15 +271,32 @@ Mac で Codex が動くときは、領域を限定しない広域の遊撃を 1 
 5 は docs しか走査せず、`KatachiSkillSpec` は `katachi <コマンド>`・相対リンク・チェックリストの項目 id だけを見る。14 は、その 2 つと 9-2 が通っても残るずれを見る。
 詳細: [references/skill-version.md](references/skill-version.md)
 
+## 15. サンプルの点検
+
+`sample/`（jvm・android・kmp・custom-processor）は利用者が写す見本で、CI（`checkSample*`）は「今の定義で緑になる」ことしか見ない。
+**新しい版で使えるようになった機能をサンプルが見せているか**と、**見本として機能しているか**（非推奨の書き方・嘘になったコメント・切れたリンク・配線）を、
+タグの前に 1 回確かめる（直さず報告し、足す・直すものは修正 PR にまとめてタグより前にマージする）。
+
+`check-sample-coverage.py` で材料（`tmp/sample-coverage-material.md`）を出し、2 つを見る。オーケストレータが自分で走らせてよい。結果は `sample-coverage.md`。
+
+- 新しいもの: 基準から増えた公開宣言・CLI・Gradle プラグインの公開メンバがサンプルのどこに出るか（どれにも出ないものが、足す候補）。公開 DSL の全体で「見せていない機能」「1 つのサンプルだけが見せている機能」も見る
+- 見本として: 非推奨の API を使っていないか、コメント・README の「まだ」「予定」が今の実装と合うか、README の相対リンクと棚上げの件数、`sample/` の各ディレクトリが build と CI に登録されているか
+
+8 は「動くか」、5 は「古い書き方・コメントの嘘」、15 は「増えた機能が出るか」を見る。
+詳細: [references/sample-coverage.md](references/sample-coverage.md)
+
 ## 7. 報告
 
 - **`TODO.html` は 7 を待たずに作り、状況が変わるたびに更新する**（subagent が返るたび・利用者が答えるたび）。
   利用者の手が要るもの（直すか決める / 判断 / 目を通す / 操作）だけを並べる。7 の直前に、結果をひとまとめにした
   `index.html` を作る。どちらも `.local/release-v<版>/` の直下。詳細: [references/report-html.md](references/report-html.md)
+- 10-6（IDE の画面の網羅率）の指摘のうち priority 5（表と実物の食い違いが残る・基準から変わった画面に絵が無い）は、重要な警告には載せず、
+  軽微な警告の内訳に件数で書く。未撮影の行の一覧は `ide-plugin-screens.md` にあり、TODO.html には載せない（撮る・撮らないは `SCREENS.md` に残る）。
 - 8・10-1・10-2・10-5・9-1（CI と同等のチェック・IDE プラグインの nightly 相当・IDE プラグインの E2E・Android Studio での E2E・インストールキット）
   が1つでも落ちていれば、それは priority 10 の警告として「⚠️ 重要な警告」に必ず載せる。
 - 13（探索的検証）の発見のうち priority 7 以上は、「⚠️ 重要な警告」に載せる（TODO.html の「1. リリース前に直すか決める」と同じ内容）。
 - 14（skill の版チェック）の指摘のうち priority 7 以上（古い API・違反の種類の食い違い、未コミットの skill の変更、開発版を指す行）は、「⚠️ 重要な警告」に載せる。skill の直しは、タグを打つ前にマージされていること。
+- 15（サンプルの点検）の指摘のうち priority 7 以上（サンプルが非推奨の API を見本に書いている、`sample/` が CI に登録されていない、など）は、「⚠️ 重要な警告」に載せる。サンプルの直しは、タグを打つ前にマージされていること。
 - 上記のステップを実行してきた中で見つけた警告をサマライズし重要なものがあればユーザに警告する。
   過去の判断と同じもの（decisions/）は警告に数えない。
 - 報告の前に、この回で利用者が答えた判断が decisions/ に書き足されているかを確かめる（`decisions.py check` が通ること）。
