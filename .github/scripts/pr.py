@@ -5,7 +5,9 @@
     pr.py check <pr.json>       JSON を確かめ、組み立てた本文を出す（何も書き換えない）
     pr.py open <pr.json>        下の手順を上から全部やる
     pr.py open <pr.json> --dry-run   何をするかだけ出す（コミット・push・GitHub への書き込みをしない）
-    pr.py badges                .github/badges/ のコンポーネントのバッジを labels.json の色で作り直す
+    pr.py generate              impact-components.json（影響コンポーネントの台帳）から、pr.schema.json の component・
+                                .github/labels.json・.github/badges/ を作り直す
+    pr.py generate --check      作り直さず、今のファイルが台帳どおりかだけ見る（違えば 1 で終わる）
 
 open の手順:
     1. JSON を pr.schema.json と決まりで確かめる（タイトルのチケット番号・breaking の Before / After・
@@ -25,6 +27,7 @@ JSON は .local/pr/ のような、コミットしない場所に置く。
 gh（GH_TOKEN か gh auth login）と git が要る。リポジトリは GH_REPO、無ければ origin の URL から決める。
 """
 
+import functools
 import json
 import math
 import os
@@ -37,25 +40,18 @@ from pathlib import Path
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
 SCHEMA_FILE = HERE / "pr.schema.json"
+# 影響コンポーネントの正（台帳）。pr.schema.json の component・labels.json の影響の行・バッジはここから作る。
+COMPONENTS_FILE = ROOT / "impact-components.json"
 LABELS_FILE = HERE.parent / "labels.json"
+# 台帳に入らないラベル（規模・レビュー）。手で書き、generate が labels.json の後ろに並べる。
+EXTRA_LABELS_FILE = HERE.parent / "labels.extra.json"
 BADGES_DIR = HERE.parent / "badges"
 
 IMPACT_PREFIX = "影響:"
 DEFAULT_BASE = "main"
 DEFAULT_ASSIGNEES = ["TBSten"]
-# 影響ラベルが 1 つにまとまっているコンポーネント。ほかは「影響:<コンポーネント>」。
-LABEL_OF_COMPONENT = {"CLI": "CLI・script", "script": "CLI・script"}
-# 名前に日本語が入るコンポーネントのバッジのファイル名。ほかは小文字にして記号を「-」にしたもの。
-BADGE_NAME = {
-    "core/検査": "core-check", "core/IDE 連携": "core-ide", "CI・開発 (ユーザ影響無し)": "ci-dev",
-    "IDE plugin/テンプレート生成": "ide-template", "IDE plugin/エディタ/ガター": "ide-editor-gutter",
-    "IDE plugin/エディタ/違反": "ide-editor-violation", "IDE plugin/エディタ/通知": "ide-editor-notification",
-    "IDE plugin/エディタ/定義": "ide-editor-definition", "IDE plugin/script": "ide-script",
-    "IDE plugin/MCP": "ide-mcp", "IDE plugin/共通": "ide-common",
-}
-# もう選べないコンポーネントのバッジ（名前 → 色）。出したあとの PR の本文が指しているので、画像だけ残す。
-RETIRED_BADGES = {"IDE plugin": "5319e7"}
 KIND_EMOJI = {"new": "➕", "update": "🆙", "fix": "🐛", "delete": "🗑️"}
 # レビューしにくくなる大きさ（巡回の点検と同じ目安）。超えても止めずに知らせる。
 # 影響範囲がこれ以上なら、「ユーザ目線での変化」に図を求める。
@@ -104,6 +100,104 @@ def load_schema() -> dict:
 
 def load_labels() -> dict[str, dict]:
     return {label["name"]: label for label in json.loads(LABELS_FILE.read_text(encoding="utf-8"))}
+
+
+# ---------------------------------------------------------------- 影響コンポーネントの台帳
+
+
+@functools.cache
+def load_ledger() -> dict:
+    ledger = json.loads(COMPONENTS_FILE.read_text(encoding="utf-8"))
+    errors = ledger_errors(ledger)
+    if errors:
+        raise Problem(f"{COMPONENTS_FILE.name} を直してください:\n" + "\n".join(f"  - {e}" for e in errors))
+    return ledger
+
+
+def ledger_errors(ledger: dict) -> list[str]:
+    """台帳の決まり。名前と badge は重ならず、色は 6 桁の 16 進、説明は空でない。"""
+    errors, names, badges_seen = [], [], []
+    for index, entry in enumerate(ledger["components"]):
+        at = f"components[{index}] {entry.get('name')!r}"
+        if not re.fullmatch(r"[0-9a-f]{6}", entry.get("color", "")):
+            errors.append(f"{at}: color は小文字 6 桁の 16 進で書く")
+        if not entry.get("description"):
+            errors.append(f"{at}: description が無い")
+        components = entry.get("components", [entry["name"]])
+        if len(components) > 1 and "badge" in entry:
+            errors.append(f"{at}: components が複数のときは badge を書けない（バッジはコンポーネントごとに名前から決まる）")
+        names += components
+        badges_seen += [badge_file(component, entry) for component in components]
+    errors += [f"コンポーネント {name!r} が 2 回ある" for name in sorted({n for n in names if names.count(n) > 1})]
+    errors += [f"バッジのファイル名 {name} が 2 回ある" for name in sorted({n for n in badges_seen if badges_seen.count(n) > 1})]
+    return errors
+
+
+def components_of(ledger: dict) -> list[str]:
+    """JSON の component に書ける名前。台帳の順。"""
+    return [component for entry in ledger["components"] for component in entry.get("components", [entry["name"]])]
+
+
+def entry_of(component: str, ledger: dict | None = None) -> dict:
+    for entry in (ledger or load_ledger())["components"]:
+        if component in entry.get("components", [entry["name"]]):
+            return entry
+    raise Problem(f"コンポーネント {component!r} が {COMPONENTS_FILE.name} に無い")
+
+
+def one_line(obj: dict) -> str:
+    return "{ " + ", ".join(f'"{key}": {json.dumps(value, ensure_ascii=False)}' for key, value in obj.items()) + " }"
+
+
+def render_labels(ledger: dict) -> str:
+    """labels.json の中身。台帳の影響の行、手書きの規模・レビューの行の順。1 ラベル 1 行。"""
+    labels = [{"name": IMPACT_PREFIX + entry["name"], "color": entry["color"], "description": entry["description"]}
+              for entry in ledger["components"]]
+    labels += json.loads(EXTRA_LABELS_FILE.read_text(encoding="utf-8"))
+    return "[\n" + ",\n".join("  " + one_line(label) for label in labels) + "\n]\n"
+
+
+def render_schema(ledger: dict) -> str:
+    """pr.schema.json の中身。component の enum だけを台帳から入れ替える。"""
+    schema = load_schema()
+    schema["$defs"]["change"]["properties"]["component"]["enum"] = components_of(ledger)
+    return json.dumps(schema, ensure_ascii=False, indent=2) + "\n"
+
+
+def generated_files() -> dict[Path, str]:
+    """台帳から作るファイルの全部（パス → 中身）。バッジは台帳の分と、もう選べないコンポーネントの分。"""
+    ledger = load_ledger()
+    files = {SCHEMA_FILE: render_schema(ledger), LABELS_FILE: render_labels(ledger)}
+    for entry in ledger["components"]:
+        for component in entry.get("components", [entry["name"]]):
+            files[BADGES_DIR / badge_file(component, entry)] = badge_svg(component, entry["color"])
+    for component, color in ledger.get("retired", {}).items():
+        files[BADGES_DIR / badge_file(component)] = badge_svg(component, color)
+    return files
+
+
+def stale_generated_files() -> list[str]:
+    """今のファイルが台帳から作ったものと違う所（足りない・違う・余る）。"""
+    wanted = generated_files()
+    problems = []
+    for path, text in wanted.items():
+        if not path.exists():
+            problems.append(f"{path.relative_to(ROOT)} が無い")
+        elif path.read_text(encoding="utf-8") != text:
+            problems.append(f"{path.relative_to(ROOT)} が台帳と違う")
+    problems += [f"{path.relative_to(ROOT)} が台帳に無い" for path in sorted(BADGES_DIR.glob("*.svg")) if path not in wanted]
+    return problems
+
+
+def write_generated() -> None:
+    wanted = generated_files()
+    BADGES_DIR.mkdir(exist_ok=True)
+    for stale in BADGES_DIR.glob("*.svg"):
+        if stale not in wanted:
+            stale.unlink()
+    for path, text in wanted.items():
+        path.write_text(text, encoding="utf-8")
+    print(f"{len(wanted)} 個のファイルを {COMPONENTS_FILE.name} から作った（schema・labels.json・バッジ {len(wanted) - 2} 個）")
 
 
 def schema_errors(value, schema: dict, root: dict, path: str = "$") -> list[str]:
@@ -302,7 +396,8 @@ def load_pr(path: str) -> dict:
 
 
 def label_of(component: str) -> str:
-    return IMPACT_PREFIX + LABEL_OF_COMPONENT.get(component, component)
+    """コンポーネントに付く影響ラベル。CLI と script のように、1 つのラベルを分け合うものがある。"""
+    return IMPACT_PREFIX + entry_of(component)["name"]
 
 
 def impact_labels(pr: dict) -> list[str]:
@@ -315,13 +410,20 @@ def impact_labels(pr: dict) -> list[str]:
     return names
 
 
-def badge_file(component: str) -> str:
+def badge_file(component: str, entry: dict | None = None) -> str:
     """バッジのファイル名。英数字と「-」だけの短い名前にする。
 
     URL に長いエンコード済みの文字列（日本語のファイル名など）があると、クラウドの実行環境から
     書いたときに <img> ごと文字に変えられて描かれない。
     """
-    name = BADGE_NAME.get(component) or re.sub(r"[^a-z0-9]+", "-", component.lower()).strip("-")
+    if entry is None:
+        try:
+            entry = entry_of(component)
+        except Problem:  # もう選べないコンポーネント（台帳の retired）
+            entry = {}
+    # 名前に日本語が入るものは、台帳の badge で決める。ほかは小文字にして記号を「-」にしたもの。
+    name = (entry.get("badge") if entry.get("components") is None else None) \
+        or re.sub(r"[^a-z0-9]+", "-", component.lower()).strip("-")
     return f"{name}.svg"
 
 
@@ -343,24 +445,6 @@ def badge_svg(component: str, color: str) -> str:
         f'        font-family="Verdana,Geneva,DejaVu Sans,sans-serif">{text}</text>\n'
         "</svg>\n"
     )
-
-
-def badges(labels: dict[str, dict]) -> dict[str, str]:
-    """ファイル名 → 中身。schema のコンポーネントの分と、もう選べないコンポーネントの分（RETIRED_BADGES）。"""
-    components = load_schema()["$defs"]["change"]["properties"]["component"]["enum"]
-    current = {badge_file(c): badge_svg(c, labels[label_of(c)]["color"]) for c in components}
-    return current | {badge_file(c): badge_svg(c, color) for c, color in RETIRED_BADGES.items()}
-
-
-def write_badges() -> None:
-    wanted = badges(load_labels())
-    BADGES_DIR.mkdir(exist_ok=True)
-    for stale in BADGES_DIR.glob("*.svg"):
-        if stale.name not in wanted:
-            stale.unlink()
-    for name, svg in wanted.items():
-        (BADGES_DIR / name).write_text(svg, encoding="utf-8")
-    print(f"{len(wanted)} 個のバッジを {BADGES_DIR} に書いた")
 
 
 def badge(component: str, repo: str, ref: str) -> str:
@@ -768,8 +852,15 @@ def main(argv: list[str]) -> int:
             case ["check", path]:
                 pr = load_pr(path)
                 print(render_body(pr, repo_name(), badge_ref(pr.get("base", DEFAULT_BASE), impact_components(pr))), end="")
-            case ["badges"]:
-                write_badges()
+            case ["generate"]:
+                write_generated()
+            case ["generate", "--check"]:
+                stale = stale_generated_files()
+                for line in stale:
+                    print(f"pr.py: {line}", file=sys.stderr)
+                if stale:
+                    print(f"pr.py: {COMPONENTS_FILE.name} を変えたら `python3 .github/scripts/pr.py generate` で作り直す", file=sys.stderr)
+                    return 1
             case ["open", path]:
                 return open_pr(path, dry_run=False)
             case ["open", path, "--dry-run"] | ["open", "--dry-run", path]:

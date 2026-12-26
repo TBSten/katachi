@@ -1,0 +1,36 @@
+{
+  "components": [
+    { "name": "core/DSL", "color": "1d76db", "description": "アーキテクチャ定義を書く API（architecture・role/group・layout・fileConstraint・template）" },
+    { "name": "core/検査", "color": "1d76db", "description": "assert・validate・違反の形・Severity・baseline・SARIF", "badge": "core-check" },
+    { "name": "core/processor API", "color": "1d76db", "description": "ArchitectureProcessor・processor の引数・組み合わせ・実行" },
+    { "name": "core/IDE 連携", "color": "1d76db", "description": "IDE plugin が読む定義 JSON", "badge": "core-ide" },
+    { "name": "core/katachiDocs", "color": "1d76db", "description": "ドキュメント生成の processor" },
+    { "name": "core/katachiTemplate", "color": "1d76db", "description": "テンプレートからのコード生成の processor" },
+    { "name": "core/katachiDiff", "color": "1d76db", "description": "差分レポート・PR コメントの processor" },
+    { "name": "core/katachiResolveRole", "color": "1d76db", "description": "パスに合致する Role を答える processor" },
+    { "name": "konsist", "color": "1d76db", "description": "ktFileContent・konsist { }" },
+    { "name": "konture", "color": "1d76db", "description": "konture { }" },
+    { "name": "json", "color": "1d76db", "description": "jsonFileContent { }・jsonFileSchema(...)" },
+    { "name": "yaml", "color": "1d76db", "description": "yamlFileContent { }・yamlFileSchema(...)" },
+    { "name": "xml", "color": "1d76db", "description": "xmlFileContent { }" },
+    { "name": "markdown", "color": "1d76db", "description": "markdownFileContent { }" },
+    { "name": "Gradle plugin", "color": "0e8a16", "description": "Gradle のタスク・katachi { }" },
+    { "name": "Actions", "color": "0e8a16", "description": "利用者が uses: で呼ぶ GitHub Action（diff-report・diff-report-comment）" },
+    { "name": "CLI・script", "color": "0e8a16", "description": "katachi コマンド・brew・*.main.kts / *.katachi.kts の DSL", "components": ["CLI", "script"] },
+    { "name": "IDE plugin/テンプレート生成", "color": "5319e7", "description": "ツールウィンドウ・生成ダイアログ・New › katachi", "badge": "ide-template" },
+    { "name": "IDE plugin/エディタ/ガター", "color": "5319e7", "description": "Role の印（行番号の横のアイコン）と、そのメニュー", "badge": "ide-editor-gutter" },
+    { "name": "IDE plugin/エディタ/違反", "color": "5319e7", "description": "違反の下線・Run Check・baseline", "badge": "ide-editor-violation" },
+    { "name": "IDE plugin/エディタ/通知", "color": "5319e7", "description": "エディタの上に出る案内（no role の通知・テンプレートの案内）", "badge": "ide-editor-notification" },
+    { "name": "IDE plugin/エディタ/定義", "color": "5319e7", "description": "定義ファイルの補完・定義エラー・印・Code Vision・Live Template", "badge": "ide-editor-definition" },
+    { "name": "IDE plugin/script", "color": "5319e7", "description": "*.katachi.kts の補完と実行", "badge": "ide-script" },
+    { "name": "IDE plugin/MCP", "color": "5319e7", "description": "AI エージェント向けの MCP の tool", "badge": "ide-mcp" },
+    { "name": "IDE plugin/共通", "color": "5319e7", "description": "定義の読み込み（モジュール検出・Gradle・自動再読み込み）・設定・plugin 全体", "badge": "ide-common" },
+    { "name": "skill", "color": "d876e3", "description": "利用者が gh skill install で入れる skills/katachi/" },
+    { "name": "docs", "color": "e4762b", "description": "ドキュメントサイト・README" },
+    { "name": "CI・開発 (ユーザ影響無し)", "color": "bfbfbf", "description": "workflow・PR テンプレート・CONTRIBUTING・architecture-test・benchmark・tool/", "badge": "ci-dev" },
+    { "name": "sample", "color": "8b5a2b", "description": "サンプル（sample/）" }
+  ],
+  "retired": {
+    "IDE plugin": "5319e7"
+  }
+}

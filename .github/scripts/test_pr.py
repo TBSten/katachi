@@ -313,14 +313,42 @@ class BodyTest(unittest.TestCase):
     def test_badge_of_a_retired_component_stays_for_the_pull_requests_that_point_at_it(self):
         components = P.load_schema()["$defs"]["change"]["properties"]["component"]["enum"]
         self.assertNotIn("IDE plugin", components)
-        self.assertIn('fill="#5319e7"', P.badges(P.load_labels())["ide-plugin.svg"])
+        self.assertIn('fill="#5319e7"', P.generated_files()[P.BADGES_DIR / "ide-plugin.svg"])
 
-    def test_badge_files_match_labels_json(self):
-        wanted = P.badges(P.load_labels())
-        found = {path.name: path.read_text(encoding="utf-8") for path in P.BADGES_DIR.glob("*.svg")}
-        self.assertEqual(found, wanted, "labels.json かコンポーネントを変えたら `pr.py badges` で作り直す")
-        self.assertIn('fill="#1d76db"', wanted["core-dsl.svg"])
-        self.assertIn('fill="#24292f"', wanted["ci-dev.svg"])  # 薄い地には濃い字
+    def test_files_made_from_the_ledger_are_up_to_date(self):
+        """impact-components.json が正。schema の component・labels.json・バッジは、そこから作った物と同じ。"""
+        self.assertEqual(P.stale_generated_files(), [],
+                         "impact-components.json を変えたら `python3 .github/scripts/pr.py generate` で作り直す")
+        wanted = P.generated_files()
+        self.assertIn('fill="#1d76db"', wanted[P.BADGES_DIR / "core-dsl.svg"])
+        self.assertIn('fill="#24292f"', wanted[P.BADGES_DIR / "ci-dev.svg"])  # 薄い地には濃い字
+
+    def test_the_ledger_gives_the_components_in_order_and_cli_and_script_share_a_label(self):
+        ledger = P.load_ledger()
+        self.assertEqual(P.components_of(ledger), P.load_schema()["$defs"]["change"]["properties"]["component"]["enum"])
+        self.assertEqual(P.label_of("CLI"), "影響:CLI・script")
+        self.assertEqual(P.label_of("script"), "影響:CLI・script")
+        self.assertEqual({P.badge_file("CLI"), P.badge_file("script")}, {"cli.svg", "script.svg"})
+
+    def test_labels_json_is_the_ledger_then_the_hand_written_size_and_review_labels(self):
+        extra = json.loads(P.EXTRA_LABELS_FILE.read_text(encoding="utf-8"))
+        self.assertFalse([label for label in extra if label["name"].startswith(P.IMPACT_PREFIX)],
+                         "影響:〜 は台帳に書く。labels.extra.json は規模・レビューだけ")
+        names = list(P.load_labels())
+        self.assertEqual(names[-len(extra):], [label["name"] for label in extra])
+        self.assertEqual(len([n for n in names if n.startswith(P.IMPACT_PREFIX)]), len(P.load_ledger()["components"]))
+
+    def test_ledger_errors_name_what_to_fix(self):
+        entry = {"name": "a", "color": "1d76db", "description": "あ"}
+        self.assertEqual(P.ledger_errors({"components": [entry]}), [])
+        broken = [dict(entry, color="1D76DB"), dict(entry, description=""), dict(entry, name="a/b", badge="a")]
+        messages = "\n".join(P.ledger_errors({"components": broken}))
+        self.assertIn("color は小文字 6 桁", messages)
+        self.assertIn("description が無い", messages)
+        self.assertIn("コンポーネント 'a' が 2 回ある", messages)
+        self.assertIn("バッジのファイル名 a.svg が 2 回ある", messages)
+        multi = dict(entry, name="m", components=["x", "y"], badge="m")
+        self.assertIn("components が複数のときは badge を書けない", "\n".join(P.ledger_errors({"components": [multi]})))
 
     def test_images_written_as_code_are_not_counted(self):
         self.assertEqual(P.image_count('<img src="a"> `<img>` ``a ` <img>``\n```html\n<img src="b">\n```\n<img src="c">'), 2)
