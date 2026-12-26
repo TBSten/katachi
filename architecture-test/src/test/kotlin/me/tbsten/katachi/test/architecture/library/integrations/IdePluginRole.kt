@@ -63,6 +63,10 @@ fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
             "verifyPlugin-allowed-deprecated-usages.txt".file()
             // Which screens are seen as a picture (preview or smoke) and which are not (prerelease 10-6).
             "SCREENS.md".file()
+            // The pictures kept for the documentation, retaken at each release (prerelease 10-7).
+            // The pictures themselves ("screenshots" / "*.png".file()) are added with the first pictures:
+            // a wildcard that matches no file fails RoleCoverageSpec.
+            "screenshots" / "README.md".file()
             "gradlew".file()
             "gradlew.bat".file()
             "gradle" {

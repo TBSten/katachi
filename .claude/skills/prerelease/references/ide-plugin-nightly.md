@@ -196,6 +196,8 @@ python3 .claude/skills/prerelease/scripts/run-ide-plugin-e2e.py --release-dir .l
 
 ## 10-6. 画面の網羅率（`SCREENS.md` と実物の突き合わせ）
 
+> 手順 16（[コンポーネントごとの検証の網羅](component-coverage.md)）の「見本・絵」の欄のうち、IDE plugin の行の詳細にあたる。IDE 以外のコンポーネントの見本は 16 の表が見る。
+
 IDE プラグインの画面を絵で見る手段は 2 つしかない。`renderPreview`（Compose の画面だけ。ツールウィンドウと生成ダイアログ）と、
 `integrationTest` の smoke が撮るスクリーンショット（実 IDE の画面。ガター・通知・定義ファイル・script など）。画面（plugin.xml の入口・
 ダイアログ・通知）を足しても絵を足し忘れたことはどこにも出ない。v0.5.0 の時点で、`SCREENS.md` の 31 行のうち絵があるのは 15 行で、
@@ -235,6 +237,33 @@ python3 .claude/skills/prerelease/scripts/check-ide-screens.py --base v0.5.0    
 
 結果は `ide-plugin-screens.md`（冒頭に B-1 の数字・A の件数・B-2 の行と判断・直した行の一覧）、材料は `tmp/ide-screens-material.md`。
 
+## 10-7. ドキュメントに載せる画像を撮り直す（`screenshots/`）
+
+IDE プラグインのドキュメントを書くとき（まだ無い）や README に載せるとき、画面の画像がその場で要る。そのたびに撮ると、版と見た目がずれる。
+そこで、載せる画像を [`katachi-intellij-plugin/screenshots/`](../../../../katachi-intellij-plugin/screenshots/README.md) に置いて残し（一覧は同じ場所の README.md）、
+リリース前に、その版の見た目で撮り直す。元の絵は 10-6 と同じ 2 つ（preview・smoke）で、新しく撮る仕組みは作らない。
+
+```mermaid
+flowchart LR
+    S["10-2 smoke<br/>build/integrationTest*/**/screenshots"] --> C
+    P["renderPreview<br/>build/preview/*.png"] --> C["collect-ide-screenshots.py --collect"]
+    M["screenshots/README.md<br/>名前 ← 元の絵"] --> C
+    C --> I["screenshots/&lt;名前&gt;.png<br/>撮った版を今回の版に"]
+    I --> D["ドキュメントへ（人がコピー）"]
+```
+
+```shell
+python3 .claude/skills/prerelease/scripts/collect-ide-screenshots.py --release-dir .local/release-v<版>             # 食い違いと材料だけ
+python3 .claude/skills/prerelease/scripts/collect-ide-screenshots.py --collect --release-dir .local/release-v<版>   # build の元の絵を置く
+```
+
+- 先に 10-2（`run-ide-plugin-e2e.py`）と `cd katachi-intellij-plugin && ./gradlew renderPreview` を走らせる。元の絵が build に無い画像は飛ばす（`--collect` が数える）
+- 置いた画像を目で見て、載せられる絵か確かめる（窓が小さい・無関係な通知が写る・文言が英語、などの課題は README の「撮るときの注意」）。載せられないものは表の元の絵を差し替える
+- **最初の画像を置くときだけ**、`architecture-test/.../IdePluginRole.kt` の `"screenshots"` に `"screenshots" / "*.png".file()` を足す（画像が 1 枚も無いうちに足すと
+  RoleCoverageSpec が落ちるので、まだ入れていない。足し忘れは A-5 で出る）
+- 置いた画像と README の撮った版の更新は、タグより前にマージする修正 PR に入れる（docs は触らない。ドキュメントを書く人が `docs/src/assets/<版>/` へコピーする）
+- 食い違い（A）は priority 5。画像が古い・撮れなかったのは件数だけを書く。結果は `ide-plugin-screenshots.md`、材料は `tmp/ide-screenshots-material.md`
+
 ## 共通
 
 - 10-1・10-2・10-5 は1つでも落ちたら priority 10 の警告にする（8・9-1 と同じ扱い。リリースしてはいけない状態）。10-3・10-4 は各節の priority。
@@ -242,4 +271,5 @@ python3 .claude/skills/prerelease/scripts/check-ide-screens.py --base v0.5.0    
   通ることを確かめたものは、警告にせず「環境要因」と書く
 - 10-6 の A（表と実物の食い違い）と、変わったのに絵が無い行は priority 5。落ちるものではなく、重要な警告には載せない
 - 10-3・10-4 の subagent には [decisions/ide-plugin.md](../decisions/ide-plugin.md) を渡し、過去の判断と同じものは「過去の判断どおり」に並べさせる
+- 10-7 の A（表とディレクトリの食い違い）は priority 5。撮り直せなかった画像（build に元の絵が無い）は件数だけを書き、重要な警告には載せない
 - prerelease-check-list.md には、10-1 は通った/落ちたとシード・scale を、10-2 は通った/落ちたを、10-3 は zip の名前と plugin.xml の版を、10-4 は区分ごとの直し忘れの件数を、10-6 は行の数・絵がある数・未撮影の数・A の件数を書く

@@ -117,19 +117,21 @@ flowchart LR
 | `ide-plugin-texts.md`            | 10-4     |
 | `ide-plugin-android-studio.md`   | 10-5     |
 | `ide-plugin-screens.md`          | 10-6     |
+| `ide-plugin-screenshots.md`      | 10-7     |
 | `install-kit.md`                 | 9-1      |
 | `install-e2e.md`                 | 9-2      |
 | `skill-eval.md`                  | 9-3      |
 | `benchmark.md`                   | 12       |
 | `skill-version.md`               | 14       |
 | `sample-coverage.md`             | 15       |
+| `component-coverage.md`          | 16       |
 | `exploratory-<コンポーネント>.md` | 13       |
 | `TODO.html`                      | 途中から・オーケストレータ（利用者がやること・決めることだけ） |
 | `index.html`                     | 7（結果をひとまとめにしたもの） |
 
 ログ・材料・中間ファイルはすべて `.local/release-v<版>/tmp/` の下に置く。例: `tmp/release-note-material.txt`、
 `tmp/ci-checks/`（コマンドごとのログ）、`tmp/ide-plugin-nightly/`（uiTest のログ）、`tmp/ide-plugin-e2e/`
-（integrationTest のログ）、`tmp/ide-plugin-android-studio/`（integrationTestAndroidStudio のログ）、`tmp/ide-screens-material.md`（10-6 の材料）、`tmp/install-kit/`（fixture とログ）、`tmp/docs-rules/`（ルールのチェックリストと `part-*.md`）、`tmp/ide-plugin-texts.md`（10-4 の材料）、`tmp/exploratory/<コンポーネント>/`（13 の作業用ディレクトリ・ログ）、`tmp/skill-version-material.md`（14 の材料）、`tmp/sample-coverage-material.md`（15 の材料）、`tmp/pages-<区分>.txt`、`tmp/crawl/`
+（integrationTest のログ）、`tmp/ide-plugin-android-studio/`（integrationTestAndroidStudio のログ）、`tmp/ide-screens-material.md`（10-6 の材料）、`tmp/install-kit/`（fixture とログ）、`tmp/docs-rules/`（ルールのチェックリストと `part-*.md`）、`tmp/ide-plugin-texts.md`（10-4 の材料）、`tmp/exploratory/<コンポーネント>/`（13 の作業用ディレクトリ・ログ）、`tmp/skill-version-material.md`（14 の材料）、`tmp/sample-coverage-material.md`（15 の材料）、`tmp/component-coverage-material.md`（16 の材料）、`tmp/pages-<区分>.txt`、`tmp/crawl/`
 （巡回の生データ）、`tmp/logs/`（pnpm や gradle のログ）、`tmp/visibility-<区分>.md`（区分ごとの一覧）、subagent の
 `part-*.md` などの下書き。subagent に任せるときも、この置き場所を渡す。
 
@@ -204,6 +206,10 @@ priority 10 の警告。結果は `ci-checks.md`、ログは `tmp/ci-checks/`。
   ことはどこにも出ず、ツールウィンドウと生成ダイアログのほかは、絵が 1 枚も無い画面が残りやすい。`check-ide-screens.py` が
   表と実物の食い違い（A）と網羅率・基準から変わった行（B）を出し（`tmp/ide-screens-material.md`）、オーケストレータが自分で走らせてよい。
   結果は `ide-plugin-screens.md`。
+- 10-7: ドキュメントに載せる IDE プラグインの画像を撮り直す。`katachi-intellij-plugin/screenshots/`（一覧は同じ場所の README.md）に載せる画像を残しておき、
+  `collect-ide-screenshots.py --collect` が、10-2 の smoke と `renderPreview` が build に出した元の絵をそこへ置いて、その版の見た目に差し替える。
+  10-2 のあと（smoke の画像が要る）に、オーケストレータが自分で走らせてよい。置いた画像は、タグより前にマージする修正 PR に入れる。
+  食い違い（A）は priority 5、撮り直せなかった画像は件数だけ書く。結果は `ide-plugin-screenshots.md`。
 
 詳細: [references/ide-plugin-nightly.md](references/ide-plugin-nightly.md)
 
@@ -285,6 +291,22 @@ Mac で Codex が動くときは、領域を限定しない広域の遊撃を 1 
 8 は「動くか」、5 は「古い書き方・コメントの嘘」、15 は「増えた機能が出るか」を見る。
 詳細: [references/sample-coverage.md](references/sample-coverage.md)
 
+## 16. 影響コンポーネントごとの検証の網羅
+
+8・10-6・12・13・15 は、テスト・画面の絵・ベンチ・探索・サンプルを、手段ごとの物差しで別々に見る。**コンポーネントを横に並べて、
+今回何が変わったか・それを確かめるものが揃っているか**を見る場所が無かったので、ここで一律に見る（KATACHI-580）。8・10-6・12・13・15 は
+この手順の手段別の詳細にあたり、結果は 16 の一覧から辿る。
+
+`check-component-coverage.py` で材料（`tmp/component-coverage-material.md`）を出し、3 つを見る。Gradle を使わず数秒で終わるので、どの手順とも重ねてよい。
+オーケストレータが自分で走らせ、行の見直しも自分でする。結果は `component-coverage.md`。
+
+- 表と実物: [`component-coverage.md`](component-coverage.md)（コンポーネントごとのテスト・サンプル・見本・探索）が、`.github/labels.json` の全コンポーネント・実在のパス・チャーターと合っているか
+- 揃っているか: 基準から変わったコンポーネントごとに、本体の変更に対してテストが変わったか・公開宣言が増えたのにサンプルが変わったか・見本・探索が薄くないか
+- 穴: 変わったかに関わらず、表に `未整備` と書かれているもの（毎回並べる。決めるのは人）
+
+`なし: 理由` の欄は、公開宣言が増えたコンポーネントについて、理由が今も正しいかを読み直す。行を見直したら「確認した版」を今回の版に上げる。
+詳細: [references/component-coverage.md](references/component-coverage.md)
+
 ## 7. 報告
 
 - **`TODO.html` は 7 を待たずに作り、状況が変わるたびに更新する**（subagent が返るたび・利用者が答えるたび）。
@@ -297,6 +319,8 @@ Mac で Codex が動くときは、領域を限定しない広域の遊撃を 1 
 - 13（探索的検証）の発見のうち priority 7 以上は、「⚠️ 重要な警告」に載せる（TODO.html の「1. リリース前に直すか決める」と同じ内容）。
 - 14（skill の版チェック）の指摘のうち priority 7 以上（古い API・違反の種類の食い違い、未コミットの skill の変更、開発版を指す行）は、「⚠️ 重要な警告」に載せる。skill の直しは、タグを打つ前にマージされていること。
 - 15（サンプルの点検）の指摘のうち priority 7 以上（サンプルが非推奨の API を見本に書いている、`sample/` が CI に登録されていない、など）は、「⚠️ 重要な警告」に載せる。サンプルの直しは、タグを打つ前にマージされていること。
+- 16（影響コンポーネントごとの検証の網羅）の指摘のうち、表と実物の食い違いは priority 5、「要確認」の行（本体を変えたのにテストが変わっていない・公開宣言が増えたのにサンプルが変わっていない）は priority 6。
+  重要な警告には載せず、軽微な警告の内訳に件数で書く。`未整備` の一覧は TODO.html の「2. 判断してほしい」に、埋めるか・要らないと決めるかを聞く形で載せる（決まったら表を `なし: 理由` か実在のパスに直す）。
 - 上記のステップを実行してきた中で見つけた警告をサマライズし重要なものがあればユーザに警告する。
   過去の判断と同じもの（decisions/）は警告に数えない。
 - 報告の前に、この回で利用者が答えた判断が decisions/ に書き足されているかを確かめる（`decisions.py check` が通ること）。

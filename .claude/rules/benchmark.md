@@ -9,3 +9,5 @@
 
 表と実物の食い違い（行が無い・載っていないベンチ・理由の無い `なし`）は、CI の `check` の `.github/scripts/check-benchmark-coverage.py` が落とす。手元では `python3 .github/scripts/check-benchmark-coverage.py`。
 行の中身が今のコードに合っているかは、リリース前チェック（prerelease の手順 12）で見直す。
+
+コンポーネント全体の検証（テスト・サンプル・見本・ベンチ・探索）は [component-coverage.md](component-coverage.md)。この表は、そのうちベンチの詳細で、コンポーネントの「場所」の正でもある。

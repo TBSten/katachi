@@ -307,6 +307,20 @@ class DecisionsTest(unittest.TestCase):
         other, _ = D.parse("## [p6] core: 別の指摘\n- file: exploratory:core\n- quote: No such file: x.katachi.kts\n", "f", D.REVIEW_KEYS)
         self.assertIsNone(D.compare(other[0], d))  # 別のチャーターの発見は同じにしない
 
+    def test_virtual_component_file_is_not_checked_on_disk(self):
+        (self.dir / "process.md").write_text(textwrap.dedent("""\
+            # process
+
+            ## 後で: json のサンプルは足さない
+            - decision: 後で
+            - file: component:json/サンプル
+            - revisit: json の使い方が docs の入門に載ったとき
+            - decided: 2026-12-27 KATACHI-580
+
+            """), encoding="utf-8")
+        code, out = run("--dir", str(self.dir), "check", "--root", str(self.root))
+        self.assertEqual(code, 0, out)  # GONE にならない
+
     def test_dir_can_follow_the_subcommand(self):
         run("--dir", str(self.dir), "record-review", str(self.review), "--decided", "2026-11-10 t KATACHI-1")
         _, before = run("--dir", str(self.dir), "list")
