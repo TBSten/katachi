@@ -133,7 +133,7 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 
 ### コンポーネント
 
-名前は次の一覧から選ぶ。PR の影響範囲に書ける名前の正は [`.github/scripts/pr.schema.json`](.github/scripts/pr.schema.json) の `component`（core は `core/DSL` のように 2 段目まで）で、この表はその中身と場所の説明（表と schema の食い違いはテストが落とす）。「対象」はチケット名 `種別(対象): 内容` の対象に使う言葉。core の「場所」は `katachi/src/main/kotlin/me/tbsten/katachi/` から見たパッケージ。
+名前は次の一覧から選ぶ。PR の影響範囲に書ける名前の正は [`.github/scripts/pr.schema.json`](.github/scripts/pr.schema.json) の `component`（core は `core/DSL` のように 2 段目まで、IDE plugin は `IDE plugin/MCP`・`IDE plugin/エディタ/ガター` のように 2 段目まで、エディタの中だけ 3 段目まで）で、この表はその中身と場所の説明（表と schema の食い違いはテストが落とす）。「対象」はチケット名 `種別(対象): 内容` の対象に使う言葉。core の「場所」は `katachi/src/main/kotlin/me/tbsten/katachi/` から見たパッケージ、IDE plugin の「場所」は `katachi-intellij-plugin/src/` の `main`・`shared` の `me/tbsten/katachi/intellij/` から見たパッケージ。
 
 | コンポーネント | 中身 | 場所 | 対象 |
 |---|---|---|---|
@@ -164,13 +164,24 @@ PR・チケット・調査レポートでは、変更の影響範囲を次の形
 | Actions | 利用者が `uses:` で呼ぶ GitHub Action（`diff-report`・`diff-report-comment`） | `diff-report/`・`diff-report-comment/` | `action` |
 | CLI | `katachi` コマンド・brew | `katachi-script/cli/` | `cli` |
 | script | `*.main.kts` / `*.katachi.kts` の DSL | `katachi-script/src/` | `script` |
-| IDE plugin | ガター・ツールウィンドウ・MCP | `katachi-intellij-plugin/` | `ide` |
+| IDE plugin | IntelliJ IDEA・Android Studio の plugin | `katachi-intellij-plugin/` | `ide` |
+| └ テンプレート生成 | ツールウィンドウ・生成ダイアログ・New › katachi | `presentation/` の直下・`ui/`・`ide/dialog/`・`ide/newmenu/`・`ide/entry/`・`data/generate/`・`data/placement/` | `ide` |
+| └ エディタ | Kotlin のファイルを開いたエディタに出るもの・働くもの | | |
+| 　└ ガター | Role の印（行番号の横のアイコン）と、そのメニュー | `ide/gutter/`・`presentation/gutter/` | `ide` |
+| 　└ 違反 | 違反の下線と印・Run Check・baseline | `ide/sarif/`・`ide/rules/`・`ide/gutter/annotator/`・`data/sarif/`・`data/baseline/`・`presentation/rules/` | `ide` |
+| 　└ 通知 | エディタの上に出る案内（no role の通知・「このファイルに合うテンプレートがある」） | `ide/notification/` | `ide` |
+| 　└ 定義 | アーキテクチャ定義のファイルで働くもの（補完・定義エラー・Role の印・Code Vision・Live Template） | `ide/authoring/`・`ide/injection/`・`ide/definition/`・`data/definition/`・`presentation/authoring/` | `ide` |
+| └ script | `*.katachi.kts` の補完と ▶ での実行 | `ide/script/`・`data/script/` | `ide` |
+| └ MCP | AI エージェント向けの MCP の tool | `ide/mcp/` | `ide` |
+| └ 共通 | 定義の読み込み（モジュールの検出・Gradle の実行・定義 JSON・自動再読み込み）・設定・plugin 全体（版・対応する IDE） | `ide/` の直下・`model/`・`data/json/`・`data/detect/`・`data/gradle/`・`data/load/`・`data/watch/` | `ide` |
 | skill | 利用者が `gh skill install TBSten/katachi katachi` で入れる Agent Skill（導入・定義の追加と更新・違反の直し方） | `skills/katachi/` | `skill` |
 | docs | ドキュメントサイト・README | `docs/`・`README*.md` | `docs` |
 | CI・開発 (ユーザ影響無し) | workflow・PR テンプレート・CONTRIBUTING・architecture-test・benchmark・`tool/`（利用者に配る action は含まない。Actions へ） | `.github/`・`architecture-test/`・`benchmark/`・`tool/` ほか | `ci` |
 | sample | サンプル | `sample/` | `sample` |
 
 katachiDocs・katachiTemplate・katachiDiff・katachiResolveRole は core の中の processor なので、コンポーネントとしては core に入れる。core の中の部品は、一覧のいちばん内側の名前を箇所の頭に「›」でつないで書く（例: core の下に `update: katachiDiff › Importance … 基準値 400 行で測る`。`DSL › layout ›` のように外側からたどらなくてよい）。
+
+IDE plugin は、機能ごとの 8 個（テンプレート生成・エディタ/ガター・エディタ/違反・エディタ/通知・エディタ/定義・script・MCP・共通）から選ぶ。「IDE plugin」「エディタ」だけでは書かない。エディタの 4 つは、どのファイルのどこに出るかで選ぶ（違反の印は ガター でなく 違反、定義ファイルに出るものは 定義）。IDE plugin の script は `*.katachi.kts` を IDE で書く・動かす側で、DSL そのものは script。debug メニュー・preview・テストのように利用者に出ないものは CI・開発 (ユーザ影響無し)。
 
 ### 変更の種類
 
@@ -192,7 +203,7 @@ katachiDocs・katachiTemplate・katachiDiff・katachiResolveRole は core の中
 | PR 本文 | チケット（と関連 PR）の後ろに 3 段の全部（[PR テンプレート](.github/pull_request_template.md)の枠を埋める）。[`.github/scripts/pr.py`](.github/scripts/pr.py) で出すと、[schema](.github/scripts/pr.schema.json) の形の JSON からこの枠・バッジ・影響ラベルを組み立てる。何をしたかの詳しい説明はその後ろに |
 | チケット | 起票時は予定の影響範囲を「実装内容概要」に。マージ後は PR から「成果」に写す |
 | 調査レポート | 案ごとに「この案を採ったときの影響範囲」を同じ形で並べて比べる |
-| チャットの報告 | 1 行に縮める（例: `影響: CLI new / IDE plugin new×2 / konsist update!`） |
+| チャットの報告 | 1 行に縮める（例: `影響: CLI new / IDE plugin/MCP new×2 / konsist update!`） |
 
 リリースノートは、PR の影響範囲を集めて `!` → 破壊的変更、`new` → 新機能、`update` → 変更点、`fix` → 修正、とコンポーネントごとに並べれば作れる。
 
@@ -208,8 +219,10 @@ PR には `影響:〜` と `規模:〜` のラベルを付ける。PR の一覧�
 
 ### 影響ラベル
 
-コンポーネント名は「影響範囲を書く」の一覧から選び、core だけは 2 段目まで書く（`影響:core/DSL`・`影響:core/検査`・`影響:core/processor API`・`影響:core/IDE 連携`・`影響:core/katachiDocs`・`影響:core/katachiTemplate`・`影響:core/katachiDiff`・`影響:core/katachiResolveRole`）。Notion のチケットの「影響コンポーネント」列と同じ名前。
+コンポーネント名は「影響範囲を書く」の一覧から選ぶ。Notion のチケットの「影響コンポーネント」列と同じ名前。
 
+- core は 2 段目まで書く（`影響:core/DSL`・`影響:core/検査`・`影響:core/processor API`・`影響:core/IDE 連携`・`影響:core/katachiDocs`・`影響:core/katachiTemplate`・`影響:core/katachiDiff`・`影響:core/katachiResolveRole`）
+- IDE plugin も 2 段目まで、エディタの中だけ 3 段目まで書く（`影響:IDE plugin/テンプレート生成`・`影響:IDE plugin/エディタ/ガター`・`影響:IDE plugin/エディタ/違反`・`影響:IDE plugin/エディタ/通知`・`影響:IDE plugin/エディタ/定義`・`影響:IDE plugin/script`・`影響:IDE plugin/MCP`・`影響:IDE plugin/共通`）。分ける前の `影響:IDE plugin` は過去の PR に付いたまま残し、新しい PR には付けない
 - core の中のさらに内側の部品は 2 段目に丸める（layout・role・group・fileConstraint・template → `影響:core/DSL`、baseline・SARIF → `影響:core/検査`）
 - CLI と script は 1 つのラベル（`影響:CLI・script`）
 - 「軽微な変更」「テスト・動作確認」にだけ出るコンポーネントには付けない（利用者がほぼ気づかない変更なので）
