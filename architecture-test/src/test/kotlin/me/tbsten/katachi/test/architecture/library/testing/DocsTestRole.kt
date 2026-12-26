@@ -6,9 +6,12 @@ import me.tbsten.katachi.dsl.title
 import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
 import me.tbsten.katachi.test.architecture.architectureutil.plus
 import me.tbsten.katachi.test.architecture.architectureutil.scopeOfImpactComponents
+import me.tbsten.katachi.test.architecture.processor.reviewlevel.ReviewLevel
+import me.tbsten.katachi.test.architecture.processor.reviewlevel.reviewLevel
 
 fun DeclarationContainerScope.docsTest() = "DocsTest".role {
     title = "ドキュメントサイトのテスト"
+    reviewLevel = ReviewLevel.Skip
     summary = "docs サイトの Playwright E2E と vitest"
     example("feedback-record.spec.ts", "フィードバックの記録が保存されるまでを操作して確かめる")
     example("memo.spec.ts", "メモの追加・編集・ドラッグを操作して確かめる")
