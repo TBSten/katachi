@@ -68,6 +68,15 @@ jobs:
       - name: Tests of the scripts
         run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 
+      # The prerelease skill's scripts, and its list of steps (workflow_steps.py), which workflow.py
+      # runs. `lint` fails when SKILL.md, prerelease-check-list.md and the list disagree, so a step
+      # added to one cannot be forgotten in the others. Seconds, no Gradle.
+      - name: Tests of the prerelease scripts
+        run: python3 -m unittest discover -s .claude/skills/prerelease/scripts -p 'test_*.py'
+
+      - name: The prerelease step list matches SKILL.md and the checklist
+        run: python3 .claude/skills/prerelease/scripts/workflow.py lint
+
       # Its own step, ahead of the root `check` that also covers it. The GradleTestKit
       # functional tests download every Gradle distribution of the compatibility matrix
       # (8.0 and 9.6.0), which makes them the slowest and the only network-bound part of
