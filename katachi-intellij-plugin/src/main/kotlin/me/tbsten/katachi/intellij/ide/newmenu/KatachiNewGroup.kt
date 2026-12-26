@@ -8,6 +8,7 @@ import com.intellij.openapi.actionSystem.LangDataKeys
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import me.tbsten.katachi.intellij.data.placement.PlacementIndexState
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.KatachiProjectService
 import me.tbsten.katachi.intellij.ide.notification.NotificationPorts
 import me.tbsten.katachi.intellij.ide.notification.shouldEnsureLoaded
@@ -49,6 +50,7 @@ internal class KatachiNewGroup(
 
     private fun contextOf(e: AnActionEvent): Context? = sdkCall("read the context of New > katachi") {
         val project = e.project ?: return@sdkCall null
+        if (!KatachiFeature.TemplateGeneration.isOn(project)) return@sdkCall null
         val directories = selectedDirectories(e) ?: return@sdkCall null
         if (directories.isEmpty()) return@sdkCall null
         val ports = portsOf(project)

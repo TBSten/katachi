@@ -13,6 +13,8 @@ import me.tbsten.katachi.intellij.AnalysisTestBase
 import me.tbsten.katachi.intellij.data.script.KatachiCliLocator
 import me.tbsten.katachi.intellij.data.script.ScriptClasspath
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
+import me.tbsten.katachi.intellij.ide.withFeatureOff
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import java.nio.file.Path
 import kotlin.io.path.createTempDirectory
@@ -84,6 +86,16 @@ internal class KatachiScriptRunTest : AnalysisTestBase() {
     fun `test CLI の答えが無いときと katachi kts 以外では Run の元は何も作らない`() {
         assertNull(KatachiScriptRunProducer(answerOf = { ScriptClasspath.CliNotFound }).createConfigurationFromContext(contextOf(script())))
         assertNull(KatachiScriptRunProducer(answerOf = { found }).createConfigurationFromContext(contextOf(script("build.gradle.kts"))))
+    }
+
+    fun `test 設定で script を切ると CLI があっても ▶ は出ず Run の元も何も作らない 戻すと出る`() {
+        val file = script()
+        project.withFeatureOff(KatachiFeature.Script) {
+            assertEquals(emptyList<Any>(), infoOf(file, found))
+            assertNull(KatachiScriptRunProducer(answerOf = { found }).createConfigurationFromContext(contextOf(file)))
+        }
+        assertEquals(1, infoOf(file, found).size)
+        assertNotNull(KatachiScriptRunProducer(answerOf = { found }).createConfigurationFromContext(contextOf(file)))
     }
 
     private fun configuration(scriptPath: String): KatachiScriptRunConfiguration {

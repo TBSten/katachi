@@ -16,6 +16,7 @@ import com.intellij.openapi.ui.popup.ListPopup
 import com.intellij.psi.PsiElement
 import com.intellij.ui.awt.RelativePoint
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.definition.ResolvedSite
 import me.tbsten.katachi.intellij.ide.sdkCall
 import me.tbsten.katachi.intellij.presentation.entry.EntryOrigin
@@ -62,14 +63,17 @@ internal class GutterMenu(
         val group = DefaultActionGroup()
         for (item in model.items) {
             when (item) {
-                is MenuItem.Row -> group.add(RowAction(item) { perform(it, context) })
+                is MenuItem.Row -> group.add(RowAction(item.unlessTurnedOff()) { perform(it, context) })
                 is MenuItem.Section -> group.add(Separator.create(item.title))
-                is MenuItem.Submenu -> group.add(SubMenu(item.text, item.rows.map { row -> RowAction(row) { perform(it, context) } }))
+                is MenuItem.Submenu -> group.add(SubMenu(item.text, item.rows.map { row -> RowAction(row.unlessTurnedOff()) { perform(it, context) } }))
                 MenuItem.Separator -> group.add(Separator.getInstance())
             }
         }
         return group
     }
+
+    private fun MenuItem.Row.unlessTurnedOff(): MenuItem.Row =
+        if (target is MenuTarget.Generate && !KatachiFeature.TemplateGeneration.isOn(project)) copy(enabled = false) else this
 
     private fun perform(target: MenuTarget, context: DataContext) {
         sdkCall("do the katachi gutter menu's $target") {

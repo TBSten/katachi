@@ -17,6 +17,7 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.ui.awt.RelativePoint
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.authoring.BundleAuthoringStrings
 import me.tbsten.katachi.intellij.ide.gutter.GutterActions
 import me.tbsten.katachi.intellij.ide.gutter.GutterMenu
@@ -64,13 +65,20 @@ internal class DefinitionGutterMenu(
         val group = DefaultActionGroup()
         for (item in model.items) {
             when (item) {
-                is DefinitionMenuItem.Row -> group.add(RowAction(item) { perform(it, context) })
+                is DefinitionMenuItem.Row -> group.add(RowAction(item.unlessTurnedOff()) { perform(it, context) })
                 is DefinitionMenuItem.Section -> group.add(Separator.create(item.title))
-                is DefinitionMenuItem.Submenu -> group.add(GutterMenu.SubMenu(item.text, item.rows.map { row -> RowAction(row) { perform(it, context) } }))
+                is DefinitionMenuItem.Submenu ->
+                    group.add(GutterMenu.SubMenu(item.text, item.rows.map { row -> RowAction(row.unlessTurnedOff()) { perform(it, context) } }))
                 DefinitionMenuItem.Separator -> group.add(Separator.getInstance())
             }
         }
         return group
+    }
+
+    // Reveal opens the tool window, which the generation owns.
+    private fun DefinitionMenuItem.Row.unlessTurnedOff(): DefinitionMenuItem.Row {
+        val generates = target is DefinitionMenuTarget.Generate || target is DefinitionMenuTarget.Reveal
+        return if (generates && !KatachiFeature.TemplateGeneration.isOn(project)) copy(enabled = false) else this
     }
 
     private fun perform(target: DefinitionMenuTarget, context: DataContext) {

@@ -11,6 +11,8 @@ import me.tbsten.katachi.intellij.AnalysisTestBase
 import me.tbsten.katachi.intellij.data.script.KATACHI_SCRIPT_DEFINITION_MARKER
 import me.tbsten.katachi.intellij.data.script.ScriptClasspath
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
+import me.tbsten.katachi.intellij.ide.withFeatureOff
 import java.nio.file.Path
 import java.util.jar.JarOutputStream
 import java.util.zip.ZipEntry
@@ -147,5 +149,26 @@ internal class KatachiScriptSupportTest : AnalysisTestBase() {
         for (name in listOf("build.gradle.kts", "katachi.main.kts", "Main.kt", "notes.txt")) {
             assertNull(name, panelOf(name, ScriptClasspath.CliNotFound))
         }
+    }
+
+    fun `test 設定で script を切ると CLI が無くても通知は出ず 戻すと出る`() {
+        assertNull(project.withFeatureOff(KatachiFeature.Script) { panelOf("setup.katachi.kts", ScriptClasspath.CliNotFound) })
+        assertNotNull(panelOf("setup.katachi.kts", ScriptClasspath.CliNotFound))
+    }
+
+    fun `test 設定で script を切ると 登録された提供元は 定義の入った jar があっても渡さず 戻すと渡す`() {
+        val jar = jarWith(KATACHI_SCRIPT_DEFINITION_MARKER)
+        answer = ScriptClasspath.Found(listOf(jar))
+        assertEquals(answer, service.current())
+        val registered = providers.filterIsInstance<KatachiScriptDefinitionsProvider>().single()
+
+        assertEquals(emptyList<Any>(), project.withFeatureOff(KatachiFeature.Script) { registered.getDefinitionsClassPath().toList() })
+
+        assertEquals(listOf(jar.toFile()), registered.getDefinitionsClassPath().toList())
+    }
+
+    fun `test 設定の script が切り替わったと伝えても例外にならない`() {
+        project.withFeatureOff(KatachiFeature.Script) { service.switched(project) }
+        service.switched(project)
     }
 }

@@ -13,6 +13,7 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiFile
 import com.intellij.xml.util.XmlStringUtil
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.definition.DefinitionModelService
 import me.tbsten.katachi.intellij.ide.definition.ResolvedSite
 import me.tbsten.katachi.intellij.ide.gutter.BundleGutterStrings
@@ -41,6 +42,7 @@ internal class KatachiViolationAnnotator(private val portsOf: (Project) -> Gutte
     private fun collect(file: PsiFile): AnnotatorInput? {
         // The plugin's own injection puts Kotlin in a definition file's `.template { }`: that fragment is not a source file.
         if (InjectedLanguageManager.getInstance(file.project).isInjectedFragment(file)) return null
+        if (!KatachiFeature.Editor.isOn(file.project)) return null
         val virtualFile = file.viewProvider.virtualFile
         val ports = portsOf(file.project)
         if (!ports.settings().showViolationsInEditor) return null

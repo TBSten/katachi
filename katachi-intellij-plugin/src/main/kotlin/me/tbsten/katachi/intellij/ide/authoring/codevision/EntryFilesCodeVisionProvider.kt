@@ -11,6 +11,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiFile
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.authoring.BundleAuthoringStrings
 import me.tbsten.katachi.intellij.ide.gutter.GutterNavigation
 import me.tbsten.katachi.intellij.ide.gutter.GutterPorts
@@ -43,6 +44,7 @@ internal class EntryFilesCodeVisionProvider(
 
     override fun computeForEditor(editor: Editor, file: PsiFile): List<Pair<TextRange, CodeVisionEntry>> {
         val ktFile = file as? KtFile ?: return emptyList()
+        if (!KatachiFeature.Editor.isOn(file.project)) return emptyList()
         val lenses = sdkCall("compute the Code Vision of ${file.name}") { EntryFilesLenses.of(ktFile, portsOf(file.project)) }.getOrNull().orEmpty()
         return lenses.map { it.range to EntryFilesEntry(it.text, ID, it.input) }
     }

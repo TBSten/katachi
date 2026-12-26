@@ -11,7 +11,7 @@ internal class GenerateFromTemplateAction : DumbAwareAction() {
     override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
 
     override fun update(e: AnActionEvent) {
-        e.presentation.isEnabledAndVisible = e.project != null
+        e.presentation.isEnabledAndVisible = e.project?.let(KatachiFeature.TemplateGeneration::isOn) == true
     }
 
     override fun actionPerformed(e: AnActionEvent) {

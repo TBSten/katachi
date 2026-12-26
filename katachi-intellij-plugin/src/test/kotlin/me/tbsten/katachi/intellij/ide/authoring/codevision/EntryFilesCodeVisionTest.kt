@@ -5,7 +5,9 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.DumbService
 import com.intellij.testFramework.DumbModeTestUtils
 import com.intellij.testFramework.PlatformTestUtil
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.authoring.gutter.DefinitionGutterTestBase
+import me.tbsten.katachi.intellij.ide.withFeatureOff
 import me.tbsten.katachi.intellij.model.DefinitionState
 import me.tbsten.katachi.intellij.model.Freshness
 import me.tbsten.katachi.intellij.model.RoleModel
@@ -91,6 +93,11 @@ internal class EntryFilesCodeVisionTest : DefinitionGutterTestBase() {
         definitions.emit(DefinitionState.Ready(listOf(definitionSnapshot(definitionModel(serviceRole(), projectRoot = root), module(":arch"))), Freshness.Fresh))
 
         assertEquals(emptyList<Any>(), provider().computeForEditor(myFixture.editor, other))
+    }
+
+    fun `test 設定でエディタを切ると 件数は出ず 戻すと出る`() {
+        assertEquals(emptyList<Any>(), project.withFeatureOff(KatachiFeature.Editor) { lenses() })
+        assertEquals(listOf(3 to "3 files"), lenses())
     }
 
     fun `test lens の id と group と anchor は 設定ページの group katachi に属し 行の右に出る`() {

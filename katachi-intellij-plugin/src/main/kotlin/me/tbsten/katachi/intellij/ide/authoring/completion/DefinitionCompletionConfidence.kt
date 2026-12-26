@@ -7,6 +7,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ThreeState
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.sdkCall
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
@@ -14,7 +15,8 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 internal class DefinitionCompletionConfidence : CompletionConfidence(), DumbAware {
     override fun shouldSkipAutopopup(editor: Editor, contextElement: PsiElement, psiFile: PsiFile, offset: Int): ThreeState {
         val atSite = sdkCall("decide whether to open the katachi popup") {
-            PsiTreeUtil.getParentOfType(contextElement, KtStringTemplateExpression::class.java, false)?.completionSite() != null
+            KatachiFeature.Editor.isOn(psiFile.project) &&
+                PsiTreeUtil.getParentOfType(contextElement, KtStringTemplateExpression::class.java, false)?.completionSite() != null
         }.getOrNull() == true
         return if (atSite) ThreeState.NO else ThreeState.UNSURE
     }

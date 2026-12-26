@@ -30,6 +30,7 @@ internal class NoRoleSettingsTest : NoRoleTestBase() {
             configurable.disposeUIResources()
             settings.notifyOnNoRole = true
             settings.editorNotificationEnabled = true
+            settings.editorEnabled = true
         } finally {
             super.tearDown()
         }
@@ -42,6 +43,7 @@ internal class NoRoleSettingsTest : NoRoleTestBase() {
 
     private val noRoleBox get() = box("settings.rules.noRole")
     private val masterBox get() = box("settings.editorNotification.enabled")
+    private val editorBox get() = box("settings.feature.editor")
 
     fun `test 設定画面で切って適用すると開いているファイルの通知が消え後から開くファイルにも出ず戻すと両方に出る`() {
         fake.emit(ready())
@@ -119,5 +121,25 @@ internal class NoRoleSettingsTest : NoRoleTestBase() {
         awaitNoRoleText("master back on, own choice still off", editor, null)
         assertFalse(settings.notifyOnNoRole)
         assertTrue(settings.editorNotificationEnabled)
+    }
+
+    fun `test エディタのスイッチを設定画面で切ると当たる Role が無いファイルの通知も消え個別の設定は残ったまま戻すと出る`() {
+        fake.emit(ready())
+        answer(STRAY)
+        val editor = open(STRAY, "")
+        assertNotNull(noRolePanelOf(editor))
+
+        editorBox.doClick()
+        configurable.apply()
+
+        awaitNoRoleText("the editor switched off", editor, null)
+        assertFalse(noRoleBox.isEnabled)
+        assertTrue("its own choices are kept", settings.notifyOnNoRole && settings.editorNotificationEnabled)
+
+        editorBox.doClick()
+        configurable.apply()
+
+        awaitNoRoleText("the editor switched on again", editor, expectedText(STRAY))
+        assertTrue(noRoleBox.isEnabled)
     }
 }

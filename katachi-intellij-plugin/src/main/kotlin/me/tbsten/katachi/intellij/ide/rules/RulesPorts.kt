@@ -4,6 +4,7 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import me.tbsten.katachi.intellij.data.baseline.BaselineReading
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.KatachiSettings
 import me.tbsten.katachi.intellij.ide.definition.DefinitionModelService
 import me.tbsten.katachi.intellij.ide.definition.DefinitionPorts
@@ -37,6 +38,6 @@ internal class RulesPorts(
 
 internal fun ruleSettingsOf(settings: KatachiSettings): RuleSettings = RuleSettings(
     notifyOnNoRole = settings.notifyOnNoRole,
-    notificationsEnabled = settings.editorNotificationEnabled,
+    notificationsEnabled = settings.editorNotificationEnabled && settings.isOn(KatachiFeature.Editor),
     loadWithoutUser = settings.autoLoadTemplates,
 )

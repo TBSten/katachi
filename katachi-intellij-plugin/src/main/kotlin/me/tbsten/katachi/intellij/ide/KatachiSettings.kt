@@ -21,6 +21,14 @@ import me.tbsten.katachi.intellij.presentation.OnExistingChoice
 import java.nio.file.Path
 
 internal class KatachiSettingsState : BaseState() {
+    var templateGenerationEnabled by property(true)
+
+    var editorEnabled by property(true)
+
+    var scriptEnabled by property(true)
+
+    var mcpEnabled by property(true)
+
     var autoReloadOnSave by property(true)
     var openAfterGeneration by enum(OpenAfterGeneration.First)
 
@@ -49,6 +57,37 @@ internal class KatachiSettingsState : BaseState() {
 @Service(Service.Level.PROJECT)
 @State(name = "KatachiSettings", storages = [Storage(StoragePathMacros.WORKSPACE_FILE)])
 internal class KatachiSettings : SimplePersistentStateComponent<KatachiSettingsState>(KatachiSettingsState()) {
+    var templateGenerationEnabled: Boolean
+        get() = state.templateGenerationEnabled
+        set(value) {
+            state.templateGenerationEnabled = value
+        }
+
+    var editorEnabled: Boolean
+        get() = state.editorEnabled
+        set(value) {
+            state.editorEnabled = value
+        }
+
+    var scriptEnabled: Boolean
+        get() = state.scriptEnabled
+        set(value) {
+            state.scriptEnabled = value
+        }
+
+    var mcpEnabled: Boolean
+        get() = state.mcpEnabled
+        set(value) {
+            state.mcpEnabled = value
+        }
+
+    fun isOn(feature: KatachiFeature): Boolean = when (feature) {
+        KatachiFeature.TemplateGeneration -> templateGenerationEnabled
+        KatachiFeature.Editor -> editorEnabled
+        KatachiFeature.Script -> scriptEnabled
+        KatachiFeature.Mcp -> mcpEnabled
+    }
+
     var autoReloadOnSave: Boolean
         get() = state.autoReloadOnSave
         set(value) {

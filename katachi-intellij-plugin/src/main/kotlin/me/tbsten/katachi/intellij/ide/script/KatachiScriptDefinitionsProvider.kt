@@ -1,8 +1,10 @@
 package me.tbsten.katachi.intellij.ide.script
 
 import com.intellij.openapi.diagnostic.Logger
+import com.intellij.openapi.project.Project
 import me.tbsten.katachi.intellij.data.script.ScriptClasspath
 import me.tbsten.katachi.intellij.data.script.definitionJarsProblem
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.sdkCall
 import org.jetbrains.kotlin.idea.base.plugin.artifacts.KotlinArtifacts
 import java.io.File
@@ -20,7 +22,7 @@ import kotlin.script.experimental.jvm.updateClasspath
  * usable answer from the CLI it names no jar, and nothing it does throws: the Kotlin plugin asks every provider at once,
  * so a failure here would cost every other script its definition.
  */
-internal class KatachiScriptDefinitionsProvider : ScriptDefinitionsProvider {
+internal class KatachiScriptDefinitionsProvider(private val project: Project) : ScriptDefinitionsProvider {
     override val id: String = "katachi"
 
     override fun getDefinitionClasses(): Iterable<String> = emptyList()
@@ -32,7 +34,8 @@ internal class KatachiScriptDefinitionsProvider : ScriptDefinitionsProvider {
      * or up, override `getTemplateClasspath(): Iterable<Path>` instead, remove this, and put `DEPRECATED_API_USAGES` back into
      * `pluginVerification.failureLevel` (build.gradle.kts).
      */
-    override fun getDefinitionsClassPath(): Iterable<File> = classpathOf(KatachiScriptService.getInstance().current())
+    override fun getDefinitionsClassPath(): Iterable<File> =
+        if (KatachiFeature.Script.isOn(project)) classpathOf(KatachiScriptService.getInstance().current()) else emptyList()
 
     override fun useDiscovery(): Boolean = true
 

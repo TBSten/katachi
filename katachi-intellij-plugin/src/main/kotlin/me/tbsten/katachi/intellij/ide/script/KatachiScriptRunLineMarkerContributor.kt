@@ -9,7 +9,9 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import me.tbsten.katachi.intellij.data.script.ScriptClasspath
 import me.tbsten.katachi.intellij.data.script.ScriptRun
+import me.tbsten.katachi.intellij.data.script.isKatachiScript
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.sdkCall
 
 /**
@@ -25,6 +27,7 @@ internal class KatachiScriptRunLineMarkerContributor(
         // Leaf elements only, as the platform asks of a contributor; and one marker per file, on its first leaf.
         if (element.firstChild != null) return null
         val file = element.containingFile ?: return null
+        if (isKatachiScript(file.name) && !KatachiFeature.Script.isOn(file.project)) return null
         if (!ScriptRun.runnable(file.name, answerOf())) return null
         if (PsiTreeUtil.firstChild(file) !== element) return null
         val actions = sdkCall("list the run actions of ${file.name}") {

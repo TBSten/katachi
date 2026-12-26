@@ -5,6 +5,7 @@ import com.intellij.openapi.project.Project
 import me.tbsten.katachi.intellij.data.placement.PlacementIndexState
 import me.tbsten.katachi.intellij.data.placement.PlacementUnavailableReason
 import me.tbsten.katachi.intellij.ide.DefinitionModulePresence
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.KatachiProjectService
 import me.tbsten.katachi.intellij.ide.KatachiSettings
 import me.tbsten.katachi.intellij.presentation.entry.EntrySettings
@@ -35,8 +36,11 @@ internal fun shouldEnsureLoaded(state: PlacementIndexState, loadWithoutUser: Boo
     state is PlacementIndexState.NotLoaded ||
         (loadWithoutUser && state == PlacementIndexState.Unavailable(PlacementUnavailableReason.LoadingWithoutUserDisabled))
 
+// The notification offers a template, so it needs both the editor and the generation.
 internal fun entrySettingsOf(settings: KatachiSettings): EntrySettings = EntrySettings(
-    notificationsEnabled = settings.editorNotificationEnabled,
+    notificationsEnabled = settings.editorNotificationEnabled &&
+        settings.isOn(KatachiFeature.Editor) &&
+        settings.isOn(KatachiFeature.TemplateGeneration),
     emptyFileNotification = settings.notifyOnEmptyFile,
     contentFileNotification = settings.notifyOnFileWithContent,
     contentFirstTimeOnly = settings.notifyOnContentOnce,

@@ -7,6 +7,7 @@ import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.gutter.GutterMarkerDrawing
 import me.tbsten.katachi.intellij.ide.gutter.GutterPorts
 import me.tbsten.katachi.intellij.ide.gutter.KatachiIcons
@@ -29,6 +30,7 @@ internal class KatachiDefinitionLineMarkerProvider(private val portsOf: (Project
 
     override fun collectSlowLineMarkers(elements: MutableList<out PsiElement>, result: MutableCollection<in LineMarkerInfo<*>>) {
         val file = elements.firstOrNull()?.containingFile as? KtFile ?: return
+        if (!KatachiFeature.Editor.isOn(file.project)) return
         val ports = portsOf(file.project)
         val placed = sdkCall("compute the definition gutter of ${file.name}") { DefinitionGutter.of(file, ports) }.getOrNull().orEmpty()
         // The daemon asks once for the elements in the visible range and once for the rest: draw each ◆ in the call that has its leaf.

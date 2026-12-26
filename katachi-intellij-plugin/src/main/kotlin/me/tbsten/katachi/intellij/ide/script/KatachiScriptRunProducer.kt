@@ -9,6 +9,8 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import me.tbsten.katachi.intellij.data.script.ScriptClasspath
 import me.tbsten.katachi.intellij.data.script.ScriptRun
+import me.tbsten.katachi.intellij.data.script.isKatachiScript
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.sdkCall
 
 /**
@@ -37,6 +39,6 @@ internal class KatachiScriptRunProducer(
 
     private fun scriptOf(context: ConfigurationContext): VirtualFile? = sdkCall("find the katachi script of the run context") {
         val file = context.psiLocation?.containingFile?.originalFile?.virtualFile
-        file?.takeIf { ScriptRun.runnable(it.name, answerOf()) }
+        file?.takeIf { isKatachiScript(it.name) && KatachiFeature.Script.isOn(context.project) }?.takeIf { ScriptRun.runnable(it.name, answerOf()) }
     }.getOrNull()
 }

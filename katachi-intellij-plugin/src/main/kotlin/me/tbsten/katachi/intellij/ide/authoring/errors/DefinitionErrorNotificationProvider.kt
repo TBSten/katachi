@@ -8,6 +8,7 @@ import com.intellij.ui.ClientProperty
 import com.intellij.ui.EditorNotificationPanel
 import com.intellij.ui.EditorNotificationProvider
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.definition.DefinitionModelService
 import me.tbsten.katachi.intellij.ide.definition.RefreshReason
 import me.tbsten.katachi.intellij.ide.definition.ResolvedSite
@@ -31,6 +32,7 @@ internal class DefinitionErrorNotificationProvider(
     private class Decision(val model: ErrorNotificationModel, val errors: DefinitionErrors, val definitions: DefinitionModelService, val target: ResolvedSite.Found?)
 
     override fun collectNotificationData(project: Project, file: VirtualFile): Function<in FileEditor, out JComponent?>? {
+        if (!KatachiFeature.Editor.isOn(project)) return null
         val ports = portsOf(project)
         val decision = sdkCall("decide the katachi definition error notification of ${file.name}") { decide(project, ports, file) }.getOrNull() ?: return null
         return Function { editor ->

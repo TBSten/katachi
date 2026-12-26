@@ -13,6 +13,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.authoring.AuthoringPorts
 import me.tbsten.katachi.intellij.ide.authoring.BundleAuthoringStrings
 import me.tbsten.katachi.intellij.ide.definition.ResolvedSite
@@ -34,6 +35,7 @@ internal class DefinitionCompletionContributor : CompletionContributor(), DumbAw
 
     override fun beforeCompletion(context: CompletionInitializationContext) {
         val file = context.file as? KtFile ?: return
+        if (!KatachiFeature.Editor.isOn(file.project)) return
         val caret = context.caret.offset
         val string = sdkCall("find the string around the caret") { stringAround(file.findElementAt(caret)) }.getOrNull() ?: return
         // Between the quotes only, and only a closed string: before the opening quote, after the closing one, or with no closing quote at all,
@@ -49,6 +51,7 @@ internal class DefinitionCompletionContributor : CompletionContributor(), DumbAw
         sdkCall("complete a name of the katachi definition") {
             val string = stringAround(parameters.position) ?: return@sdkCall
             val site = string.completionSite() ?: return@sdkCall
+            if (!KatachiFeature.Editor.isOn(string.project)) return@sdkCall
             val snapshots = answerOf(string.project) ?: return@sdkCall
             val candidates = completionCandidatesFor(site, parameters.originalFile, snapshots)
             if (candidates.isEmpty()) return@sdkCall
