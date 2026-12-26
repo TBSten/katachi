@@ -11,15 +11,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.EditorNotifications
-import com.intellij.ui.components.JBCheckBox
-import com.intellij.ui.dsl.builder.Cell
-import com.intellij.ui.dsl.builder.Panel
-import com.intellij.ui.dsl.builder.bind
 import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.panel
-import com.intellij.ui.dsl.builder.selected
-import com.intellij.ui.layout.and
-import me.tbsten.katachi.intellij.data.generate.OpenAfterGeneration
 import me.tbsten.katachi.intellij.ide.gutter.HighlightingRefresher
 import me.tbsten.katachi.intellij.ide.script.KatachiScriptService
 import java.awt.Component
@@ -57,7 +50,7 @@ internal class KatachiConfigurable(
         val settings = KatachiSettings.getInstance(project)
         panel {
             group(KatachiBundle.message("settings.group.generation")) { generationRows(settings) }
-            group(KatachiBundle.message("settings.group.editor")) { editorRows(settings) }
+            group(KatachiBundle.message("settings.group.editor")) { editorRows(settings, ::openGutterIcons) }
             group(KatachiBundle.message("settings.group.script")) {
                 row {
                     checkBox(KatachiBundle.message("settings.feature.script"))
@@ -83,95 +76,8 @@ internal class KatachiConfigurable(
         }
     }.getOrElse { DialogPanel() }
 
-    private fun Panel.generationRows(settings: KatachiSettings) {
-        lateinit var feature: Cell<JBCheckBox>
-        row {
-            feature = checkBox(KatachiBundle.message("settings.feature.templateGeneration"))
-                .bindSelected(settings::templateGenerationEnabled)
-                .comment(KatachiBundle.message("settings.feature.templateGeneration.comment"))
-        }
-        indent {
-            buttonsGroup(KatachiBundle.message("settings.openAfter")) {
-                row { radioButton(KatachiBundle.message("settings.open.first"), OpenAfterGeneration.First) }
-                row { radioButton(KatachiBundle.message("settings.open.all"), OpenAfterGeneration.All) }
-                row { radioButton(KatachiBundle.message("settings.open.none"), OpenAfterGeneration.None) }
-            }.bind(settings::openAfterGeneration)
-        }.enabledIf(feature.selected)
-    }
-
-    private fun Panel.editorRows(settings: KatachiSettings) {
-        lateinit var feature: Cell<JBCheckBox>
-        row {
-            feature = checkBox(KatachiBundle.message("settings.feature.editor"))
-                .bindSelected(settings::editorEnabled)
-                .comment(KatachiBundle.message("settings.feature.editor.comment"))
-        }
-        indent {
-            group(KatachiBundle.message("settings.group.editor.source")) { sourceFileRows(settings) }
-            group(KatachiBundle.message("settings.group.editor.definition")) {
-                row { comment(KatachiBundle.message("settings.editor.definition.comment")) }
-            }
-        }.enabledIf(feature.selected)
-    }
-
-    private fun Panel.sourceFileRows(settings: KatachiSettings) {
-        row {
-            checkBox(KatachiBundle.message("settings.showViolations")).bindSelected(settings::showViolationsInEditor)
-        }
-        lateinit var enabled: Cell<JBCheckBox>
-        lateinit var withContent: Cell<JBCheckBox>
-        row {
-            enabled = checkBox(KatachiBundle.message("settings.editorNotification.enabled"))
-                .bindSelected(settings::editorNotificationEnabled)
-        }
-        indent {
-            row {
-                checkBox(KatachiBundle.message("settings.editorNotification.empty"))
-                    .bindSelected(settings::notifyOnEmptyFile)
-                    .enabledIf(enabled.selected)
-            }
-            row {
-                withContent = checkBox(KatachiBundle.message("settings.editorNotification.content"))
-                    .bindSelected(settings::notifyOnFileWithContent)
-                    .enabledIf(enabled.selected)
-            }
-            indent {
-                row {
-                    checkBox(KatachiBundle.message("settings.editorNotification.contentOnce"))
-                        .bindSelected(settings::notifyOnContentOnce)
-                        .enabledIf(enabled.selected and withContent.selected)
-                }
-            }
-            row {
-                checkBox(KatachiBundle.message("settings.rules.noRole"))
-                    .bindSelected(settings::notifyOnNoRole)
-                    .enabledIf(enabled.selected)
-            }
-        }
-        row {
-            // The link opens the IDE's own page; when it cannot, the sentence still tells where to go.
-            comment(KatachiBundle.message("settings.gutterIcons.comment")) { event ->
-                sdkCall("open the Gutter Icons settings") {
-                    pageOpener.open(project, event.source as? Component, GUTTER_ICONS_ID)
-                }
-            }
-        }
-    }
-
-    private fun Panel.mcpRows(settings: KatachiSettings) {
-        lateinit var feature: Cell<JBCheckBox>
-        row {
-            feature = checkBox(KatachiBundle.message("settings.feature.mcp"))
-                .bindSelected(settings::mcpEnabled)
-                .comment(KatachiBundle.message("settings.feature.mcp.comment"))
-        }
-        indent {
-            row {
-                checkBox(KatachiBundle.message("settings.mcpAllowGenerate"))
-                    .bindSelected(settings::mcpAllowGenerate)
-                    .comment(KatachiBundle.message("settings.mcpAllowGenerate.comment"))
-            }
-        }.enabledIf(feature.selected)
+    private fun openGutterIcons(source: Component?) {
+        sdkCall("open the Gutter Icons settings") { pageOpener.open(project, source, GUTTER_ICONS_ID) }
     }
 
     override fun apply() {
