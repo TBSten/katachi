@@ -205,6 +205,21 @@
 
 </details>
 
+## 15. サンプルの点検
+
+- [ ] 新しい機能: 増えた公開宣言 {TODO} 件のうちどのサンプルにも出ない {TODO} 件 / サンプルに足すと決めたもの {TODO} 件 / 見せないと決めたもの {TODO} 件
+- [ ] 見本として: 非推奨の使用 {TODO} 件 / 古いコメント・README {TODO} 件 / 切れたリンク {TODO} 件 / 配線の漏れ {TODO} 件 / サンプル同士の食い違い {TODO} 件
+- [ ] 指摘: {TODO} 件（priority 7 以上: {TODO} 件）。直す PR をタグの前にマージした: {TODO}
+- [ ] 結果: {TODO file://.local/release-v0.0.0/sample-coverage.md の絶対パス}
+- [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/process.md）
+
+<details>
+    <summary>memo</summary>
+
+    {TODO}
+
+</details>
+
 ## この回で書き足した判断
 
 - [ ] 利用者が答えた判断を decisions/ に書き足した: {TODO} 件（`decisions.py check` が通る）
