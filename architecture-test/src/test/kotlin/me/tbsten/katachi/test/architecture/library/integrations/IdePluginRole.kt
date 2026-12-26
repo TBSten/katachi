@@ -33,7 +33,17 @@ fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
     example("PreviewMain.kt", "シナリオとテーマごとに PNG を焼き、base のコミットで焼いたものと比べる")
     example("NotoSansJP-Regular.ttf", "build_font.sh が切り詰め、行の高さを Inter に合わせたもの")
     example("build_font.sh", "文字を集めてからフォントを作り直す入口")
-    scopeOfImpactComponents += listOf(ScopeOfImpactComponent.IdePlugin)
+    // パッケージは影響コンポーネントの 8 個に分かれていない（ガターと定義が互いを使う）ので、Role は 1 つのまま全部を挙げる
+    scopeOfImpactComponents += listOf(
+        ScopeOfImpactComponent.IdePluginTemplateGeneration,
+        ScopeOfImpactComponent.IdePluginEditorGutter,
+        ScopeOfImpactComponent.IdePluginEditorViolation,
+        ScopeOfImpactComponent.IdePluginEditorNotification,
+        ScopeOfImpactComponent.IdePluginEditorDefinition,
+        ScopeOfImpactComponent.IdePluginScript,
+        ScopeOfImpactComponent.IdePluginMcp,
+        ScopeOfImpactComponent.IdePluginCommon,
+    )
     layout {
         "katachi-intellij-plugin" / "src" {
             "main" / "kotlin" / "me/tbsten/katachi/intellij" {
