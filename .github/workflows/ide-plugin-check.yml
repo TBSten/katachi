@@ -99,7 +99,7 @@ jobs:
             intellij-platform-${{ runner.os }}-
 
       - name: Check katachi-intellij-plugin
-        run: ./gradlew checkIdePlugin --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew checkIdePlugin --stacktrace
 
       # What verifyPreview found different from the base: the list in the job summary, and the
       # before/after report (build/preview/report) as an artifact.
@@ -117,6 +117,10 @@ jobs:
           name: preview-diff
           path: katachi-intellij-plugin/build/preview/report/
           retention-days: 14
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
 
   # Puts the pictures verifyPreview found different on the branch's open pull request, as a table of
   # PNG | base | diff | actual (.github/scripts/preview_diff_comment.py). A job of its own so that

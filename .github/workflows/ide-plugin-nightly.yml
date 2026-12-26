@@ -89,6 +89,7 @@ jobs:
       - name: Run uiTest
         working-directory: katachi-intellij-plugin
         run: >
+          ../.github/scripts/run-logged.sh
           ./gradlew uiTest
           "-Pkatachi.pbt.seed=${PBT_SEED}"
           "-Pkatachi.pbt.scale=${PBT_SCALE}"
@@ -106,6 +107,10 @@ jobs:
             katachi-intellij-plugin/build/uiTest-failures/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
 
   # Binary compatibility of the plugin with IDEA (recommended builds) and Android Studio, which
   # `sinceBuild = "261"` with no upper bound promises (known false reports on 263 are held back by verifyPlugin-ignored-problems.txt). It downloads several IDEs (about 4.5 GB: IDEA and two Android Studio releases), so it
@@ -138,7 +143,7 @@ jobs:
 
       - name: Run verifyPlugin
         working-directory: katachi-intellij-plugin
-        run: ./gradlew verifyPlugin --console=plain --stacktrace
+        run: ../.github/scripts/run-logged.sh ./gradlew verifyPlugin --console=plain --stacktrace
 
       - name: Summarize the report
         if: ${{ always() }}
@@ -160,6 +165,10 @@ jobs:
           path: katachi-intellij-plugin/build/reports/pluginVerifier/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
 
   # The Driver smokes on a real IDEA 2026.1 (261, the build the plugin is compiled against): the gutter's surfaces and actions, the
   # architecture module name (ide-quality), and the definition authoring (ide-authoring). Each opens a real IDE (macOS runners have
@@ -212,6 +221,7 @@ jobs:
       - name: Run integrationTest
         working-directory: katachi-intellij-plugin
         run: >
+          ../.github/scripts/run-logged.sh
           ./gradlew integrationTest
           --tests '*${{ matrix.smoke }}*'
           --console=plain
@@ -229,6 +239,10 @@ jobs:
             katachi-intellij-plugin/build/integrationTest/**/screenshots/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
 
   # The no-role notification's smoke and the definition authoring's on a real IDEA 2026.3 (263), where the VCS API
   # (ChangeListManager, ProjectLevelVcsManager) moved into the bundled "Version Control" plugin. verifyPlugin reports those classes
@@ -278,6 +292,7 @@ jobs:
       - name: Run integrationTest263
         working-directory: katachi-intellij-plugin
         run: >
+          ../.github/scripts/run-logged.sh
           ./gradlew integrationTest263
           --tests '*${{ matrix.smoke }}*'
           --console=plain
@@ -294,6 +309,10 @@ jobs:
             katachi-intellij-plugin/build/integrationTest263/**/log/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
 
   # The same smokes on a real Android Studio (integrationTestAndroidStudio, the version in build.gradle.kts), which katachi ships
   # to as well: verifyPlugin above only checks the binary compatibility. Android Studio's Gradle sync differs from IDEA's (by
@@ -359,7 +378,7 @@ jobs:
         shell: bash
         run: |
           run_smoke() {
-            ./gradlew integrationTestAndroidStudio --tests '*${{ matrix.smoke }}*' --console=plain --stacktrace
+            ../.github/scripts/run-logged.sh ./gradlew integrationTestAndroidStudio --tests '*${{ matrix.smoke }}*' --console=plain --stacktrace
           }
           status=0
           run_smoke || status=$?
@@ -389,3 +408,7 @@ jobs:
             katachi-intellij-plugin/build/first-attempt/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
