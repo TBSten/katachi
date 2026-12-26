@@ -72,6 +72,7 @@ jobs:
       # (DeclarationExplanationSpec, the baseline *SequenceSpec), and the other specs take little time.
       - name: Run the tests
         run: >
+          .github/scripts/run-logged.sh
           ./gradlew :katachi:test :katachi-konsist:test
           "-Pkatachi.pbt.seed=${PBT_SEED}"
           "-Pkatachi.pbt.scale=${PBT_SCALE}"
@@ -91,3 +92,7 @@ jobs:
             katachi-konsist/build/test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect

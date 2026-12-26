@@ -784,7 +784,8 @@ def next_steps(pr: dict, repo: str, number: int, url: str) -> str:
                          "（ステータスは本文の更新と別の呼び出しにする）")
     steps.append(f"チケットの本文の「# Pull request」に {url} を書く（notion-update-page の update_content）")
     steps.append(f"PR の activity を購読する: subscribe_pr_activity を owner={owner} repo={name} pullNumber={number} で呼ぶ")
-    steps.append("CI が終わるまで見届ける（落ちたら原因を調べて直し、もう一度 `pr.py open` を実行する）")
+    steps.append(f"CI が終わるまで見届ける（落ちたら、ログを開く前に `python3 .github/scripts/ci_failure_summary.py show --pr {number}` で"
+                 "落ちた理由を読む。直したら、もう一度 `pr.py open` を実行する）")
     steps.append(f"PR（{url}）を成果物として添えて報告する")
     return "\n".join(f"  {index}. {step}" for index, step in enumerate(steps, 1))
 

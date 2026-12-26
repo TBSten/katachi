@@ -53,29 +53,29 @@ jobs:
       # compiled with an incompatible version of Kotlin". The script compares
       # what each sample actually resolves with the root catalog.
       - name: Kotlin versions agree across the samples
-        run: .github/scripts/check-kotlin-versions.sh
+        run: .github/scripts/run-logged.sh .github/scripts/check-kotlin-versions.sh
 
       # A feature that gets no benchmark leaves no trace: the bench jobs below measure what
       # exists and never fail. benchmark/README.md says, per component, which benchmarks watch
       # it or why none does; this keeps that table in step with labels.json and benchmark/, so
       # a new component or a new benchmark cannot land without a line there. Seconds, no Gradle.
       - name: Benchmark coverage table matches the repository
-        run: python3 .github/scripts/check-benchmark-coverage.py
+        run: .github/scripts/run-logged.sh python3 .github/scripts/check-benchmark-coverage.py
 
       # pr.py opens the pull requests of this repository (body, labels, assignee) from a JSON
       # that follows pr.schema.json. Its tests also keep the schema's component list in step
       # with labels.json. Seconds, no Gradle.
       - name: Tests of the scripts
-        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+        run: .github/scripts/run-logged.sh python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 
       # The prerelease skill's scripts, and its list of steps (workflow_steps.py), which workflow.py
       # runs. `lint` fails when SKILL.md, prerelease-check-list.md and the list disagree, so a step
       # added to one cannot be forgotten in the others. Seconds, no Gradle.
       - name: Tests of the prerelease scripts
-        run: python3 -m unittest discover -s .claude/skills/prerelease/scripts -p 'test_*.py'
+        run: .github/scripts/run-logged.sh python3 -m unittest discover -s .claude/skills/prerelease/scripts -p 'test_*.py'
 
       - name: The prerelease step list matches SKILL.md and the checklist
-        run: python3 .claude/skills/prerelease/scripts/workflow.py lint
+        run: .github/scripts/run-logged.sh python3 .claude/skills/prerelease/scripts/workflow.py lint
 
       # Its own step, ahead of the root `check` that also covers it. The GradleTestKit
       # functional tests download every Gradle distribution of the compatibility matrix
@@ -83,23 +83,23 @@ jobs:
       # the check. Naming them here means a red run points at the plugin instead of at
       # `./gradlew check`; the root check below then finds the work already done.
       - name: Check katachi-gradle-plugin
-        run: ./gradlew :katachi-gradle-plugin:check --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew :katachi-gradle-plugin:check --stacktrace
 
       # The Dokka plugin behind the API reference (Featured sections, llms.txt). Named for
       # the same reason: its tests run Dokka itself, several times over, and a red run should
       # point at the plugin. The root check below covers it again and finds the work done.
       - name: Check tool/dokka
-        run: ./gradlew :tool:dokka:check --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew :tool:dokka:check --stacktrace
 
       # The same plugin wired into the real build: the modules' runs and the aggregating run
       # of the API reference, then verifyApiDocs over what they wrote (Featured sections, the
       # llms files and their links). The Docs workflow runs this too, but only on main; here a
       # pull request that breaks the wiring goes red before it lands. Nothing is deployed.
       - name: Generate and verify the API reference
-        run: ./gradlew generateApiDocs --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew generateApiDocs --stacktrace
 
       - name: Check katachi
-        run: ./gradlew check --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew check --stacktrace
 
       # Dogfooding of `report { sarif = true }`: the SARIF that :architecture-test:test wrote (its
       # build.gradle.kts passes the properties by hand, this repository does not apply its own
@@ -127,23 +127,23 @@ jobs:
       # sample/kmp ask for, so no android-actions/setup-android step is needed
       # and no local.properties has to be written.
       - name: Check sample/jvm
-        run: ./gradlew checkSampleJvm --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew checkSampleJvm --stacktrace
 
       - name: Check sample/android
-        run: ./gradlew checkSampleAndroid --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew checkSampleAndroid --stacktrace
 
       # Runs :architecture-test:test and :app:android:testDebugUnitTest, not
       # `check`: the KMP modules declare Apple targets that a Linux runner cannot
       # build. The first task is the katachi verification (it lives in a module of
       # its own), the second proves the sample still compiles as a KMP project.
       - name: Check sample/kmp
-        run: ./gradlew checkSampleKmp --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew checkSampleKmp --stacktrace
 
       # The processor sample. Its `katachi<Key>` tasks are the only place in CI where a
       # user-written processor is resolved out of the generated registry and run -- three of
       # them, one of which answers `Result.failure` and therefore decides its task's exit status.
       - name: Check sample/custom-processor
-        run: ./gradlew checkSampleCustomProcessor --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew checkSampleCustomProcessor --stacktrace
 
       - name: Upload reports
         if: ${{ failure() }}
@@ -161,6 +161,15 @@ jobs:
   # (starlight-links-validator), including the links into the API reference, so the reference is
   # generated first. A pull request that breaks a page, a link or the API reference goes red here
   # instead of in the deploy after it lands.
+
+      # Why the job failed, in the job summary and as annotations: the failing command's
+      # "What went wrong" / compile errors and each failed test's message, without the thousands
+      # of PASSED lines in the log. Read it first when fixing CI:
+      #   python3 .github/scripts/ci_failure_summary.py show --pr <number>
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
+
   docs:
     name: docs
     runs-on: ubuntu-latest
@@ -179,7 +188,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Generate API reference
-        run: ./gradlew generateApiDocs --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew generateApiDocs --stacktrace
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v6
@@ -195,28 +204,36 @@ jobs:
 
       - name: Install docs dependencies
         working-directory: docs
-        run: pnpm install --frozen-lockfile
+        run: ../.github/scripts/run-logged.sh pnpm install --frozen-lockfile
 
       # docs.yml runs it only on main; here it also catches the IDE plugin's KatachiBundle_ja.properties in a PR.
       - name: Lint text (docs/prh.yml)
         working-directory: docs
-        run: pnpm run lint:text
+        run: ../.github/scripts/run-logged.sh pnpm run lint:text
 
       # Unit tests (vitest) of the dev-only feedback mode and memo: the store contract, the record format,
       # and the patterns the dist check greps for. The E2E (Playwright) is not run in CI.
       - name: Test docs
         working-directory: docs
-        run: pnpm run test
+        run: ../.github/scripts/run-logged.sh pnpm run test
 
       - name: Build docs
         working-directory: docs
-        run: pnpm run build
+        run: ../.github/scripts/run-logged.sh pnpm run build
 
       # The feedback mode and the memo are dev-only (`astro dev`); the build must carry no trace of
       # them. Looks for their ids, the source-line attribute and the log buffer's global in dist/.
       - name: Check no dev tools in dist
         working-directory: docs
-        run: sh scripts/check-no-dev-tools-in-dist.sh dist
+        run: ../.github/scripts/run-logged.sh sh scripts/check-no-dev-tools-in-dist.sh dist
+
+      # Why the job failed, in the job summary and as annotations: the failing command's
+      # "What went wrong" / compile errors and each failed test's message, without the thousands
+      # of PASSED lines in the log. Read it first when fixing CI:
+      #   python3 .github/scripts/ci_failure_summary.py show --pr <number>
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
 
   # katachi-intellij-plugin is a standalone Gradle build, so the root `check` above never reaches
   # it, and it is not checked here at all: its job (`ide-plugin`, macOS, a 45 minute limit) runs in
@@ -277,7 +294,7 @@ jobs:
       # (`-Pjmh.includes=<regex>`, see benchmark/build.gradle.kts). Fork / warmup / measurement
       # come from each benchmark's annotations, not from here.
       - name: Run JMH
-        run: ./gradlew :benchmark:jmh --stacktrace
+        run: .github/scripts/run-logged.sh ./gradlew :benchmark:jmh --stacktrace
 
       # github-action-benchmark's `jmh` tool reads only the primary metric (time). The
       # allocation per operation is lifted out into a series of its own, so it can carry a
@@ -348,6 +365,10 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
 
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
+
   # validate() on a real, public project at a pinned commit (research table No.15). Synthetic
   # trees miss what real ones have: deep directories, uneven modules, real Kotlin to parse.
   #
@@ -391,6 +412,7 @@ jobs:
 
       - name: Measure validate()
         run: >
+          .github/scripts/run-logged.sh
           ./gradlew :benchmark:measureRealProject
           -PrealProject.name=nowinandroid
           "-PrealProject.dir=${RUNNER_TEMP}/nowinandroid"
@@ -426,6 +448,10 @@ jobs:
           path: benchmark/build/results/real-project/
           retention-days: 30
           if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
 
   bench-store:
     name: bench-store
