@@ -37,7 +37,7 @@ flowchart LR
 | `cli-script.md` | CLI・script | クラウド | 45 分 | subagent |
 | `diff.md` | core/katachiDiff・Actions | クラウド（Actions は GitHub 上） | 45 分 | subagent |
 | `docs.md` | docs | クラウド | 45 分 | subagent |
-| `ide-plugin.md` | IDE plugin（IDEA・Android Studio） | Mac のみ | 人 15 分 | 利用者（AI は環境と観点カードを用意） |
+| `ide-plugin.md` | IDE plugin の 8 個（テンプレート生成・エディタ/ガター・エディタ/違反・エディタ/通知・エディタ/定義・script・MCP・共通。IDEA・Android Studio） | Mac のみ | 人 15 分 | 利用者（AI は環境と観点カードを用意） |
 | `wide-codex.md` | 広域（領域を限定しない遊撃。Claude が見ていない所を優先） | Mac のみ | 30 分 | Codex（使えなければ回さない。[Codex を足す](#codex-を足す広域の遊撃)） |
 
 sample（Android・iOS）は既存の確認のまま。**新しいコンポーネントを `.github/labels.json` に足したら、チャーターも足す**（手順 12 の対応表と同じ。CONTRIBUTING のコンポーネント表と突き合わせる）。
