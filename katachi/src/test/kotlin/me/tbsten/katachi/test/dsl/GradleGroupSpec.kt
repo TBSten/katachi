@@ -170,12 +170,16 @@ class GradleGroupSpec : FreeSpec({
             architectureOf { gradle() }.validate(build).labels().shouldBeEmpty()
         }
 
-        "Missing の宣言位置は gradle() を呼んだ行を指す" {
+        "group・役割・Missing の宣言位置は、どれも gradle() を呼んだ行を指す" {
             val line = Throwable().stackTrace.first().lineNumber + 1
             val arch = architectureOf { gradle() }
             val missing = arch.validate(repositoryOf { "settings.gradle.kts"() })
                 .filterIsInstance<MissingFile>()
             missing.map { it.declaredAt }.distinct() shouldBe
+                listOf(DeclarationSite("GradleGroupSpec.kt", line))
+            // The group and every role gradle() declares are written inside katachi, so the
+            // first frame outside katachi -- the call -- is the one place they all point at.
+            (arch.allGroups.map { it.declaredAt } + arch.allRoles.map { it.declaredAt }).distinct() shouldBe
                 listOf(DeclarationSite("GradleGroupSpec.kt", line))
         }
     }

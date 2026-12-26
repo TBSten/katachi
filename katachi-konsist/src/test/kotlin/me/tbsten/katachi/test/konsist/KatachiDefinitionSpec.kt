@@ -5,6 +5,8 @@ import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.check.UnexpectedFile
+import me.tbsten.katachi.dsl.DeclarationSite
+import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.konsist.katachi.katachiDefinition
 import me.tbsten.katachi.konsist.konsist
 
@@ -106,5 +108,15 @@ class KatachiDefinitionSpec : FreeSpec({
         }.toTypedArray()
 
         definitionRun(*files, group = { name = "SectionDefinition"; fileName = "*Section" }) shouldBe emptyList()
+    }
+
+    "katachiDefinition() が宣言する役割の宣言位置は、どれも katachiDefinition() を呼んだ行を指す" {
+        // The four roles are written inside katachi-konsist, so the first frame outside katachi --
+        // the call -- is the one place they all point at.
+        val line = Throwable().stackTrace.first().lineNumber + 1
+        val roles = architecture { katachiDefinition(rootPackage = "com.example") }.allRoles
+
+        roles.size shouldBe 4
+        roles.map { it.declaredAt }.distinct() shouldBe listOf(DeclarationSite("KatachiDefinitionSpec.kt", line))
     }
 })

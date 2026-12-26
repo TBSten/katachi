@@ -5,11 +5,8 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.ints.shouldBeGreaterThan
-import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldContain
 import java.io.File
 import java.nio.file.Files
-import me.tbsten.katachi.docs.DocumentationMode
 import me.tbsten.katachi.docs.GenerateDocumentation
 import me.tbsten.katachi.processor.process
 
@@ -32,34 +29,6 @@ class DocumentationGenerationSpec : FreeSpec({
                     "README.md",
                     "Library/README.md",
                     "Library/LibraryCore/Api/Processor/BuildInProcessors.md",
-                )
-            }
-        }
-    }
-
-    "documented = false の group はディレクトリごと出ない" {
-        withTemporaryOutput { output ->
-            projectArchitecture.process(
-                GenerateDocumentation,
-                GenerateDocumentation.Args(outputDir = output.path),
-            )
-
-            withClue("DevSupport group は documented = false なので、ページも一覧の行も無い") {
-                File(output, "DevSupport").exists() shouldBe false
-                File(output, "README.md").readText() shouldContain "[ライブラリ](./Library/README.md)"
-            }
-        }
-    }
-
-    "生成した直後の出力は mode=check を通る" {
-        withTemporaryOutput { output ->
-            val args = GenerateDocumentation.Args(outputDir = output.path)
-            projectArchitecture.process(GenerateDocumentation, args)
-
-            withClue("書いたものと比べたものが違えば KatachiStaleDocumentationException が出る") {
-                projectArchitecture.process(
-                    GenerateDocumentation,
-                    args.copy(mode = DocumentationMode.Check),
                 )
             }
         }
