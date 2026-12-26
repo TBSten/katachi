@@ -426,7 +426,7 @@ def tracked_files(root, git):
     )
 
 
-BRIEF_FROM = 300  # tracked files from which a long directory is not printed in full (below it every name is printed)
+BRIEF_FROM = 300  # tracked files from which the list is a tree and a long directory is not printed in full (below it: every name, a line for each directory)
 LONG = 12  # files in one directory
 
 
@@ -455,9 +455,8 @@ def listing(files):
     whole = directories
     if len(files) >= BRIEF_FROM:
         directories = {directory: brief(names) if len(names) > LONG else names for directory, names in directories.items()}
-    flat = "\n".join(("%s/: %s" % (directory, " ".join(names))) if directory else " ".join(names) for directory, names in directories.items())
-    if len(files) < BRIEF_FROM or len(flat.encode("utf-8")) <= BUDGET:
-        return flat
+    if len(files) < BRIEF_FROM:
+        return "\n".join(("%s/: %s" % (directory, " ".join(names))) if directory else " ".join(names) for directory, names in directories.items())
     as_tree = tree(files, directories)
     if len(as_tree.encode("utf-8")) <= BUDGET:
         return as_tree
@@ -465,7 +464,10 @@ def listing(files):
     return tree(files, {directory: brief(names, 6, 4) if len(names) > 6 else names for directory, names in whole.items()})
 
 
-BUDGET = 16000  # bytes of the list from which it is printed as a tree (a real project of 451 sources came to 61 KB)
+# Bytes of the tree from which its directories are cut harder (a real project of 451 sources came to 61 KB as one line
+# for each directory). The tree is the form from BRIEF_FROM files on: it was a quarter to two thirds shorter in every
+# project tried (456 files: 11.3 KB -> 4.2 KB), and 25 of 26 runs with it were as good as the runs without.
+BUDGET = 16000
 SOURCE = (".kt", ".java", ".kts", ".groovy")
 
 
@@ -648,8 +650,10 @@ def start(language, module, again=False):
         listed = listing(files)
         if any(" " in name for name in files):
             cut += "; a name with a space in it is in quotes"
+        if "\n  " in listed:
+            cut += "; an indented line is below the directory above it"
         if "/**: " in listed:
-            cut += "; an indented line is below the directory above it; `docs/**: 40 files, no source` is a directory without a source file anywhere in it (`git ls-files docs` lists it)"
+            cut += "; `docs/**: 40 files, no source` is a directory without a source file anywhere in it (`git ls-files docs` lists it)"
         print("tracked files: %d (a directory, then its files%s)" % (len(files), cut))
         print(listed)
     else:

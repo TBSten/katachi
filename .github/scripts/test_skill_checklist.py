@@ -334,8 +334,8 @@ class SkillChecklistTest(unittest.TestCase):
 
     @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
     def test_start_cuts_a_long_directory_only_in_a_big_project(self):
-        # ファイルの一覧は呼び出しのたびに送り直される。300 ファイル以上のプロジェクトでは、長いディレクトリを
-        # 「終わりの同じ名前は 1 つの形と数」「残りは先頭の 8 個」に縮める。形に合わない 1 個（helpers.kt）は残す
+        # ファイルの一覧は呼び出しのたびに送り直される。300 ファイル以上のプロジェクトでは、道を 1 度だけ書く木の形にし、
+        # 長いディレクトリを「終わりの同じ名前は 1 つの形と数」「残りは先頭の 8 個」に縮める。形に合わない 1 個（helpers.kt）は残す
         for name, count in (("small", 40), ("big", 320)):
             root = pathlib.Path(self.directory.name) / name
             (root / "app" / "dto").mkdir(parents=True)
@@ -355,15 +355,18 @@ class SkillChecklistTest(unittest.TestCase):
                 self.assertIn("Zone.kt", printed)
                 self.assertNotIn("a long directory is cut", printed)
             else:
-                self.assertIn("app/dto/: *Dto.kt x320 (Order0Dto.kt Order100Dto.kt ...) helpers.kt", printed)
-                self.assertIn("app/model/: Alert.kt Badge.kt Hiker.kt Photo.kt Region.kt Review.kt Route.kt Season.kt (+5)", printed)
+                lines = printed.splitlines()
+                self.assertIn("app/", lines)
+                self.assertIn("  dto/: *Dto.kt x320 (Order0Dto.kt Order100Dto.kt ...) helpers.kt", lines)
+                self.assertIn("  model/: Alert.kt Badge.kt Hiker.kt Photo.kt Region.kt Review.kt Route.kt Season.kt (+5)", lines)
                 self.assertIn("a long directory is cut", printed)
+                self.assertIn("an indented line is below the directory above it", printed)
                 self.assertNotIn("Order319Dto.kt", printed)
 
     @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
     def test_start_prints_a_long_list_as_a_tree(self):
         # 実プロジェクト（ソース 451 ファイル）は名前が繰り返さないので何も縮まらず、一覧が 60.9 KB になった。
-        # 16 KB を超える一覧は、道を 1 度だけ書く木の形にし、ソースが 1 つも無いディレクトリは 1 行にする
+        # 木の形は道を 1 度だけ書き、ソースが 1 つも無いディレクトリは 1 行にする。16 KB を超えたら、もう一段縮める
         root = pathlib.Path(self.directory.name) / "wide"
         words = ("Alert", "Badge", "Hiker", "Photo", "Region", "Review")
         for module in range(30):
