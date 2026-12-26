@@ -42,6 +42,7 @@ permissions:
 
 jobs:
   pbt:
+    if: false # KATACHI-576: screenshots only, never merge
     name: pbt (scale ${{ inputs.scale || '20' }})
     runs-on: macos-26
     # Scale 20 took about 33 minutes on an Apple silicon laptop (1965 s in the v0.2.0 prerelease;
@@ -112,6 +113,7 @@ jobs:
   # is here and not in ci.yml. verifyPlugin is finalized by checkDeprecatedApiUsages, which fails on a deprecated API usage
   # that verifyPlugin-allowed-deprecated-usages.txt does not list.
   verify-plugin:
+    if: false # KATACHI-576: screenshots only, never merge
     name: verifyPlugin (IDEA and Android Studio)
     runs-on: macos-26
     timeout-minutes: 60
@@ -176,10 +178,7 @@ jobs:
       fail-fast: false
       matrix:
         smoke:
-          - GutterSurfacesSmokeTest
           - GutterActionsSmokeTest
-          - ArchModuleNameSmokeTest
-          - DefinitionAuthoringSmokeTest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -218,7 +217,7 @@ jobs:
           --stacktrace
 
       - name: Upload reports
-        if: ${{ failure() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
           name: ide-plugin-smoke-261-${{ matrix.smoke }}-reports
@@ -245,7 +244,6 @@ jobs:
       matrix:
         smoke:
           - NoRoleSmokeTest
-          - DefinitionAuthoringSmokeTest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -284,7 +282,7 @@ jobs:
           --stacktrace
 
       - name: Upload reports
-        if: ${{ failure() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
           name: ide-plugin-smoke-263-${{ matrix.smoke }}-reports
@@ -292,6 +290,7 @@ jobs:
             katachi-intellij-plugin/build/reports/
             katachi-intellij-plugin/build/test-results/
             katachi-intellij-plugin/build/integrationTest263/**/log/
+            katachi-intellij-plugin/build/integrationTest263/**/screenshots/
           retention-days: 14
           if-no-files-found: ignore
 
@@ -303,6 +302,7 @@ jobs:
   # by its coordinates (KATACHI-363). Each smoke starts Android Studio through SmokeProduct; one job per smoke, for the same
   # reason as smoke-261.
   smoke-android-studio:
+    if: false # KATACHI-576: screenshots only, never merge
     name: integrationTestAndroidStudio ${{ matrix.smoke }} (Android Studio)
     runs-on: macos-26
     # The IDE's index of the copy (up to 40 minutes), the smoke, the Android Studio download (about 1.5 GB) and the build, plus
