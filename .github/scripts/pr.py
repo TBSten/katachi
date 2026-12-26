@@ -105,6 +105,9 @@ def load_labels() -> dict[str, dict]:
 # ---------------------------------------------------------------- 影響コンポーネントの台帳
 
 
+LEDGER_ENTRY_KEYS = {"name", "components", "color", "description", "badge"}
+
+
 @functools.cache
 def load_ledger() -> dict:
     ledger = json.loads(COMPONENTS_FILE.read_text(encoding="utf-8"))
@@ -117,8 +120,21 @@ def load_ledger() -> dict:
 def ledger_errors(ledger: dict) -> list[str]:
     """台帳の決まり。名前と badge は重ならず、色は 6 桁の 16 進、説明は空でない。"""
     errors, names, badges_seen = [], [], []
+    for key in sorted(set(ledger) - {"components", "retired"}):
+        errors.append(f"{key!r} は台帳に書けない（書けるのは components と retired）")
     for index, entry in enumerate(ledger["components"]):
         at = f"components[{index}] {entry.get('name')!r}"
+        for key in sorted(set(entry) - LEDGER_ENTRY_KEYS):
+            errors.append(f"{at}: {key!r} は書けない（書けるのは {' / '.join(sorted(LEDGER_ENTRY_KEYS))}）")
+        if not isinstance(entry.get("name"), str) or not entry["name"]:
+            errors.append(f"{at}: name は空でない文字列で書く")
+            continue
+        if "badge" in entry and not re.fullmatch(r"[a-z0-9-]{1,24}", str(entry["badge"])):
+            errors.append(f"{at}: badge は英小文字・数字・「-」だけの 24 文字までで書く（日本語の名前の URL は画像が潰れる）")
+        if "components" in entry and not (isinstance(entry["components"], list) and entry["components"]
+                                          and all(isinstance(c, str) and c for c in entry["components"])):
+            errors.append(f"{at}: components は空でない文字列の配列で書く")
+            continue
         if not re.fullmatch(r"[0-9a-f]{6}", entry.get("color", "")):
             errors.append(f"{at}: color は小文字 6 桁の 16 進で書く")
         if not entry.get("description"):
@@ -128,6 +144,9 @@ def ledger_errors(ledger: dict) -> list[str]:
             errors.append(f"{at}: components が複数のときは badge を書けない（バッジはコンポーネントごとに名前から決まる）")
         names += components
         badges_seen += [badge_file(component, entry) for component in components]
+    for name, color in ledger.get("retired", {}).items():
+        if not re.fullmatch(r"[0-9a-f]{6}", str(color)):
+            errors.append(f"retired[{name!r}]: 色は小文字 6 桁の 16 進で書く")
     errors += [f"コンポーネント {name!r} が 2 回ある" for name in sorted({n for n in names if names.count(n) > 1})]
     errors += [f"バッジのファイル名 {name} が 2 回ある" for name in sorted({n for n in badges_seen if badges_seen.count(n) > 1})]
     return errors

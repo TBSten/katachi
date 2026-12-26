@@ -347,6 +347,11 @@ class BodyTest(unittest.TestCase):
         self.assertIn("description が無い", messages)
         self.assertIn("コンポーネント 'a' が 2 回ある", messages)
         self.assertIn("バッジのファイル名 a.svg が 2 回ある", messages)
+        typo = P.ledger_errors({"components": [dict(entry, colour="ffffff", badge="日本語"), entry | {"name": "b", "components": []}], "extra": 1})
+        self.assertIn("'colour' は書けない", "\n".join(typo))
+        self.assertIn("badge は英小文字・数字", "\n".join(typo))
+        self.assertIn("components は空でない文字列の配列", "\n".join(typo))
+        self.assertIn("'extra' は台帳に書けない", "\n".join(typo))
         multi = dict(entry, name="m", components=["x", "y"], badge="m")
         self.assertIn("components が複数のときは badge を書けない", "\n".join(P.ledger_errors({"components": [multi]})))
 
