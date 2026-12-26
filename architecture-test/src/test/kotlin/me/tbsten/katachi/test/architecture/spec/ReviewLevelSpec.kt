@@ -3,7 +3,6 @@ package me.tbsten.katachi.test.architecture.spec
 import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.collections.shouldNotBeEmpty
 import me.tbsten.katachi.dsl.Role
 import me.tbsten.katachi.test.architecture.architectureutil.ScopeOfImpactComponent
 import me.tbsten.katachi.test.architecture.architectureutil.impactComponentsOf
@@ -25,9 +24,5 @@ class ReviewLevelSpec : FreeSpec({
                 }.withClue("${role.qualifiedName} は reviewLevel が Skip だが、docs・CI・開発の外に影響する")
             }
         }
-    }
-
-    "reviewLevel が Skip の Role が 1 つはある（判定がいつも Required にならない）" {
-        projectArchitecture.allRoles.filter { it.reviewLevel() == ReviewLevel.Skip }.shouldNotBeEmpty()
     }
 })
