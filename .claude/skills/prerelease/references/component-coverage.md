@@ -95,7 +95,7 @@ python3 .claude/skills/prerelease/scripts/check-component-coverage.py --base <�
 
 ## 要確認
 
-### [WARN / priority 6] json: 公開宣言が 7 件増えたが、サンプルが未整備
+### [WARN / priority 6/10] json: 公開宣言が 7 件増えたが、サンプルが未整備
 
 {何が変わったか / 足すもの・置き場の案 / 15 の 1-a との突き合わせ}
 
