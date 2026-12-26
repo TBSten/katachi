@@ -8,7 +8,6 @@ import me.tbsten.katachi.test.architecture.processor.reviewlevel.reviewLevel
 
 fun DeclarationContainerScope.unitTestGroup() = "UnitTest".group {
     title = "ユニットテスト"
-    // Tests alone change no behaviour for a user, and a split or a move of them is the biggest diff a reviewer is asked to read for the least return (KATACHI-518).
     reviewLevel = ReviewLevel.Skip
     description = """
         テストは層で分けていません。テストは何を import してもよいので、層で分けても強制する向きが無く、置き間違えるファイルも出ないためです。
