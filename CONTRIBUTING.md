@@ -132,7 +132,7 @@ Keep all three headings. When a group has nothing, write "None" instead of remov
 
 ### Components
 
-Pick names from this list. The source of truth for the names an impact section of a pull request can use is `component` in [`.github/scripts/pr.schema.json`](.github/scripts/pr.schema.json) (core down to the second level, such as `core/DSL`), and this table explains what each covers and where it lives (a test fails when the table and the schema disagree). "Scope" is the word used as the scope in a ticket name `type(scope): summary`. For core, "Where" is the package under `katachi/src/main/kotlin/me/tbsten/katachi/`.
+Pick names from this list. The source of truth for the names an impact section of a pull request can use is `component` in [`.github/scripts/pr.schema.json`](.github/scripts/pr.schema.json) (core down to the second level, such as `core/DSL`; the IDE plugin down to the second level, such as `IDE plugin/MCP`, and to the third only inside the editor, such as `IDE plugin/エディタ/ガター`), and this table explains what each covers and where it lives (a test fails when the table and the schema disagree). "Scope" is the word used as the scope in a ticket name `type(scope): summary`. For core, "Where" is the package under `katachi/src/main/kotlin/me/tbsten/katachi/`. For the IDE plugin, it is the package under `me/tbsten/katachi/intellij/` in `main` and `shared` of `katachi-intellij-plugin/src/`.
 
 | Component | What it covers | Where | Scope |
 |---|---|---|---|
@@ -163,13 +163,24 @@ Pick names from this list. The source of truth for the names an impact section o
 | Actions | GitHub Actions users call with `uses:` (`diff-report`, `diff-report-comment`) | `diff-report/`, `diff-report-comment/` | `action` |
 | CLI | The `katachi` command, brew | `katachi-script/cli/` | `cli` |
 | script | The DSL for `*.main.kts` / `*.katachi.kts` | `katachi-script/src/` | `script` |
-| IDE plugin | Gutter, tool window, MCP | `katachi-intellij-plugin/` | `ide` |
+| IDE plugin | The plugin for IntelliJ IDEA and Android Studio | `katachi-intellij-plugin/` | `ide` |
+| └ template generation (テンプレート生成) | The tool window, the generation dialog, New › katachi | directly under `presentation/`, `ui/`, `ide/dialog/`, `ide/newmenu/`, `ide/entry/`, `data/generate/`, `data/placement/` | `ide` |
+| └ editor (エディタ) | What shows up or works in an editor that has a Kotlin file open | | |
+| 　└ gutter (ガター) | The Role marks (the icons beside the line numbers) and their menu | `ide/gutter/`, `presentation/gutter/` | `ide` |
+| 　└ violations (違反) | The underline and mark of a violation, Run Check, the baseline | `ide/sarif/`, `ide/rules/`, `ide/gutter/annotator/`, `data/sarif/`, `data/baseline/`, `presentation/rules/` | `ide` |
+| 　└ notifications (通知) | The banners above the editor (the no role notification, "a template fits this file") | `ide/notification/` | `ide` |
+| 　└ definition (定義) | What works in the files of the architecture definition (completion, definition errors, Role marks, Code Vision, Live Templates) | `ide/authoring/`, `ide/injection/`, `ide/definition/`, `data/definition/`, `presentation/authoring/` | `ide` |
+| └ script | Completion for `*.katachi.kts` and running it with ▶ | `ide/script/`, `data/script/` | `ide` |
+| └ MCP | The MCP tools for AI agents | `ide/mcp/` | `ide` |
+| └ common (共通) | Loading the definition (finding the module, running Gradle, the definition JSON, reloading on change), settings, the plugin as a whole (version, supported IDEs) | directly under `ide/`, `model/`, `data/json/`, `data/detect/`, `data/gradle/`, `data/load/`, `data/watch/` | `ide` |
 | skill | The Agent Skill users install with `gh skill install TBSten/katachi katachi` (installing, adding to and updating the definition, fixing violations) | `skills/katachi/` | `skill` |
 | docs | The documentation site, README | `docs/`, `README*.md` | `docs` |
 | CI / development (no user impact) | Workflows, pull request template, CONTRIBUTING, architecture-test, benchmark, `tool/` (not the actions given to users: those are Actions) | `.github/`, `architecture-test/`, `benchmark/`, `tool/` and so on | `ci` |
 | sample | The samples | `sample/` | `sample` |
 
 katachiDocs, katachiTemplate, katachiDiff and katachiResolveRole are processors inside core, so as components they belong to core. Name a part inside core by its innermost name in the list, at the head of the location and joined with "›" (for example, under core: `update: katachiDiff › Importance … measured against a fixed 400 lines`). There is no need to trace it from the outside, as in `DSL › layout ›`.
+
+For the IDE plugin, pick one of the eight by feature, under their Japanese names: `IDE plugin/テンプレート生成`, `IDE plugin/エディタ/ガター`, `IDE plugin/エディタ/違反`, `IDE plugin/エディタ/通知`, `IDE plugin/エディタ/定義`, `IDE plugin/script`, `IDE plugin/MCP` and `IDE plugin/共通`. Do not write just "IDE plugin" or "エディタ". Pick among the four of the editor by which file and where it shows up (the mark of a violation is 違反, not ガター; what shows up in a definition file is 定義). `IDE plugin/script` is writing and running `*.katachi.kts` in the IDE; the DSL itself is script. What users never see, such as the debug menu, the preview and the tests, is CI / development (no user impact).
 
 ### Kinds of change
 
@@ -191,7 +202,7 @@ When users must rewrite their code or definitions to compile or to keep the chec
 | Pull request body | All three levels after the tickets (and related pull requests) (fill in the [pull request template](.github/pull_request_template.md)). Opening it with [`.github/scripts/pr.py`](.github/scripts/pr.py) builds this frame, the badges and the impact labels from a JSON in the shape of the [schema](.github/scripts/pr.schema.json). Put the detailed account of what was done after it |
 | Ticket | When filing, write the planned impact in the summary. After merging, copy it from the pull request into the results |
 | Investigation report | For each option, line up "the impact if this option is taken" in the same shape to compare them |
-| Chat reports | Shrink it to one line (for example `Impact: CLI new / IDE plugin new×2 / konsist update!`) |
+| Chat reports | Shrink it to one line (for example `Impact: CLI new / IDE plugin/MCP new×2 / konsist update!`) |
 
 Release notes can be built by collecting the pull requests' impacts and listing them per component: `!` → breaking changes, `new` → new features, `update` → changes, `fix` → fixes.
 
@@ -207,8 +218,10 @@ Every pull request gets `影響:〜` (impact) and `規模:〜` (size) labels, so
 
 ### Impact labels
 
-Pick the component names from the list in "Writing the impact", and for core only, go down to the second level (`影響:core/DSL`, `影響:core/検査`, `影響:core/processor API`, `影響:core/IDE 連携`, `影響:core/katachiDocs`, `影響:core/katachiTemplate`, `影響:core/katachiDiff`, `影響:core/katachiResolveRole`). They are the same names as the "影響コンポーネント" column of the Notion tickets.
+Pick the component names from the list in "Writing the impact". They are the same names as the "影響コンポーネント" column of the Notion tickets.
 
+- For core, go down to the second level (`影響:core/DSL`, `影響:core/検査`, `影響:core/processor API`, `影響:core/IDE 連携`, `影響:core/katachiDocs`, `影響:core/katachiTemplate`, `影響:core/katachiDiff`, `影響:core/katachiResolveRole`)
+- For the IDE plugin too, go down to the second level, and to the third only inside the editor (`影響:IDE plugin/テンプレート生成`, `影響:IDE plugin/エディタ/ガター`, `影響:IDE plugin/エディタ/違反`, `影響:IDE plugin/エディタ/通知`, `影響:IDE plugin/エディタ/定義`, `影響:IDE plugin/script`, `影響:IDE plugin/MCP`, `影響:IDE plugin/共通`). The label from before the split, `影響:IDE plugin`, stays on past pull requests and is not put on new ones
 - Parts deeper inside core are rounded up to the second level (layout, role, group, fileConstraint, template → `影響:core/DSL`; baseline, SARIF → `影響:core/検査`)
 - CLI and script share one label (`影響:CLI・script`)
 - Components that only appear under "Minor changes" or "Tests and verification" get no label (users barely notice those changes)

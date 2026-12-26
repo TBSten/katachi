@@ -278,7 +278,7 @@
       ],
       "properties": {
         "component": {
-          "description": "CONTRIBUTING.ja.md の一覧のコンポーネント。core は 2 段目まで。ラベルは「メインの変更」のものから pr.py が付ける（CLI と script は 影響:CLI・script）。",
+          "description": "CONTRIBUTING.ja.md の一覧のコンポーネント。core は 2 段目まで、IDE plugin は 2 段目（エディタの中だけ 3 段目）まで。ラベルは「メインの変更」のものから pr.py が付ける（CLI と script は 影響:CLI・script）。",
           "enum": [
             "core/DSL",
             "core/検査",
@@ -298,7 +298,14 @@
             "Actions",
             "CLI",
             "script",
-            "IDE plugin",
+            "IDE plugin/テンプレート生成",
+            "IDE plugin/エディタ/ガター",
+            "IDE plugin/エディタ/違反",
+            "IDE plugin/エディタ/通知",
+            "IDE plugin/エディタ/定義",
+            "IDE plugin/script",
+            "IDE plugin/MCP",
+            "IDE plugin/共通",
             "skill",
             "docs",
             "CI・開発 (ユーザ影響無し)",
