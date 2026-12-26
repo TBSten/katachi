@@ -54,6 +54,16 @@ class Manifest(unittest.TestCase):
         self.assertTrue(any("A-1" in m and "List_1" in m for m in found), found)
         self.assertTrue(any("A-1" in m and "list-basic" in m for m in found), found)
 
+    def test_images_need_the_png_declaration_in_the_role(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = repository(tmp)
+            role = root / S.ROLE_FILE
+            role.parent.mkdir(parents=True)
+            role.write_text('"screenshots" / "README.md".file()\n', encoding="utf-8")
+            self.assertTrue(any("A-5" in m for m in S.check(root)["problems"]))
+            role.write_text('"screenshots" / "*.png".file()\n', encoding="utf-8")
+            self.assertEqual(S.check(root)["problems"], [])
+
     def test_a_name_twice(self):
         self.assertTrue(any("2 つ" in m for m in self.problems(rows=ROWS + "| `gutter` | `preview:list-basic` | x | 未撮影 |\n")))
 

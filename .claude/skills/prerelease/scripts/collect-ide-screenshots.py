@@ -34,6 +34,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 PLUGIN = "katachi-intellij-plugin"
+ROLE_FILE = "architecture-test/src/test/kotlin/me/tbsten/katachi/test/architecture/library/integrations/IdePluginRole.kt"
+PNG_DECLARATION = '"screenshots" / "*.png".file()'
 DIR = f"{PLUGIN}/screenshots"
 MANIFEST = f"{DIR}/README.md"
 COLUMNS = ["名前", "元の絵", "写すもの", "撮った版"]
@@ -140,6 +142,10 @@ def problems_of(root, rows, screens):
         elif version == UNTAKEN and name in on_disk:
             problems.append(f"A-4 「{name}」の画像があるのに撮った版が `{UNTAKEN}`（--collect で上げる）")
     problems += [f"A-4 {DIR}/{stem}.png が表（{MANIFEST}）に無い" for stem in sorted(on_disk - seen)]
+    role = Path(root) / ROLE_FILE
+    if on_disk and role.is_file() and PNG_DECLARATION not in role.read_text(encoding="utf-8"):
+        problems.append(f"A-5 画像があるのに {ROLE_FILE} の `screenshots` に `{PNG_DECLARATION}` が無い"
+                        "（最初の画像と一緒に足す。画像が 1 枚も無いうちに足すと RoleCoverageSpec が落ちる）")
     return problems
 
 

@@ -259,6 +259,8 @@ python3 .claude/skills/prerelease/scripts/collect-ide-screenshots.py --collect -
 
 - 先に 10-2（`run-ide-plugin-e2e.py`）と `cd katachi-intellij-plugin && ./gradlew renderPreview` を走らせる。元の絵が build に無い画像は飛ばす（`--collect` が数える）
 - 置いた画像を目で見て、載せられる絵か確かめる（窓が小さい・無関係な通知が写る・文言が英語、などの課題は README の「撮るときの注意」）。載せられないものは表の元の絵を差し替える
+- **最初の画像を置くときだけ**、`architecture-test/.../IdePluginRole.kt` の `"screenshots"` に `"screenshots" / "*.png".file()` を足す（画像が 1 枚も無いうちに足すと
+  RoleCoverageSpec が落ちるので、まだ入れていない。足し忘れは A-5 で出る）
 - 置いた画像と README の撮った版の更新は、タグより前にマージする修正 PR に入れる（docs は触らない。ドキュメントを書く人が `docs/src/assets/<版>/` へコピーする）
 - 食い違い（A）は priority 5。画像が古い・撮れなかったのは件数だけを書く。結果は `ide-plugin-screenshots.md`、材料は `tmp/ide-screenshots-material.md`
 
