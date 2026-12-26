@@ -455,9 +455,11 @@ def listing(files):
     whole = directories
     if len(files) >= BRIEF_FROM:
         directories = {directory: brief(names) if len(names) > LONG else names for directory, names in directories.items()}
-    if len(files) < BRIEF_FROM:
-        return "\n".join(("%s/: %s" % (directory, " ".join(names))) if directory else " ".join(names) for directory, names in directories.items())
     as_tree = tree(files, directories)
+    if len(files) < BRIEF_FROM:
+        flat = "\n".join(("%s/: %s" % (directory, " ".join(names))) if directory else " ".join(names) for directory, names in directories.items())
+        # A small project is a tree where that saves something: modules with a long package path each (211 files: 12.8 -> 10.3 KB).
+        return as_tree if len(flat.encode("utf-8")) - len(as_tree.encode("utf-8")) >= SAVES else flat
     if len(as_tree.encode("utf-8")) <= BUDGET:
         return as_tree
     # Still long: of a directory with more than six files, four names and the count of the rest.
@@ -468,6 +470,7 @@ def listing(files):
 # for each directory). The tree is the form from BRIEF_FROM files on: it was a quarter to two thirds shorter in every
 # project tried (456 files: 11.3 KB -> 4.2 KB), and 25 of 26 runs with it were as good as the runs without.
 BUDGET = 16000
+SAVES = 1000  # bytes the tree has to be shorter by, for a project below BRIEF_FROM files to get it
 SOURCE = (".kt", ".java", ".kts", ".groovy")
 
 
@@ -496,7 +499,9 @@ def tree(files, directories):
         own = directories.get(directory)
         kids = children.get(directory, [])
         label = directory[len(shown):].lstrip("/")
-        if directory and not below[directory][1] and (kids or below[directory][0] > LONG):
+        # Only a big one: the two files of `.github` or the catalog in `gradle` get Roles by their names, and a run
+        # that has to list them itself pays a whole round for it.
+        if directory and not below[directory][1] and below[directory][0] > LONG:
             kinds = sorted(below[directory][2].items(), key=lambda kind: -kind[1])
             lines.append("%s%s/**: %d files, no source (%s)" % (indent, label, below[directory][0], " ".join("%s x%d" % kind for kind in kinds[:6])))
             return

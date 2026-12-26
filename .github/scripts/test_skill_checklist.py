@@ -364,6 +364,30 @@ class SkillChecklistTest(unittest.TestCase):
                 self.assertNotIn("Order319Dto.kt", printed)
 
     @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
+    def test_start_prints_a_small_project_as_a_tree_where_that_is_shorter(self):
+        # 300 ファイル未満でも、module ごとに長い package の道が繰り返す形は木の方が 1 KB 以上短い（211 ファイルの題材で 12.8 → 10.2 KB）
+        root = pathlib.Path(self.directory.name) / "modules"
+        features = ("address", "banner", "brand", "campaign", "cart", "catalog", "coupon", "order", "profile", "review",
+                    "search", "seller", "shipping", "stock", "store", "wish")
+        for feature in features:
+            for layer, name in (("domain", "Get%sUseCase"), ("ui", "%sViewModel"), ("ui", "%sUiState"), ("data", "%sRepository")):
+                directory = root / "feature" / feature / "src" / "main" / "kotlin" / "com" / "example" / "shop" / "feature" / feature / layer
+                directory.mkdir(parents=True, exist_ok=True)
+                (directory / ((name % feature.title()) + ".kt")).write_text("", encoding="utf-8")
+            (root / "feature" / feature / "build.gradle.kts").write_text("", encoding="utf-8")
+        (root / "settings.gradle.kts").write_text('rootProject.name = "modules"\n', encoding="utf-8")
+        (root / ".gitignore").write_text(".kotlin\n.local\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+        printed = self.start(root, "en")
+        lines = printed.splitlines()
+        self.assertIn("  cart/: build.gradle.kts", lines)
+        self.assertIn("    src/main/kotlin/com/example/shop/feature/cart/", lines)
+        self.assertIn("      ui/: CartUiState.kt CartViewModel.kt", lines)
+        self.assertIn("an indented line is below the directory above it", printed)
+        self.assertNotIn("a long directory is cut", printed)
+
+    @unittest.skipIf(os.name == "nt", "the stand-in for the katachi command is a shell script")
     def test_start_prints_a_long_list_as_a_tree(self):
         # 実プロジェクト（ソース 451 ファイル）は名前が繰り返さないので何も縮まらず、一覧が 60.9 KB になった。
         # 木の形は道を 1 度だけ書き、ソースが 1 つも無いディレクトリは 1 行にする。16 KB を超えたら、もう一段縮める
@@ -381,6 +405,8 @@ class SkillChecklistTest(unittest.TestCase):
                 (root / "docs" / "guide" / ("chapter%d" % chapter) / ("page%d.md" % page)).write_text("", encoding="utf-8")
         (root / "docs" / "guide" / "chapter0" / "how to write a page .pdf").write_text("", encoding="utf-8")  # 空白のある名前
         (root / "module00" / "release notes.txt").write_text("", encoding="utf-8")
+        (root / ".github" / "workflows").mkdir(parents=True)
+        (root / ".github" / "workflows" / "ci.yml").write_text("", encoding="utf-8")
         (root / "settings.gradle.kts").write_text('rootProject.name = "wide"\n', encoding="utf-8")
         (root / ".gitignore").write_text(".kotlin\n.local\n", encoding="utf-8")
         subprocess.run(["git", "init", "-q"], cwd=root, check=True)
@@ -388,6 +414,7 @@ class SkillChecklistTest(unittest.TestCase):
         printed = self.start(root, "en")
         lines = printed.splitlines()
         self.assertIn("docs/**: 41 files, no source (.md x40 .pdf x1)", lines)
+        self.assertIn(".github/workflows/: ci.yml", lines)  # 小さいものは名前を出す（Role は名前で書くので、自分で一覧を取りに行かせない）
         self.assertIn('module00/: "release notes.txt"', lines)  # 空白のある名前が 2 つあるだけで、全部を 1 行ずつ出していた
         self.assertIn("a name with a space in it is in quotes", printed)
         self.assertIn("module07/src/main/kotlin/com/example/outdoors/application/module07/", lines)  # 子が 1 つの道は 1 行にまとめる
