@@ -50,7 +50,9 @@ internal class KatachiConfigurable(
         val settings = KatachiSettings.getInstance(project)
         panel {
             group(KatachiBundle.message("settings.group.generation")) { generationRows(settings) }
-            group(KatachiBundle.message("settings.group.editor")) { editorRows(settings, ::openGutterIcons) }
+            group(KatachiBundle.message("settings.group.editor")) {
+                editorRows(settings) { source -> pageOpener.open(project, source, GUTTER_ICONS_ID) }
+            }
             group(KatachiBundle.message("settings.group.script")) {
                 row {
                     checkBox(KatachiBundle.message("settings.feature.script"))
@@ -75,10 +77,6 @@ internal class KatachiConfigurable(
             }
         }
     }.getOrElse { DialogPanel() }
-
-    private fun openGutterIcons(source: Component?) {
-        sdkCall("open the Gutter Icons settings") { pageOpener.open(project, source, GUTTER_ICONS_ID) }
-    }
 
     override fun apply() {
         val settings = KatachiSettings.getInstance(project)

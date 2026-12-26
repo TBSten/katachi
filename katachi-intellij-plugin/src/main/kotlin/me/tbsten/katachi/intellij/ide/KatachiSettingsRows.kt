@@ -79,7 +79,9 @@ private fun Panel.sourceFileRows(settings: KatachiSettings, openGutterIcons: (Co
     }
     row {
         // The link opens the IDE's own page; when it cannot, the sentence still tells where to go.
-        comment(KatachiBundle.message("settings.gutterIcons.comment")) { event -> openGutterIcons(event.source as? Component) }
+        comment(KatachiBundle.message("settings.gutterIcons.comment")) { event ->
+            sdkCall("open the Gutter Icons settings") { openGutterIcons(event.source as? Component) }
+        }
     }
 }
 
