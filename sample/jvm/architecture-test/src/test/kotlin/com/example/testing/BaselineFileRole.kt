@@ -1,12 +1,17 @@
+@file:OptIn(ExperimentalKatachiApi::class)
+
 package com.example.testing
 
 import com.example.api.controller
 import com.example.domain.service
 import com.example.forbiddenContents
+import me.tbsten.katachi.ExperimentalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationContainerScope
 import me.tbsten.katachi.dsl.description
+import me.tbsten.katachi.dsl.json.jsonFile
 import me.tbsten.katachi.dsl.summary
 import me.tbsten.katachi.dsl.title
+import me.tbsten.katachi.json.jsonFileContent
 
 fun DeclarationContainerScope.baselineFile() = "BaselineFile".role {
     title = "Baseline (ledger of held-back violations)"
@@ -40,6 +45,26 @@ fun DeclarationContainerScope.baselineFile() = "BaselineFile".role {
     """.trimIndent()
     example("katachi-baseline.json", "The list of held-back violations")
     layout {
-        "katachi-baseline.json".file()
+        "katachi-baseline".jsonFile()
+    }
+    // The shape of the ledger, so that a hand edit that breaks it is noticed. Each key lists the
+    // values it may hold, and nothing else may be there (deny by default).
+    "A version and the held-back violations, grouped by the check that found them".jsonFileContent {
+        required("version") { number() }
+        required("checks") {
+            obj {
+                allow("*") {                       // one key per check, named after the check's class
+                    array {
+                        items {
+                            obj {
+                                required("rule") { string() }
+                                required("path") { string() }
+                                anythingElse { string() }   // role, constraint, declaration: what the check says about it
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

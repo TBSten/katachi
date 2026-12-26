@@ -79,6 +79,14 @@ class ZipCheckTest(unittest.TestCase):
     def test_notes_not_in_descending_order(self):
         self.assertIn("新しい順", self.titles(xml=XML.replace("0.6.0 (with katachi 0.6.0)", "0.4.0 (with katachi 0.6.0)")))
 
+    def test_dev_only_files_do_not_count_as_plugin_code(self):
+        # preview・テスト・SCREENS.md は zip に入らない。build.gradle.kts は別の行で目視に回す
+        joined = " ".join(zc.PLUGIN_CODE)
+        self.assertIn("src/main", joined)
+        self.assertIn("src/shared", joined)
+        for dev in ("src/preview", "src/test", "build.gradle.kts", "SCREENS.md"):
+            self.assertNotIn(dev, joined)
+
     def test_render_has_warn_headings_in_the_report_format(self):
         _, warns = self.run_check(publish="x")
         text = zc.render([(False, "x")], warns)
