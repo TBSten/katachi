@@ -71,7 +71,7 @@ jobs:
     name: label the pull request
     needs: judge
     if: ${{ !github.event.pull_request.head.repo.fork }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       contents: read

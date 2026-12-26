@@ -72,7 +72,7 @@ jobs:
     needs: report
     # A fork's GITHUB_TOKEN cannot write comments; the summary and the artifact are its report.
     if: ${{ !github.event.pull_request.head.repo.fork }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       contents: read
