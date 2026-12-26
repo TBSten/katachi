@@ -132,6 +132,8 @@
 - [ ] 10-6 画面の網羅率: 行 {TODO} 件 / 絵がある {TODO} 件（preview {TODO}・smoke だけ {TODO}）/ 未撮影 {TODO} 件 / 撮らない {TODO} 件
 - [ ] 10-6 表と実物の食い違い（A）: {TODO} 件（直した {TODO} 件）/ 基準から変わったのに絵が無い行: {TODO} 件 / 確認した版を今回の版に上げた行: {TODO} 件
 - [ ] 10-6 結果: {TODO file://.local/release-v0.0.0/ide-plugin-screens.md の絶対パス}
+- [ ] 10-7 ドキュメント用の画像: 表 {TODO} 枚 / 撮り直した {TODO} 枚 / build に元の絵が無くて飛ばした {TODO} 枚 / 表とディレクトリの食い違い（A）: {TODO} 件
+- [ ] 10-7 結果: {TODO file://.local/release-v0.0.0/ide-plugin-screenshots.md の絶対パス}
 - [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/ide-plugin.md・environment.md）
 
 <details>
@@ -211,6 +213,21 @@
 - [ ] 見本として: 非推奨の使用 {TODO} 件 / 古いコメント・README {TODO} 件 / 切れたリンク {TODO} 件 / 配線の漏れ {TODO} 件 / サンプル同士の食い違い {TODO} 件
 - [ ] 指摘: {TODO} 件（priority 7 以上: {TODO} 件）。直す PR をタグの前にマージした: {TODO}
 - [ ] 結果: {TODO file://.local/release-v0.0.0/sample-coverage.md の絶対パス}
+- [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/process.md）
+
+<details>
+    <summary>memo</summary>
+
+    {TODO}
+
+</details>
+
+## 16. 影響コンポーネントごとの検証の網羅
+
+- [ ] 行: {TODO} 件 / 基準から変わった行 {TODO} 件 / 要確認 {TODO} 件（本体を変えたのにテストが変わっていない {TODO}・公開宣言が増えたのにサンプルが変わっていない {TODO}・行が未確認 {TODO}）
+- [ ] 残っている穴（`未整備`）: {TODO} 件（前の回から増えた {TODO} 件・埋めた {TODO} 件）
+- [ ] 表と実物の食い違い（A）: {TODO} 件（直した {TODO} 件）/ 場所に入らない変更 {TODO} ファイル / 確認した版を今回の版に上げた行: {TODO} 件
+- [ ] 結果: {TODO file://.local/release-v0.0.0/component-coverage.md の絶対パス}
 - [ ] 過去の判断どおりで出さなかった: {TODO} 件 / 見直し候補 {TODO} 件（decisions/process.md）
 
 <details>

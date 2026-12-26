@@ -15,7 +15,7 @@ katachi の性能を測るモジュール。公開しない。`check` には入�
 
 | コンポーネント | 入口 | 場所 | ベンチ | 測らない理由 | 確認した版 |
 |---|---|---|---|---|---|
-| core/DSL | `architecture { }` の定義を layout の行に開く・ファイルを role に結び付ける | `katachi/src/main/kotlin/me/tbsten/katachi/dsl` | `LayoutEvalBench`・`RoleMatchBench` | | v0.4.0 |
+| core/DSL | `architecture { }` の定義を layout の行に開く・ファイルを role に結び付ける | `katachi/src/main/kotlin/me/tbsten/katachi/dsl`・`katachi/src/main/kotlin/me/tbsten/katachi/filecontent` | `LayoutEvalBench`・`RoleMatchBench` | | v0.4.0 |
 | core/検査 | `validate()`・`assert()` | `katachi/src/main/kotlin/me/tbsten/katachi/check`・`katachi/src/main/kotlin/me/tbsten/katachi/report` | `WalkBench`・`AssertColdBench`・`realProject:nowinandroid`・`gradle-profiler:architectureTest` | | v0.4.0 |
 | core/processor API | processor の実行 | `katachi/src/main/kotlin/me/tbsten/katachi/processor` | なし | processor を呼ぶ枠だけで、時間は各 processor の中身と JVM の起動が主。Gradle から呼んだときの待ち時間は `gradle-profiler:katachiDocs` が見る | v0.4.0 |
 | core/IDE 連携 | IDE plugin と `katachi lint` が読む定義 JSON の書き出し | `katachi/src/main/kotlin/me/tbsten/katachi/ide` | なし | 定義を 1 回書き出すだけ。JMH の外で、IDE の側のテストは別にある | v0.4.0 |
@@ -34,6 +34,6 @@ katachi の性能を測るモジュール。公開しない。`check` には入�
 | CLI・script | `katachi <サブコマンド>`・`*.katachi.kts` | `katachi-script` | なし | 起動は `kotlin` コマンドのスクリプトのコンパイルと依存の解決が主で、JMH には載らない。`katachi lint` は `./gradlew` で定義を評価するので、待ち時間は Gradle の起動と定義のコンパイルが主で、JSON を 1 回読む lint 自身は測るほどではない（Role の直書きの制約だけは、定義ファイルを PSI で parse する。Role のあるファイルの数だけで、これも測るほどではない）。測るなら別の仕組みが要る | 未確認 |
 | IDE plugin | ガター・ツールウィンドウ・MCP | `katachi-intellij-plugin/src` | なし | JMH の外。IDE の側のテスト（uiTest・integrationTest）が別にある | v0.4.0 |
 | skill | `skills/katachi/` | `skills/katachi` | なし | 文書だけで、実行するコードが無い | v0.4.0 |
-| docs | ドキュメントサイト・README | `docs` | なし | katachi の実行時間に関わらない | v0.4.0 |
-| CI・開発 (ユーザ影響無し) | workflow・architecture-test・benchmark・`tool/` | `.github`・`architecture-test`・`benchmark`・`tool` | なし | 測る側の道具で、利用者の手元では動かない | v0.4.0 |
+| docs | ドキュメントサイト・README | `docs`・`README.md`・`README.ja.md` | なし | katachi の実行時間に関わらない | v0.4.0 |
+| CI・開発 (ユーザ影響無し) | workflow・architecture-test・benchmark・`tool/`・`.claude/`・`buildSrc/`・CONTRIBUTING | `.github`・`.claude`・`architecture-test`・`benchmark`・`buildSrc`・`tool`・`CONTRIBUTING.md`・`CONTRIBUTING.ja.md` | なし | 測る側の道具で、利用者の手元では動かない | v0.4.0 |
 | sample | サンプル | `sample` | なし | katachi を使う側の例。`sample/jvm` は gradle-profiler が測る土台に使う | v0.4.0 |
