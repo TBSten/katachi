@@ -16,6 +16,7 @@ import java.time.Instant
 // `@JvmDefaultWithoutCompatibility` keeps the compiler from writing bridge methods that make Plugin Verifier report deprecated/experimental API.
 @JvmDefaultWithoutCompatibility
 internal class KatachiToolWindowFactory : ToolWindowFactory, DumbAware {
+    override fun shouldBeAvailable(project: Project): Boolean = KatachiFeature.TemplateGeneration.isOn(project)
 
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
         val viewModel = sdkCall("create the katachi project service") { KatachiProjectService.getInstance(project).viewModel }.getOrNull() ?: return

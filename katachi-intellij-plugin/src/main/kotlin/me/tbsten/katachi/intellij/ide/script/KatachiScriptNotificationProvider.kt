@@ -10,6 +10,7 @@ import com.intellij.ui.EditorNotificationProvider
 import me.tbsten.katachi.intellij.data.script.ScriptClasspath
 import me.tbsten.katachi.intellij.data.script.isKatachiScript
 import me.tbsten.katachi.intellij.ide.KatachiBundle
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.sdkCall
 import java.awt.datatransfer.StringSelection
 import java.util.function.Function
@@ -30,6 +31,7 @@ internal class KatachiScriptNotificationProvider(
 
     override fun collectNotificationData(project: Project, file: VirtualFile): Function<in FileEditor, out JComponent?>? {
         if (!isKatachiScript(file.name)) return null
+        if (!KatachiFeature.Script.isOn(project)) return null
         val banner = sdkCall("decide the katachi script notification of ${file.name}") { answerOf()?.let(::bannerOf) }.getOrNull() ?: return null
         return Function { editor -> sdkCall("build the katachi script notification of ${file.name}") { panelOf(editor, banner) }.getOrNull() }
     }

@@ -54,6 +54,12 @@ internal class KatachiScriptService(private val scope: CoroutineScope) {
         Disposer.register(parent) { state = before }
     }
 
+    /** After the script switch of [project] changed: its definition and the banners of its open scripts follow the switch. */
+    fun switched(project: Project) {
+        ScriptDefinitionsReload.reload(project)
+        refreshOpenScripts(project, restartHighlighting = true)
+    }
+
     private fun changed(before: ScriptClasspath?, after: ScriptClasspath) {
         // The definitions are loaded again only when there were or will be some: a CLI that is still missing
         // changes nothing but the banner of the open scripts.

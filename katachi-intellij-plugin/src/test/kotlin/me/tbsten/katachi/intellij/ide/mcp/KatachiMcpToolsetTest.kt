@@ -19,10 +19,12 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.KatachiSettings
 import me.tbsten.katachi.intellij.ide.definition.DefinitionServiceTestBase
 import me.tbsten.katachi.intellij.ide.definition.KatachiDefinitionService
 import me.tbsten.katachi.intellij.ide.sarif.KatachiViolationsService
+import me.tbsten.katachi.intellij.ide.withFeatureOff
 
 /** The shell as the MCP Server calls it: the JSON arguments of a `tools/call` in, the result or the error text out. */
 internal class KatachiMcpToolsetTest : DefinitionServiceTestBase() {
@@ -99,6 +101,19 @@ internal class KatachiMcpToolsetTest : DefinitionServiceTestBase() {
         val text = result.fold({ if (it.isError) it.text else throw AssertionError("not an error: ${it.text}") }, { it.message.orEmpty() })
         assertTrue(text, text.startsWith("katachi: generating files over MCP is turned off."))
         assertEquals(emptyList<Any>(), gradle.generationRequests)
+    }
+
+    fun `test 設定で MCP を切ると どの tool も 入れ方を言って断り 戻すと答える`() {
+        val refused = project.withFeatureOff(KatachiFeature.Mcp) {
+            listOf("katachi_list_roles", "katachi_list_templates").map { name ->
+                callTool(name, buildJsonObject { }).fold({ if (it.isError) it.text else throw AssertionError("not an error: ${it.text}") }, { it.message.orEmpty() })
+            }
+        }
+        val expected = "katachi: the katachi tools for AI agents are turned off in this project. Turn on 'Enable the katachi tools for AI agents' in Settings | Tools | katachi."
+        assertEquals(listOf(expected, expected), refused)
+
+        val result = callTool("katachi_list_roles", buildJsonObject { }).getOrThrow()
+        assertFalse(result.text, result.isError)
     }
 
     fun `test generate の onExisting に overwrite は渡せない`() {

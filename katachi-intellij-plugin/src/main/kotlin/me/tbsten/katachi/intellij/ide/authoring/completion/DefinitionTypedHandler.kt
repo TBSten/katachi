@@ -6,6 +6,7 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiFile
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.sdkCall
 import org.jetbrains.kotlin.psi.KtFile
 
@@ -15,6 +16,7 @@ internal class DefinitionTypedHandler : TypedHandlerDelegate(), DumbAware {
         val offset = editor.caretModel.offset
         val before = editor.document.charsSequence.subSequence((offset - LOOK_BEHIND).coerceAtLeast(0), offset)
         if (!OPENS_NAME.containsMatchIn(before)) return Result.CONTINUE
+        if (!KatachiFeature.Editor.isOn(project)) return Result.CONTINUE
         sdkCall("schedule the katachi completion popup") { AutoPopupController.getInstance(project).scheduleAutoPopup(editor) }
         return Result.CONTINUE
     }

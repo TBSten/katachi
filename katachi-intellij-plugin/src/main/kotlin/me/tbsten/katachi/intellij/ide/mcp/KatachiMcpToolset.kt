@@ -9,6 +9,7 @@ import com.intellij.openapi.diagnostic.logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.mustPropagate
 
 /**
@@ -82,6 +83,7 @@ class KatachiMcpToolset : McpToolset {
     private suspend fun <T> call(block: suspend (KatachiMcpTools) -> T): T {
         val project = currentCoroutineContext().project
         return try {
+            if (!KatachiFeature.Mcp.isOn(project)) throw KatachiMcpToolException.TurnedOff()
             withContext(Dispatchers.Default) { block(KatachiMcpTools.of(project)) }
         } catch (failure: KatachiMcpToolException) {
             mcpFail(failure.message.orEmpty())

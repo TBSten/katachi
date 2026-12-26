@@ -9,6 +9,7 @@ import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.definition.ResolvedSite
 import me.tbsten.katachi.intellij.ide.sdkCall
 import me.tbsten.katachi.intellij.model.DeclarationSiteRef
@@ -30,6 +31,7 @@ internal object GutterMarkerDrawing {
         if (file.language != file.viewProvider.baseLanguage) return
         // The plugin's own injection puts Kotlin in a definition file's `.template { }`; the daemon asks for the fragment too, and the definition file gets no ◆ (design 2.1).
         if (InjectedLanguageManager.getInstance(file.project).isInjectedFragment(file)) return
+        if (!KatachiFeature.Editor.isOn(file.project)) return
         val ports = portsOf(file.project)
         val placed = sdkCall("compute the katachi gutter of ${file.name}") { GutterPlacement.ofFile(file, ports) }.getOrNull() ?: return
         // The daemon asks once for the elements in the visible range and once for the rest: draw each ◆ in the call that has its leaf.

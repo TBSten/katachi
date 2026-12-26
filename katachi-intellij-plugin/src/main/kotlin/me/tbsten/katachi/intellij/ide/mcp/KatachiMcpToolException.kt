@@ -40,6 +40,10 @@ internal sealed class KatachiMcpToolException(message: String) : Exception(messa
             "Wait for it to finish, then call this tool again.",
     )
 
+    class TurnedOff : KatachiMcpToolException(
+        "katachi: the katachi tools for AI agents are turned off in this project. Turn on '$ENABLE_SETTING' in Settings | Tools | katachi.",
+    )
+
     class GenerateTurnedOff : KatachiMcpToolException(
         "katachi: generating files over MCP is turned off. Turn on '$ALLOW_GENERATE_SETTING' in Settings | Tools | katachi.",
     )
@@ -67,6 +71,9 @@ internal sealed class KatachiMcpToolException(message: String) : Exception(messa
     companion object {
         /** The English text of the setting, `settings.mcpAllowGenerate`: the error is English whatever language the IDE shows. */
         const val ALLOW_GENERATE_SETTING: String = "Allow AI agents to generate files from templates over MCP"
+
+        /** The English text of the setting, `settings.feature.mcp`. */
+        const val ENABLE_SETTING: String = "Enable the katachi tools for AI agents"
 
         private fun messageOf(reason: DefinitionUnavailableReason): String = when (reason) {
             DefinitionUnavailableReason.NotSynced ->

@@ -11,6 +11,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiFile
 import com.intellij.xml.util.XmlStringUtil
+import me.tbsten.katachi.intellij.ide.KatachiFeature
 import me.tbsten.katachi.intellij.ide.authoring.BundleAuthoringStrings
 import me.tbsten.katachi.intellij.ide.definition.ResolvedSite
 import me.tbsten.katachi.intellij.ide.gutter.GutterPorts
@@ -38,6 +39,7 @@ internal class DefinitionErrorAnnotator(
     private fun collect(file: PsiFile): DefinitionErrorInput? {
         // The plugin's own injection puts Kotlin in a definition file's `.template { }`: that fragment is not a definition file.
         if (InjectedLanguageManager.getInstance(file.project).isInjectedFragment(file)) return null
+        if (!KatachiFeature.Editor.isOn(file.project)) return null
         return DefinitionErrorInput(file, file.viewProvider.virtualFile, portsOf(file.project))
     }
 
