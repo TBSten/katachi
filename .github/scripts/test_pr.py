@@ -65,17 +65,21 @@ class SchemaTest(unittest.TestCase):
         text = (P.HERE.parent.parent / "CONTRIBUTING.ja.md").read_text(encoding="utf-8")
         table = text[text.index("### コンポーネント"):text.index("### 変更の種類")]
         names = [row.split("|")[1].rstrip() for row in table.splitlines() if row.startswith("| ") and "---" not in row][1:]
-        components, group = [], None
+        # 2 段目がラベルを持たず、3 段目がラベルを持つ単位になる所（名前 → 3 段目の頭に付けるもの）
+        containers = {"built-in processors": "core/", "エディタ": "IDE plugin/エディタ/"}
+        components, parent, group = [], None, None
         for name in names:
-            if name.startswith(" 　└ "):  # 3 段目: built-in processors の中だけが、ラベルを持つ単位
-                if group == "built-in processors":
-                    components.append("core/" + name.removeprefix(" 　└ "))
+            if name.startswith(" 　└ "):  # 3 段目: ふつうは 2 段目に丸める
+                if group in containers:
+                    components.append(containers[group] + name.removeprefix(" 　└ "))
             elif name.startswith(" └ "):
                 group = name.removeprefix(" └ ")
-                if group != "built-in processors":
-                    components.append("core/" + group)
-            elif name.strip() != "core":
-                components.append(name.strip())
+                if group not in containers:
+                    components.append(f"{parent}/{group}")
+            else:
+                parent = name.strip()
+                if parent not in ("core", "IDE plugin"):  # 中を分けているものは、それ自体を選べない
+                    components.append(parent)
         change = P.load_schema()["$defs"]["change"]["properties"]
         self.assertEqual(components, change["component"]["enum"])
         kinds = text[text.index("### 変更の種類"):text.index("### 書く場所")]
@@ -304,6 +308,12 @@ class BodyTest(unittest.TestCase):
         for name in names:
             self.assertRegex(name, r"^[a-z0-9-]{1,24}\.svg$")
         self.assertEqual(P.badge_file("core/processor API"), "core-processor-api.svg")
+        self.assertEqual(P.badge_file("IDE plugin/エディタ/ガター"), "ide-editor-gutter.svg")
+
+    def test_badge_of_a_retired_component_stays_for_the_pull_requests_that_point_at_it(self):
+        components = P.load_schema()["$defs"]["change"]["properties"]["component"]["enum"]
+        self.assertNotIn("IDE plugin", components)
+        self.assertIn('fill="#5319e7"', P.badges(P.load_labels())["ide-plugin.svg"])
 
     def test_badge_files_match_labels_json(self):
         wanted = P.badges(P.load_labels())

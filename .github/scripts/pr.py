@@ -47,7 +47,15 @@ DEFAULT_ASSIGNEES = ["TBSten"]
 # 影響ラベルが 1 つにまとまっているコンポーネント。ほかは「影響:<コンポーネント>」。
 LABEL_OF_COMPONENT = {"CLI": "CLI・script", "script": "CLI・script"}
 # 名前に日本語が入るコンポーネントのバッジのファイル名。ほかは小文字にして記号を「-」にしたもの。
-BADGE_NAME = {"core/検査": "core-check", "core/IDE 連携": "core-ide", "CI・開発 (ユーザ影響無し)": "ci-dev"}
+BADGE_NAME = {
+    "core/検査": "core-check", "core/IDE 連携": "core-ide", "CI・開発 (ユーザ影響無し)": "ci-dev",
+    "IDE plugin/テンプレート生成": "ide-template", "IDE plugin/エディタ/ガター": "ide-editor-gutter",
+    "IDE plugin/エディタ/違反": "ide-editor-violation", "IDE plugin/エディタ/通知": "ide-editor-notification",
+    "IDE plugin/エディタ/定義": "ide-editor-definition", "IDE plugin/script": "ide-script",
+    "IDE plugin/MCP": "ide-mcp", "IDE plugin/共通": "ide-common",
+}
+# もう選べないコンポーネントのバッジ（名前 → 色）。出したあとの PR の本文が指しているので、画像だけ残す。
+RETIRED_BADGES = {"IDE plugin": "5319e7"}
 KIND_EMOJI = {"new": "➕", "update": "🆙", "fix": "🐛", "delete": "🗑️"}
 # レビューしにくくなる大きさ（巡回の点検と同じ目安）。超えても止めずに知らせる。
 # 影響範囲がこれ以上なら、「ユーザ目線での変化」に図を求める。
@@ -338,9 +346,10 @@ def badge_svg(component: str, color: str) -> str:
 
 
 def badges(labels: dict[str, dict]) -> dict[str, str]:
-    """ファイル名 → 中身。schema のコンポーネントの分だけ。"""
+    """ファイル名 → 中身。schema のコンポーネントの分と、もう選べないコンポーネントの分（RETIRED_BADGES）。"""
     components = load_schema()["$defs"]["change"]["properties"]["component"]["enum"]
-    return {badge_file(c): badge_svg(c, labels[label_of(c)]["color"]) for c in components}
+    current = {badge_file(c): badge_svg(c, labels[label_of(c)]["color"]) for c in components}
+    return current | {badge_file(c): badge_svg(c, color) for c, color in RETIRED_BADGES.items()}
 
 
 def write_badges() -> None:
