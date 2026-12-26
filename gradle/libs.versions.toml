@@ -25,6 +25,10 @@ jimfs = "1.3.2"
 [libraries]
 katachi = { module = "me.tbsten.katachi:katachi", version.ref = "katachi" }
 katachiKonsist = { module = "me.tbsten.katachi:katachi-konsist", version.ref = "katachi" }
+katachiJson = { module = "me.tbsten.katachi:katachi-json", version.ref = "katachi" }
+katachiYaml = { module = "me.tbsten.katachi:katachi-yaml", version.ref = "katachi" }
+katachiXml = { module = "me.tbsten.katachi:katachi-xml", version.ref = "katachi" }
+katachiMarkdown = { module = "me.tbsten.katachi:katachi-markdown", version.ref = "katachi" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 katachiKonture = { module = "me.tbsten.katachi:katachi-konture", version.ref = "katachi" }
 konture = { module = "io.github.baole:konture", version.ref = "konture" }
