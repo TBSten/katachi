@@ -208,7 +208,7 @@ Release notes can be built by collecting the pull requests' impacts and listing 
 
 ## Pull request labels
 
-Every pull request gets `影響:〜` (impact) and `規模:〜` (size) labels, so the list of pull requests shows what each one touches and how big it is, and can be filtered by component. The names, colors and descriptions of the labels live in [`.github/labels.json`](.github/labels.json) (a change to it on main is applied to GitHub by the [PR labels](.github/workflows/pr-labels.yml) workflow).
+Every pull request gets `影響:〜` (impact) and `規模:〜` (size) labels, so the list of pull requests shows what each one touches and how big it is, and can be filtered by component. The names, colors and descriptions of the `影響:〜` labels are written once, in [`impact-components.json`](impact-components.json) at the repository root; `python3 .github/scripts/pr.py generate` makes [`.github/labels.json`](.github/labels.json), the component list of `pr.schema.json` and the badges from it, and a test fails when they are stale. The `規模:〜` and `レビュー:〜` labels are written by hand in `.github/labels.extra.json`. A change to `labels.json` on main is applied to GitHub by the [PR labels](.github/workflows/pr-labels.yml) workflow.
 
 | Label | Who adds it | How |
 |---|---|---|

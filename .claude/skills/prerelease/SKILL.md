@@ -321,7 +321,7 @@ Mac で Codex が動くときは、領域を限定しない広域の遊撃を 1 
 `check-component-coverage.py` で材料（`tmp/component-coverage-material.md`）を出し、3 つを見る。Gradle を使わず数秒で終わるので、どの手順とも重ねてよい。
 オーケストレータが自分で走らせ、行の見直しも自分でする。結果は `component-coverage.md`。
 
-- 表と実物: [`component-coverage.md`](component-coverage.md)（コンポーネントごとのテスト・サンプル・見本・探索）が、`.github/labels.json` の全コンポーネント・実在のパス・チャーターと合っているか
+- 表と実物: [`component-coverage.md`](component-coverage.md)（コンポーネントごとのテスト・サンプル・見本・探索）が、`impact-components.json` の全コンポーネント・実在のパス・チャーターと合っているか
 - 揃っているか: 基準から変わったコンポーネントごとに、本体の変更に対してテストが変わったか・公開宣言が増えたのにサンプルが変わったか・見本・探索が薄くないか
 - 穴: 変わったかに関わらず、表に `未整備` と書かれているもの（毎回並べる。決めるのは人）
 

@@ -7,7 +7,7 @@ PR 本文・Notion チケット・調査レポート・チャットの報告で�
 - コンポーネント名は CONTRIBUTING の一覧から選ぶ。core の中の部品（layout・role・検査・processor API・katachiDiff など）は、一覧のいちばん内側の名前を `layout › …`・`katachiDiff › …` のように箇所の頭に書く
 - ファイル・Role の一覧は katachiDiff のコメントに任せて書かない
 - PR は [pull-request.md](pull-request.md) のとおり `.github/scripts/pr.py` で出す。本文は `.github/pull_request_template.md` と同じ枠に script が組み立てる
-- `影響:<コンポーネント>` ラベルは、「メインの変更」のコンポーネントごとに script が付ける（core は `影響:core/DSL`、IDE plugin は `影響:IDE plugin/MCP` のように 2 段目まで。IDE plugin のエディタの中だけ `影響:IDE plugin/エディタ/ガター` のように 3 段目まで。CLI と script は `影響:CLI・script`）。`規模:〜` は workflow が付ける。詳しくは CONTRIBUTING の「PR のラベル」、ラベルの一覧は `.github/labels.json`
+- `影響:<コンポーネント>` ラベルは、「メインの変更」のコンポーネントごとに script が付ける（core は `影響:core/DSL`、IDE plugin は `影響:IDE plugin/MCP` のように 2 段目まで。IDE plugin のエディタの中だけ `影響:IDE plugin/エディタ/ガター` のように 3 段目まで。CLI と script は `影響:CLI・script`）。`規模:〜` は workflow が付ける。詳しくは CONTRIBUTING の「PR のラベル」、コンポーネントの名前・色・説明の正は直下の `impact-components.json`（足すときはここだけを直し、`python3 .github/scripts/pr.py generate` で `.github/labels.json`・schema・バッジを作る）
 
 ## PR に書くときの例
 
