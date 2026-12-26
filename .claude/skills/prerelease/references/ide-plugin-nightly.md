@@ -194,10 +194,52 @@ python3 .claude/skills/prerelease/scripts/run-ide-plugin-e2e.py --release-dir .l
 - 落ちたら priority 10 の警告（Android Studio の利用者がプラグインを使えない）。スクリーンショットは `katachi-intellij-plugin/build/integrationTestAndroidStudio/<smoke>/screenshots/`
 - 結果は `ide-plugin-android-studio.md`、ログは `tmp/ide-plugin-android-studio/`
 
+## 10-6. 画面の網羅率（`SCREENS.md` と実物の突き合わせ）
+
+IDE プラグインの画面を絵で見る手段は 2 つしかない。`renderPreview`（Compose の画面だけ。ツールウィンドウと生成ダイアログ）と、
+`integrationTest` の smoke が撮るスクリーンショット（実 IDE の画面。ガター・通知・定義ファイル・script など）。画面（plugin.xml の入口・
+ダイアログ・通知）を足しても絵を足し忘れたことはどこにも出ない。v0.5.0 の時点で、`SCREENS.md` の 31 行のうち絵があるのは 15 行で、
+preview があるのはツールウィンドウと生成ダイアログの 9 行だけだった（Settings・New メニュー・エディタ上の通知・補完・script の ▶ などは絵が無かった）。
+そこで、画面ごとの行を [`katachi-intellij-plugin/SCREENS.md`](../../../../katachi-intellij-plugin/SCREENS.md) に書き、リリース前に実物と突き合わせる
+（benchmark の対応表と手順 12 と同じ作り）。
+
+```shell
+python3 .claude/skills/prerelease/scripts/check-ide-screens.py --release-dir .local/release-v<版>     # tmp/ide-screens-material.md に書く
+python3 .claude/skills/prerelease/scripts/check-ide-screens.py --base v0.5.0                          # 基準を指定して標準出力へ
+```
+
+終了コードは A があれば 1。Gradle も IDE も使わず数秒で終わる。見るものは 2 組。
+
+- **A. 表と実物の食い違い**（直す。表が実物に追いついていないだけで、画面が壊れたのではない）
+  - plugin.xml・katachi-mcp.xml の入口、`DialogWrapper` を継ぐクラス、通知（`KatachiNotifications`）が表に無い／表の入口がコードに無い
+  - 表の `preview:` がどのシナリオにも当たらない／どの行にも載っていないシナリオがある。`smoke:` も同じ（クラスと画像名の先頭で見る）
+  - `なし` に理由が無い・`未撮影` にメモが無い・確認した版の形・コードのパスが違う
+  - 直し方は、行を足す・名前を直す・画面に出ないものは「画面に出ない入口」へ。priority 5（直すのは、リリースの直しの PR に入れる）
+- **B. 網羅率**（判断はオーケストレータ）
+  - B-1: 行の数・絵がある数（preview・smoke だけ）・未撮影・撮らないと決めた数。`ide-plugin-screens.md` の冒頭に数字を書く
+  - B-2: 基準（直前のタグ）から**コードが変わった行**。行の「コード」の下で変わったファイルを出す。その行の見せ方が今のコードの状態を全部見せているかを読んで決める
+    （新しい状態・新しい画面が増えていれば、シナリオか smoke の画像を足す）。**絵が無い（未撮影・なし）のに変わった行は priority 5 の警告**
+  - B-3: 確認した版が今回の版でない行。B-2 で見直した行と、変わっていないと確かめた行の「確認した版」を今回の版に上げる（表を直す）。変わっていないのに古い行は
+    そのままでよい（数が多ければ区分ごとの subagent（sonnet）に B-2 と同じ見直しを任せる）
+  - B-4: 10-2 が今回撮った画像（`build/integrationTest*/**/screenshots`）に、表が頼る smoke の画像があるか。名前だけの照合で、クラスは見ない。
+    **10-2 のあとにもう一度走らせて見る**（10-2 の前は「build が無い」と出る）。表にあるのに撮れていなければ priority 5（smoke が飛んだか、画像名を直したのに表を直し忘れた）
+
+見直しで決めること:
+
+- **未撮影の行**: 毎回全部を撮りにいかない。撮り方のメモ（行の「理由・メモ」）が書いてあるので、基準から変わった行を先に、次に画面として大きい行（Settings・
+  エディタ上の通知・New メニュー）を選び、smoke に足す PR にする（チケットは `test(ide): …の画面を smoke で撮る`）。撮らないと決めた画面は `なし` にして理由を書く
+  （この表が決定の記録で、decisions/ には写さない）
+- **行の追加**: 今回の版の変更ノート（`plugin.xml` の `<change-notes>`）に「画面に出る新機能」があれば、その行が表にあるかを確かめる。入口の突き合わせ（A-1）は plugin.xml に
+  登録される入口だけを見るので、登録のない画面（ポップアップ・ツールウィンドウの中の新しい状態）はこの目で拾う
+- **日本語の IDE**: 10-4 の D で文言の置き場が変わっていれば、変わった行の画像が日本語でも撮れているか（smoke は英語の IDE で撮る）を `TODO.html` の「操作」に載せる
+
+結果は `ide-plugin-screens.md`（冒頭に B-1 の数字・A の件数・B-2 の行と判断・直した行の一覧）、材料は `tmp/ide-screens-material.md`。
+
 ## 共通
 
 - 10-1・10-2・10-5 は1つでも落ちたら priority 10 の警告にする（8・9-1 と同じ扱い。リリースしてはいけない状態）。10-3・10-4 は各節の priority。
   ただし [decisions/environment.md](../decisions/environment.md) の環境要因に該当し、別の起動のしかた（手元のターミナル・CI）で
   通ることを確かめたものは、警告にせず「環境要因」と書く
+- 10-6 の A（表と実物の食い違い）と、変わったのに絵が無い行は priority 5。落ちるものではなく、重要な警告には載せない
 - 10-3・10-4 の subagent には [decisions/ide-plugin.md](../decisions/ide-plugin.md) を渡し、過去の判断と同じものは「過去の判断どおり」に並べさせる
-- prerelease-check-list.md には、10-1 は通った/落ちたとシード・scale を、10-2 は通った/落ちたを、10-3 は zip の名前と plugin.xml の版を、10-4 は区分ごとの直し忘れの件数を書く
+- prerelease-check-list.md には、10-1 は通った/落ちたとシード・scale を、10-2 は通った/落ちたを、10-3 は zip の名前と plugin.xml の版を、10-4 は区分ごとの直し忘れの件数を、10-6 は行の数・絵がある数・未撮影の数・A の件数を書く

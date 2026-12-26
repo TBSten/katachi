@@ -61,6 +61,8 @@ fun DeclarationContainerScope.idePluginModule() = "IdePlugin".role {
             "gradle.properties".file()
             "verifyPlugin-ignored-problems.txt".file()
             "verifyPlugin-allowed-deprecated-usages.txt".file()
+            // Which screens are seen as a picture (preview or smoke) and which are not (prerelease 10-6).
+            "SCREENS.md".file()
             "gradlew".file()
             "gradlew.bat".file()
             "gradle" {
