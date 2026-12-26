@@ -50,7 +50,7 @@ jobs:
   # main を履歴ごと取って `git describe` で探す。
   resolve:
     name: resolve release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     outputs:
       ref: ${{ steps.pick.outputs.ref }}
@@ -167,7 +167,7 @@ jobs:
   assemble:
     name: assemble
     needs: [ resolve, build ]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
       - name: Download release build
@@ -215,7 +215,7 @@ jobs:
   deploy:
     name: deploy
     needs: assemble
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     environment:
       name: github-pages
