@@ -2,7 +2,13 @@
 
 These are the steps to install [katachi](https://tbsten.github.io/katachi) in a Gradle project. You will create an architecture definition that fits the user's codebase, check it, and report back.
 
-**Read one section at a time, in the order of the table below.** Open a section's file only when you reach it. Most sections end by telling you to mark their items done in the checklist (0-3 says how); then open the next row of the table.
+**Up to about 2000 source files, read [small-project.md](small-project.md) instead of this page and the step pages:** it is the same setup in one page. This page is for a bigger project, for a setup that stopped half way, and for 6-A to 6-D.
+
+**Begin with `python3 <skill>/scripts/checklist.py start en`, if you have not run it yet** (`ja` for a user who works in Japanese; in the Gradle root directory). It does 0-1 and 0-2: open these two only when it stops, or without Python 3. Then read 0-3 and go on with 1-1.
+
+**Go through the sections in the order of the table below, one step at a time.** Open the files of a step when you reach it, all of them in one read (every read is one more round that sends your whole context again), and none of a later step. Only step 3 is longer than the roughly 25 KB many tools return at once: open its README, 3-1 and 3-2 in one read, and 3-3 and 3-4 in a second. Most sections end by telling you to mark their items done in the checklist (0-3 says how); then open the next row of the table.
+
+**When you go on with a setup that stopped half way,** read 0-3 (how to read and write the checklist) and then the first section that is not done. The sections before it need no second reading: what they decided is in the checklist and the report. If a field a later step uses is empty there (`meta.jvmToolchain`, say), take it from the project.
 
 The steps use the `katachi` command (`brew install tbsten/tap/katachi`) for `doctor`, `scaffold` and `lint`. The check itself is run with `./gradlew` ([run-the-check](../run-the-check/README.md)). Section 0-1 checks that it is there, and says how to run the same thing through the Kotlin command line compiler where there is neither Homebrew nor Scoop. The checklist and the report you fill in are copied from this skill's `assets/` (0-2).
 
@@ -38,21 +44,6 @@ The steps use the `katachi` command (`brew install tbsten/tap/katachi`) for `doc
 | 6-C | (After reporting in 6) Set up documentation generation | [step6/6-C-documentation-generation.md](step6/6-C-documentation-generation.md) |
 | 6-D | (After reporting in 6) Set up code generation from templates | [step6/6-D-templates.md](step6/6-D-templates.md) |
 
-In the checklist, 6-A to 6-D are 6-1 to 6-4.
+In the checklist, 6-A to 6-D are 6-1 to 6-4. They stay open until that section itself is done, also when you recorded a proposal for it.
 
-## Dividing the work between the main agent and subagents
-
-The setup reads a lot, and a main agent that reads it all itself has used a large part of its context before step 3 (the rules for briefing a subagent, and what never to read whole, are under "Keep the main context clean" in [SKILL.md](../../SKILL.md)). Where subagents are available, split the work as in the table below. Only the main agent writes the checklist and the report; subagents never do. The one place a subagent writes in the working directory is its own `<workdir>/tmp/verify/<name>/` in 6-A.
-
-| Section | Main agent | Delegated to subagents | What the main agent receives |
-|---|---|---|---|
-| 0-1, 0-2 | Everything (the checks are short commands; read the JSON blocks of `check-list.html`, never the whole file, 0-3) | — | — |
-| 1-1 | Deciding what each rule and disagreement means; the report's `questions` | Reading the project's own documents: `README`, `CONTRIBUTING`, `docs/`, ADRs, `CLAUDE.md` / `AGENTS.md`, the README of each module. One subagent per group of documents when there are many | A digest: the team's vocabulary, its deliberate rules, the architecture's name and reasons, and where a document and the code disagree. Each item with its file (and line), at most about 40 lines |
-| 1-2 | Writing the report's JSON (one writer); the review of the group tree | Scanning the codebase and drafting Role candidates, **one subagent per module or top-level directory**, side by side; also counting files per kind (`git ls-files` of a big project is never listed in the main context) | JSON per section (subagents do not write): `modules` rows, `roles` candidates with `layout`, `naming`, `count` and `examples`, `excluded` candidates |
-| 1-3, 2 | Everything | — | — |
-| 3-1 | Reading the topic pages (the first three, and `kt-file-content` before 3-4) | Finding the relevant API in the API reference; reading a recipe page for another tool (git, github, ai-agent, detekt, ktlint) or cutting a page out of `llms-full.txt` | Signatures and examples only; for a recipe, the Role it defines and the lines to copy |
-| 3-2, 3-3, 3-4 | Editing the definition and running the check | A rule that needs a look at many files before you can write it (does every ViewModel really follow it? which files break it?) | The files that do not follow the rule, at most 10 paths, and the pattern that tells them apart |
-| 4 | Deciding to fix or to leave; the checklist's `violations` and `questions` | Sorting the log when it holds more than about 30 violations (run-the-check says how) | Counts per kind and per directory, with 3 sample paths each |
-| 5 | Everything | — | — |
-| 6-A | Choosing the task and judging the result | Implementation and verification (one output directory per subagent) | Violation counts and the difference between the logs of the runs |
-| 6-B to 6-D | Everything | — | — |
+**In a project of more than about 2000 source files, where subagents are available,** read [dividing-the-work.md](dividing-the-work.md) before step 1: which reading goes to subagents, and what comes back. In a smaller one, do everything yourself.

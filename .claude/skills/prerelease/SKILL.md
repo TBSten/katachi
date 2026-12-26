@@ -38,8 +38,9 @@ flowchart LR
     AS -- " Gradle を空ける " --> D & B
     B -- " Gradle を空ける " --> IK["9-1. インストールキット<br/>build-katachi-cli.sh → check-install-kit.sh"]
     IK --> IE["9-2. 統合テスト<br/>手順書どおりに導入 ja / en<br/>＋手順書のレビュー"]
+    IK --> SE["9-3. skill を弱いモデルで測る<br/>skill-eval.py"]
     IK --> EX["13. 探索的検証<br/>コンポーネント別チャーター（並列）"]
-    V1 & V2 & V3 & R & D & DR & TX & BM & SV & C1 & C2 & C3 & CI & N & E2 & AS & IE & EX --> Rep["7. 報告"]
+    V1 & V2 & V3 & R & D & DR & TX & BM & SV & C1 & C2 & C3 & CI & N & E2 & AS & IE & SE & EX --> Rep["7. 報告"]
 ```
 
 - 1 が通ったら、2・3・4・8・10-4・11・12・14 を並列に始める。3 と 6 の中は、区分ごとの subagent をさらに並列にする。
@@ -52,6 +53,8 @@ flowchart LR
 - 13 は 9-1 が終わってから始める（9-1 の配布物が入口）。入口が利用者と同じ配布物（`bin/katachi`・mavenLocal・ビルド済み docs）だけでリポジトリの
   `build/` を使わないので、9-2 と重ねてよい。チャーターごとの subagent を並列に起こす（クラウドの 7 つ）。IDE plugin は Mac で人が触る回
   （観点カードを TODO.html に載せる）。詳細は [references/exploratory.md](references/exploratory.md)。
+- 9-3 も 9-1 が終わってから始める。作業場所がリポジトリの外で `build/` を使わないので、9-2・13 と重ねてよい。claude の分はクラウドでも測れる。
+  codex・agy の分は、その CLI のある手元の機械（Mac）で 1 本ずつ。詳細は [references/skill-eval.md](references/skill-eval.md)。
 - 10-4 は Gradle を使わず数秒で材料が出て、判定の subagent もファイルを書き換えないので、どの手順とも重ねてよい。
 - 12 は Gradle を使わず数秒で材料が出る（main の履歴を読むだけで、JMH は走らせない）ので、どの手順とも重ねてよい。
   オーケストレータが自分で走らせ、対応表の行の見直しも自分でする。
@@ -107,6 +110,7 @@ flowchart LR
 | `ide-plugin-android-studio.md`   | 10-5     |
 | `install-kit.md`                 | 9-1      |
 | `install-e2e.md`                 | 9-2      |
+| `skill-eval.md`                  | 9-3      |
 | `benchmark.md`                   | 12       |
 | `skill-version.md`               | 14       |
 | `exploratory-<コンポーネント>.md` | 13       |
@@ -198,8 +202,12 @@ priority 10 の警告。結果は `ci-checks.md`、ログは `tmp/ci-checks/`。
 - 9-2: 統合テスト。subagent（opus）が AI エージェントとして手順書（ja / en）どおりに実在のプロジェクトの写しへ最後まで導入し、
   もう1体が手順書・katachi コマンド・チェックリストの食い違いを読んで確かめる。katachi コマンドは 9-1 で組んだ今回の版を使う。**手順書が適切か**を見る。結果は `install-e2e.md`。
   6-1 の配信を配信元に使うので、9-2 が終わるまで配信を止めない。
+- 9-3: 各社のいちばん小さいモデル（claude haiku・小さい codex・小さい Gemini）に katachi skill を使わせ、決まった課題（導入・Role 追加・制約の追加）を
+  決まった採点で測る。`skill-eval.py` が作業場所を作り・採点し・前回の数字（`skill-eval-baseline.json`）と並べる。判定するのは点と読んだ skill の量（入力トークンは並べて見るだけ）。
+  **測るだけ**で、落ちた行が 2 本続いたときに初めて skill の磨き込みに入る（点: priority 8、読む量だけ: priority 6）。
+  9-2 は強いモデルで手順書の適切さを読むので、小さいモデルが途中で止まること・読ませる量が増えたことは映らない。結果は `skill-eval.md`。
 
-詳細: [references/install-kit.md](references/install-kit.md)
+詳細: [references/install-kit.md](references/install-kit.md)・[references/skill-eval.md](references/skill-eval.md)（9-3）
 
 ## 11. ドキュメントがガイドのルールに沿っているか
 

@@ -1,0 +1,12 @@
+{
+  "measured": "2026-12-24",
+  "skill": "コミット d381ba67（claude と gemini）と 363b9823（codex）。その間と、そのあとに変えたのは `scripts/checklist.py` だけ",
+  "tolerance": {"score": 0.1, "readKb": 1.3},
+  "rows": [
+    {"tool": "claude", "model": "haiku", "effort": "default", "scenario": "setup", "score": 1.0, "readKb": 26.3, "pages": 2, "calls": 24, "seconds": 271},
+    {"tool": "claude", "model": "haiku", "effort": "default", "scenario": "role", "score": 1.0, "readKb": 19.6, "pages": 3, "calls": 15, "seconds": 77},
+    {"tool": "claude", "model": "haiku", "effort": "default", "scenario": "constraint", "score": 1.0, "readKb": 26.1, "pages": 3, "calls": 20, "seconds": 116},
+    {"tool": "codex", "model": "gpt-6-luna", "effort": "medium", "scenario": "setup", "score": 1.0, "readKb": 26.3, "pages": 2, "inputTokens": 1113390, "calls": 29, "seconds": 253},
+    {"tool": "agy", "model": "gemini-4-hydrogen-medium", "effort": "medium", "scenario": "setup", "score": 1.0, "readKb": 26.3, "pages": 2, "inputTokens": 882692, "calls": 80, "seconds": 222}
+  ]
+}

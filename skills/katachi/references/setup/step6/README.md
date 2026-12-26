@@ -4,50 +4,9 @@ Write your message to the user from the two blocks of `check-list.html` (the che
 
 In the links, `<project root>` is the checklist's `meta.projectRoot`, an absolute path, so a link starts with three slashes (`file:///Users/me/dev/example-app/.local/install-katachi/check-list.html`). `meta.workdir` alone is relative to it: `file://.local/install-katachi/…` is a broken link (`.local` is read as a host name).
 
-#### First — record template proposals
+#### First — record template proposals, if there are any
 
-**This is a judgment call for you.** In katachi a `.template { }` can be attached to any file declaration in `layout { }`, and `:architecture-test:katachiTemplate` generates it **exactly where that declaration says it goes**. As "what you can do next" after installation, propose which Roles to give a template, and what it would contain.
-
-**Decide the template sets before the per-Role templates.** A `"Name".templateSet { }` gathers templates so that one `--arg template=<set>` writes all of them, from one set of parameters: you pass `name=Profile` once, and the set hands each member the value it needs (the same, or derived from it with plain Kotlin such as `name.replaceFirstChar(Char::uppercaseChar)`). **Do not fill the `templates` table one Role at a time and stop there**: that is how "one Role, one template" comes about, and the user then has to run `katachiTemplate` once per file and repeat every value. Walk `roles` and ask, for each candidate Role, **"is a file of this Role ever created together with a file of another Role?"** Typical pairs are an interface and its implementation (UseCase and UseCaseImplementation), a screen and its ViewModel, a Controller and the Service it calls, a Repository and its fake. When files of several Roles are created together, they become the members of one template set (each member is still a Role with its own `.template { }`, so it still goes in `templates`), and the set goes in `templateSets`. A Role that is only ever created alone needs no set.
-
-Work from `roles` in the step 1 report. **The good candidates are Roles with many files of the same shape** (UseCase, ViewModel, Screen, Repository, and so on). Do not propose one for a Role with a small `count`, or one whose files each take a different shape.
-
-**Roles whose destination directory is a wildcard, like `feature/*/...`, are candidates too** (ViewModel and Screen are usually shaped this way). Name that `*` with `capture("feature")` and you can pick the destination with `--arg feature=home` (step 2 of 6-D). **Every `*` left in the destination needs a name, both the module directory's and the package directory's.** If the two get the same value, give both one name (write `capture("feature")` in two places). The only thing that can't be named is `**` (a partial match can be named with `capture()`); don't propose one for a Role whose destination is only that.
-
-For each Role, decide the following and add it to the report's `templates`.
-
-| Field | Content |
-|---|---|
-| `role` | The Role's name (as written in `architecture { }`) |
-| `files` | The files it creates. An array. Write them with the parameter embedded, like `${name}UseCase.kt` (only when one kind of file has several name shapes; files of different kinds, like an interface and its implementation, get separate Roles and one entry each) |
-| `params` | The parameter names taken with `stringParameter()` or another `*Parameter()`, plus the name given to a wildcard in the destination (for example, `feature`). An array. **List as many as the names you gave to the `*` in the destination** (one, if you gave the module directory and the package directory the same name) |
-| `basedOn` | The existing file the skeleton is based on (one of `roles[].examples`) |
-| `reason` | Why this Role gets one (the count, and that the files share a shape) |
-
-```json
-"templates": [
-  { "role": "UseCase", "files": ["${name}UseCase.kt"], "params": ["name"], "basedOn": "domain/src/main/kotlin/com/example/app/domain/useCase/GetUserUseCase.kt", "reason": "All 18 are interfaces and share one shape" },
-  { "role": "UseCaseImplementation", "files": ["${name}UseCaseImplementation.kt"], "params": ["name"], "basedOn": "data/src/main/kotlin/com/example/app/data/useCase/GetUserUseCaseImplementation.kt", "reason": "All 18 implement a UseCase and share one shape" },
-  { "role": "ViewModel", "files": ["${name}ViewModel.kt"], "params": ["feature", "name"], "basedOn": "feature/home/src/main/kotlin/com/example/app/feature/home/HomeViewModel.kt", "reason": "12 are one each in every feature/* module, and share one shape. The * in feature/* and the * of the package directory take the same name, so one name, feature, picks the destination" }
-]
-```
-
-For each template set, add an entry to the report's `templateSets`:
-
-| Field | Content |
-|---|---|
-| `name` | The set's name as it will be written in `--arg template=` (the name of the `templateSet`, with its group in front when it sits in one, like `Feature.NewFeature`) |
-| `members` | The names of the Roles whose templates it gathers. An array, in the order they are generated. Each of them also has an entry in `templates` |
-| `params` | The parameters of the set (`stringParameter()` and the like): the values the user passes once. An array |
-| `reason` | Which files are always created together, and what one command saves |
-
-```json
-"templateSets": [
-  { "name": "UseCaseWithImplementation", "members": ["UseCase", "UseCaseImplementation"], "params": ["name"], "reason": "Every UseCase is written together with its implementation, so one command should write both" }
-]
-```
-
-If you judge that no Role suits a template, record nothing. What you record goes into the "Next action" of your report below, and the page shows it under "5. Proposed templates" of the report. **Do not write `.template { }` here.** That happens in 6-D, after the user agrees.
+katachi can generate files from a Role's template. When the project has a Role with 3 or more files of one shape (UseCase, ViewModel, Repository, …), record up to three proposals as [propose-templates.md](../propose-templates.md) says. Otherwise go on to the report.
 
 #### The report
 
@@ -80,6 +39,8 @@ file://<project root>/<meta.workdir>/check-list.html
 - Check list: file://<project root>/<meta.workdir>/check-list.html
 - Codebase report: file://<project root>/<meta.workdir>/check-list.html#codebase-report
 - `:architecture-test:test` result: ✅ All green  (or: ⚠️ architecture violations left: <number of entries in violations>)
+- Rules now enforced: <number of `ktFileContent`, `konsist` and `fileConstraint` constraints>, every one seen to fail
+    - <Role or build files>: <the constraint, in a few words>
 - Questions for you (check list): answered <n> / unanswered <n>
     - <id> <question> → recommended: <recommendation>        (each unanswered one)
 - Inconsistencies in the codebase (report): answered <n> / unanswered <n>
@@ -88,7 +49,7 @@ file://<project root>/<meta.workdir>/check-list.html
 - Next action:
     - **Review** ProjectArchitecture.kt under file://<project root>/<meta.moduleDir>/
     - Run one real implementation task and confirm that the definition works            (6-A, unless 6-1 is done)
-    - Add `:architecture-test:test` to CI                                                (6-B, unless 6-2 is done)
+    - Add `:architecture-test:test` to CI                                                (6-B, unless 6-2 is done or CI already runs it, see below)
     - Open the changes as two pull requests: the fixes to existing code, then katachi    (only when you changed existing sources or tests, 4-2)
     - You can set up documentation generation (`./gradlew :architecture-test:katachiDocs`) (6-C, unless 6-3 is done)
     - You can set up code generation from templates. Suggestions: <n>
@@ -102,6 +63,10 @@ Resume:
     - Fix what the review pointed out: 6-0
     - <each of 6-A to 6-D not done yet, with its title>
 ```
+
+**CI that runs `./gradlew test`, `check` or `build` for the whole project already runs the check**, because the verification module is part of it: say that instead of proposing 6-B (and that CI turns red if violations are left). A CI that names tasks (`./gradlew jvmTest :server:test`, usual with Kotlin Multiplatform) does not: propose 6-B, and say that nothing enforces the definition until then.
+
+When the user was away, add one line per decision you took for them (1-2, 1-3): what you chose, and that it is easy to change.
 
 Leave out a "Questions" line when that block has no questions. Leave out the "two pull requests" line when you changed no existing source or test file; then the katachi pull request is the only one. When the user asks you to commit or open the pull requests, follow [../../two-pull-requests/README.md](../../two-pull-requests/README.md). Mention the steps that carry a `warning` under the result line.
 

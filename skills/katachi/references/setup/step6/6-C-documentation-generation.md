@@ -2,7 +2,7 @@
 
 Do this only if the user wants it.
 
-**Before you start, read the documentation generation page.** It is at https://tbsten.github.io/katachi/guides/document-generation/ . What the generated pages contain and how to write the output location (`outputDir`) are there. The Role you have to declare when you move the output is in step 3 below, and what `--arg mode=check` does is at the end of 6-B. Do not fetch the whole site (llms-full.txt).
+**Before you start, read the documentation generation page.** It is at https://tbsten.github.io/katachi/guides/document-generation.md . What the generated pages contain and how to write the output location (`outputDir`) are there. The Role you have to declare when you move the output is in step 3 below. Do not fetch the whole site (llms-full.txt).
 
 1. Write `title = "..."` and `description = "..."` at the top of `architecture { }` (skip this if you did in 3-2). They become the heading and body of the root page.
 2. Generate with `./gradlew :architecture-test:katachiDocs` and check `architecture-test/build/katachi/docs/`.
@@ -38,13 +38,13 @@ Do this only if the user wants it.
      }
      ```
 
-   - Run `--arg mode=check` in CI (the end of 6-B)
+   - In CI, add `- run: ./gradlew :architecture-test:katachiDocs --arg mode=check` to the job that runs the check: it writes nothing, and fails when the pages on disk differ from the definition
 
    **Do not use a name that matches `.gitignore`, such as `build` or `out`, for the output directory** (same as 3-3; pages you thought you committed would be ignored).
 
    **The output directory becomes katachi's.** Any `*.md` in it that this run did not generate is deleted. Do not point it at a directory holding handwritten Markdown.
 4. Generate again, and confirm the check ([run-the-check](../../run-the-check/README.md)) reports 0 violations, or only the ones recorded in the checklist's `violations`.
 
-Record the files you created or changed in `changedFiles`, then mark `6-3` done.
+Record the files you created or changed: `python3 <skill>/scripts/checklist.py <workdir>/check-list.html merge` with `{"checklist": {"changedFiles": [{"path": "…", "change": "New", "summary": "…"}]}}` on stdin (`Modified` for a changed file; the entries are added). Then mark `6-3` done: the same command with `done 6-3`.
 
 > **The session may end here.** The next session finds the working directory (the directory with `check-list.html` below the project root), reads the checklist's JSON, and goes on from there: from the first item that is not done, or, once step 5 is done, from what the user asks for (6-0, or one of 6-A to 6-D). The sections are in the table in `references/setup/README.md`. The previous session's results are in the checklist and the report; if `tmp/katachi-command.txt` is there, run katachi the way it says, and put a `JAVA_HOME=<path>` it starts with in front of `./gradlew` too (0-1). Do not rely on the conversation's memory.
