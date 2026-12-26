@@ -209,7 +209,7 @@ IDE plugin は、機能ごとの 8 個（テンプレート生成・エディタ
 
 ## PR のラベル
 
-PR には `影響:〜` と `規模:〜` のラベルを付ける。PR の一覧で中身と大きさをつかみ、コンポーネントで絞り込むため。ラベルの名前・色・説明の正は [`.github/labels.json`](.github/labels.json)（main で変えると [PR labels](.github/workflows/pr-labels.yml) の workflow が GitHub に反映する）。
+PR には `影響:〜` と `規模:〜` のラベルを付ける。PR の一覧で中身と大きさをつかみ、コンポーネントで絞り込むため。`影響:〜` の名前・色・説明の正は、リポジトリ直下の [`impact-components.json`](impact-components.json)（影響コンポーネントの台帳）1 か所。`python3 .github/scripts/pr.py generate` が [`.github/labels.json`](.github/labels.json)・`pr.schema.json` の component・バッジを作り、古ければテストが落ちる。`規模:〜`・`レビュー:〜` は手書きの `.github/labels.extra.json`。main で `labels.json` が変わると [PR labels](.github/workflows/pr-labels.yml) の workflow が GitHub に反映する。
 
 | ラベル | 付ける人 | 付け方 |
 |---|---|---|

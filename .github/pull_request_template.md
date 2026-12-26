@@ -50,7 +50,7 @@ flowchart LR
 コンポーネントは視認性を上げるため、 img tag を利用した画像で表示する。画像は .github/badges/ のバッジ（core/DSL は core-dsl.svg のように、小文字にして記号を「-」に。日本語の入る名前は core-check.svg・core-ide.svg・ci-dev.svg）。
 `python3 .github/scripts/pr.py open <json>` で出すと、この枠・バッジ・影響ラベルは script が埋める（.claude/rules/pull-request.md）。
 コンポーネント名は CONTRIBUTING の一覧から選ぶ。core の中の部品は、いちばん内側の名前を箇所の頭に書く（例: `layout › …`・`katachiDiff › …`）。
-バッジの色は .github/labels.json のラベルの色。labels.json を変えたら `python3 .github/scripts/pr.py badges` で作り直す。
+バッジの色は直下の impact-components.json の色。台帳を変えたら `python3 .github/scripts/pr.py generate` でバッジ・labels.json・schema を作り直す。
 種類は 種別の列に絵文字つきで書く: ➕ new / 🆙 update / 🐛 fix / 🗑️ delete。
 利用者の書き換えが要るなら 種類のあとに ! を付け、絵文字のあとに ‼️ を足し（例: `🆙‼️ update!`・`🗑️‼️ delete!`）、すぐ下に Before / After を書く。
 「メインの変更」は、いちばん重要と思う行の 箇所 の列だけ太字にする（例: **`.github/pull_request_template.md` › 関連 PR**）。
