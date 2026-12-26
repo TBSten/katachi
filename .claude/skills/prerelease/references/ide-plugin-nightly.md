@@ -64,6 +64,10 @@ python3 .claude/skills/prerelease/scripts/run-ide-plugin-e2e.py --release-dir .l
 
 ## 10-3. 配る zip（Release に添付するもの）
 
+**`check-ide-plugin-zip.py`（`workflow.py run 10-3`）が、下の「確かめること」のうち、zip を組まずにソースで見られるものを走らせる**（版・説明文・change-notes・
+since-build / until-build・`katachiIntellij` の上げ忘れ。食い違いは priority 8 で `ide-plugin-zip.md` に出る）。下の `buildPlugin` と `unzip` は、zip の作り方
+（publish.yml・`buildPlugin` の設定）を変えた版で、手で組んで中身を見るときに使う。
+
 v0.2.0 から、IDE プラグインは実験的として katachi のリリースに同梱して配る。**プラグインの版は katachi とは別**
 （ルートの `gradle/libs.versions.toml` の `katachiIntellij`。以下 `<IDE の版>`）。JetBrains Marketplace には出さず、publish.yml が
 Release の published で `buildPlugin` し、`gh release upload` で `katachi-intellij-plugin-<IDE の版>.zip` を添付する。利用者は
