@@ -25,6 +25,8 @@ import me.tbsten.katachi.intellij.ide.definition.DefinitionServiceTestBase
 import me.tbsten.katachi.intellij.ide.definition.KatachiDefinitionService
 import me.tbsten.katachi.intellij.ide.sarif.KatachiViolationsService
 import me.tbsten.katachi.intellij.ide.withFeatureOff
+import java.util.Locale
+import java.util.ResourceBundle
 
 /** The shell as the MCP Server calls it: the JSON arguments of a `tools/call` in, the result or the error text out. */
 internal class KatachiMcpToolsetTest : DefinitionServiceTestBase() {
@@ -114,6 +116,11 @@ internal class KatachiMcpToolsetTest : DefinitionServiceTestBase() {
 
         val result = callTool("katachi_list_roles", buildJsonObject { }).getOrThrow()
         assertFalse(result.text, result.isError)
+    }
+
+    fun `test MCP を切ったときに言う設定の名前は 英語の文言と同じ`() {
+        val english = ResourceBundle.getBundle("messages.KatachiBundle", Locale.ROOT).getString("settings.feature.mcp")
+        assertEquals(english, KatachiMcpToolException.ENABLE_SETTING)
     }
 
     fun `test generate の onExisting に overwrite は渡せない`() {

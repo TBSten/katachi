@@ -12,9 +12,12 @@ internal abstract class KatachiConfigurableTestBase : AnalysisTestBase() {
 
     internal lateinit var panel: JComponent
 
+    /** Not the test IDE's own answer: the page must be the same wherever the tests run. */
+    internal open val mcpServerLoaded: Boolean = true
+
     override fun setUp() {
         super.setUp()
-        configurable = KatachiConfigurable(project)
+        configurable = KatachiConfigurable(project) { mcpServerLoaded }
         panel = configurable.createComponent()
         configurable.reset()
     }
@@ -43,6 +46,20 @@ internal abstract class KatachiConfigurableTestBase : AnalysisTestBase() {
     internal val autoLoadBox get() = box("settings.editorNotification.autoLoad")
 
     internal val noRoleBox get() = box("settings.rules.noRole")
+
+    internal val generationBox get() = box("settings.feature.templateGeneration")
+
+    internal val editorBox get() = box("settings.feature.editor")
+
+    internal val scriptBox get() = box("settings.feature.script")
+
+    internal val mcpBox get() = box("settings.feature.mcp")
+
+    internal val violationsBox get() = box("settings.showViolations")
+
+    internal val allowGenerateBox get() = box("settings.mcpAllowGenerate")
+
+    internal val radios: List<JRadioButton> get() = UIUtil.findComponentsOfType(panel, JRadioButton::class.java)
 
     /** The page's parts in tree order: a heading by its title, a checkbox or radio by its text. */
     internal fun flatten(c: java.awt.Component): List<String> = buildList {

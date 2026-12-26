@@ -33,33 +33,49 @@ internal class KatachiConfigurableTest : KatachiConfigurableTestBase() {
         assertTrue(order.toString(), order.indexOf(enabledBox.text) < order.indexOf(emptyBox.text))
     }
 
-    fun `test 見出しが定義の読み込み エディタ 生成の順に3つ並ぶ`() {
+    fun `test 見出しは機能の単位で テンプレート生成 エディタ script MCP 共通の順に並ぶ`() {
         val titles = UIUtil.findComponentsOfType(panel, TitledSeparator::class.java).map { it.text }
         assertEquals(
-            listOf("settings.group.definition", "settings.group.editor", "settings.group.generation").map(KatachiBundle::message),
+            listOf(
+                "settings.group.generation",
+                "settings.group.editor",
+                "settings.group.editor.source",
+                "settings.group.editor.definition",
+                "settings.group.script",
+                "settings.group.mcp",
+                "settings.group.definition",
+            ).map(KatachiBundle::message),
             titles,
         )
     }
 
-    fun `test 項目は見出しごとに設計の図のとおりの並びで並ぶ`() {
+    fun `test 項目は機能の見出しごとに スイッチを先頭にして並ぶ`() {
         fun m(key: String) = KatachiBundle.message(key)
         assertEquals(
             listOf(
-                "# ${m("settings.group.definition")}",
-                "[x] ${m("settings.editorNotification.autoLoad")}",
-                "[x] ${m("settings.autoReload")}",
+                "# ${m("settings.group.generation")}",
+                "[x] ${m("settings.feature.templateGeneration")}",
+                "(o) ${m("settings.open.first")}",
+                "(o) ${m("settings.open.all")}",
+                "(o) ${m("settings.open.none")}",
                 "# ${m("settings.group.editor")}",
+                "[x] ${m("settings.feature.editor")}",
+                "# ${m("settings.group.editor.source")}",
                 "[x] ${m("settings.showViolations")}",
                 "[x] ${m("settings.editorNotification.enabled")}",
                 "[x] ${m("settings.editorNotification.empty")}",
                 "[x] ${m("settings.editorNotification.content")}",
                 "[x] ${m("settings.editorNotification.contentOnce")}",
                 "[x] ${m("settings.rules.noRole")}",
-                "# ${m("settings.group.generation")}",
-                "(o) ${m("settings.open.first")}",
-                "(o) ${m("settings.open.all")}",
-                "(o) ${m("settings.open.none")}",
+                "# ${m("settings.group.editor.definition")}",
+                "# ${m("settings.group.script")}",
+                "[x] ${m("settings.feature.script")}",
+                "# ${m("settings.group.mcp")}",
+                "[x] ${m("settings.feature.mcp")}",
                 "[x] ${m("settings.mcpAllowGenerate")}",
+                "# ${m("settings.group.definition")}",
+                "[x] ${m("settings.editorNotification.autoLoad")}",
+                "[x] ${m("settings.autoReload")}",
             ),
             flatten(panel),
         )
