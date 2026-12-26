@@ -17,6 +17,37 @@ description: >-
     ```
 - 手順ごとの詳細は `references/` にある。手順を始める前に（subagent に任せるなら、その subagent に）該当のファイルを読ませる。
 
+## 骨組み（workflow.py）— 全手順を飛ばさず通す
+
+手順の順序・待ち・排他・完了の条件は、AI の記憶ではなく script が持つ（KATACHI-581）。**回すのは `workflow.py`**（[references/workflow.md](references/workflow.md)）。
+どの手順も、`done`・`record`・`skip`（理由つき）のどれかで終わらせない限り、`report` が通らない。手順の一覧（id・種別・待ち・排他・成果物・読むもの）は
+`scripts/workflow_steps.py` が唯一の置き場で、この SKILL.md・チェックリストとの食い違いは `workflow.py lint`（CI でも走る）が出す。
+
+```mermaid
+flowchart LR
+    S["start<br/>前提チェック・状態ファイル"] --> N["next / status<br/>いま始められるもの"]
+    N --> R["run --scripts<br/>script・材料を、排他を守って全部"]
+    N --> B["brief &lt;id&gt;<br/>AI への依頼書"]
+    R --> B
+    B --> A["AI が判断して成果物を書く<br/>（subagent・オーケストレータ）"]
+    A --> D["done &lt;id&gt;<br/>成果物の形を検査"]
+    N --> H["handoff<br/>Mac へ依頼書"] --> M["record &lt;id&gt;<br/>Mac の結果を写す"]
+    D & R & M & K["skip &lt;id&gt; --reason"] --> N
+    N -- "全部終わった" --> P["report --summary<br/>7 の報告を決まった形で"]
+```
+
+| 種別   | 意味 | `workflow.py` の動き |
+|--------|------|----------------------|
+| script | 判断がいらない。終了コードで通った・落ちたが決まる | `run` が走らせ、そのまま done / failed（落ちたら priority の警告になる） |
+| hybrid | script が材料を作り、AI が材料を読んで判断する | `run` が材料を作り（ran）、`brief` → AI → `done` |
+| ai     | 材料の script が無い（skill・subagent に任せる） | `brief` → AI → `done` |
+
+- **AI がやるのは 3 つだけ**: `brief` の依頼書どおりに判断して成果物（`*.md`）を書く、チェックリストの `{TODO}` を埋める、`TODO.html` を作る。
+  順序・待ち・Gradle の排他・ログ・警告の集計・報告の形・`index.html` は script がやる
+- 成果物の警告は `### [WARN / priority N/10] タイトル` の形だけ。`done` が形を検査し、`report` が priority 7 以上を「重要な警告」に集める
+- 落ちた script は priority 10（6-1 は 8）の警告として自動で重要な警告に載る。材料が出なかっただけ（hybrid の失敗）は警告にならず、直して再実行するか `skip`
+- Mac だけの手順（10-1・10-2・10-5・10-7・9-2）は、クラウドでは `handoff` で依頼書を作り、結果を `record` で写す。クラウドでは待たずに先へ進む
+
 ```mermaid
 flowchart LR
     P["1. 前提チェック<br/>prepare.py"] -- " STOP " --> Ask["中断してユーザに確認<br/>（--force で再開）"]
@@ -31,6 +62,7 @@ flowchart LR
     P --> IS["10-6. IDE の画面の網羅率<br/>check-ide-screens.py"]
     P --> SV["14. skill の版チェック<br/>check-skill-version.py"]
     P --> SC["15. サンプルの点検<br/>check-sample-coverage.py"]
+    P --> ZP["10-3. 配る zip<br/>check-ide-plugin-zip.py"]
     V --> V1["public"] & V2["@InternalKatachiApi"] & V3["@ExperimentalKatachiApi"]
     T --> B["6-1. ビルドと配信<br/>generateApiDocs → pnpm build → pnpm preview"]
     B --> C1["6. 巡回 en"] & C2["6. 巡回 ja"] & C3["6. 巡回 api-docs"]
@@ -42,42 +74,29 @@ flowchart LR
     IK --> IE["9-2. 統合テスト<br/>手順書どおりに導入 ja / en<br/>＋手順書のレビュー"]
     IK --> SE["9-3. skill を弱いモデルで測る<br/>skill-eval.py"]
     IK --> EX["13. 探索的検証<br/>コンポーネント別チャーター（並列）"]
-    V1 & V2 & V3 & R & D & DR & TX & BM & IS & SV & SC & C1 & C2 & C3 & CI & N & E2 & AS & IE & SE & EX --> Rep["7. 報告"]
+    V1 & V2 & V3 & R & D & DR & TX & BM & IS & SV & SC & ZP & C1 & C2 & C3 & CI & N & E2 & AS & IE & SE & EX --> Rep["7. 報告"]
 ```
 
-- 1 が通ったら、2・3・4・8・10-4・10-6・11・12・14・15 を並列に始める。3 と 6 の中は、区分ごとの subagent をさらに並列にする。
-- 8 は Gradle を長く使う（10〜20 分）。8 が終わったら続けて 10-1（IDE プラグインの nightly 相当。既定 scale 20 で
-  約30〜35分）、そのあと 10-2（IDE プラグインの E2E。実 IDE を起動する smoke を 1 クラスずつ、1 クラスあたり index 込みで数分〜15 分）を
-  走らせ、続けて 10-5（Android Studio での E2E。10-2 と同じ smoke を Android Studio で。所要は 10-2 と同じくらいで、初回は
-  Android Studio のダウンロード約 1.5 GB が乗る）を走らせる。5 のサンプルを動かす作業と 6-1 は、10-5 が終わってから始める。
-- 9 も Gradle を長く使う（15〜20 分）。6-1 の `generateApiDocs` が終わってから始める（巡回を先に始めたいので 6-1 を先にする）。
-  5 のサンプルを動かす作業とは、どちらかが終わるのを待って重ねない。
-- 13 は 9-1 が終わってから始める（9-1 の配布物が入口）。入口が利用者と同じ配布物（`bin/katachi`・mavenLocal・ビルド済み docs）だけでリポジトリの
-  `build/` を使わないので、9-2 と重ねてよい。チャーターごとの subagent を並列に起こす（クラウドの 7 つ）。IDE plugin は Mac で人が触る回
-  （観点カードを TODO.html に載せる）。詳細は [references/exploratory.md](references/exploratory.md)。
-- 9-3 も 9-1 が終わってから始める。作業場所がリポジトリの外で `build/` を使わないので、9-2・13 と重ねてよい。claude の分はクラウドでも測れる。
-  codex・agy の分は、その CLI のある手元の機械（Mac）で 1 本ずつ。詳細は [references/skill-eval.md](references/skill-eval.md)。
-- 10-4 は Gradle を使わず数秒で材料が出て、判定の subagent もファイルを書き換えないので、どの手順とも重ねてよい。
-- 10-6 は Gradle を使わず数秒で材料が出て（`SCREENS.md` と実物を字句で突き合わせるだけ）、ファイルを書き換えないので、どの手順とも重ねてよい。
-  ただし B-4（10-2 が撮った画像との突き合わせ）は 10-2 のあとでないと空になるので、10-2 が終わってからもう一度走らせる。
-  オーケストレータが自分で走らせ、表の行の見直しも自分でする。
-- 12 は Gradle を使わず数秒で材料が出る（main の履歴を読むだけで、JMH は走らせない）ので、どの手順とも重ねてよい。
-  オーケストレータが自分で走らせ、対応表の行の見直しも自分でする。
-- 14 は Gradle を使わず 30 秒ほどで材料が出る（git の履歴と実装・docs を読むだけ）ので、どの手順とも重ねてよい。材料はオーケストレータが自分で走らせ、
-  判断（古いか・足すべきか）も自分でするか、行が多ければ区分ごとの subagent（sonnet）に任せる。skill の直しは **タグより前にマージ** する（下の 14）。
-- 15 は Gradle を使わず数秒で材料が出る（`sample/` の書いたものと git の履歴を読むだけ）ので、どの手順とも重ねてよい。材料はオーケストレータが自分で走らせ、
-  判断は新しい機能の分をオーケストレータ（割れるなら opus 1 体）、見本としての分をサンプルごとの subagent（sonnet）4 体に任せる。サンプルが動くか（`checkSample*`）は 8 が見る。
-  サンプルの直しは**タグより前にマージ**する（利用者が写す見本なので、リリースの版に合わせて出す）。
-- 11 は Gradle を使わず、日本語の原本だけを読んでファイルを書き換えないので、2 を待たず、Gradle を使う作業とも重ねてよい
-  （subagent が主で、オーケストレータの手はほぼ要らない）。
-- 6 は 2 を待つ。英語のページを訳し直してからビルドしないと、古い英語を巡回することになる。
-- 5 は日本語の原本だけを見るので、2 を待たない。3・4・5 はどれもファイルを書き換えないので、互いに待たない。
-- **Gradle を使う作業は同時に1つだけ。**8、10-1、10-2、10-5、9、5 がサンプルを動かす作業、6-1 の `generateApiDocs` は互いに
-  重ねない（同じ `katachi/build/` を取り合う。9 の `publishToMavenLocal` もリポジトリのビルド）。走らせる前に
-  `pgrep -fl GradleWrapperMain` で確かめる。10-2・10-5 は実 IDE のウィンドウを開くぶん、なおのこと他の作業（Gradle に限らず
-  画面を使う作業）と重ねない。
-- 7 は、ほかの全部が返ってから。チェックリストは各 subagent が返るたびにオーケストレータが書く。8・10-1・10-2・10-5・9-1 は
-  subagent を起こさずオーケストレータが自分で走らせてよい。
+- 上の図の矢印と次の「待ち・排他」は `workflow_steps.py` の `needs`（done になってから）・`after`（終わってから。失敗・スキップ・Mac に預けたでもよい）・
+  `locks` になっている。`workflow.py next` が、いま始められるものだけを出す。理由:
+  - 1 が通ったら、2・3・4・5・8・10-3・10-4・10-6・11・12・14・15 を並列に始める。3 と 6 の中は、区分ごとの subagent をさらに並列にする
+  - **Gradle を使う作業は同時に 1 つだけ**（`locks`。8、10-1、10-2、10-5、9、6-1 の `generateApiDocs`、5 のサンプルを動かす作業。同じ `katachi/build/` を取り合う。
+    9 の `publishToMavenLocal` もリポジトリのビルド）。`run` は走らせる前に `pgrep -f GradleWrapperMain` で確かめる。10-2・10-5 は実 IDE のウィンドウを開くぶん、
+    画面を使う作業とも重ねない
+  - 8 は長い（10〜20 分）。8 のあとに 10-1（約 30〜35 分）、10-2（実 IDE の smoke。1 クラスずつ数分〜15 分）、10-5（Android Studio。初回は約 1.5 GB のダウンロード）の順。
+    6-1 と 5 のサンプルを動かす作業は 10-5 のあと。9 は 6-1 の `generateApiDocs` のあと（巡回を先に始めたいので 6-1 が先）
+  - 6 は 2 を待つ（英語のページを訳し直してからビルドしないと、古い英語を巡回する）。5 は日本語の原本だけを見るので 2 を待たない
+  - 9-2 は 6-1 の配信を配信元に使うので、9-2 が終わるまで配信を止めない（`report` が止める）
+  - 13 と 9-3 は 9-1 が終わってから（9-1 の配布物が入口）。入口が配布物だけでリポジトリの `build/` を使わないので、9-2 と重ねてよい。13 はチャーターごとの subagent を並列に起こす
+    （クラウドの 7 つ。IDE plugin は Mac で人が触る回で、観点カードを TODO.html に載せる。詳細は [references/exploratory.md](references/exploratory.md)）。
+    9-3 の claude の分はクラウドでも測れ、codex・agy の分は手元の機械（Mac）で 1 本ずつ（[references/skill-eval.md](references/skill-eval.md)）
+  - 10-3・10-4・10-6・12・14・15 は Gradle を使わず数秒〜30 秒で材料が出て、ファイルを書き換えないので、どの手順とも重ねてよい。判断は、10-6・12 はオーケストレータが自分で、
+    14 はオーケストレータか区分ごとの subagent（sonnet）、15 は新しい機能の分をオーケストレータ（割れるなら opus 1 体）・見本としての分をサンプルごとの subagent（sonnet）4 体。
+    skill（14）とサンプル（15）の直しは**タグより前にマージ**する（利用者が入れる・写すものなので、リリースの版に合わせて出す）。10-6 の B-4（10-2 が撮った画像との突き合わせ）は
+    10-2 が終わってからもう一度走らせる（`refresh_after`。古い材料は `status` が教え、`report` が止める）
+  - 11 は Gradle を使わず日本語の原本だけを読むので、2 を待たず、Gradle を使う作業とも重ねてよい（subagent が主）
+  - 7 は、ほかの全部が終わってから（`report` が確かめる）。チェックリストは各 subagent が返るたびにオーケストレータが書く。script の手順（8・10-1・10-2・10-5・9-1）は
+    subagent を起こさず `workflow.py run` で走らせてよい
 
 ## 過去の判断（decisions/）— 同じことを二度聞かない
 
@@ -129,7 +148,8 @@ flowchart LR
 | `TODO.html`                      | 途中から・オーケストレータ（利用者がやること・決めることだけ） |
 | `index.html`                     | 7（結果をひとまとめにしたもの） |
 
-ログ・材料・中間ファイルはすべて `.local/release-v<版>/tmp/` の下に置く。例: `tmp/release-note-material.txt`、
+ログ・材料・中間ファイルはすべて `.local/release-v<版>/tmp/` の下に置く。`workflow.py` の状態・ログ・依頼書は `tmp/workflow/`（`state.json`・`<id>.log`・
+`briefs/<id>.md`・`handoff-mac.md`・`final-report.md`）。例: `tmp/release-note-material.txt`、
 `tmp/ci-checks/`（コマンドごとのログ）、`tmp/ide-plugin-nightly/`（uiTest のログ）、`tmp/ide-plugin-e2e/`
 （integrationTest のログ）、`tmp/ide-plugin-android-studio/`（integrationTestAndroidStudio のログ）、`tmp/ide-screens-material.md`（10-6 の材料）、`tmp/install-kit/`（fixture とログ）、`tmp/docs-rules/`（ルールのチェックリストと `part-*.md`）、`tmp/ide-plugin-texts.md`（10-4 の材料）、`tmp/exploratory/<コンポーネント>/`（13 の作業用ディレクトリ・ログ）、`tmp/skill-version-material.md`（14 の材料）、`tmp/sample-coverage-material.md`（15 の材料）、`tmp/component-coverage-material.md`（16 の材料）、`tmp/pages-<区分>.txt`、`tmp/crawl/`
 （巡回の生データ）、`tmp/logs/`（pnpm や gradle のログ）、`tmp/visibility-<区分>.md`（区分ごとの一覧）、subagent の
@@ -137,7 +157,7 @@ flowchart LR
 
 ## 1. 前提チェック
 
-`prepare.py` で今回の版と公開済みの直前の版を比べ、上がっていなければ `STOP` で止まる（ユーザに確認し、`--force` で再開）。
+`workflow.py start`（中で `prepare.py` を走らせ、状態ファイルを作る）で今回の版と公開済みの直前の版を比べ、上がっていなければ `STOP` で止まる（ユーザに確認し、`start --force` で再開）。
 通れば `.local/release-v<版>/` を作ってチェックリストを写す。以降の `<基準>` は出力の「基準（直前のタグ）」。
 出力の「過去の判断」の行（件数・問題・見直す条件）をチェックリストの 1 に写す（上の「過去の判断」）。
 詳細: [references/prepare.md](references/prepare.md)
@@ -187,9 +207,10 @@ priority 10 の警告。結果は `ci-checks.md`、ログは `tmp/ci-checks/`。
   スクリプトは 1 クラスずつ流して写しを消す（まとめて流すとディスクが尽きる）。結果は `ide-plugin-e2e.md`、ログは
   `tmp/ide-plugin-e2e/`。
 - 10-3: 配る zip を確かめる。IDE プラグインは Marketplace に出さず、Release に添付する `katachi-intellij-plugin-<IDE の版>.zip` で配る
-  （実験的。プラグインの版は katachi と別で、catalog の `katachiIntellij`）。`buildPlugin` で作った zip の `plugin.xml` の版・説明文・
-  change-notes が合っているか、publish.yml が添付する名前と合っているかを見る。説明文と change-notes の版は直書きなので、版を上げるたびに古いまま残りやすい。
-  食い違いは priority 8 の警告。結果は `ide-plugin-zip.md`。
+  （実験的。プラグインの版は katachi と別で、catalog の `katachiIntellij`）。説明文と change-notes の版は直書きなので、版を上げるたびに古いまま残りやすい。
+  `check-ide-plugin-zip.py` が zip を組まずにソースで確かめる（zip の名前と publish.yml、`plugin.xml` の description・change-notes の版、
+  since-build・until-build、プラグインのコードが変わったのに `katachiIntellij` が基準と同じ、など）。**判断のいらない script の手順**で、クラウドでも回り、
+  食い違いは priority 8 の警告として `ide-plugin-zip.md` に書かれる。zip の組み立て（`buildPlugin`・`verifyPluginStructure`）は CI が見る。
 - 10-4: 文言の日英。`list-ide-plugin-texts.py --base <基準>` で、bundle を通っていない英語・日本語の直書き、訳し忘れの鍵
   （bundle とツールウィンドウ）、plugin.xml の直書きを候補として出し（`tmp/ide-plugin-texts.md`）、subagent（sonnet）に画面に出る直し忘れか意図した英語かを
   判定させる（直させない）。鍵の突き合わせは 8 のテストが見るが、直書きはテストで拾えない。直し忘れは priority 5 か 3
@@ -310,8 +331,11 @@ Mac で Codex が動くときは、領域を限定しない広域の遊撃を 1 
 ## 7. 報告
 
 - **`TODO.html` は 7 を待たずに作り、状況が変わるたびに更新する**（subagent が返るたび・利用者が答えるたび）。
-  利用者の手が要るもの（直すか決める / 判断 / 目を通す / 操作）だけを並べる。7 の直前に、結果をひとまとめにした
-  `index.html` を作る。どちらも `.local/release-v<版>/` の直下。詳細: [references/report-html.md](references/report-html.md)
+  利用者の手が要るもの（直すか決める / 判断 / 目を通す / 操作）だけを並べる。`index.html`（結果をひとまとめにしたもの）は `workflow.py report` が
+  状態とチェックリストから作る。どちらも `.local/release-v<版>/` の直下。詳細: [references/report-html.md](references/report-html.md)
+- 報告は `workflow.py report --summary "<リリースノートの要約>"` が、下の形で出す。全手順が終わっていること（done・failed・skipped のどれか）、チェックリストに `{TODO}` が
+  残っていないこと、`TODO.html` があること、`decisions.py check` が通ること、要約が 1〜5 文・各 100 字以内であることを確かめ、足りなければ何が足りないかを出して止まる。
+  重要な警告の集計（落ちた script と、成果物の `[WARN / priority 7 以上]`）も script がやる。AI が決めるのは要約の文だけ
 - 10-6（IDE の画面の網羅率）の指摘のうち priority 5（表と実物の食い違いが残る・基準から変わった画面に絵が無い）は、重要な警告には載せず、
   軽微な警告の内訳に件数で書く。未撮影の行の一覧は `ide-plugin-screens.md` にあり、TODO.html には載せない（撮る・撮らないは `SCREENS.md` に残る）。
 - 8・10-1・10-2・10-5・9-1（CI と同等のチェック・IDE プラグインの nightly 相当・IDE プラグインの E2E・Android Studio での E2E・インストールキット）
@@ -324,7 +348,7 @@ Mac で Codex が動くときは、領域を限定しない広域の遊撃を 1 
 - 上記のステップを実行してきた中で見つけた警告をサマライズし重要なものがあればユーザに警告する。
   過去の判断と同じもの（decisions/）は警告に数えない。
 - 報告の前に、この回で利用者が答えた判断が decisions/ に書き足されているかを確かめる（`decisions.py check` が通ること）。
-- 形式は以下。この形式から外れないように厳密に処理する。
+- 形式は以下（`report` の出力。外れないように厳密に処理する）。
   ```
   ✅ リリース前チェック完了
 
