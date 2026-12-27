@@ -106,13 +106,13 @@ class KtFileContentExactModifiersReportSpec : FreeSpec({
                 `package`("**")
                 required(`fun`, "x")
             }.first().last().let {
-                it.substringAfterLast(": ") shouldBe "allow(internal, data, `class`, \"Extra\")"
+                it.substringAfterLast(": ") shouldBe "allow(internal, data, `class`, \"Extra\") { allow(`val`, \"*\") }"
             }
             ktFileContentExactModifiersFixesOf(ktFileContentExactModifiersKt("fun interface Listener { fun on() }")) {
                 `package`("**")
                 required(`fun`, "x")
             }.first().last().let {
-                it.substringAfterLast(": ") shouldBe "allow(`fun`, `interface`, \"Listener\")"
+                it.substringAfterLast(": ") shouldBe "allow(`fun`, `interface`, \"Listener\") { allow(`fun`, \"*\") }"
             }
             ktFileContentExactModifiersFixesOf(ktFileContentExactModifiersKt("class Plain")) {
                 `package`("**")

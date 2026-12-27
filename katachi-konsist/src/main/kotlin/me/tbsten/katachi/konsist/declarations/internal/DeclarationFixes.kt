@@ -43,6 +43,8 @@ internal fun allowLineOf(fact: DeclarationFact): String {
     val plain = "allow(${(modifiers + kinds + namePatternLiteral(fact.name)).joinToString(", ")})"
     // A line without { } allows no member, so an enum line alone would turn this one failure into one per entry.
     if (fact.hasEnumEntries()) return "$plain { allow(entry, \"*\") }"
+    // Same reason for a class: a line without { } allows no member, so offering it alone fails once per member.
+    memberLinesOf(fact)?.let { return "$plain { $it }" }
     val receiver = fact.receiver ?: return plain
     val arguments = modifiers + kinds + kotlinString(receiver.written) + namePatternLiteral(fact.name)
     // The type of an extension property is chained after it; no type pattern matches an inferred one, so that is left out.
@@ -73,4 +75,15 @@ internal fun nothingWrittenFix(list: DeclarationListContext): FileConstraintFix?
             code = listOf("allow(anythingElse)"),
         )
     }
+}
+
+// One `allow(<kind>, "*")` per kind of member the declaration has, or null when it has none this can write
+// (a constructor takes its parameters, so it is left to the next report).
+private fun memberLinesOf(fact: DeclarationFact): String? {
+    if (fact.kind !in setOf(DeclarationKindName.Class, DeclarationKindName.Object, DeclarationKindName.Interface)) return null
+    val kinds = fact.members.orEmpty().map { it.kind }.distinct().filter {
+        it != DeclarationKindName.Constructor && it != DeclarationKindName.EnumEntry
+    }
+    if (kinds.isEmpty()) return null
+    return kinds.joinToString("; ") { kind -> if (kind == DeclarationKindName.Init) "allow(init)" else "allow(`${kind.keyword}`, \"*\")" }
 }
