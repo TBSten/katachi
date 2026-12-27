@@ -48,7 +48,7 @@ private fun fileRow(display: String, change: FileChange, range: DiffRange): Stri
         range.githubUrl(change.path)?.let { "[GitHub]($it)" },
         cellCode(range.gitDiffCommand(change)).takeIf { showsGitDiffCommand(range) },
     ).joinToString(" ")
-    val status = if (change.status == ChangeStatus.Modified) "" else " _(${change.status.label})_"
+    val status = statusNote(change)
     return "| ${cellCode(display)}$status | $lines | $links |"
 }
 
@@ -62,4 +62,11 @@ internal fun cellCode(text: String): String {
     val spacedBothEnds = escaped.startsWith(" ") && escaped.endsWith(" ") && escaped.isNotBlank()
     val pad = if (escaped.startsWith("`") || escaped.endsWith("`") || spacedBothEnds) " " else ""
     return "$fence$pad$escaped$pad$fence"
+}
+
+/** `_(renamed from `old/path`)_` for a rename, so a reader of the comment alone sees where it came from. */
+internal fun statusNote(change: FileChange): String = when {
+    change.status == ChangeStatus.Modified -> ""
+    change.previousPath != null -> " _(${change.status.label} from ${cellCode(change.previousPath)})_"
+    else -> " _(${change.status.label})_"
 }
