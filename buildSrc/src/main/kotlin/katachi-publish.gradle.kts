@@ -13,7 +13,12 @@ plugins {
 // 座標。group は namespace として Central Portal で検証済み、version は gradle/libs.versions.toml の
 // katachi（このリポジトリのモジュールは全部同じ版で出す）。
 group = "me.tbsten.katachi"
-version = extensions.getByType<VersionCatalogsExtension>().named("libs").findVersion("katachi").get().requiredVersion
+//
+// `-Pkatachi.publishVersion=<版>` は、その版で出す。sample/kotlin-toolchain が作業ツリーの katachi を Maven Local から
+// 読むための口（Kotlin Toolchain には composite build が無く、Central に出ている版と同じ番号だと、どちらを読んだか
+// 分からなくなる）。本番の公開では付けない。
+version = providers.gradleProperty("katachi.publishVersion").orNull
+    ?: extensions.getByType<VersionCatalogsExtension>().named("libs").findVersion("katachi").get().requiredVersion
 
 mavenPublishing {
     // Central は sources jar と javadoc jar の両方を必須にしている。
