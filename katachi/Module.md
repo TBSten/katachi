@@ -408,6 +408,31 @@ fun String.sqlFile(): LayoutFile {
 }
 ```
 
+# Package me.tbsten.katachi.dsl.toolchain
+
+DSL vocabulary for a Kotlin Toolchain project (JetBrains' `kotlin` command, which builds from
+`project.yaml` and `module.yaml` instead of Gradle build scripts): the `"KotlinToolchain"` group
+every such project has. Experimental.
+
+## Example 1: declare the files every Kotlin Toolchain project has
+
+`kotlinToolchain()` declares the wrapper scripts, `project.yaml`, a `module.yaml` per module,
+module templates, `plugin.yaml` of local plugins and the version catalog, as roles of a group named
+`KotlinToolchain`. A module has no `src/main/kotlin`: its sources sit directly in `src`.
+
+```kt
+import me.tbsten.katachi.dsl.architecture
+import me.tbsten.katachi.dsl.kotlin.ktFile
+import me.tbsten.katachi.dsl.toolchain.kotlinToolchain
+
+val projectArchitecture = architecture {
+    kotlinToolchain()
+    "Service".role {
+        layout { "app/src/com/example/service" / "*Service".ktFile() }
+    }
+}
+```
+
 # Package me.tbsten.katachi.filecontent
 
 The vocabulary of a content block (`allow`, `required`, `string()`, `obj { }`, ...), and the pieces
