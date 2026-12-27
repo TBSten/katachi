@@ -3,10 +3,12 @@ package me.tbsten.katachi.docs
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import me.tbsten.katachi.ExperimentalKatachiApi
+import me.tbsten.katachi.docs.internal.DocumentSelection
 import me.tbsten.katachi.docs.internal.compareDocuments
 import me.tbsten.katachi.docs.internal.documentsOf
 import me.tbsten.katachi.docs.internal.extensionOf
 import me.tbsten.katachi.docs.internal.outputRootOf
+import me.tbsten.katachi.docs.internal.pagesAlreadyIn
 import me.tbsten.katachi.docs.internal.writeDocuments
 import me.tbsten.katachi.internal.absolutePathOf
 import me.tbsten.katachi.internal.fileUri
@@ -74,6 +76,9 @@ import me.tbsten.katachi.processor.ArchitectureProcessor
  *
  * # Compare instead of writing, and fail when the pages on disk are out of date.
  * ./gradlew :architecture-test:katachiDocs --arg mode=check
+ *
+ * # Only a group with everything in it, and one more role. Quoted, or the shell reads the `**`.
+ * ./gradlew :architecture-test:katachiDocs --arg 'only=App.Feature.**,Domain.UseCase'
  * ```
  *
  * ## Example 4: write HTML pages, or one JSON file for a tool to read
@@ -87,6 +92,7 @@ import me.tbsten.katachi.processor.ArchitectureProcessor
  * @see DocumentationFormat
  * @see KatachiStaleDocumentationException
  * @see KatachiEmptyDocumentationOutputDirException
+ * @see KatachiUnknownDocumentationNameException
  */
 @ExperimentalKatachiApi
 public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentation.Args, Unit> {
@@ -98,33 +104,28 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
             if (outputDir.isEmpty()) throw KatachiEmptyDocumentationOutputDirException()
             val format = context.args.format
             val extension = extensionOf(format)
-            val pages = documentsOf(context, format)
+            val selection = DocumentSelection.of(context.args.only, context.architecture)
+            val documents = documentsOf(context, format, selection) { produced ->
+                pagesAlreadyIn(outputRootOf(outputDir), produced, extension)
+            }
             val outputRoot = outputRootOf(outputDir)
             val outputUri = fileUri(absolutePathOf(outputDir))
             when (context.args.mode) {
                 DocumentationMode.Write -> {
-                    context.log("Writing ${pages.size} pages to $outputUri")
-                    writeDocuments(outputRoot, pages, extension) { message -> context.log(message) }
+                    context.log("Writing ${documents.describeCount()} pages to $outputUri")
+                    writeDocuments(outputRoot, documents.pages, extension, documents.produced) { message -> context.log(message) }
                 }
 
                 DocumentationMode.Check -> {
-                    context.log("Comparing ${pages.size} pages against $outputUri")
-                    val difference = compareDocuments(outputRoot, pages, extension)
-                    if (!difference.isUpToDate) {
-                        throw KatachiStaleDocumentationException(
-                            outputDir = outputDir,
-                            missing = difference.missing,
-                            different = difference.different,
-                            extra = difference.extra,
-                        )
-                    }
+                    context.log("Comparing ${documents.describeCount()} pages against $outputUri")
+                    compareDocuments(outputRoot, documents.pages, extension, documents.produced).throwIfStale(outputDir)
                     context.log("$outputUri is up to date.")
                 }
             }
         }
 
     /**
-     * Where the pages go, whether they are written at all, and what they are written as.
+     * Where the pages go, whether they are written at all, what they are written as, and which ones.
      *
      * The same values can be given three ways: from code, as `--arg` on the command line, or
      * as the module's default in the Gradle plugin's `docs { }` block. A `--arg` wins over the
@@ -159,7 +160,7 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
      * }
      * ```
      *
-     * @constructor Takes where the pages go, whether to write them or only compare, and what they are written as.
+     * @constructor Takes where the pages go, whether and how they are written, and which ones.
      */
     @Serializable
     public data class Args(
@@ -177,6 +178,22 @@ public object GenerateDocumentation : ArchitectureProcessor<GenerateDocumentatio
         val mode: DocumentationMode = DocumentationMode.Write,
         /** What the output is written as. See [DocumentationFormat]. */
         val format: DocumentationFormat = DocumentationFormat.Markdown,
+        /**
+         * The groups and roles to write the pages of, by qualified name. Empty, the default, writes
+         * every page. Several entries add up; `--arg only=` separates them with commas.
+         *
+         * | entry | what is written |
+         * |---|---|
+         * | `App.Feature.Screen` | the page of that role |
+         * | `App.Feature` | the page of that group, without the pages of what is in it |
+         * | `App.Feature.**` | the page of that group and of everything in it, nested groups included |
+         *
+         * An entry that no page answers to fails the run with [KatachiUnknownDocumentationNameException].
+         * The pages left out are neither written nor removed, so a run can refresh some pages of a
+         * directory that holds all of them. A link to a page that is not in the directory either
+         * becomes plain text. The top page has no name, so it is always left out.
+         */
+        val only: List<String> = emptyList(),
     )
 }
 

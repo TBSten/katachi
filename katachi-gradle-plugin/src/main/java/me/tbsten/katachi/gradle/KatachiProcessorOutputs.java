@@ -3,7 +3,9 @@ package me.tbsten.katachi.gradle;
 import java.io.File;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 import org.gradle.api.InvalidUserDataException;
 import org.gradle.api.file.Directory;
@@ -31,8 +33,9 @@ import org.gradle.api.file.Directory;
  * <p>katachi's own documentation processor is declared as reading the project, so
  * {@code katachiDocs} runs every time: a role with a {@code ktFileContent { }} and no
  * {@code example(...)} shows the first file of the project the constraint covers. Its
- * {@code outputDir} argument is already declared as where it writes, and {@code mode=check} as
- * writing nothing, so {@code outputs("docs") { readsProjectFiles = false }} is the whole
+ * {@code outputDir} argument is already declared as where it writes, {@code mode=check} as
+ * writing nothing, and {@code only} as writing a part of that directory (such a run is never
+ * skipped or restored), so {@code outputs("docs") { readsProjectFiles = false }} is the whole
  * declaration for a definition that names an {@code example(...)} on every such role.
  * Registering a processor of one's own under {@code docs} drops all of it, since katachi cannot
  * know what the replacement reads.
@@ -65,6 +68,7 @@ public class KatachiProcessorOutputs {
     private String outputDir;
     private String outputDirArg;
     private final Map<String, String> writesNothingWhen = new LinkedHashMap<>();
+    private final Set<String> writesPartOfOutputDirWithArgs = new LinkedHashSet<>();
 
     KatachiProcessorOutputs(String key) {
         this.key = key;
@@ -162,6 +166,16 @@ public class KatachiProcessorOutputs {
         writesNothingWhen.put(argName, value);
     }
 
+    /** Arguments that, when given, leave a part of the output directory as it was. */
+    Set<String> getWritesPartOfOutputDirWithArgs() {
+        return Collections.unmodifiableSet(new LinkedHashSet<>(writesPartOfOutputDirWithArgs));
+    }
+
+    /** Records an argument that, when given, leaves a part of the output directory as it was. */
+    void writesPartOfOutputDirWithArg(String argName) {
+        writesPartOfOutputDirWithArgs.add(argName);
+    }
+
     /** {@code declared} laid over this object: every value {@code declared} set wins. */
     KatachiProcessorOutputs overriddenBy(KatachiProcessorOutputs declared) {
         KatachiProcessorOutputs merged = new KatachiProcessorOutputs(key);
@@ -171,6 +185,8 @@ public class KatachiProcessorOutputs {
         merged.outputDirArg = declared.outputDirArg != null ? declared.outputDirArg : outputDirArg;
         merged.writesNothingWhen.putAll(writesNothingWhen);
         merged.writesNothingWhen.putAll(declared.writesNothingWhen);
+        merged.writesPartOfOutputDirWithArgs.addAll(writesPartOfOutputDirWithArgs);
+        merged.writesPartOfOutputDirWithArgs.addAll(declared.writesPartOfOutputDirWithArgs);
         return merged;
     }
 }

@@ -10,6 +10,7 @@ import org.gradle.api.InvalidUserDataException;
 import org.gradle.api.Task;
 import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
+import org.gradle.api.provider.SetProperty;
 import org.gradle.api.specs.Spec;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.Internal;
@@ -184,13 +185,22 @@ public abstract class KatachiProcessorTask extends JavaExec {
     public abstract MapProperty<String, String> getWritesNothingWhen();
 
     /**
+     * Arguments that, when given, leave a part of the output directory as it was, such as
+     * {@code only} for {@code docs}. Set by {@link KatachiPlugin}.
+     */
+    @Input
+    public abstract SetProperty<String> getWritesPartOfOutputDirWithArgs();
+
+    /**
      * The directory this run writes, when Gradle may skip or cache the run; {@code null}
      * otherwise.
      *
      * <p>{@code null} -- no output at all, so the task runs every time -- when the processor may
      * read the project, declared no output directory, or is given an argument under which it
-     * writes nothing. The last one matters for {@code docs --arg mode=check}: a check that
-     * compares files on disk would otherwise be called up to date without comparing them.
+     * writes nothing or only a part of the directory. Writing nothing matters for
+     * {@code docs --arg mode=check}: a check that compares files on disk would otherwise be called
+     * up to date without comparing them. Writing a part matters for {@code docs --arg only=...}:
+     * restoring the directory from the build cache would replace the pages the run leaves alone.
      *
      * @return the output directory resolved against the working directory, or {@code null}.
      */
@@ -202,6 +212,11 @@ public abstract class KatachiProcessorTask extends JavaExec {
         }
         for (Map.Entry<String, String> entry : getWritesNothingWhen().get().entrySet()) {
             if (entry.getValue().equals(argValue(entry.getKey()))) {
+                return null;
+            }
+        }
+        for (String argName : getWritesPartOfOutputDirWithArgs().get()) {
+            if (argValue(argName) != null) {
                 return null;
             }
         }

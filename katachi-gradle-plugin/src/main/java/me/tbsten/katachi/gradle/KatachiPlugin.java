@@ -194,6 +194,8 @@ public class KatachiPlugin implements Plugin<Project> {
                         () -> processors.resolvedOutputs(key).getOutputDirArg()));
                 task.getWritesNothingWhen().set(project.provider(
                         () -> processors.resolvedOutputs(key).getWritesNothingWhen()));
+                task.getWritesPartOfOutputDirWithArgs().set(project.provider(
+                        () -> processors.resolvedOutputs(key).getWritesPartOfOutputDirWithArgs()));
             });
         });
 

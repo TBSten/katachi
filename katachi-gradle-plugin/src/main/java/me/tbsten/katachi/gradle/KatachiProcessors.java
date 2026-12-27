@@ -420,10 +420,12 @@ public class KatachiProcessors {
             // no example(...) gets the first matching file of the project on its page, and no
             // input of the task changes with those files. The rest is what
             // outputs("docs") { readsProjectFiles = false } needs to make the task cacheable: it
-            // writes nothing but its outputDir, and nothing at all in check mode.
+            // writes nothing but its outputDir, nothing at all in check mode, and a part of it with
+            // `only`.
             base.setOutputDir(KatachiDocsOptions.DEFAULT_OUTPUT_DIR);
             base.setOutputDirArg("outputDir");
             base.writesNothingWhen("mode", KatachiDocsMode.CHECK.wireName());
+            base.writesPartOfOutputDirWithArg(KatachiDocsOptions.ONLY_ARG);
         }
         KatachiProcessorOutputs declared = declaredOutputs.get(key);
         return declared == null ? base : base.overriddenBy(declared);

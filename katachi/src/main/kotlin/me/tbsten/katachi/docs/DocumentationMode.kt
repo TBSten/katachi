@@ -21,7 +21,11 @@ import me.tbsten.katachi.ExperimentalKatachiApi
 @ExperimentalKatachiApi
 @Serializable
 public enum class DocumentationMode {
-    /** Make the output directory hold exactly the pages this definition produces. */
+    /**
+     * Make the output directory hold exactly the pages this definition produces.
+     *
+     * With [GenerateDocumentation.Args.only], the pages it leaves out stay as they are.
+     */
     @SerialName("write")
     Write,
 

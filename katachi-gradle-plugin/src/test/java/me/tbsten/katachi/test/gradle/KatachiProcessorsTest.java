@@ -462,6 +462,30 @@ class KatachiProcessorsTest {
     }
 
     @Test
+    @DisplayName("docs { only = listOf(a, b) } は --arg only=a,b になる")
+    void docsOnlyTravelsAsACommaJoinedArg() {
+        KatachiProcessors processors = newProcessors();
+        processors.docs(docs -> docs.setOnly(java.util.List.of("App.Feature.**", "Domain.UseCase")));
+
+        assertEquals("App.Feature.**,Domain.UseCase", configuredArgs(processors).get("docs").get("only"));
+    }
+
+    @Test
+    @DisplayName("docs { only = ... } に空のリスト・空の項目・カンマ入りの項目を渡すと落ちる")
+    void anInvalidDocsOnlyFails() {
+        KatachiProcessors processors = newProcessors();
+
+        for (List<String> only : java.util.List.of(
+                java.util.List.<String>of(), java.util.List.of("App", ""), java.util.List.of("App,Domain"))) {
+            InvalidUserDataException failure = assertThrows(
+                    InvalidUserDataException.class,
+                    () -> processors.docs(docs -> docs.setOnly(only)),
+                    "accepted " + only);
+            assertTrue(failure.getMessage().contains("only = ..."), failure.getMessage());
+        }
+    }
+
+    @Test
     @DisplayName("katachi 自身の processor のうち、プロジェクトを読まないと宣言するのは internalTemplatesJson だけ")
     void internalTemplatesJsonIsTheOnlyDefaultDeclaredNotToRead() {
         KatachiProcessors processors = newProcessors();
