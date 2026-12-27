@@ -1,13 +1,16 @@
 package me.tbsten.katachi.test.dsl.files
 
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import java.io.File
 import java.nio.file.Files
 import me.tbsten.katachi.dsl.FileSelection
+import me.tbsten.katachi.dsl.KatachiGitUnavailableException
 import me.tbsten.katachi.dsl.files.FsPath
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
 import me.tbsten.katachi.dsl.files.internal.findProjectRoot
@@ -112,6 +115,36 @@ class GitTrackedRepositorySpec : FreeSpec({
             val fileSystem = gitTrackedFileSystem(delegate, sampleRoot)
             fileSystem.exists(sampleRoot / "settings.gradle.kts") shouldBe true
             fileSystem.exists(sampleRoot / "build") shouldBe false
+        }
+    }
+
+    "git が 1 件も返さないのに中身があるときは、緑にせず止まる（外側のリポジトリが無視している場所のプロジェクト）" - {
+        "外側の .gitignore が無視する場所のプロジェクトは、原因を名指しして失敗する" {
+            withTemporaryDirectory { directory ->
+                val outer = File(directory, "outer").also { it.mkdirs() }
+                ProcessBuilder("git", "init", "-q").directory(outer).start().waitFor()
+                File(outer, ".gitignore").writeText("ignored/\n")
+                val project = File(outer, "ignored/project").also { it.mkdirs() }
+                File(project, "gradlew").writeText("")
+                val root = FsPath.of(project.canonicalPath)
+
+                isInsideGitWorkTree(root) shouldBe true
+                val failure = shouldThrow<KatachiGitUnavailableException> {
+                    gitTrackedFileSystem(RealFileSystem(), root)
+                }
+                failure.message!! shouldContain "lists no file"
+                failure.message!! shouldContain "1 entry besides `.git`"
+                failure.message!! shouldContain "git check-ignore -v ."
+                failure.message!! shouldContain "wholeTree()"
+            }
+        }
+
+        "中身が .git だけの新しいリポジトリは、何も無いので止めない" {
+            withTemporaryDirectory { directory ->
+                ProcessBuilder("git", "init", "-q").directory(directory).start().waitFor()
+
+                gitTrackedFileSystem(RealFileSystem(), FsPath.of(directory.canonicalPath))
+            }
         }
     }
 
