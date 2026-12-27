@@ -23,6 +23,9 @@ internal class LayoutNode(
 
     var anyFile: Boolean = false
 
+    // Only on a node that isFile: what reads a link as a file keeps doing so.
+    var symlink: SymlinkDeclaration? = null
+
     // Does not change what is checked, only what a constraint covers: module-injected lines must not leak into a
     // constraint's file set.
     var synthetic: Boolean = false

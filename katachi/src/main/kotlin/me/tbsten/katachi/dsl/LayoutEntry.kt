@@ -5,6 +5,7 @@ import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.dsl.internal.Glob
 import me.tbsten.katachi.dsl.internal.LayoutCaptures
 import me.tbsten.katachi.dsl.internal.MetadataValues
+import me.tbsten.katachi.dsl.internal.SymlinkDeclaration
 
 /**
  * What a flattened layout entry declares about the path it names.
@@ -27,7 +28,8 @@ public enum class LayoutEntryKind {
     Directory,
 
     /**
-     * A file, `"...".file()`. [LayoutEntry.path] may hold `*` or `**`.
+     * A file, `"...".file()`, or a symbolic link, `"...".symlink()`. [LayoutEntry.path] may hold
+     * `*` or `**`.
      */
     File,
 
@@ -122,6 +124,7 @@ public class LayoutEntry internal constructor(
     // untemplated one.
     internal val templateCaptures: LayoutCaptures? = null,
     internal val metadata: MetadataValues = MetadataValues.EMPTY,
+    internal val symlink: SymlinkDeclaration? = null,
 ) {
     /**
      * The value written under [key] with `.metadata { }`, or `null` when this declaration does

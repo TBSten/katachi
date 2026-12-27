@@ -9,7 +9,8 @@ import me.tbsten.katachi.dsl.LayoutEntry
 import me.tbsten.katachi.dsl.LayoutEntryKind
 import me.tbsten.katachi.dsl.Role
 
-internal data class EntryKey(val path: String, val kind: LayoutEntryKind)
+// symlink is part of the key: merging `file()` and `symlink()` of one path would drop one of the two claims.
+internal data class EntryKey(val path: String, val kind: LayoutEntryKind, val symlink: SymlinkDeclaration?)
 
 // A name written twice along the path is allowed: it declares that the two levels read the same value.
 internal class CaptureTrail(
@@ -82,7 +83,7 @@ internal fun collectInto(
             pathInModule = childInModule.joinToString("/"),
             captures = childCaptures.toCaptures(),
         )
-        val key = EntryKey(entry.path, entry.kind)
+        val key = EntryKey(entry.path, entry.kind, entry.symlink)
         entries[key] = entries[key]?.mergedWith(entry) ?: entry
         byNode[child] = key
         collectInto(entries, child, segments, role, byNode, childModulePath, childInModule, childCaptures)
@@ -123,6 +124,7 @@ private fun LayoutNode.toEntry(
         captureVariants = listOfNotNull(captures),
         templateCaptures = captures.takeIf { metadata[Template] != null },
         metadata = metadata.build(),
+        symlink = symlink,
     )
 }
 

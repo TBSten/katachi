@@ -25,6 +25,7 @@ internal fun LayoutEntry.mergedWith(other: LayoutEntry): LayoutEntry = LayoutEnt
     // itself, not a guess at captureVariants's order. See LayoutEntry.templateCaptures.
     templateCaptures = templateCaptures ?: other.templateCaptures,
     metadata = mergedMetadata(this, other),
+    symlink = symlink,
 )
 
 // Template is compared by identity, so two `.template { }` on one path collide as

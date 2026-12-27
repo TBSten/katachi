@@ -2,6 +2,7 @@ package me.tbsten.katachi.dsl.internal
 
 import me.tbsten.katachi.dsl.KatachiDuplicateTemplateIdException
 import me.tbsten.katachi.dsl.KatachiMissingTemplateIdException
+import me.tbsten.katachi.dsl.KatachiTemplateOnSymlinkException
 import me.tbsten.katachi.dsl.KatachiTemplateOnWildcardException
 import me.tbsten.katachi.dsl.Role
 
@@ -10,6 +11,13 @@ import me.tbsten.katachi.dsl.Role
 internal fun requireTemplatesAreWellFormed(role: Role, nodes: Set<LayoutNode>) {
     for (node in nodes) {
         val template = node.metadata[Template] ?: continue
+        if (node.symlink != null) {
+            throw KatachiTemplateOnSymlinkException(
+                role = role.qualifiedName,
+                path = node.pathWithCaptureNames(),
+                declaredAt = template.declaredAt,
+            )
+        }
         if (node.hasUnnamedWildcardInChain()) {
             throw KatachiTemplateOnWildcardException(
                 role = role.qualifiedName,
