@@ -1,7 +1,9 @@
 package me.tbsten.katachi.gradle;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.gradle.api.InvalidUserDataException;
 import org.gradle.api.file.Directory;
@@ -41,8 +43,12 @@ public class KatachiDocsOptions {
      */
     static final String DEFAULT_OUTPUT_DIR = "build/katachi/docs";
 
+    /** The argument {@link #setOnly} becomes. */
+    static final String ONLY_ARG = "only";
+
     private String outputDir;
     private KatachiDocsMode mode;
+    private List<String> only;
 
     /** Where the pages go, as the command line will carry it. */
     public Object getOutputDir() {
@@ -130,6 +136,40 @@ public class KatachiDocsOptions {
         this.mode = mode;
     }
 
+    /** The groups and roles whose pages are written, or {@code null} for every one. */
+    public List<String> getOnly() {
+        return only;
+    }
+
+    /**
+     * Sets the groups and roles whose pages are written, by qualified name.
+     *
+     * <p>{@code "App.Feature.Screen"} is the page of that role, {@code "App.Feature"} the page of
+     * that group, and {@code "App.Feature.**"} that page and the page of everything in the group.
+     * Several entries add up. The pages left out are neither written nor removed. A name the
+     * definition does not have fails the run, listing the names it does have. Left unset, every
+     * page is written.
+     *
+     * @throws InvalidUserDataException when given {@code null} or an empty list, or an entry that
+     *     is empty or holds a comma, which is how the entries are separated on the command line.
+     */
+    public void setOnly(List<String> only) {
+        if (only == null || only.isEmpty()) {
+            throw new InvalidUserDataException(
+                    "katachi { processors { docs { only = ... } } } was given no value. Leave it "
+                            + "out entirely to write the page of every group and role.");
+        }
+        for (String entry : only) {
+            if (entry == null || entry.isEmpty() || entry.contains(",")) {
+                throw new InvalidUserDataException(
+                        "Invalid katachi { processors { docs { only = ... } } } entry \"" + entry
+                                + "\". Write one qualified group or role name per entry, e.g. "
+                                + "listOf(\"App.Feature.**\", \"Domain.UseCase\").");
+            }
+        }
+        this.only = new ArrayList<>(only);
+    }
+
     /**
      * These options as the {@code --arg} values they become.
      *
@@ -143,6 +183,9 @@ public class KatachiDocsOptions {
         }
         if (mode != null) {
             args.put("mode", mode.wireName());
+        }
+        if (only != null) {
+            args.put(ONLY_ARG, String.join(",", only));
         }
         return args;
     }

@@ -168,6 +168,24 @@ class KatachiProcessorCachingFunctionalTest {
 
     @ParameterizedTest(name = "Gradle {0}")
     @MethodSource("gradleVersions")
+    @DisplayName("読まないと宣言し直しても、--arg only= の docs は毎回実行され、書かなかったページを build cache で消さない")
+    void docsWithTheOnlyArgRunsEveryTimeAndKeepsTheOtherPages(String gradleVersion, @TempDir Path projectDir)
+            throws IOException {
+        writeFixture(projectDir, DOCS_DECLARED_NOT_TO_READ);
+        String[] onlyScreen = {":katachiDocs", "--arg", "only=App.Screen"};
+
+        run(projectDir, gradleVersion, onlyScreen);
+        Path other = projectDir.resolve("build/katachi/docs/App/Other.md");
+        write(other, "a page this run leaves alone");
+
+        // Had the first run been cached, this one would be FROM-CACHE: Gradle empties the
+        // directory before it restores one, and the other page would be gone.
+        assertEquals(TaskOutcome.SUCCESS, outcome(run(projectDir, gradleVersion, onlyScreen), ":katachiDocs"));
+        assertEquals("a page this run leaves alone", read(other));
+    }
+
+    @ParameterizedTest(name = "Gradle {0}")
+    @MethodSource("gradleVersions")
     @DisplayName("何も宣言していない processor はこれまでどおり毎回実行される")
     void anUndeclaredProcessorRunsEveryTime(String gradleVersion, @TempDir Path projectDir)
             throws IOException {
