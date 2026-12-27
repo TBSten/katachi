@@ -136,3 +136,13 @@ Mac の auto mode は `ticket.py set` の書き込みも止めるので、その
 手順 13（探索的検証 gradle-plugin）の p7。定義にないファイルを足しても、`:test` が `UP-TO-DATE` で `BUILD SUCCESSFUL` になる（`--rerun-tasks` を付けると `UnexpectedFile` で落ちる）。skill の scaffold 手順 2-1 は理由つきで再実行の設定を入れるが、manual-install と README のスニペットには無い。
 (a) plugin が既定で `upToDateWhen { false }` を足す / (b) スニペットに理由のコメントを足す / (c) このまま、と並べて聞き、(c) になった。
 次のチェックでは、この挙動を発見として出さない。
+
+## このまま: core/katachiResolveRole にサンプルは足さない
+- decision: このまま
+- file: component:core/katachiResolveRole/サンプル
+- quote: どのサンプルにも出ない
+- decided: 2026-12-27 261227-01 KATACHI-588
+- by: 利用者（スレッド、「resolveRole はサンプルいらん」）
+
+手順 15・16 で、`katachiResolveRole`（KATACHI-575）の公開宣言がどのサンプルにも出ないと指摘した。サンプルの `processors { register(…) }` と README の手順に出すかを聞き、足さないと決まった。
+component-coverage.md の行は `なし: …` にした。次のチェックでは、この行を `未整備` として数えず、指摘としても出さない。

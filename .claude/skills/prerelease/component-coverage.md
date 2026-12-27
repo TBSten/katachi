@@ -48,7 +48,7 @@
 | core/katachiDocs | `katachi/src/test/kotlin/me/tbsten/katachi/test/docs` | `sample/jvm`・`sample/android`・`sample/kmp`・`sample/custom-processor` | `sample/jvm/docs` | 未整備: 生成したドキュメントを触るチャーターは無い（`docs` は生成物でなくサイトの側） | v0.5.0 |
 | core/katachiTemplate | `katachi/src/test/kotlin/me/tbsten/katachi/test/template` | `sample/jvm`・`sample/android`・`sample/kmp` | なし: 出力はコードで、テストが中身を期待値と比べる | 未整備: テンプレートから生成する流れを触るチャーターは無い（IDE plugin の人の回は生成ダイアログ側） | v0.5.0 |
 | core/katachiDiff | `katachi/src/test/kotlin/me/tbsten/katachi/test/diff` | `sample/jvm` | `katachi/src/test/resources/diff` | `diff` | v0.5.0 |
-| core/katachiResolveRole | `katachi/src/test/kotlin/me/tbsten/katachi/test/resolve` | 未整備: どのサンプルにも出ない（KATACHI-575 で足した）。README の手順に出すかを決めてから足す | なし: 答えは Role の名前の文字列で、テストが期待値と比べる | `core` | v0.5.0 |
+| core/katachiResolveRole | `katachi/src/test/kotlin/me/tbsten/katachi/test/resolve` | なし: processor の 1 つで、利用者が写す定義に書くものではない。使い方は KDoc と docs に任せる（利用者判断 2026-12-27） | なし: 答えは Role の名前の文字列で、テストが期待値と比べる | `core` | v0.5.0 |
 | konsist | `katachi-konsist/src/test` | `sample/jvm`・`sample/android`・`sample/kmp` | なし: 出力は違反メッセージの文面で、テストが期待値と比べる | `konsist-konture` | v0.5.0 |
 | konture | `katachi-konture/src/test` | `sample/custom-processor` | なし: 出力は違反メッセージの文面で、テストが期待値と比べる | `konsist-konture` | v0.5.0 |
 | json | `katachi-json/src/test` | 未整備: どのサンプルにも出ない。Kotlin 以外のファイルを検査する見本が、サンプルに 1 つ要る | なし: 出力は違反メッセージの文面で、テストが期待値と比べる | `file-content` | v0.5.0 |
