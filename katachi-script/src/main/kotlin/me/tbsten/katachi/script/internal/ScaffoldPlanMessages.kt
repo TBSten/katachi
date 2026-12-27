@@ -6,6 +6,11 @@ internal object ScaffoldPlanMessages {
         en = "Package:      $pkg",
     )
 
+    fun versionGiven(version: Any?): Msg = Msg(
+        ja = "katachi:      $version（--katachi で指定。公開されているバージョンかは確かめていません）",
+        en = "katachi:      $version (given with --katachi; whether it is published has not been checked)",
+    )
+
     fun versionKatachiCommand(version: Any?): Msg = Msg(
         ja = "katachi:      $version（この katachi コマンドのバージョン）",
         en = "katachi:      $version (the version of this katachi command)",

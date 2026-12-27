@@ -35,6 +35,11 @@ internal object CommandSpecsMessages {
         en = "$specName: unknown option: $arg (put arguments for Gradle after --)",
     )
 
+    fun optionGivenTwice(specName: Any?, option: Any?, first: Any?, second: Any?): Msg = Msg(
+        ja = "$specName: $option が違う値で 2 回指定されています（$first と $second）。1 回だけ指定してください。",
+        en = "$specName: $option was given twice with different values ($first and $second). Give it once.",
+    )
+
     fun unknownOption(specName: Any?, arg: Any?): Msg = Msg(
         ja = "$specName: 知らないオプションです: $arg",
         en = "$specName: unknown option: $arg",

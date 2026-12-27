@@ -92,6 +92,15 @@ class ScaffoldOptionsSpec : FreeSpec({
             same.err shouldNotContain "のままです"
         }
 
+        "同じオプションが違う値で 2 回指定されたら、後ろを黙って選ばず 2 で止まる" {
+            val project = gradleProjectWithToolchain(toolchain = 21)
+
+            val run = runCapturing(project, listOf("scaffold", "--package", "a.b", "--package", "c.d", "--dry-run"), env = javaHome())
+
+            run.status shouldBe 2
+            run.err shouldContain "--package が違う値で 2 回指定されています（a.b と c.d）"
+        }
+
         "--オプション=値 の形でも値を渡せる（KATACHI-418）" {
             val project = gradleProjectWithToolchain(toolchain = 21)
 
