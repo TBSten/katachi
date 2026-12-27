@@ -31,6 +31,10 @@ comparison is made.
 |---|---|
 | `katachi-baseline.json` |  |
 
+## Constraints
+
+- A version and the held-back violations, grouped by the check that found them (jsonFileContent)
+
 ## Examples
 
 - `katachi-baseline.json` ... The list of held-back violations

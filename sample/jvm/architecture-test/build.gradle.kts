@@ -31,6 +31,9 @@ dependencies {
     testImplementation(libs.katachi)
     testCompileOnly(libs.jetbrainsAnnotations)
     testImplementation(libs.katachiKonsist)
+    // The content of non-Kotlin files: logback.xml (xmlFileContent) and katachi-baseline.json (jsonFileContent).
+    testImplementation(libs.katachiXml)
+    testImplementation(libs.katachiJson)
     testImplementation(libs.kotestRunnerJunit5)
     testImplementation(libs.kotestAssertionsCore)
 

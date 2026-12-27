@@ -29,7 +29,10 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 PLUGIN_XML = "katachi-intellij-plugin/src/main/resources/META-INF/plugin.xml"
-PLUGIN_CODE = ("katachi-intellij-plugin/src/main", "katachi-intellij-plugin/build.gradle.kts")
+# zip に入るコード。preview（renderPreview・verifyPreview）・テスト・SCREENS.md は配らないので、変わっても版は上げない
+PLUGIN_CODE = ("katachi-intellij-plugin/src/main", "katachi-intellij-plugin/src/shared")
+# build.gradle.kts は配る設定（依存・since-build）と開発用のタスク（preview・verify）が同居する。変わったら版を上げるかを目で決める
+PLUGIN_BUILD = "katachi-intellij-plugin/build.gradle.kts"
 
 
 def git(root, *args):
@@ -110,6 +113,10 @@ def check(root, base=None):
         was = f"基準 {base} の katachiIntellij は {base_v}"
         ok(not ((changed or dirty) and base_v == plugin_v), f"プラグインの変更に対して katachiIntellij を上げている（{was}、今 {plugin_v}）",
            "プラグインに変更があるのに katachiIntellij が基準と同じ", f"{was}。上げ忘れなら libs.versions.toml の katachiIntellij を上げて change-notes を書く")
+        build_changed = (git(root, "diff", "--stat", base, "HEAD", "--", PLUGIN_BUILD) or "").strip()
+        if build_changed and base_v == plugin_v:
+            # 配る設定か開発用のタスクかは差分を読んで決める（警告にはしない）
+            rows.append((True, f"build.gradle.kts が基準から変わっている。配る設定（依存・since-build）でなく preview・verify などの開発用のタスクだけなら katachiIntellij は上げなくてよい。目視で確かめた: {build_changed.splitlines()[-1].strip()}"))
     return rows, warns
 
 
