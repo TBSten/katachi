@@ -27,11 +27,21 @@ class DoctorSpec : FreeSpec({
 
             val run = runCapturing(project, listOf("doctor"), env = mapOf("PATH" to pathWithGit().toString()))
 
-            run.status shouldBe 0
+            // 見出しが「対応が必要」なら、CI が終了コードだけを見ても分かる（scaffold も同じ状態で 1 で止まる）
+            run.status shouldBe 1
             run.out.lineSequence().first() shouldContain "対応が必要なものがあります（katachi "
             run.out shouldNotContain "必要なものはそろっています"
             run.out shouldContain "Kotlin: 1.9.10（古すぎます。${fileUriOf(project.resolve("build.gradle.kts"))} から）"
             run.err shouldContain "Kotlin は 1.9.10 です"
+        }
+
+        "Gradle のルートでない場所で動かしたら、Kotlin を確かめていないと言う" {
+            val project = gradleProjectWithToolchain(toolchain = 21, kotlin = "1.9.10")
+            val sub = project.resolve("src/main").also { it.toFile().mkdirs() }
+
+            val run = runCapturing(sub, listOf("doctor"), env = mapOf("PATH" to pathWithGit().toString()))
+
+            run.out shouldContain "Gradle のプロジェクトのルート（settings.gradle.kts のある場所）ではないため、Kotlin のバージョンは確かめていません"
         }
 
         "Kotlin が古いときの案内は、読んだファイルを出し、--kotlin で実際のバージョンを渡せると添える（KATACHI-431）" {

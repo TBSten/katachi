@@ -3,6 +3,7 @@ package me.tbsten.katachi.script.internal
 import kotlin.io.path.createDirectories
 import kotlin.io.path.fileSize
 import kotlin.io.path.isRegularFile
+import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
 /** What `scaffold` wrote, and the edits it left for the user to make by hand (null when it made them). */
@@ -99,6 +100,9 @@ private fun ScriptContext.reportManualEdits(s: ScaffoldSetup, w: ScaffoldWritten
         warn(Messages.ScaffoldGradleEdits.hasNoDependencyresolutionmanagementRepositories(settingsUri))
         say(Messages.ScaffoldGradleEdits.addMavenlocalHandRepositories(s.module.gradlePath))
     }
+    if (noRepositoriesForDependencies(s)) {
+        warn(Messages.ScaffoldGradleEdits.noRepositoriesForDependencies(s.module.gradlePath, "${s.module.dir}/build.gradle.kts"))
+    }
     w.rootPluginManual?.let {
         warn(Messages.ScaffoldGradleEdits.hasBuildscriptBlockNot(rootBuildUri))
         sayManualLines(Messages.ScaffoldGradleEdits.addFollowingLineInside(rootBuildUri), it)
@@ -113,4 +117,16 @@ private fun ScriptContext.sayManualLines(heading: Msg, lines: String) {
     say("")
     say(lines)
     say("")
+}
+
+/**
+ * True when nothing says where `architecture-test` resolves dependencies from: the settings file has no
+ * dependencyResolutionManagement { } and the module's own build file has no repositories { }. The first
+ * `./gradlew :architecture-test:test` then stops with "no repositories are defined".
+ */
+private fun ScriptContext.noRepositoriesForDependencies(s: ScaffoldSetup): Boolean {
+    val settingsText = runCatching { s.root.resolve(s.settings.name).readText() }.getOrDefault("")
+    if (Regex("dependencyResolutionManagement").containsMatchIn(settingsText)) return false
+    val moduleText = runCatching { s.root.resolve(s.module.dir).resolve("build.gradle.kts").readText() }.getOrDefault("")
+    return !Regex("(?m)^\\s*repositories\\s*\\{").containsMatchIn(moduleText)
 }
