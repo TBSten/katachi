@@ -4,6 +4,7 @@ import me.tbsten.katachi.check.AmbiguousLayout
 import me.tbsten.katachi.check.CaptureMismatch
 import me.tbsten.katachi.check.MissingFile
 import me.tbsten.katachi.check.StaleBaselineEntry
+import me.tbsten.katachi.check.SymlinkMismatch
 import me.tbsten.katachi.check.UncheckedDirectory
 import me.tbsten.katachi.check.UncheckedFileConstraint
 import me.tbsten.katachi.check.UnexpectedDirectory
@@ -84,6 +85,11 @@ internal class SarifLocationResolver(
             resolvedLocationOf(violation.declaredAt)?.let { SarifRelatedLocation(it, "Declared here") },
         )
 
+        is SymlinkMismatch -> listOfNotNull(
+            if (context.isFile(pathOf(violation.path))) resolvedLocationOf(violation.declaredAt)?.let { SarifRelatedLocation(it, "Declared here") }
+            else SarifRelatedLocation(locationOf(pathOf(violation.path), null), "What is there instead of the link"),
+        )
+
         is AmbiguousLayout -> violation.claims.drop(1).mapNotNull { claim ->
             resolvedLocationOf(claim.declaredAt)?.let {
                 SarifRelatedLocation(it, "Also claimed by ${claim.role.qualifiedName}")
@@ -108,6 +114,7 @@ internal class SarifLocationResolver(
     private fun declaredSiteOf(violation: Violation): DeclarationSite? = when (violation) {
         is MissingFile -> violation.declaredAt
         is CaptureMismatch -> violation.declaredAt
+        is SymlinkMismatch -> violation.declaredAt
         is UnsatisfiedFileConstraint -> violation.reportedDeclaredAt
         is UncheckedFileConstraint -> violation.declaredAt
         is MissingDescription -> violation.declaredAt

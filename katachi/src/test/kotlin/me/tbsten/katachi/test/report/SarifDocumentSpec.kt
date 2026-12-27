@@ -79,6 +79,7 @@ class SarifDocumentSpec : FreeSpec({
                 "katachi.MissingDescription",
                 "katachi.MissingFile",
                 "katachi.StaleBaselineEntry",
+                "katachi.SymlinkMismatch",
                 "katachi.UncheckedCheck",
                 "katachi.UncheckedDirectory",
                 "katachi.UncheckedFile",
@@ -91,9 +92,9 @@ class SarifDocumentSpec : FreeSpec({
 
         "Warning の違反は level が warning、Error は error" {
             val levels = Regex("\"level\": \"(\\w+)\"").findAll(sarif).map { it.groupValues[1] }.toList()
-            // 15 rules + 15 results; the four warnings (BareRule, AmbiguousLayout, IgnoredLayout, MissingDescription) twice each.
+            // 16 rules + 16 results; the four warnings (BareRule, AmbiguousLayout, IgnoredLayout, MissingDescription) twice each.
             levels.count { it == "warning" } shouldBe 8
-            levels.count { it == "error" } shouldBe 22
+            levels.count { it == "error" } shouldBe 24
         }
     }
 
