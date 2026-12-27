@@ -8,22 +8,21 @@ import me.tbsten.katachi.intellij.testing.GutterFixtures
 internal class DebugBridgeGutterChooseTest : DebugBridgeGutterTestBase() {
     // covers: 論点17
     fun `test chooseFromGutter は 行の先頭の文字で選び 押せない行や無い行は none`() {
-        val refresh = RecordingAction("Refresh")
-        actions[GutterMenu.RUN_CHECK] = RecordingAction("Run the check")
-        actions[GutterMenu.REFRESH] = refresh
+        val runCheck = RecordingAction("Run the check")
+        actions[GutterMenu.RUN_CHECK] = runCheck
         serviceReady()
         drawn(serviceFile, GutterFixtures.HEALTH_SERVICE_KT)
 
-        assertEquals("chosen=⟳ Reload Definition", withBridge { it.chooseFromGutter(servicePath, 7, "⟳ Reload") })
-        assertEquals(1, refresh.events.size)
-        assertEquals("the file and the project reach the action as a click would give them", servicePath, refresh.events.single().dataContext.let {
+        assertEquals("chosen=Run the check (:arch:test)", withBridge { it.chooseFromGutter(servicePath, 7, "Run the check") })
+        assertEquals(1, runCheck.events.size)
+        assertEquals("the file and the project reach the action as a click would give them", servicePath, runCheck.events.single().dataContext.let {
             com.intellij.openapi.actionSystem.CommonDataKeys.VIRTUAL_FILE.getData(it)?.path
         })
 
-        assertEquals("a row that cannot be chosen is not chosen", "chosen=none", withBridge { it.chooseFromGutter(servicePath, 7, "◆ Allowed by") })
+        assertEquals("a row that cannot be chosen is not chosen", "chosen=none", withBridge { it.chooseFromGutter(servicePath, 7, "Go to the rule") })
         assertEquals("chosen=none", withBridge { it.chooseFromGutter(servicePath, 7, "no such row") })
-        assertEquals("chosen=none", withBridge { it.chooseFromGutter(servicePath, 2, "⟳") })
-        assertEquals(1, refresh.events.size)
+        assertEquals("chosen=none", withBridge { it.chooseFromGutter(servicePath, 2, "Run") })
+        assertEquals(1, runCheck.events.size)
     }
 
     // covers: 論点17

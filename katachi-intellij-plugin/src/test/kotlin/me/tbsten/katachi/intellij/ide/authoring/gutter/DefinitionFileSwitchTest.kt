@@ -17,7 +17,7 @@ internal class DefinitionFileSwitchTest : DefinitionGutterTestSupport() {
     fun `test 生成を切ると 役割の ◆ のメニューの生成の行だけが押せなくなる`() {
         val menu = openedMarks().first().menu
         val on = menu.shown()
-        val generate = on.single { it.startsWith("+ ") }
+        val generate = on.single { it.startsWith("Generate from") }
 
         val off = project.withFeatureOff(KatachiFeature.TemplateGeneration) { menu.shown() }
 

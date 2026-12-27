@@ -131,12 +131,13 @@ internal class FileLineMarkerTest : GutterTestBase() {
         )
     }
 
-    fun `test メニューの見出しはファイル名と Role で 先頭は Role の行`() {
+    fun `test メニューの見出しはファイル名と Role で 先頭は Role の節`() {
         readyFile("a.md")
         drawn("a.md", "# a\n")
         val menu = menus().single()
         assertEquals("a.md — docs.Adr", menu.title())
-        assertTrue(menu.shown().toString(), menu.shown().first().startsWith("(disabled) ◇ Role docs.Adr"))
+        assertEquals("== Role: docs.Adr", menu.shown().first())
+        assertTrue(menu.shown().toString(), menu.shown()[1].startsWith("(disabled) Go to the definition of the role"))
     }
 
     fun `test 状態の列 まだ読んでいない 読めた 古い定義の katachi 読めた で 出る 消える 出る`() {

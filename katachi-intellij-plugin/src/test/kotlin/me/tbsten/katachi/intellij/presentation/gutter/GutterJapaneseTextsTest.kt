@@ -104,46 +104,59 @@ class GutterJapaneseTextsTest : GutterJapaneseTextsTestBase() {
         val english = MenuModel.of(input, ALL_ACTIONS, englishGutter)
         assertEquals(
             listOf(
-                "◆ class HealthService で許可 | ServiceRole.kt:80",
-                "◇ Role domain.Service | ServiceRole.kt:1",
-                "== domain.Service のほかのファイル（1）",
-                "LegacyStatusService.kt | src/main/kotlin/com/example/service",
-                "-----",
-                "+ テンプレートから新しい domain.Service を作る…",
-                "▶ 検査を実行（:arch:test）",
-                "⟳ 定義を読み直す",
+                "== この宣言",
+                "許可しているルールへ移動: class HealthService | ServiceRole.kt:80",
+                "== Role: domain.Service",
+                "Role の定義へ移動 | ServiceRole.kt:1",
+                "同じ Role のファイルを開く（1） >",
+                "  LegacyStatusService.kt | src/main/kotlin/com/example/service",
+                "テンプレートから新しく作る…",
+                "== プロジェクト全体",
+                "検査を実行（:arch:test）",
             ),
             japanese.shown(),
         )
         assertEquals(english.rows().map { it.target to it.enabled }, japanese.rows().map { it.target to it.enabled })
-        assertEquals(english.title, japanese.title)
+        assertEquals("許可されています — class HealthService", japanese.title)
     }
 
     @Test
     fun `日本語のメニューは 足りない宣言 古さ 検査中 見つからない宣言元 も日本語で言う`() {
         val missing = listOf(RuleRef("class DefaultGetUser", DeclarationSiteRef("ServiceRole.kt", 82)))
         val (_, staleInput) = mark(stale = true, missing = missing)
-        val stale = MenuModel.of(staleInput, ALL_ACTIONS.copy(checkRunning = true), japaneseGutter).shown()
-        assertEquals("⟳ 定義を読み直す", stale.first())
-        assertTrue(stale.toString(), stale.containsAll(listOf("== このファイルに足りない宣言（1）", "== domain.Service のほかのファイル（1、変更の前の結果）", "(disabled) ▶ 検査中…")))
+        val staleMenu = MenuModel.of(staleInput, ALL_ACTIONS.copy(checkRunning = true), japaneseGutter)
+        val stale = staleMenu.shown()
+        assertEquals("定義を読み直す", stale.first())
+        assertEquals("許可されています（変更の前の結果） — class HealthService", staleMenu.title)
+        assertTrue(
+            stale.toString(),
+            stale.containsAll(
+                listOf(
+                    "== このファイルに足りない宣言（1）",
+                    "ルールへ移動: class DefaultGetUser | ServiceRole.kt:82",
+                    "同じ Role のファイルを開く（1、変更の前の結果） >",
+                    "(disabled) 検査中…",
+                ),
+            ),
+        )
 
-        val alone = roleModel("domain.Service", layoutEntry(path, matchedFiles = listOf(path)))
-        val (_, aloneInput) = mark(role = alone, stale = true)
-        val unresolved = aloneInput.copy(unresolved = mapOf(GutterFixtures.SERVICE_RULE.declaredAt!! to "no file of that name"))
+        val (_, input) = mark()
+        val unresolved = input.copy(unresolved = mapOf(GutterFixtures.SERVICE_RULE.declaredAt!! to "no file of that name"))
         val shown = MenuModel.of(unresolved, ALL_ACTIONS, japaneseGutter).shown()
-        assertEquals("(disabled) ◆ class HealthService で許可 | （宣言元を特定できません: no file of that name）", shown[1])
-        assertTrue(shown.toString(), shown.containsAll(listOf("== domain.Service のほかのファイル（変更の前の結果）", "(disabled) — ほかのファイルはまだありません")))
+        assertEquals("(disabled) 許可しているルールへ移動: class HealthService | （宣言元を特定できません: no file of that name）", shown[1])
     }
 
     @Test
     fun `日本語のメニューは どの行も許さない宣言と 判定がまだの宣言も日本語で言う`() {
         val unexpected = declarationModel(SourceDeclarationKind.Class, "HealthService", 7, DeclarationVerdict.Unexpected)
         val (_, input) = mark(unexpected)
-        assertEquals("◆ 許可する行がありません — ktFileContent を開く | ServiceRole.kt:73", MenuModel.of(input, ALL_ACTIONS, japaneseGutter).shown().first())
+        val rejected = MenuModel.of(input, ALL_ACTIONS, japaneseGutter)
+        assertEquals("許可リスト（ktFileContent）へ移動 | ServiceRole.kt:73", rejected.shown()[1])
+        assertEquals("許可されていません — class HealthService", rejected.title)
 
         val roles = fileRoles(path, service)
         val notComputed = markOf(roles, listOf(healthService), listOf(roleFileDeclarations(service, fileDeclarations(path))))
-        assertEquals("⟳ 定義を読み直して、何が許可しているかを見る", MenuModel.of(menuInputOf(notComputed, roles), ALL_ACTIONS, japaneseGutter).rows().first().text)
+        assertEquals("定義を読み直して、何が許可しているかを見る", MenuModel.of(menuInputOf(notComputed, roles), ALL_ACTIONS, japaneseGutter).rows().first().text)
     }
 
     @Test
@@ -151,7 +164,7 @@ class GutterJapaneseTextsTest : GutterJapaneseTextsTestBase() {
         val files = (1..1250).map { "src/main/kotlin/com/example/service/S$it.kt" }
         val many = roleModel("domain.Service", layoutEntry(path, matchedFiles = listOf(path) + files))
         val (_, input) = mark(role = many)
-        assertTrue(MenuModel.of(input, ALL_ACTIONS, japaneseGutter).shown().contains("(disabled) … ほか 1235 ファイル"))
-        assertTrue(MenuModel.of(input, ALL_ACTIONS, englishGutter).shown().contains("(disabled) … and 1235 more"))
+        assertTrue(MenuModel.of(input, ALL_ACTIONS, japaneseGutter).shown().contains("  (disabled) … ほか 1235 ファイル"))
+        assertTrue(MenuModel.of(input, ALL_ACTIONS, englishGutter).shown().contains("  (disabled) … and 1235 more"))
     }
 }

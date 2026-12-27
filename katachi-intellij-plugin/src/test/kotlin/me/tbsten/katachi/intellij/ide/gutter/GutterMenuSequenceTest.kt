@@ -30,7 +30,7 @@ import kotlin.random.Random
 /**
  * The menu through sequences of what a user does around it: open the file, type, save, have the definition refreshed or go
  * stale, press ◆, choose a row, let the check finish. After every step the menu must agree with a model of the world kept
- * apart from the gutter's own rules: what each choice called, whether the check is running, whether Refresh is first.
+ * apart from the gutter's own rules: what each choice called, whether the check is running, whether Refresh is there.
  * `-Dkatachi.gutter.sequences=N` runs N sequences.
  */
 internal class GutterMenuSequenceTest : GutterTestBase() {
@@ -113,18 +113,18 @@ internal class GutterMenuSequenceTest : GutterTestBase() {
                 world.stale = true
             }
             Op.PressRun -> {
-                choose(menu!!.rows().first { it.templatePresentation.text.startsWith("▶") })
+                choose(menu!!.rows().first { it.templatePresentation.text.let { text -> text.startsWith("Run the check") || text.startsWith("Checking") } })
                 if (!world.running) { world.runs++; world.running = true }
             }
             Op.FinishCheck -> { violations.finishCheck(moduleId); world.running = false }
-            Op.PressRefresh -> { choose(menu!!.row("⟳ Reload Definition")); world.refreshes++ }
-            Op.PressNew -> { choose(menu!!.row("+ New domain.Service from template…")); world.dialogs++ }
+            Op.PressRefresh -> menu!!.rows().firstOrNull { it.templatePresentation.text == "Reload Definition" }?.let { choose(it); world.refreshes++ }
+            Op.PressNew -> { choose(menu!!.row("New from template…")); world.dialogs++ }
             Op.PressSibling -> {
                 choose(menu!!.row("LegacyStatusService.kt"))
                 assertEquals(sibling, java.nio.file.Paths.get(FileEditorManager.getInstance(project).selectedFiles.single().path))
             }
             Op.PressAllowedBy -> {
-                choose(menu!!.row("◆ Allowed by"))
+                choose(menu!!.row("Go to the rule"))
                 world.sites++
                 val editor = FileEditorManager.getInstance(project).selectedTextEditor!!
                 assertEquals(roleFile, editor.virtualFile)
@@ -137,12 +137,10 @@ internal class GutterMenuSequenceTest : GutterTestBase() {
     private fun check(world: World, where: String) {
         val menu = menus().single()
         val shown = menu.shown()
-        val needsRefreshFirst = world.stale || world.unsaved || world.savedSinceRefresh
-        assertEquals("$where: Refresh is first only when the answer may be old\n$shown", needsRefreshFirst, shown.first() == "⟳ Reload Definition")
-        assertEquals("$where: exactly one Refresh\n$shown", 1, shown.count { it == "⟳ Reload Definition" })
-        val run = shown.single { it.contains("▶") }
-        assertEquals("$where: checking while the check runs\n$shown", world.running, run == "(disabled) ▶ Checking…")
-        if (!world.running) assertEquals("$where\n$shown", "▶ Run the check (:arch:test)", run)
+        val needsRefresh = world.stale || world.unsaved || world.savedSinceRefresh
+        assertEquals("$where: Refresh is first when the answer may be old\n$shown", needsRefresh, shown.first() == "Reload Definition")
+        assertEquals("$where: and is not there otherwise\n$shown", if (needsRefresh) 1 else 0, shown.count { it == "Reload Definition" })
+        assertEquals("$where: checking while the check runs\n$shown", if (world.running) "(disabled) Checking…" else "Run the check (:arch:test)", shown.last())
         assertEquals("$where: run-check calls", world.runs, runCheck.events.size)
         assertEquals("$where: refresh calls", world.refreshes, refresh.events.size)
         assertEquals("$where: refresh reached the service", world.refreshes, definitions.refreshes.size - world.refreshBase)

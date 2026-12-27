@@ -114,7 +114,7 @@ class MenuModelPropertyTest {
 
     // covers: 検査と更新
     @Test
-    fun `検査の行は 1 つで 押せるのは アクションがあり走っていないときだけ 更新は定義が古ければ先頭にある`() = runBlocking<Unit> {
+    fun `検査の行は最後に 1 つで 押せるのは アクションがあり走っていないときだけ 更新は定義が古いか判定がまだのときだけ 1 つ先に出る`() = runBlocking<Unit> {
         checkAll(config, Arb.long()) { caseSeed ->
             val (input, availability) = scenario(Random(caseSeed))
             val menu = MenuModel.of(input, availability, englishGutter)
@@ -124,13 +124,33 @@ class MenuModelPropertyTest {
             assertEquals(where, availability.runCheck && !availability.checkRunning, runs.single().enabled)
             assertEquals(where, availability.checkRunning, runs.single().text.contains("Checking"))
             val needsRefresh = input.roles.any { it.explanation == BoundExplanation.NotComputed }
-            val plain = menu.rows().filter { it.target == MenuTarget.Refresh && !it.text.contains("to see") }
-            assertEquals(where, 1, plain.size)
-            assertEquals(where, availability.refresh, plain.single().enabled)
-            val first = menu.items.first()
-            assertEquals(where, input.stale && !needsRefresh, first is MenuItem.Row && first.text == "⟳ Reload Definition")
-            // The check is above the plain Refresh unless that was moved to the top.
-            if (!(input.stale && !needsRefresh)) assertEquals(where, runs.single(), menu.rows().dropLast(1).last())
+            assertEquals(where, runs.single(), menu.items.last())
+            val reloads = menu.rows().filter { it.target == MenuTarget.Refresh }
+            assertEquals(where, if (input.stale || needsRefresh) 1 else 0, reloads.size)
+            for (reload in reloads) {
+                assertEquals(where, reload, menu.rows().first())
+                assertEquals(where, availability.refresh, reload.enabled)
+                assertEquals(where, needsRefresh, reload.text.contains("to see"))
+            }
+        }
+    }
+
+    // covers: 節と題
+    @Test
+    fun `どの行も見出しの下にあり 空の見出しは無く 題は どれかの Role が拒めば 許可されていないと言う`() = runBlocking<Unit> {
+        checkAll(config, Arb.long()) { caseSeed ->
+            val (input, availability) = scenario(Random(caseSeed))
+            val menu = MenuModel.of(input, availability, englishGutter)
+            val where = "seed=$caseSeed ${menu.title} ${menu.items}"
+            menu.items.forEachIndexed { index, item ->
+                if (item is MenuItem.Section) assertTrue(where, menu.items.getOrNull(index + 1).let { it != null && it !is MenuItem.Section })
+            }
+            val headless = menu.items.takeWhile { it !is MenuItem.Section }
+            assertTrue(where, headless.all { it is MenuItem.Row && it.target == MenuTarget.Refresh })
+            assertEquals(where, input.roles.size, menu.items.count { it is MenuItem.Section && it.title.startsWith("Role: ") })
+            val rejected = input.roles.any { (it.explanation as? BoundExplanation.Explained)?.declaration?.verdict?.isRejected == true }
+            assertEquals(where, rejected, menu.title.startsWith("Not allowed"))
+            assertTrue(where, menu.title.endsWith(input.subject))
         }
     }
 

@@ -46,7 +46,7 @@ internal object GutterMarkerDrawing {
         LineMarkerInfo(
             leaf,
             rangeOf(leaf),
-            KatachiIcons.gutter,
+            if (mark.rejected) KatachiIcons.gutterRejected else KatachiIcons.gutter,
             { htmlOf(mark.tooltip) },
             menu?.let { GutterMenu(project, ports, it) },
             GutterIconRenderer.Alignment.LEFT,

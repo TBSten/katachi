@@ -22,6 +22,7 @@ import me.tbsten.katachi.intellij.ide.sdkCall
 import me.tbsten.katachi.intellij.presentation.entry.EntryOrigin
 import me.tbsten.katachi.intellij.presentation.entry.GenerateDialogRequest
 import me.tbsten.katachi.intellij.presentation.gutter.MenuAvailability
+import me.tbsten.katachi.intellij.presentation.gutter.MenuIcon
 import me.tbsten.katachi.intellij.presentation.gutter.MenuItem
 import me.tbsten.katachi.intellij.presentation.gutter.MenuModel
 import me.tbsten.katachi.intellij.presentation.gutter.MenuTarget
@@ -65,8 +66,7 @@ internal class GutterMenu(
             when (item) {
                 is MenuItem.Row -> group.add(RowAction(item.unlessTurnedOff()) { perform(it, context) })
                 is MenuItem.Section -> group.add(Separator.create(item.title))
-                is MenuItem.Submenu -> group.add(SubMenu(item.text, item.rows.map { row -> RowAction(row.unlessTurnedOff()) { perform(it, context) } }))
-                MenuItem.Separator -> group.add(Separator.getInstance())
+                is MenuItem.Submenu -> group.add(SubMenu(item.text, item.icon, item.rows.map { row -> RowAction(row.unlessTurnedOff()) { perform(it, context) } }))
             }
         }
         return group
@@ -103,11 +103,12 @@ internal class GutterMenu(
     private fun performAction(id: String, context: DataContext) = GutterActions.perform(project, ports, id, context)
 
     // Dumb aware, or the popup would leave the row out while indexing.
-    class SubMenu(text: String, rows: List<AnAction>) : DefaultActionGroup(text, rows), DumbAware {
+    class SubMenu(text: String, icon: MenuIcon?, rows: List<AnAction>) : DefaultActionGroup(text, rows), DumbAware {
         init {
             isPopup = true
             // The text is a file name or a rule, not a label with a mnemonic: `activity_main.xml` keeps its `_`.
             templatePresentation.setText(text, false)
+            templatePresentation.icon = KatachiIcons.of(icon)
         }
     }
 
@@ -115,6 +116,7 @@ internal class GutterMenu(
         init {
             // `AnAction(String)` reads `_` and `&` as a mnemonic and drops them: a sibling `activity_main.xml` or a rule `fun test_*` would be shown wrong.
             templatePresentation.setText(row.text, false)
+            templatePresentation.icon = KatachiIcons.of(row.icon)
         }
 
         override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT

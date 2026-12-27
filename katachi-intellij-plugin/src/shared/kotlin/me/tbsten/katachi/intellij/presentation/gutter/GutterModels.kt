@@ -91,4 +91,11 @@ internal data class GutterMark(
     /** The definition is stale, or the file changed after it was written: the explanation may be out of date. */
     val stale: Boolean,
     val tooltip: String,
-)
+) {
+    /**
+     * Some role rejects the declaration itself: the ◆ is drawn red. A class that is allowed but holds a rejected member is not,
+     * since the member has a ◆ of its own.
+     */
+    val rejected: Boolean
+        get() = roles.any { (it.explanation as? BoundExplanation.Explained)?.declaration?.verdict?.isRejected == true }
+}
