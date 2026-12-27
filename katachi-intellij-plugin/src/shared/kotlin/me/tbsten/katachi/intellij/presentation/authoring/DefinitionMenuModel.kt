@@ -1,6 +1,7 @@
 package me.tbsten.katachi.intellij.presentation.authoring
 
 import me.tbsten.katachi.intellij.model.TemplateId
+import me.tbsten.katachi.intellij.presentation.gutter.MenuIcon
 import java.nio.file.Path
 
 /** What choosing a row of the definition ◆'s menu does; the IDE side turns it into a call. */
@@ -29,13 +30,14 @@ internal sealed interface DefinitionMenuItem {
         val trailing: String? = null,
         val target: DefinitionMenuTarget? = null,
         val enabled: Boolean = target != null,
+        val icon: MenuIcon? = null,
     ) : DefinitionMenuItem
 
     /** A heading over the rows below it. */
     data class Section(val title: String) : DefinitionMenuItem
 
     /** A line that opens [rows]. */
-    data class Submenu(val text: String, val rows: List<Row>) : DefinitionMenuItem
+    data class Submenu(val text: String, val rows: List<Row>, val icon: MenuIcon? = null) : DefinitionMenuItem
 
     data object Separator : DefinitionMenuItem
 }

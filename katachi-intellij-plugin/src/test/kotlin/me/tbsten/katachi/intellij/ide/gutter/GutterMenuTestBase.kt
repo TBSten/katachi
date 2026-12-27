@@ -71,4 +71,12 @@ internal abstract class GutterMenuTestBase : GutterTestBase() {
         drawn(fileName, GutterFixtures.HEALTH_SERVICE_KT)
         return menus().single()
     }
+
+    /** [openMenu] once the file has an unsaved edit: the menu then offers to read the definition again. */
+    internal fun openStaleMenu(): GutterMenu {
+        openMenu()
+        typeAtStart("// a note\n")
+        redrawn()
+        return menus().single()
+    }
 }

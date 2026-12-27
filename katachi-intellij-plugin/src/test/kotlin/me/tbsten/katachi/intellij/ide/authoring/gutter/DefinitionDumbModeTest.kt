@@ -46,7 +46,7 @@ internal class DefinitionDumbModeTest : DefinitionGutterTestBase() {
         val texts = DumbModeTestUtils.computeInDumbModeSynchronously(project) {
             val popup = (infos.first().navigationHandler as DefinitionGutterMenu).createPopup(DataContext.EMPTY_CONTEXT)
             try {
-                val generate = popup.listStep.values.single { (it as PopupFactoryImpl.ActionItem).text == "+ Generate from this template…" }
+                val generate = popup.listStep.values.single { (it as PopupFactoryImpl.ActionItem).text == "Generate from this template…" }
                 assertTrue("the sub menu is a sub menu while indexing", popup.listStep.hasSubstep(generate))
                 popup.listStep.values.map { (it as PopupFactoryImpl.ActionItem).text }
             } finally {
@@ -54,6 +54,6 @@ internal class DefinitionDumbModeTest : DefinitionGutterTestBase() {
             }
         }
 
-        assertEquals(listOf("HealthService.kt", "PingService.kt", "UserService.kt", "+ Generate from this template…", "▶ Run the check (:arch:test)", "⟳ Reload Definition"), texts)
+        assertEquals(listOf("HealthService.kt", "PingService.kt", "UserService.kt", "Generate from this template…", "Run the check (:arch:test)", "Reload Definition"), texts)
     }
 }

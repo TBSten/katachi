@@ -18,17 +18,18 @@ import java.nio.file.Files
  * foundation's actions.
  */
 internal class GutterMenuTest : GutterMenuTestBase() {
-    fun `test メニューの行は 許可元 Role 兄弟 次のファイル 検査 更新 の順で 右に宣言元と親ディレクトリが付く`() {
+    fun `test メニューの行は この宣言 Role プロジェクト全体 の節に分かれ 右に宣言元と親ディレクトリが付く`() {
         assertEquals(
             listOf(
-                "◆ Allowed by class HealthService | ServiceRole.kt:80",
-                "◇ Role domain.Service | ServiceRole.kt:1",
-                "== Other files of domain.Service (1)",
-                "LegacyStatusService.kt | src/main/kotlin/com/example/service",
-                "-----",
-                "+ New domain.Service from template…",
-                "(disabled) ▶ Run the check (:arch:test)",
-                "(disabled) ⟳ Reload Definition",
+                "== This declaration",
+                "Go to the rule that allows this: class HealthService | ServiceRole.kt:80",
+                "== Role: domain.Service",
+                "Go to the definition of the role | ServiceRole.kt:1",
+                "Open another file of the role (1) >",
+                "  LegacyStatusService.kt | src/main/kotlin/com/example/service",
+                "New from template…",
+                "== Whole project",
+                "(disabled) Run the check (:arch:test)",
             ),
             openMenu().shown(),
         )
@@ -39,10 +40,10 @@ internal class GutterMenuTest : GutterMenuTestBase() {
         val menu = openMenu(resolveSites = false)
         assertEquals(
             listOf(
-                "◆ Allowed by class HealthService | ServiceRole.kt:80",
-                "(disabled) ◇ Role domain.Service | (declaration not found: not scripted in the fake: DeclarationSiteRef(fileName=ServiceRole.kt, line=1))",
+                "Go to the rule that allows this: class HealthService | ServiceRole.kt:80",
+                "(disabled) Go to the definition of the role | (declaration not found: not scripted in the fake: DeclarationSiteRef(fileName=ServiceRole.kt, line=1))",
             ),
-            menu.shown().take(2),
+            menu.shown().filter { "Go to" in it },
         )
     }
 
@@ -51,7 +52,7 @@ internal class GutterMenuTest : GutterMenuTestBase() {
         definitions.resolveWith(GutterFixtures.SERVICE_RULE.declaredAt!!, ResolvedSite.Found(roleFile, 80))
         val menu = openMenu(resolveSites = false)
 
-        choose(menu.row("◆ Allowed by"))
+        choose(menu.row("Go to the rule"))
 
         val editor = FileEditorManager.getInstance(project).selectedTextEditor!!
         assertEquals(roleFile, editor.virtualFile)
@@ -63,7 +64,7 @@ internal class GutterMenuTest : GutterMenuTestBase() {
         val menu = openMenu(resolveSites = false)
         val before = FileEditorManager.getInstance(project).selectedFiles.toList()
 
-        choose(menu.row("◆ Allowed by"))
+        choose(menu.row("Go to the rule"))
 
         assertEquals(before, FileEditorManager.getInstance(project).selectedFiles.toList())
     }
@@ -88,7 +89,7 @@ internal class GutterMenuTest : GutterMenuTestBase() {
         seedPort.seeds = mapOf(templateId to mapOf("feature" to "home"))
         val menu = openMenu()
 
-        choose(menu.row("+ New domain.Service from template…"))
+        choose(menu.row("New from template…"))
 
         val file = root.resolve(GutterFixtures.SERVICE_PATH)
         assertEquals(listOf(GenerateDialogRequest(EntryOrigin.SiblingOf(file), templateId, mapOf("feature" to "home"))), effects.dialogs)
@@ -100,10 +101,10 @@ internal class GutterMenuTest : GutterMenuTestBase() {
         val refresh = RecordingAction("refresh")
         actions[GutterMenu.RUN_CHECK] = runCheck
         actions[GutterMenu.REFRESH] = refresh
-        val menu = openMenu()
+        val menu = openStaleMenu()
 
-        choose(menu.row("▶ Run the check"))
-        choose(menu.row("⟳ Reload Definition"))
+        choose(menu.row("Run the check"))
+        choose(menu.row("Reload Definition"))
 
         assertEquals(1, runCheck.events.size)
         assertEquals(1, refresh.events.size)
@@ -113,8 +114,8 @@ internal class GutterMenuTest : GutterMenuTestBase() {
     }
 
     fun `test 土台のアクションが無ければ 検査も更新も押せず 選んでも何も呼ばない`() {
-        val menu = openMenu()
-        val rows = listOf(menu.row("▶ Run the check"), menu.row("⟳ Reload Definition"))
+        val menu = openStaleMenu()
+        val rows = listOf(menu.row("Run the check"), menu.row("Reload Definition"))
         assertEquals(listOf(false, false), rows.map(::isEnabled))
         rows.forEach(::choose)
         assertEquals(emptyList<String>(), balloons)
@@ -124,34 +125,34 @@ internal class GutterMenuTest : GutterMenuTestBase() {
         val runCheck = RecordingAction("run") { violations.runCheck(module(":arch").id) }
         actions[GutterMenu.RUN_CHECK] = runCheck
         val menu = openMenu()
-        assertTrue(isEnabled(menu.row("▶ Run the check")))
+        assertTrue(isEnabled(menu.row("Run the check")))
 
-        choose(menu.row("▶ Run the check"))
-        assertEquals(listOf("(disabled) ▶ Checking…"), menu.shown().filter { it.contains("Checking") })
-        choose(menu.row("▶ Checking"))
+        choose(menu.row("Run the check"))
+        assertEquals(listOf("(disabled) Checking…"), menu.shown().filter { it.contains("Checking") })
+        choose(menu.row("Checking"))
         assertEquals(1, runCheck.events.size)
 
         violations.finishCheck(module(":arch").id)
-        assertEquals(listOf("▶ Run the check (:arch:test)"), menu.shown().filter { it.contains("Run the check") })
+        assertEquals(listOf("Run the check (:arch:test)"), menu.shown().filter { it.contains("Run the check") })
     }
 
-    fun `test 定義が古いか 未保存の編集があれば 更新が先頭に来る`() {
+    fun `test 定義が古いか 未保存の編集があるときだけ 更新が先頭に出る`() {
         actions[GutterMenu.REFRESH] = RecordingAction("refresh")
+        fun reloads() = menus().single().shown().withIndex().filter { it.value == "Reload Definition" }.map { it.index }
         openMenu()
-        assertEquals("⟳ Reload Definition", menus().single().shown().last())
+        assertEquals("a fresh definition is not offered to be read again", emptyList<Int>(), reloads())
 
         typeAtStart("// a note\n")
         redrawn()
-        assertEquals("⟳ Reload Definition", menus().single().shown().first())
-        assertEquals(1, menus().single().shown().count { it == "⟳ Reload Definition" })
+        assertEquals(listOf(0), reloads())
 
         saveAll()
         redrawn()
-        assertEquals("saved edits are in a file newer than the definition: still first", "⟳ Reload Definition", menus().single().shown().first())
+        assertEquals("saved edits are in a file newer than the definition: still there", listOf(0), reloads())
 
         refreshedSnapshot()
         ready(fileName, fileRoles(GutterFixtures.SERVICE_PATH, service, projectRoot = root), explained())
         redrawn()
-        assertEquals("⟳ Reload Definition", menus().single().shown().last())
+        assertEquals(emptyList<Int>(), reloads())
     }
 }

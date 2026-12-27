@@ -43,6 +43,6 @@ internal class DefinitionGutterRealShapeTest : DefinitionGutterTestBase() {
     fun `test 本物の template の ◆ は その template から生成する行と ツールウィンドウで見る行を持つ`() {
         val menu = openedRealMarks().last().menu
 
-        assertEquals(listOf("+ Generate from this template…", "⊞ Show in the tool window"), menu.shown())
+        assertEquals(listOf("Generate from this template…", "Show in the tool window"), menu.shown())
     }
 }

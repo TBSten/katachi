@@ -24,7 +24,7 @@ class DefinitionGutterMarksTest : DefinitionGutterMarksTestBase() {
         val stale = mark(stale = true)
 
         assertEquals("katachi: domain.Service — 3 files (stale)", stale.tooltip)
-        assertEquals("⟳ Reload Definition", shown(stale.menu(both, englishAuthoring)).first())
+        assertEquals("Reload Definition", shown(stale.menu(both, englishAuthoring)).first())
     }
 
     @Test
@@ -36,10 +36,10 @@ class DefinitionGutterMarksTest : DefinitionGutterMarksTestBase() {
                 "Service1.kt | core/service",
                 "Service2.kt | core/service",
                 "Service3.kt | core/service",
-                "+ Generate from this template…",
+                "Generate from this template…",
                 "---",
-                "▶ Run the check (:arch:test)",
-                "⟳ Reload Definition",
+                "Run the check (:arch:test)",
+                "Reload Definition",
             ),
             shown(menu),
         )
@@ -51,7 +51,7 @@ class DefinitionGutterMarksTest : DefinitionGutterMarksTestBase() {
     fun `ファイルが無い役割は その旨の行を出し template が無ければ Generate も出さない`() {
         val menu = mark(role(emptyList(), templated = false)).menu(both, englishAuthoring)
 
-        assertEquals(listOf("— No file yet (disabled)", "---", "▶ Run the check (:arch:test)", "⟳ Reload Definition"), shown(menu))
+        assertEquals(listOf("— No file yet (disabled)", "---", "Run the check (:arch:test)", "Reload Definition"), shown(menu))
     }
 
     @Test
@@ -96,7 +96,7 @@ class DefinitionGutterMarksTest : DefinitionGutterMarksTestBase() {
         val template = DefinitionGutterMarks.of(bound(AnchorKind.Template, "*.kt", 4, role()), definitionFile, root, stale = false, englishAuthoring)!!
 
         assertEquals("katachi: generate from domain.Service", template.tooltip)
-        assertEquals(listOf("+ Generate from this template…", "⊞ Show in the tool window"), shown(template.menu(both, englishAuthoring)))
+        assertEquals(listOf("Generate from this template…", "Show in the tool window"), shown(template.menu(both, englishAuthoring)))
         val id = TemplateId(arch, "domain.Service.service")
         assertEquals(listOf(DefinitionMenuTarget.Generate(id, definitionFile), DefinitionMenuTarget.Reveal(id)), template.menu(both, englishAuthoring).rows().map { it.target })
     }

@@ -56,37 +56,61 @@ internal interface GutterStrings {
 
     // ---- the ◆'s menu ----
 
+    // How the declaration was judged: the title starts with one of these.
+    val stateAllowed: String
+
+    /** The declaration is allowed but the check rejects [count] of its members (a class line without `{ }`). */
+    fun stateMembersRejected(count: Int): String
+
+    val stateRejected: String
+
+    val stateNotComputed: String
+
+    fun stateJudgedByNewer(verdict: String): String
+
+    /** The heading over what is about the declaration of the ◆. */
+    val declarationSection: String
+
     /** The row in place of what allowed a declaration that is not computed yet: it reloads the definition. */
     val menuReloadToSee: String
 
-    fun menuAllowedBy(rule: String): String
+    fun goToAllowingRule(rule: String): String
 
-    fun menuProhibitedBy(rule: String): String
+    fun goToProhibitingRule(rule: String): String
 
-    fun menuMismatched(rule: String): String
+    fun goToMismatchedRule(rule: String): String
 
     /** No line of `ktFileContent { }` allows the declaration; the row opens the `ktFileContent {`. */
-    val menuUnexpected: String
+    val goToAllowList: String
 
-    fun menuJudgedByNewer(verdict: String): String
+    /** [text] is a row about one of the several roles of the file. */
+    fun underRole(text: String, role: String): String
 
     /** The heading over the required lines no declaration of the file matched. */
     fun missingSection(count: Int): String
 
+    fun goToRule(rule: String): String
+
     /** The right side of a row whose definition site was not found; [reason] is the resolver's. */
     fun declarationNotFound(reason: String): String
 
-    /** The role's row; [summary] (its title or summary) is added after it by the caller. */
-    fun roleRow(name: String): String
+    /** A row that has nowhere to go: katachi recorded no line for what [text] names, such as a rule a katachi function adds. */
+    fun siteNotRecorded(text: String): String
 
-    /** The heading over the other files of [role]; [count] is `null` when there is none. */
-    fun siblingsSection(role: String, count: Int?, stale: Boolean): String
+    /** The heading over what is about a role; its title or summary is added after it by the caller. */
+    fun roleSection(name: String): String
 
-    val noSibling: String
+    val goToRole: String
+
+    /** Opens the list of the role's other files. */
+    fun openSibling(count: Int, stale: Boolean): String
 
     fun moreSiblings(count: Int): String
 
-    fun newFromTemplate(role: String): String
+    val newFromTemplate: String
+
+    /** The heading over what is about more than the file. */
+    val projectSection: String
 
     /** The run row while the module's check is running. */
     val checking: String

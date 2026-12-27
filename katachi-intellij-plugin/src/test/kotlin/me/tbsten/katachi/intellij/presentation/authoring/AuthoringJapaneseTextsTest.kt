@@ -92,10 +92,10 @@ class AuthoringJapaneseTextsTest {
         assertEquals(CountText.of(role().layout, stale = false, japaneseAuthoring), mark().tooltip.substringAfter(" — "))
 
         assertEquals(
-            listOf("Service1.kt", "Service2.kt", "Service3.kt", "+ このテンプレートから生成…", "---", "▶ 検査を実行（:arch:test）", "⟳ 定義を読み直す"),
+            listOf("Service1.kt", "Service2.kt", "Service3.kt", "このテンプレートから生成…", "---", "検査を実行（:arch:test）", "定義を読み直す"),
             texts(mark().menu(both, japaneseAuthoring)),
         )
-        assertEquals("⟳ 定義を読み直す", texts(mark(stale = true).menu(both, japaneseAuthoring)).first())
+        assertEquals("定義を読み直す", texts(mark(stale = true).menu(both, japaneseAuthoring)).first())
         assertEquals("domain.Service — 3 ファイル", mark().menu(both, japaneseAuthoring).title)
     }
 
@@ -113,7 +113,7 @@ class AuthoringJapaneseTextsTest {
     fun `日本語の template の ◆ は どの役割のテンプレートから生成するかを日本語で言い メニューも日本語`() {
         val template = mark(AnchorKind.Template)
         assertEquals("katachi: domain.Service のテンプレートから生成", template.tooltip)
-        assertEquals(listOf("+ このテンプレートから生成…", "⊞ ツールウィンドウで表示"), texts(template.menu(both, japaneseAuthoring)))
+        assertEquals(listOf("このテンプレートから生成…", "ツールウィンドウで表示"), texts(template.menu(both, japaneseAuthoring)))
         assertEquals("katachi: generate from domain.Service", mark(AnchorKind.Template, strings = englishAuthoring).tooltip)
     }
 

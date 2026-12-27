@@ -5,7 +5,7 @@ import me.tbsten.katachi.intellij.ide.withFeatureOff
 
 /** The generation switch of the settings in front of the menu a ◆ of a source file opens. */
 internal class GenerationSwitchGutterMenuTest : GutterMenuTestBase() {
-    private val generateRow = "+ New domain.Service from template…"
+    private val generateRow = "New from template…"
 
     fun `test 生成を切ると ◆ のメニューの生成の行だけが押せなくなり 戻すと押せる`() {
         val menu = openMenu()

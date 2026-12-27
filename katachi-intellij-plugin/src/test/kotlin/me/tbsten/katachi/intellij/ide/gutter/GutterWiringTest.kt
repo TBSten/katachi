@@ -50,12 +50,12 @@ internal class GutterWiringTest : GutterWiringTestBase() {
         save()
         assertTrue(isStale(redrawn().single()))
         val menu = menu()
-        assertEquals("⟳ Reload Definition", menu.shown().first())
+        assertEquals("Reload Definition", menu.shown().first())
 
         // The row is the real katachi.RefreshDefinition: Gradle runs again, and the gutter keeps the previous answer meanwhile.
         val gate = CompletableDeferred<Unit>()
         gradle.loads += LoadAnswer(definitionJson = definitionGeneratedAt(Instant.now().plusSeconds(1)), gate = gate)
-        choose(menu.row("⟳ Reload Definition"))
+        choose(menu.row("Reload Definition"))
         val loading = waitState("loading") { it is DefinitionState.Loading } as DefinitionState.Loading
         assertNotNull(loading.previous)
         val whileLoading = redrawn().single()
@@ -71,7 +71,7 @@ internal class GutterWiringTest : GutterWiringTestBase() {
         // No restart from the test: the refresher draws the open file again when the state changed.
         val fresh = redrawnByRefresher().single()
         assertFalse(fresh.tooltip.orEmpty(), isStale(fresh))
-        assertEquals("⟳ Reload Definition", menu().shown().last())
+        assertFalse(menu().shown().toString(), "Reload Definition" in menu().shown())
     }
 
     fun `test メニューの検査を実行は本物の RunCheck を引き 走っている間は押せず 終わると違反が答えられる`() {
@@ -83,15 +83,15 @@ internal class GutterWiringTest : GutterWiringTestBase() {
         val check = PlannedCheck(sarif = sarifText(root, listOf(SarifResult("UnexpectedFile", SOURCE, 3))), fails = true, gate = gate)
         gradle.checks += check
 
-        choose(menu().row("▶ Run the check (:arch:test)"))
+        choose(menu().row("Run the check (:arch:test)"))
         waitUntil("the check reached Gradle") { check.reachedGate.isCompleted }
         assertEquals(listOf(":arch:test"), gradle.checkRequests.single().taskNames)
 
         // While it runs the menu cannot start another.
         redrawn()
         val running = menu().shown()
-        assertTrue(running.toString(), "(disabled) ▶ Checking…" in running)
-        choose(menu().rows().first { it.templatePresentation.text.startsWith("▶") })
+        assertTrue(running.toString(), "(disabled) Checking…" in running)
+        choose(menu().row("Checking"))
         idle(300)
         assertEquals(1, gradle.checkRequests.size)
 
@@ -99,7 +99,7 @@ internal class GutterWiringTest : GutterWiringTestBase() {
         waitUntil("the SARIF was read") { violations.state.value is ViolationsState.Ready && violations.runningChecks.value.isEmpty() }
         assertEquals(listOf("katachi.UnexpectedFile"), violations.forFile(sourceFile()).map { it.ruleId })
         redrawn()
-        assertTrue(menu().shown().toString(), "▶ Run the check (:arch:test)" in menu().shown())
+        assertTrue(menu().shown().toString(), "Run the check (:arch:test)" in menu().shown())
         assertEquals(1, gradle.checkRequests.size)
     }
 
@@ -138,7 +138,7 @@ internal class GutterWiringTest : GutterWiringTestBase() {
     private fun runFromMenu(check: PlannedCheck, expectNotRun: Boolean = false) {
         val requests = gradle.checkRequests.size + 1
         gradle.checks += check
-        choose(menu().row("▶ Run the check"))
+        choose(menu().row("Run the check"))
         waitUntil("the check reached Gradle") { gradle.checkRequests.size == requests }
         waitUntil("the check ended") { violations.runningChecks.value.isEmpty() && (violations.state.value is ViolationsState.NotRun) == expectNotRun }
     }

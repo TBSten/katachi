@@ -30,21 +30,21 @@ internal class GutterMenuContentTest : GutterMenuTestBase() {
         ready(fileName, fileRoles(GutterFixtures.SERVICE_PATH, other, projectRoot = root))
         redrawn()
         val shown = menus().single().shown()
-        assertEquals("◇ Role api.Handler | HandlerRole.kt:1", shown.first())
-        assertEquals(false, shown.any { it.startsWith("+ New") })
+        assertEquals(listOf("== Role: api.Handler", "Go to the definition of the role | HandlerRole.kt:1"), shown.take(2))
+        assertEquals(false, shown.any { it.startsWith("New from template") })
     }
 
-    fun `test dumb mode でも メニューを組めて 更新は選べる`() {
-        val refresh = RecordingAction("refresh")
-        actions[GutterMenu.REFRESH] = refresh
+    fun `test dumb mode でも メニューを組めて 検査は選べる`() {
+        val runCheck = RecordingAction("run")
+        actions[GutterMenu.RUN_CHECK] = runCheck
         ready(fileName, fileRoles(GutterFixtures.SERVICE_PATH, service, projectRoot = root), explained())
         myFixture.configureByText(fileName, GutterFixtures.HEALTH_SERVICE_KT)
         DumbModeTestUtils.runInDumbModeSynchronously(project) {
             val handler = collectedInfos(myFixture.file).single().navigationHandler as GutterMenu
-            assertTrue(handler.shown().first().contains("Allowed by class HealthService"))
-            choose(handler.row("⟳ Reload Definition"))
+            assertTrue(handler.shown().toString(), handler.shown().any { it.contains("the rule that allows this: class HealthService") })
+            choose(handler.row("Run the check"))
         }
-        assertEquals(1, refresh.events.size)
+        assertEquals(1, runCheck.events.size)
     }
 
     fun `test 宣言が 200 個のファイルでも ◆ ごとにメニューを持ち 同じ宣言元は 1 回だけ探す`() {
@@ -59,12 +59,12 @@ internal class GutterMenuContentTest : GutterMenuTestBase() {
         assertEquals("each site is looked up once per call of the daemon", 2, definitions.resolved.size)
     }
 
-    fun `test ポップアップは見出しに宣言と Role を出し 行を速度検索の一覧に並べる`() {
+    fun `test ポップアップは見出しに判定と宣言を出し 行を速度検索の一覧に並べる`() {
         val menu = openMenu()
         val popup = menu.createPopup(com.intellij.openapi.actionSystem.DataContext.EMPTY_CONTEXT)
         try {
-            assertEquals("HealthService — domain.Service", popup.listStep.title)
-            assertEquals(menu.rows().size, popup.listStep.values.size)
+            assertEquals("Allowed — class HealthService", popup.listStep.title)
+            assertEquals("the other files are behind one row", menu.shown().count { !it.startsWith("== ") && !it.startsWith("  ") }, popup.listStep.values.size)
             assertTrue(popup.listStep.hasSubstep(popup.listStep.values.first()).not())
         } finally {
             popup.cancel()
@@ -76,7 +76,7 @@ internal class GutterMenuContentTest : GutterMenuTestBase() {
         ready(fileName, fileRoles(GutterFixtures.SERVICE_PATH, two, projectRoot = root), listOf(roleFileDeclarations(two, fileDeclarations(GutterFixtures.SERVICE_PATH))))
         drawn(fileName, GutterFixtures.HEALTH_SERVICE_KT)
         val menu = menus().single()
-        val submenu = menu.actionGroup(com.intellij.openapi.actionSystem.DataContext.EMPTY_CONTEXT).getChildren(null).filterIsInstance<GutterMenu.SubMenu>().single()
+        val submenu = menu.actionGroup(com.intellij.openapi.actionSystem.DataContext.EMPTY_CONTEXT).getChildren(null).filterIsInstance<GutterMenu.SubMenu>().single { it.templatePresentation.text == "New from template…" }
         assertTrue("a sub menu is hidden while indexing unless it is dumb aware", submenu.isDumbAware)
         assertTrue(submenu.isPopup)
 
@@ -101,16 +101,28 @@ internal class GutterMenuContentTest : GutterMenuTestBase() {
         val menu = menus().single()
 
         val shown = menu.shown()
-        assertTrue(shown.toString(), shown.contains("◆ Allowed by fun test_* & more | ServiceRole.kt:80"))
-        assertTrue(shown.toString(), shown.contains("activity_main.xml | res/layout"))
-        assertTrue(shown.toString(), shown.contains("Tom & Jerry.kt | res"))
+        assertTrue(shown.toString(), shown.contains("Go to the rule that allows this: fun test_* & more | ServiceRole.kt:80"))
+        assertTrue(shown.toString(), shown.contains("  activity_main.xml | res/layout"))
+        assertTrue(shown.toString(), shown.contains("  Tom & Jerry.kt | res"))
         assertTrue(shown.toString(), shown.contains("  Fake_service & co"))
         assertTrue(shown.toString(), shown.contains("  Real_service"))
         // What the popup itself puts on screen: the list item reads the presentation, mnemonic or not.
         val popup = menu.createPopup(com.intellij.openapi.actionSystem.DataContext.EMPTY_CONTEXT)
         try {
             val texts = popup.listStep.values.map { (it as PopupFactoryImpl.ActionItem).text }
-            assertTrue(texts.toString(), texts.containsAll(listOf("◆ Allowed by fun test_* & more", "activity_main.xml", "Tom & Jerry.kt", "+ New domain.Service from template…")))
+            assertTrue(texts.toString(), texts.containsAll(listOf("Go to the rule that allows this: fun test_* & more", "New from template…")))
+        } finally {
+            popup.cancel()
+        }
+    }
+
+    fun `test 行は 何が起きるかのアイコンを出し ほかのファイルの行はサブメニューを開く`() {
+        val popup = openMenu().createPopup(com.intellij.openapi.actionSystem.DataContext.EMPTY_CONTEXT)
+        try {
+            val items = popup.listStep.values.map { it as PopupFactoryImpl.ActionItem }
+            assertEquals(emptyList<String>(), items.filter { it.getIcon(false) == null }.map { it.text })
+            val step = popup.listStep as com.intellij.openapi.ui.popup.ListPopupStep<Any>
+            assertEquals(listOf("Open another file of the role (1)"), items.filter { step.hasSubstep(it) }.map { it.text })
         } finally {
             popup.cancel()
         }
@@ -123,14 +135,14 @@ internal class GutterMenuContentTest : GutterMenuTestBase() {
             override fun processError(category: String, message: String, details: Array<out String>, t: Throwable?) = emptySet<Action>()
         }) { refresh.templatePresentation.isEnabled = false }
         actions[GutterMenu.REFRESH] = refresh
-        val menu = openMenu()
+        val menu = openStaleMenu()
 
-        choose(menu.row("⟳ Reload Definition"))
+        choose(menu.row("Reload Definition"))
         assertEquals(emptyList<com.intellij.openapi.actionSystem.AnActionEvent>(), refresh.events)
         assertEquals(listOf(KatachiBundle.message("gutter.actionIgnored", "refresh")), balloons)
 
         balloons.clear()
-        DumbModeTestUtils.runInDumbModeSynchronously(project) { choose(menu.row("⟳ Reload Definition")) }
+        DumbModeTestUtils.runInDumbModeSynchronously(project) { choose(menu.row("Reload Definition")) }
         assertEquals("the platform says why itself while indexing", emptyList<String>(), balloons)
     }
 }

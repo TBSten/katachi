@@ -35,8 +35,8 @@ internal class GutterStateTableTest : AnnotatorTestBase() {
     private val service = roleModel("domain.Service", layoutEntry(GutterFixtures.SERVICE_PATH))
     private val serviceFile = "HealthService.kt"
     private val allowed = "katachi: domain.Service — allowed by class HealthService (ServiceRole.kt:80)"
-    private val allowedFirst = "◆ Allowed by class HealthService"
-    private val refreshFirst = "⟳ Reload Definition"
+    private val allowedFirst = "Go to the rule that allows this: class HealthService"
+    private val refreshFirst = "Reload Definition"
 
     private val ready get() = DefinitionState.Ready(listOf(snapshot), Freshness.Fresh)
     private fun readyStale(reason: StaleReason) = DefinitionState.Ready(listOf(snapshot), Freshness.Stale(DEFINITION_INSTANT, reason))
@@ -162,7 +162,7 @@ internal class GutterStateTableTest : AnnotatorTestBase() {
         open(serviceFile, GutterFixtures.HEALTH_SERVICE_KT)
         if (row.typing) typeAtStart("// a note\n")
         val mark = redrawn().singleOrNull()
-        val menuFirst = menus().firstOrNull()?.shown()?.firstOrNull()?.removePrefix("(disabled) ")?.substringBefore(" | ")
+        val menuFirst = menus().firstOrNull()?.shown()?.firstOrNull { !it.startsWith("== ") }?.removePrefix("(disabled) ")?.substringBefore(" | ")
         val underlines = annotated().filter { it.line != null }
         return Outcome(
             tooltip = mark?.tooltip,

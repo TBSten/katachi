@@ -26,31 +26,22 @@ internal class GutterGoldenChecks(private val service: LookupDefinitionService) 
     }
 
     /**
-     * The other files of a role as the menu lists them must be the role's other `matchedFiles`, by name, with the count in the heading;
-     * the list is cut where the menu says "… and N more".
+     * The other files of a role as the menu lists them must be the role's other `matchedFiles`, by name, with the count in the row that
+     * opens the list; the list is cut where the menu says "… and N more", and a role with no other file has no such row.
      */
     fun checkSiblings(relative: String, rows: List<String>, problems: MutableList<String>) {
         val definition = service.definitions.single().definition ?: return
-        var index = 0
-        while (index < rows.size) {
-            val heading = SIBLINGS_HEADING.matchEntire(rows[index])
-            index++
-            if (heading == null) continue
-            val roleName = heading.groupValues[1]
-            val declaredCount = heading.groupValues[2].takeIf { it.isNotEmpty() }?.toInt() ?: 0
+        rows.forEachIndexed { index, heading ->
+            val roleName = ROLE_HEADING.find(heading)?.groupValues?.get(1) ?: return@forEachIndexed
+            val section = rows.drop(index + 1).takeWhile { !it.startsWith("== ") }
+            val opener = section.indexOfFirst { SIBLINGS_ROW.matches(it) }
+            val declaredCount = section.getOrNull(opener)?.let { SIBLINGS_ROW.matchEntire(it)?.groupValues?.get(1)?.toInt() } ?: 0
             val role = definition.roles.single { it.qualifiedName == roleName }
             val others = role.layout.flatMap { it.matchedFiles }.distinct().filter { it != relative }
             if (declaredCount != others.size) problems += "$relative: the menu says $declaredCount other files of $roleName, the definition has ${others.size}"
-            val listed = mutableListOf<String>()
-            var more = 0
-            while (index < rows.size && rows[index] != "-----" && !rows[index].startsWith("==")) {
-                val row = rows[index++]
-                val cut = MORE_ROW.matchEntire(row)
-                when {
-                    cut != null -> more = cut.groupValues[1].toInt()
-                    !row.startsWith("(disabled)") -> listed += row.substringBefore(" | ")
-                }
-            }
+            val inside = if (opener < 0) emptyList() else section.drop(opener + 1).takeWhile { it.startsWith("  ") }.map { it.trimStart() }
+            val more = inside.firstNotNullOfOrNull { MORE_ROW.matchEntire(it)?.groupValues?.get(1)?.toInt() } ?: 0
+            val listed = inside.filterNot { it.startsWith("(disabled)") }.map { it.substringBefore(" | ") }
             val names = others.map { it.substringAfterLast('/') }
             if (!listed.all { it in names }) problems += "$relative: the menu lists ${listed - names.toSet()} as other files of $roleName, which are not in its matchedFiles"
             if (listed.size + more != others.size) problems += "$relative: the menu lists ${listed.size} (+$more more) of ${others.size} other files of $roleName"
@@ -138,7 +129,8 @@ internal class GutterGoldenChecks(private val service: LookupDefinitionService) 
     }
 
     private companion object {
-        val SIBLINGS_HEADING = Regex("""== Other files of (\S+?)(?: \((\d+)\))?""")
+        val ROLE_HEADING = Regex("""^== Role: (\S+)""")
+        val SIBLINGS_ROW = Regex("""Open another file of the role \((\d+)\) >""")
         val MORE_ROW = Regex("""\(disabled\) … and (\d+) more""")
         val DECLARED_AT = Regex("""declared at ([\w.\-]+\.kt):(\d+)""")
     }

@@ -17,7 +17,7 @@ internal object MenuInputs {
     fun of(mark: GutterMark, fileRoles: FileRoles): MenuInput {
         val file = fileRoles.projectRoot.resolve(fileRoles.relativePath)
         return MenuInput(
-            title = titleOf(mark, SiblingFiles.nameOf(fileRoles.relativePath)),
+            subject = subjectOf(mark, SiblingFiles.nameOf(fileRoles.relativePath)),
             file = file,
             module = fileRoles.module,
             stale = mark.stale,
@@ -39,14 +39,13 @@ internal object MenuInputs {
         )
     }
 
-    /** `<declaration> — <roles>` for a ◆ of a declaration, `<file name> — <roles>` for the one ◆ of a file (design 2.3). */
-    fun titleOf(mark: GutterMark, fileName: String): String {
-        val roles = mark.roles.joinToString(", ") { it.role.qualifiedName }
+    /** `<kind> <name>` for a ◆ of a declaration, whose roles are headings of the menu; `<file name> — <roles>` for the one ◆ of a file. */
+    fun subjectOf(mark: GutterMark, fileName: String): String {
         val target = mark.target
         return if (mark.placement == MarkPlacement.PerDeclaration && target is MarkTarget.Declaration) {
-            "${target.declaration.name} — $roles"
+            "${target.declaration.kind.jsonName} ${target.declaration.name}"
         } else {
-            "$fileName — $roles"
+            "$fileName — ${mark.roles.joinToString(", ") { it.role.qualifiedName }}"
         }
     }
 

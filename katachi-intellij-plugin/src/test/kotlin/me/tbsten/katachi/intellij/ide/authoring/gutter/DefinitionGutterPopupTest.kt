@@ -48,7 +48,7 @@ internal class DefinitionGutterPopupTest : DefinitionGutterTestBase() {
             assertEquals("domain.Service — 3 files", popup.listStep.title)
             assertTrue(popup.listStep.isSpeedSearchEnabled)
             assertEquals(
-                listOf("HealthService.kt", "PingService.kt", "UserService.kt", "+ Generate from this template…", "▶ Run the check (:arch:test)", "⟳ Reload Definition"),
+                listOf("HealthService.kt", "PingService.kt", "UserService.kt", "Generate from this template…", "Run the check (:arch:test)", "Reload Definition"),
                 texts(popup),
             )
             assertFalse(popup.listStep.hasSubstep(popup.listStep.values.first()))
@@ -59,7 +59,7 @@ internal class DefinitionGutterPopupTest : DefinitionGutterTestBase() {
         val menu = marksOf(twoTemplateRole()).first().menu
 
         menu.createPopup(DataContext.EMPTY_CONTEXT).use { popup ->
-            val generate = popup.listStep.values.single { (it as PopupFactoryImpl.ActionItem).text == "+ Generate from this template…" }
+            val generate = popup.listStep.values.single { (it as PopupFactoryImpl.ActionItem).text == "Generate from this template…" }
             assertTrue(popup.listStep.hasSubstep(generate))
         }
         val submenu = menu.actionGroup(DataContext.EMPTY_CONTEXT).getChildren(null).filterIsInstance<ActionGroup>().single()
@@ -75,7 +75,7 @@ internal class DefinitionGutterPopupTest : DefinitionGutterTestBase() {
 
         mark.menu.createPopup(DataContext.EMPTY_CONTEXT).use { popup ->
             assertEquals("generate from a.Service, b.Service", popup.listStep.title)
-            assertEquals(listOf("+ Generate from this template…", "⊞ Show in the tool window"), texts(popup))
+            assertEquals(listOf("Generate from this template…", "Show in the tool window"), texts(popup))
             assertTrue(popup.listStep.values.all { popup.listStep.hasSubstep(it) })
         }
         val submenus = mark.menu.actionGroup(DataContext.EMPTY_CONTEXT).getChildren(null).filterIsInstance<ActionGroup>()

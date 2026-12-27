@@ -26,6 +26,9 @@ internal sealed interface MenuTarget {
     data object Refresh : MenuTarget
 }
 
+/** The picture left of a row: what choosing it does. The IDE side turns it into one of the platform's icons. */
+internal enum class MenuIcon { GoTo, OpenFile, New, RunCheck, Reload, ToolWindow }
+
 /** One thing in the menu. */
 internal sealed interface MenuItem {
     /** A line to choose. [enabled] is `false` when it cannot be chosen now ([target] is `null` for a line that is only text). */
@@ -34,15 +37,14 @@ internal sealed interface MenuItem {
         val trailing: String? = null,
         val target: MenuTarget? = null,
         val enabled: Boolean = target != null,
+        val icon: MenuIcon? = null,
     ) : MenuItem
 
     /** A heading over the rows below it. */
     data class Section(val title: String) : MenuItem
 
     /** A line that opens [rows]. */
-    data class Submenu(val text: String, val rows: List<Row>) : MenuItem
-
-    data object Separator : MenuItem
+    data class Submenu(val text: String, val rows: List<Row>, val icon: MenuIcon? = null) : MenuItem
 }
 
 /** The menu of a ◆ (design 2.3): [title] over [items], in the order to show them. */
@@ -67,7 +69,8 @@ internal data class MenuModel(val title: String, val items: List<MenuItem>) {
          *
          * ```kotlin
          * val menu = MenuModel.of(MenuInputs.of(mark, fileRoles), MenuAvailability(runCheck = true, refresh = true, checkRunning = false), strings)
-         * menu.items.first() // the line that links to what allowed the declaration
+         * menu.title         // "Allowed — class HealthService"
+         * menu.items.first() // the heading "This declaration", over the row that goes to the rule that allows it
          * ```
          */
         fun of(input: MenuInput, availability: MenuAvailability, strings: GutterStrings): MenuModel = MenuModels.build(input, availability, strings)
@@ -104,7 +107,8 @@ internal data class RoleMenuInput(
 
 /** What [MenuModel.of] reads of one ◆. */
 internal data class MenuInput(
-    val title: String,
+    /** `class HealthService` for a ◆ of a declaration, `HealthRepository.kt — data.Repository` for the one ◆ of a file. */
+    val subject: String,
     /** The file the ◆ is in, absolute. */
     val file: Path,
     val module: KatachiModule,
