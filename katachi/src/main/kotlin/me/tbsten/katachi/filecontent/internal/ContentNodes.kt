@@ -124,13 +124,20 @@ public sealed interface ContentParseResult {
 
     /**
      * The text is not a file of the format; [location] is where the parser gave up, or `null` when it cannot say.
+     * [howToFix] and [label] replace the usual "fix the syntax" and `Invalid <format>` for a text that is not
+     * broken but that the check cannot read (a YAML file of several documents).
      *
      * ## Example 1: text that stops in the middle of a value
      * ```kt
      * ContentParseResult.Invalid("Unexpected end of input", ContentLocation(4, 1))
      * ```
      */
-    public data class Invalid(val message: String, val location: ContentLocation?) : ContentParseResult
+    public data class Invalid(
+        val message: String,
+        val location: ContentLocation?,
+        val howToFix: String? = null,
+        val label: String? = null,
+    ) : ContentParseResult
 }
 
 /**

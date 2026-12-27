@@ -7,6 +7,7 @@ import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.filecontent.internal.ContentFormat
 import me.tbsten.katachi.filecontent.internal.declareContentFileConstraint
 import me.tbsten.katachi.filecontent.internal.filesOfFormat
+import me.tbsten.katachi.filecontent.internal.syntaxErrorLabel
 import me.tbsten.katachi.filecontent.internal.failuresOfViolations
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.FileConstraint
@@ -178,7 +179,7 @@ private fun failuresOf(file: String, text: String, shape: XmlFileShape): List<Fi
         FileConstraintFailure(
             file = file,
             line = parsed.location.line,
-            reasons = listOf("Invalid XML" to parsed.message),
+            reasons = listOf(syntaxErrorLabel("XML", parsed.location.line) to parsed.message),
             howToFix = listOf("Fix the syntax of the file; nothing else can be checked until it parses"),
         ),
     )
