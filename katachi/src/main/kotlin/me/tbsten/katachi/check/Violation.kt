@@ -163,7 +163,11 @@ public class MissingFile internal constructor(
     /** Where in the `layout { }` block it was declared. */
     public val declaredAt: DeclarationSite,
     internal val symlink: SymlinkDeclaration? = null,
+    // Set when the file is on the disk and `files = …` leaves it out, which the report says rather than "not created".
+    internal val leftOutBy: LeftOutBy? = null,
 ) : Violation {
+    internal enum class LeftOutBy { GitIgnore, FileSelection }
+
     override val kind: ViolationKind get() = ViolationKind.Missing
     override val severity: Severity get() = Severity.Error
     override val label: String get() = "MissingFile"
