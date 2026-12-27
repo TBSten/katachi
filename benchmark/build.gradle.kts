@@ -16,6 +16,10 @@ dependencies {
     jmhImplementation(project(":katachi"))
     jmhImplementation(project(":katachi-konsist"))
     jmhImplementation(project(":katachi-konture"))
+    jmhImplementation(project(":katachi-json"))
+    jmhImplementation(project(":katachi-yaml"))
+    jmhImplementation(project(":katachi-xml"))
+    jmhImplementation(project(":katachi-markdown"))
     jmhImplementation(testFixtures(project(":katachi")))
 }
 
