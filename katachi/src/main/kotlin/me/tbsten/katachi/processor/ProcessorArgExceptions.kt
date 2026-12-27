@@ -94,12 +94,23 @@ public class KatachiInvalidProcessorArgException internal constructor(
 ) : KatachiDeclarationException(
     message = buildString {
         appendLine("Could not read the arguments of $serialName from --arg values.")
-        appendLine(cause.message)
-        append(
-            "Processor arguments may be String, Int, Long, Short, Byte, Float, Double, " +
-                "Boolean, Char, an enum, or a List/Set of one of those. Give a field a default " +
-                "value if it is fine to leave out of --arg.",
-        )
+        if (cause is kotlinx.serialization.MissingFieldException) {
+            // A user of a processor left an argument out: say what to pass, not how an author declares one.
+            val names = cause.missingFields.joinToString(", ")
+            appendLine("It needs: $names. Pass each as `--arg <name>=<value>`, for example `--arg ${cause.missingFields.first()}=<value>`.")
+            if (serialName.endsWith("GenerateCodeFromTemplate.Args")) {
+                append("The templates to pass, each by `role.id`, are listed by the `katachiTemplates` task.")
+            } else {
+                append("A processor's arguments are the fields of its Args class; a field with a default value may be left out.")
+            }
+        } else {
+            appendLine(cause.message)
+            append(
+                "Processor arguments may be String, Int, Long, Short, Byte, Float, Double, " +
+                    "Boolean, Char, an enum, or a List/Set of one of those. Give a field a default " +
+                    "value if it is fine to leave out of --arg.",
+            )
+        }
     },
     cause = cause,
 )

@@ -20,6 +20,7 @@ import me.tbsten.katachi.processor.ArchitectureProcessor
 import me.tbsten.katachi.processor.KatachiProcessorNotFoundException
 import me.tbsten.katachi.processor.KatachiProcessorNotInstantiableException
 import me.tbsten.katachi.processor.KatachiProcessorNotRunException
+import me.tbsten.katachi.processor.KatachiUnknownProcessorArgException
 
 // Every key is resolved, every processor instantiated and --arg names checked before any of them runs.
 internal fun runProcessors(
@@ -65,8 +66,15 @@ internal fun runProcessors(
     // run's `--arg` names cannot be judged without every answer, so nothing runs then.
     val answers = undeclaredArgNamesOf(selected, contexts)
     val unanswered = answers.filterValues { it.isFailure }.keys
+    // A misspelled `--arg` name is the user's typo, not a crash: it is printed under `[FAILED]`
+    // with the names that are known, and no processor runs.
+    var unknownArg: KatachiUnknownProcessorArgException? = null
     if (unanswered.isEmpty()) {
-        checkNoUnknownArgs(selected, contexts, rawArgs, argsFor, answers.mapValues { it.value.getOrThrow() })
+        try {
+            checkNoUnknownArgs(selected, contexts, rawArgs, argsFor, answers.mapValues { it.value.getOrThrow() })
+        } catch (e: KatachiUnknownProcessorArgException) {
+            unknownArg = e
+        }
     }
 
     data class Entry(val key: String, val result: Result<Any?>)
@@ -77,6 +85,7 @@ internal fun runProcessors(
                 ?: KatachiProcessorNotRunException(key, unanswered.toList())
             return@map Entry(key, Result.failure(failure))
         }
+        if (unknownArg != null) return@map Entry(key, Result.failure(unknownArg))
         val context = contexts.getValue(key)
         // A throw and a `Result.failure` land in the same place: on the command line, "could
         // not do the job" and "did the job, and the answer is no" both fail the run.
