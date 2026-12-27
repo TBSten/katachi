@@ -28,7 +28,7 @@ import me.tbsten.katachi.dsl.files.KatachiFileSystem
 @InternalKatachiApi
 public class RealFileSystem(
     workingDirectoryFile: File = File("").absoluteFile,
-) : KatachiFileSystem {
+) : KatachiFileSystem, SymbolicLinks {
     override val workingDirectory: FsPath = FsPath.of(workingDirectoryFile.absolutePath)
 
     override fun exists(path: FsPath): Boolean = path.toFile().exists()
@@ -48,6 +48,11 @@ public class RealFileSystem(
         // Sorted by the natural order of the name, not by a locale aware collator, so the
         // order is the same on every machine.
         return names.sorted().map { directory / it }
+    }
+
+    override fun linkTextAt(path: FsPath): String? {
+        val link = path.toFile().toPath()
+        return if (Files.isSymbolicLink(link)) Files.readSymbolicLink(link).toString() else null
     }
 
     override fun toString(): String = "RealFileSystem($workingDirectory)"
