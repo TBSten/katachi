@@ -1,5 +1,6 @@
 package me.tbsten.katachi.intellij.ide.gutter
 
+import com.intellij.util.ui.EmptyIcon
 import me.tbsten.katachi.intellij.model.DeclarationVerdict
 import me.tbsten.katachi.intellij.model.SourceDeclarationKind
 import me.tbsten.katachi.intellij.testing.GutterFixtures
@@ -39,6 +40,18 @@ internal class DeclarationLineMarkerTest : DeclarationLineMarkerTestBase() {
             ),
             marks.map { it.tooltip },
         )
+    }
+
+    fun `test 許されない宣言の ◆ だけが赤い 違反のメンバを持つだけの class と まだ計算していない宣言は 青いまま`() {
+        val answer = serviceWithMembers(declarationModel(SourceDeclarationKind.Val, "healthRepository", 8, DeclarationVerdict.Unexpected))
+        ready(serviceFile, fileRoles(GutterFixtures.SERVICE_PATH, service), answer)
+        drawn(serviceFile, GutterFixtures.HEALTH_SERVICE_KT)
+        val icons = collectedInfos(myFixture.file).sortedBy { it.startOffset }.map { it.element?.text to it.icon }
+        assertEquals(
+            listOf("HealthService" to KatachiIcons.gutter, "healthRepository" to KatachiIcons.gutterRejected, "currentHealth" to KatachiIcons.gutter),
+            icons,
+        )
+        assertFalse("both pictures are in the plugin", listOf(KatachiIcons.gutter, KatachiIcons.gutterRejected).any { it is EmptyIcon })
     }
 
     fun `test メンバの説明を持たない古い定義では メンバに ◆ を付けない`() {

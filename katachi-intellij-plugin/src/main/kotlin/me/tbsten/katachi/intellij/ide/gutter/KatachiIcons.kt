@@ -11,6 +11,9 @@ import javax.swing.Icon
 internal object KatachiIcons {
     val gutter: Icon by lazy { gutterIcon("/icons/gutter/katachi.svg") }
 
+    /** The red one, for a declaration the check rejects. */
+    val gutterRejected: Icon by lazy { gutterIcon("/icons/gutter/katachiRejected.svg") }
+
     /** The 16x16 katachi icon of the tool window, for the run configuration of a `*.katachi.kts` (KATACHI-100). */
     val tool: Icon by lazy {
         sdkCall("load the katachi icon") { IconLoader.getIcon("/icons/katachi.svg", KatachiIcons::class.java) }
