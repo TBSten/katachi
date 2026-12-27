@@ -1,0 +1,25 @@
+product: jvm/lib
+
+# katachi of this working tree. A project of your own does not need this block.
+repositories:
+  - mavenLocal
+
+dependencies:
+  # In `dependencies`, not `test-dependencies`: the definition lives in `src`, because a plugin
+  # can read the module's runtime classpath but not its test classpath.
+  - $libs.katachi
+
+plugins:
+  katachi:
+    enabled: true
+    architecture: com.example.architecture.projectArchitecture
+    processors:
+      layout: me.tbsten.katachi.check.LayoutCheck
+      fileConstraint: me.tbsten.katachi.check.FileConstraintCheck
+    args:
+      docs:
+        outputDir: ../docs
+
+settings:
+  kotlin:
+    allWarningsAsErrors: true
