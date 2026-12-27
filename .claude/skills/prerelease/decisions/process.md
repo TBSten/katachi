@@ -146,3 +146,73 @@ Mac の auto mode は `ticket.py set` の書き込みも止めるので、その
 
 手順 15・16 で、`katachiResolveRole`（KATACHI-575）の公開宣言がどのサンプルにも出ないと指摘した。サンプルの `processors { register(…) }` と README の手順に出すかを聞き、足さないと決まった。
 component-coverage.md の行は `なし: …` にした。次のチェックでは、この行を `未整備` として数えず、指摘としても出さない。
+
+## このまま: core/検査: layout の無い Role・1 つのファイルにも当たらない Role に警告は出さない
+- decision: このまま
+- file: exploratory:core
+- quote: layout が 1 つのファイルにも当たらない Role
+- decided: 2026-12-28 261227-01 KATACHI-588
+- by: 利用者（スレッド、探索的検証の一覧の「よしなに」「まあこれは許容かと」）
+
+Role を先に書いて layout を後から足す書き方と、書き終えた定義を区別できない。ファイルが実際に増えれば UnexpectedFile と MissingFile で必ず見つかるので、警告は足さない。
+次のチェックでは、この挙動を発見として出さない。
+
+## このまま: README の Getting started の例に import は書かない
+- decision: このまま
+- file: README.md
+- quote: Create one JVM module for the architecture definition.
+- decided: 2026-12-28 261227-01 KATACHI-588
+- by: 利用者（スレッド、探索的検証の一覧の「よしなに」「まあこれは許容かと」）
+
+手順の例を短く保つ。import は IDE が補う。
+次のチェックでは、この挙動を発見として出さない。
+
+## このまま: konture: enum の項目が classes { } に数えられるのは Konture の動き
+- decision: このまま
+- file: exploratory:konsist-konture
+- quote: Color.RED
+- decided: 2026-12-28 261227-01 KATACHI-588
+- by: 利用者（スレッド、探索的検証の一覧の「よしなに」「まあこれは許容かと」）
+
+Konture 自身の数え方で、katachi が変えられない。konture/Module.md に一言書く提案は人（docs）に回す。
+次のチェックでは、この挙動を発見として出さない。
+
+## このまま: docs: Readme という名前の Role がルートの README.md と衝突しても、今の止まり方のまま
+- decision: このまま
+- file: exploratory:file-content
+- quote: differ only in case
+- decided: 2026-12-28 261227-01 KATACHI-588
+- by: 利用者（スレッド、探索的検証の一覧の「よしなに」「まあこれは許容かと」）
+
+KatachiDocumentPathCaseCollisionException が直し方（名前を変える）まで書いて止まる。名前の予約はしない。
+次のチェックでは、この挙動を発見として出さない。
+
+## このまま: file-content: KDoc の「報告はこう出る」の例が実際の複数行と違っても、このまま
+- decision: このまま
+- file: katachi-json/src/main/kotlin/me/tbsten/katachi/json/JsonFileContent.kt
+- quote: package.json:2 $.name
+- decided: 2026-12-28 261227-01 KATACHI-588
+- by: 利用者（スレッド、探索的検証の一覧の「よしなに」「まあこれは許容かと」）
+
+読み間違いはしない。形式の例を 1 行に要約している。
+次のチェックでは、この挙動を発見として出さない。
+
+## このまま: cli-script: POSIX ロケールで日本語のパスだと JVM が読めないのは、このまま
+- decision: このまま
+- file: exploratory:cli-script
+- quote: InvalidPathException
+- decided: 2026-12-28 261227-01 KATACHI-588
+- by: 利用者（スレッド、探索的検証の一覧の「よしなに」「まあこれは許容かと」）
+
+LANG 未設定のコンテナで日本語のフォルダー名という狭い条件。brew で入れた人の環境（UTF-8）では起きない。パスが file:// の形で出るのは、人向けの表記として意図している。
+次のチェックでは、この挙動を発見として出さない。
+
+## このまま: diff: .gitignore が無い新規プロジェクトで .gradle/・.kotlin/ が no role に並ぶのは、このまま
+- decision: このまま
+- file: exploratory:diff
+- quote: 15 files are in no role
+- decided: 2026-12-28 261227-01 KATACHI-588
+- by: 利用者（スレッド、探索的検証の一覧の「よしなに」「まあこれは許容かと」）
+
+多くの利用者は .gitignore を持っている。diff の仕様ではなく導入手順（skill）の話なので、diff は変えない。
+次のチェックでは、この挙動を発見として出さない。
