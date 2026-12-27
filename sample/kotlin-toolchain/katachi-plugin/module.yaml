@@ -1,0 +1,7 @@
+product: jvm/amper-plugin
+
+description: Runs katachi's processors (katachiDocs, katachiTemplate, ...) for the module that holds the architecture definition
+
+pluginInfo:
+  id: katachi
+  settingsClass: me.tbsten.katachi.toolchain.KatachiSettings
