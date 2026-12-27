@@ -46,9 +46,9 @@ internal fun runScript(args: List<String>, context: ScriptContext): Int {
 
             command.endsWith(KATACHI_SCRIPT_EXTENSION) -> context.runKatachiScriptFile(command, rest)
 
-            command in REMOVED_CHECK_COMMANDS -> die(Messages.RunScript.removedCheckCommand("$CLI_COMMAND $command"))
+            command in REMOVED_CHECK_COMMANDS -> dieUsage(Messages.RunScript.removedCheckCommand("$CLI_COMMAND $command"))
 
-            command in REMOVED_FOR_THE_SKILL -> die(Messages.RunScript.removedForTheSkill("$CLI_COMMAND $command"))
+            command in REMOVED_FOR_THE_SKILL -> dieUsage(Messages.RunScript.removedForTheSkill("$CLI_COMMAND $command"))
 
             command in HELP_ANYWHERE && rest.any(::isHelp) -> {
                 context.out(context.usageOf(command))
@@ -68,7 +68,7 @@ internal fun runScript(args: List<String>, context: ScriptContext): Int {
 private fun ScriptContext.removedAgent(args: List<String>): Nothing {
     val sub = args.firstOrNull()?.takeUnless(::isHelp)
     val typed = if (sub == null) AGENT_COMMAND else "$AGENT_COMMAND $sub"
-    die(
+    dieUsage(
         if (sub in REMOVED_FOR_THE_SKILL) Messages.RunScript.removedForTheSkill(typed) else Messages.RunScript.removedCheckCommand(typed),
     )
 }

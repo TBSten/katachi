@@ -71,7 +71,7 @@ internal fun ScriptContext.resolveDependencyStyle(
             plan.fallback
         }
     } ?: return DependencyChoice(asked, null, plan)
-    if (arg != null) die(Messages.Scaffold.useDepsLiteralFix(note))
+    if (arg != null) dieUsage(Messages.Scaffold.useDepsLiteralFix(note))
     return DependencyChoice(Sourced("literal", Messages.Scaffold.notWrittenCatalog(asked.source)), note, plan)
 }
 

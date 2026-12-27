@@ -31,7 +31,7 @@ class ScaffoldOptionsSpec : FreeSpec({
 
         "scaffold は --package が無ければ例つきで止まる" {
             val run = runCapturing(createTempDirectory("katachi-project-"), listOf("scaffold"))
-            run.status shouldBe 1
+            run.status shouldBe 2
             run.err shouldContain "--package が必要です（例: --package com.example.app）"
         }
 
@@ -103,7 +103,7 @@ class ScaffoldOptionsSpec : FreeSpec({
 
             ok.status shouldBe 0
             ok.out shouldContain "パッケージ:   com.example"
-            keyword.status shouldBe 1
+            keyword.status shouldBe 2
             keyword.err shouldContain "Kotlin の予約語（when）"
             flag.status shouldBe 2
             flag.err shouldContain "scaffold: 知らないオプションです: --dry-run=yes"

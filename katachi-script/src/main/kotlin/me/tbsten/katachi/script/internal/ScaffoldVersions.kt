@@ -28,7 +28,7 @@ internal fun ScriptContext.resolveKatachiVersion(explicit: String): KatachiVersi
     if (version.isEmpty()) {
         die(Messages.Scaffold.cannotTellKatachiVersion)
     }
-    if (!KATACHI_VERSION_FORMAT.matches(version)) die(Messages.Scaffold.couldNotReadKatachi(version))
+    if (!KATACHI_VERSION_FORMAT.matches(version)) dieUsage(Messages.Scaffold.couldNotReadKatachi(version))
     requireKatachiVersion(version, source)
     return KatachiVersionChoice(version, source)
 }
@@ -44,8 +44,8 @@ internal fun ScriptContext.resolveKotlinVersion(root: Path, explicit: String?): 
         }
     }
     if (kotlin.isEmpty()) die(if (buildSrcUsesEmbeddedKotlin(root)) Messages.Scaffold.couldNotDetectEmbeddedKotlin else Messages.Scaffold.couldNotDetectKotlin)
-    if (explicit != null && !KOTLIN_VERSION_FORMAT.matches(kotlin)) die(Messages.Scaffold.couldNotReadKotlin(kotlin))
-    val (kotlinMajor, kotlinMinor) = majorMinor(kotlin) ?: die(Messages.Scaffold.couldNotReadKotlin(kotlin))
+    if (explicit != null && !KOTLIN_VERSION_FORMAT.matches(kotlin)) dieUsage(Messages.Scaffold.couldNotReadKotlin(kotlin))
+    val (kotlinMajor, kotlinMinor) = majorMinor(kotlin) ?: dieUsage(Messages.Scaffold.couldNotReadKotlin(kotlin))
     if (kotlinMajor < KOTLIN_MIN_MAJOR || (kotlinMajor == KOTLIN_MIN_MAJOR && kotlinMinor < KOTLIN_MIN_MINOR)) {
         val message = kotlinTooOldMessage(root, kotlin, kotlinFile, forScaffold = true)
         die(Messages.Scaffold.afterUpgradingRunScaffold(message))
