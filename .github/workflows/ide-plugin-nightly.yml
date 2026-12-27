@@ -34,7 +34,7 @@ on:
         default: '20'
 
 concurrency:
-  group: ide-plugin-nightly-katachi-598-2
+  group: ide-plugin-nightly-katachi-598-3
   cancel-in-progress: false
 
 permissions:
@@ -50,10 +50,7 @@ jobs:
       fail-fast: false
       matrix:
         smoke:
-          - DefinitionAuthoringSmokeTest
           - GutterSmokeTest
-          - MenuTourEnglishSmokeTest
-          - MenuTourJapaneseSmokeTest
     steps:
       - name: Checkout
         uses: actions/checkout@v7

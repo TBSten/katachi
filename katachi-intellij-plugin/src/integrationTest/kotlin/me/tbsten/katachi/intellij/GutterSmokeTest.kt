@@ -99,7 +99,9 @@ class GutterSmokeTest {
             }
             val gutter = bridge.describeGutter(service).lines()
             assertTrue("mark=6|menu|HealthService|katachi: Domain.Service — allowed by ${facts.allowedDeclaration} (ServiceRole.kt:${facts.allowedLine})" in gutter, gutter.toString())
-            assertEquals(1, gutter.count { it.startsWith("mark=") }, gutter.toString())
+            // The package, the import and the members have a ◆ of their own; no line has two.
+            val markedLines = gutter.filter { it.startsWith("mark=") }.map { it.substringBefore('|') }
+            assertEquals(markedLines.distinct(), markedLines, gutter.toString())
 
             // 2. The menu: the other files of the role, the template for the next file, and the way to the rule.
             // What the user sees, painted by the IDE itself (Starter's desktop screenshot is the wallpaper without screen-recording permission).
