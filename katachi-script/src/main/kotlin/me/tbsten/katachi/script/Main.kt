@@ -14,7 +14,7 @@ import me.tbsten.katachi.script.internal.runScript
  * ## Example 1: the entry point script
  *
  * ```kt
- * @file:DependsOn("me.tbsten.katachi:katachi-script:0.4.0")
+ * @file:DependsOn("me.tbsten.katachi:katachi-script:<version>")
  *
  * me.tbsten.katachi.script.main(args)
  * ```

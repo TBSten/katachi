@@ -2,8 +2,8 @@ package me.tbsten.katachi.script.internal
 
 internal object LintNamingMessages {
     fun flatGroupsMoreRoles(flatGroupsSize: Any?): Msg = Msg(
-        ja = "平たい group（直下に Role が 6 個以上あり、group を含まない）が $flatGroupsSize 件あります（preferences.nestedGroups = yes）。",
-        en = "Flat groups (6 or more Roles directly inside, no nested group): $flatGroupsSize (preferences.nestedGroups = yes).",
+        ja = "平たい group（直下に Role が 6 個以上あり、group を含まない）が $flatGroupsSize 件あります（katachi skill の設定 nestedGroups = yes）。",
+        en = "Flat groups (6 or more Roles directly inside, no nested group): $flatGroupsSize (nestedGroups = yes in the katachi skill setup).",
     )
 
     fun groupRoles(uriG: Any?, gLine: Any?, gName: Any?, gDirectRoles: Any?): Msg = Msg(
@@ -17,8 +17,8 @@ internal object LintNamingMessages {
     )
 
     fun sameWordGroups(size: Any?, limit: Any?): Msg = Msg(
-        ja = "同じ語で始まる・終わる Role が $limit 個以上並ぶ group が $size 件あります（preferences.nestedGroups = yes）。",
-        en = "Groups with $limit or more Roles that start or end with the same word: $size (preferences.nestedGroups = yes).",
+        ja = "同じ語で始まる・終わる Role が $limit 個以上並ぶ group が $size 件あります（katachi skill の設定 nestedGroups = yes）。",
+        en = "Groups with $limit or more Roles that start or end with the same word: $size (nestedGroups = yes in the katachi skill setup).",
     )
 
     fun sharedWord(position: Any?, word: Any?, names: Any?): Msg = Msg(
@@ -51,8 +51,8 @@ internal object LintNamingMessages {
     )
 
     fun filesNotSplitMore(unsplitFilesSize: Any?): Msg = Msg(
-        ja = "分けていないファイル（1 ファイルに Role か group が 2 つ以上）が $unsplitFilesSize 件あります（preferences.oneRolePerFile = yes）。",
-        en = "Files not split (2 or more Roles or groups in one file): $unsplitFilesSize (preferences.oneRolePerFile = yes).",
+        ja = "分けていないファイル（1 ファイルに Role か group が 2 つ以上）が $unsplitFilesSize 件あります（katachi skill の設定 oneRolePerFile = yes）。",
+        en = "Files not split (2 or more Roles or groups in one file): $unsplitFilesSize (oneRolePerFile = yes in the katachi skill setup).",
     )
 
     val writeOneRolePer: Msg = Msg(

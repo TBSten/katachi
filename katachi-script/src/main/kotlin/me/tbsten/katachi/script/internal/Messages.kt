@@ -133,9 +133,9 @@ internal object WorkdirMessages {
 
     fun definitionDirMissing(dirUri: Any?, moduleDir: Any?): Msg = Msg(
         ja = "定義のディレクトリがありません: $dirUri 。scaffold をまだ実行していないか、置き場所が違います" +
-            "（$moduleDir。違うなら --module-dir <パス> で指定するか、チェックリストの meta.moduleDir を直す）",
+            "（$moduleDir。違うなら --module-dir <パス> で置き場所を指定してください）",
         en = "The definition directory does not exist: $dirUri . Either scaffold has not run yet, or the location differs " +
-            "($moduleDir; if it is wrong, pass --module-dir <path>, or fix meta.moduleDir in the check list)",
+            "($moduleDir; if it is wrong, pass --module-dir <path> to say where it is)",
     )
 
     fun ambiguous(candidates: Any?): Msg = Msg(

@@ -17,7 +17,7 @@ import me.tbsten.katachi.script.option.Lang
  * ## Example 1: lay out the verification module from a script
  *
  * ```kt
- * @file:DependsOn("me.tbsten.katachi:katachi-script:0.4.0")
+ * @file:DependsOn("me.tbsten.katachi:katachi-script:<version>")
  *
  * import me.tbsten.katachi.script.*
  *
