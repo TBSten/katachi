@@ -2,6 +2,7 @@ package me.tbsten.katachi.test.dsl.files
 
 import me.tbsten.katachi.dsl.files.FsPath
 import me.tbsten.katachi.dsl.files.KatachiFileSystem
+import me.tbsten.katachi.dsl.files.internal.SymbolicLinks
 
 /**
  * An in-memory tree, built by [fakeFileSystem].
@@ -14,8 +15,16 @@ class FakeFileSystem internal constructor(
     override val workingDirectory: FsPath,
     private val files: Set<FsPath>,
     private val directories: Set<FsPath>,
-) : KatachiFileSystem {
-    override fun exists(path: FsPath): Boolean = path in files || path in directories
+    private val links: Map<FsPath, String> = emptyMap(),
+) : KatachiFileSystem, SymbolicLinks {
+    // A link answers for what it leads to, one step, as `java.io.File` does.
+    override fun exists(path: FsPath): Boolean {
+        val text = links[path] ?: return path in files || path in directories
+        val target = FsPath.of(text).takeIf { it.isAbsolute } ?: path.parent?.div(text)
+        return target in files || target in directories
+    }
+
+    override fun linkTextAt(path: FsPath): String? = links[path]
 
     override fun isDirectory(path: FsPath): Boolean = path in directories
 
@@ -57,10 +66,16 @@ fun fakeFileSystem(
 internal class FakeFileSystemBuilder {
     private val files = mutableSetOf<FsPath>()
     private val directories = mutableSetOf(FsPath.of("/"))
+    private val links = mutableMapOf<FsPath, String>()
 
     internal fun addFile(path: FsPath) {
         addAncestorsOf(path)
         files += path
+    }
+
+    internal fun addLink(path: FsPath, text: String) {
+        addFile(path)
+        links[path] = text
     }
 
     internal fun addDirectory(path: FsPath) {
@@ -71,7 +86,7 @@ internal class FakeFileSystemBuilder {
     internal fun build(workingDirectory: FsPath): FakeFileSystem {
         // The working directory is part of the tree even when nothing was declared in it.
         addDirectory(workingDirectory)
-        return FakeFileSystem(workingDirectory, files.toSet(), directories.toSet())
+        return FakeFileSystem(workingDirectory, files.toSet(), directories.toSet(), links.toMap())
     }
 
     private fun addAncestorsOf(path: FsPath) {
@@ -98,6 +113,11 @@ class FakeFileSystemScope internal constructor(
     /** Declares a file. */
     operator fun String.invoke() {
         builder.addFile(resolve(this))
+    }
+
+    /** Declares a symbolic link holding [text], which need not lead anywhere. */
+    infix fun String.linkTo(text: String) {
+        builder.addLink(resolve(this), text)
     }
 
     private fun resolve(key: String): FsPath =

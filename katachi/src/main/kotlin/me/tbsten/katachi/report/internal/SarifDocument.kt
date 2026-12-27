@@ -4,6 +4,7 @@ import me.tbsten.katachi.check.AmbiguousLayout
 import me.tbsten.katachi.check.MissingFile
 import me.tbsten.katachi.check.Severity
 import me.tbsten.katachi.check.StaleBaselineEntry
+import me.tbsten.katachi.check.SymlinkMismatch
 import me.tbsten.katachi.check.UncheckedCheck
 import me.tbsten.katachi.check.UncheckedFileConstraint
 import me.tbsten.katachi.check.UnsatisfiedFileConstraint
@@ -145,6 +146,11 @@ private fun propertiesOf(violation: Violation): SarifJson = sarifObject {
     put("path", violation.path)
     when (violation) {
         is MissingFile -> {
+            put("role", violation.role.qualifiedName)
+            put("declaredAt", violation.declaredAt.toString())
+        }
+
+        is SymlinkMismatch -> {
             put("role", violation.role.qualifiedName)
             put("declaredAt", violation.declaredAt.toString())
         }

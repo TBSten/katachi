@@ -9,7 +9,11 @@ import me.tbsten.katachi.dsl.internal.Glob
 import me.tbsten.katachi.dsl.internal.captureMismatchOf
 import java.util.IdentityHashMap
 
-internal class LayoutIndex(entries: List<LayoutEntry>) {
+internal class LayoutIndex(
+    entries: List<LayoutEntry>,
+    // Whether what is at the path is what the entry declares there, beyond the name matching.
+    private val holds: (LayoutEntry, String) -> Boolean = { _, _ -> true },
+) {
     private val knownDirectories: PrefixGlobIndex<Glob> = PrefixGlobIndex(
         entries.flatMapTo(linkedSetOf<String>()) { it.directoryPatterns() }.map { Glob.compile(it) },
     ) { it }
@@ -30,7 +34,10 @@ internal class LayoutIndex(entries: List<LayoutEntry>) {
     private val ignoredDirectories: PrefixGlobIndex<LayoutEntry> =
         entries.filter { it.kind == LayoutEntryKind.Ignore }.indexedByGlob()
 
-    val requiredFiles: List<LayoutEntry> = entries.filter { it.required }
+    // What the walk cannot settle: a required file may be missing, and a link may be a copy that another
+    // declaration (somebody's `anyFile()`) allows.
+    val settledAfterWalk: List<LayoutEntry> =
+        entries.filter { it.required || (it.symlink != null && !it.glob.hasWildcard) }
 
     private val nearby: NearbyCandidates = NearbyCandidates(entries)
 
@@ -69,7 +76,7 @@ internal class LayoutIndex(entries: List<LayoutEntry>) {
     ): Map<Role, LayoutEntry> {
         val matched = LinkedHashMap<Role, LayoutEntry>()
         for (entry in fileEntries.matching(file)) {
-            if (entry.captureMismatchOf(file) == null) matched.putIfAbsent(entry.role, entry)
+            if (entry.captureMismatchOf(file) == null && holds(entry, file)) matched.putIfAbsent(entry.role, entry)
         }
         val directory = file.parentPath()
         // `anyFile()` covers the files directly inside a directory and nothing deeper, and

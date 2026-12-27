@@ -10,6 +10,10 @@ import me.tbsten.katachi.ExperimentalKatachiApi
  * `files = gitTracked()` or a [FileSelection][me.tbsten.katachi.dsl.FileSelection] of your own can wrap a real
  * tree.
  *
+ * Nor is there one that says what a symbolic link holds. In a check over a file system of your own,
+ * [symlink][me.tbsten.katachi.dsl.symlink] therefore accepts any file, like `file()`; over a view of
+ * the real tree it checks the link.
+ *
  * ## Example 1: a minimal implementation of the four operations
  * ```kt
  * val fileSystem = object : KatachiFileSystem {

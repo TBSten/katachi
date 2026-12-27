@@ -5,6 +5,7 @@ import me.tbsten.katachi.check.CaptureMismatch
 import me.tbsten.katachi.check.MissingFile
 import me.tbsten.katachi.check.Severity
 import me.tbsten.katachi.check.StaleBaselineEntry
+import me.tbsten.katachi.check.SymlinkMismatch
 import me.tbsten.katachi.check.UncheckedCheck
 import me.tbsten.katachi.check.UncheckedDirectory
 import me.tbsten.katachi.check.UncheckedFile
@@ -32,6 +33,7 @@ internal fun isKatachiViolation(violation: Violation): Boolean = when (violation
     is UnexpectedFile,
     is UnexpectedDirectory,
     is CaptureMismatch,
+    is SymlinkMismatch,
     is MissingFile,
     is UncheckedFile,
     is UncheckedDirectory,
@@ -54,6 +56,7 @@ private val KATACHI_RULE_DESCRIPTIONS: Map<String, String> = mapOf(
     "UnexpectedFile" to "A file exists that no role's layout allows.",
     "UnexpectedDirectory" to "A directory exists that no role's layout mentions. Nothing below it was checked.",
     "CaptureMismatch" to "A file matches a layout pattern, but the levels one capture names do not hold the same value.",
+    "SymlinkMismatch" to "A path a role declared as a symbolic link holds something else, or a link that leads elsewhere or nowhere.",
     "MissingFile" to "A file a role declared without a wildcard does not exist.",
     "UnsatisfiedFileConstraint" to "A file constraint (fileConstraint { } or konsist { }) rejected a file.",
     "UncheckedFileConstraint" to "A file constraint was not evaluated or failed, so the run is a partial result.",

@@ -9,6 +9,8 @@ import me.tbsten.katachi.check.MissingFile
 import me.tbsten.katachi.check.NearbyLocation
 import me.tbsten.katachi.check.Severity
 import me.tbsten.katachi.check.StaleBaselineEntry
+import me.tbsten.katachi.check.SymlinkMismatch
+import me.tbsten.katachi.check.SymlinkMismatchFound
 import me.tbsten.katachi.check.UncheckedCheck
 import me.tbsten.katachi.check.UncheckedDirectory
 import me.tbsten.katachi.check.UncheckedDirectoryReason
@@ -74,6 +76,14 @@ internal fun everyKindOfViolation(roles: SarifRoles = SarifRoles()): List<Violat
                 CaptureOccurrence(name = "feature", transform = "pascalCase", level = 8, value = "Home", expected = "Home"),
             ),
             expectedPath = "feature/home/src/main/kotlin/com/example/feature/home/HomeScreen.kt",
+        ),
+        SymlinkMismatch(
+            path = "docs/CLAUDE.md",
+            role = roles.repository,
+            declaredAt = repositorySite,
+            found = SymlinkMismatchFound.OtherTarget,
+            expectedTarget = "docs/AGENTS.md",
+            actualTarget = "AGENTS.md",
         ),
         MissingFile(
             path = "core/domain/src/main/kotlin/com/example/domain/GetOrderUseCase.kt",

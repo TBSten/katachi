@@ -90,6 +90,16 @@
               }
             },
             {
+              "id": "katachi.SymlinkMismatch",
+              "name": "SymlinkMismatch",
+              "shortDescription": {
+                "text": "A path a role declared as a symbolic link holds something else, or a link that leads elsewhere or nowhere."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
               "id": "katachi.UncheckedCheck",
               "name": "UncheckedCheck",
               "shortDescription": {
@@ -175,7 +185,7 @@
       "results": [
         {
           "ruleId": "katachi.UnexpectedFile",
-          "ruleIndex": 13,
+          "ruleIndex": 14,
           "level": "error",
           "message": {
             "text": "No role is defined for this file.\n\nNearby locations:\n  domain.UseCase core/domain/src/main/kotlin/com/example/domain/ (*UseCase.kt)\n\nHow to fix:\n  - Move it to one of the locations above, with a name matching the pattern in parentheses\n  - Delete it if it is not needed\n  - Add a new role for it:\n      \"Helper\".role {\n        layout {\n          \"app/src/main/kotlin/com/example\" / \"Helper\".ktFile()\n        }\n      }"
@@ -198,7 +208,7 @@
         },
         {
           "ruleId": "katachi.UnexpectedDirectory",
-          "ruleIndex": 12,
+          "ruleIndex": 13,
           "level": "error",
           "message": {
             "text": "No role is defined for this directory. Nothing below it was checked.\n\nHow to fix:\n  - Delete it if it is not needed\n  - Declare what belongs in it in the layout of an existing role\n  - Add a new role for it:\n      \"Legacy\".role {\n        layout {\n          \"legacy\".ignore()\n        }\n      }"
@@ -277,6 +287,48 @@
           }
         },
         {
+          "ruleId": "katachi.SymlinkMismatch",
+          "ruleIndex": 8,
+          "level": "error",
+          "message": {
+            "text": "Role domain.Repository declares a symbolic link here, but the link points to another place.\nPoints to: AGENTS.md\nExpected target: docs/AGENTS.md\nDeclared at: RepositoryRole.kt:9\n\nHow to fix:\n  - Replace it with a symbolic link whose target is AGENTS.md\n  - If it points to the right place, write symlink(to = \"AGENTS.md\") at RepositoryRole.kt:9"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "android/architecture-test/src/test/kotlin/com/example/roles/RepositoryRole.kt",
+                  "uriBaseId": "%SRCROOT%"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "relatedLocations": [
+            {
+              "id": 1,
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "android/docs/CLAUDE.md",
+                  "uriBaseId": "%SRCROOT%"
+                }
+              },
+              "message": {
+                "text": "What is there instead of the link"
+              }
+            }
+          ],
+          "properties": {
+            "kind": "Unexpected",
+            "severity": "Error",
+            "path": "docs/CLAUDE.md",
+            "role": "domain.Repository",
+            "declaredAt": "RepositoryRole.kt:9"
+          }
+        },
+        {
           "ruleId": "katachi.MissingFile",
           "ruleIndex": 6,
           "level": "error",
@@ -320,7 +372,7 @@
         },
         {
           "ruleId": "katachi.UnsatisfiedFileConstraint",
-          "ruleIndex": 14,
+          "ruleIndex": 15,
           "level": "error",
           "message": {
             "text": "Role: domain.UseCase / FileConstraint: \"外から使えること\"\nDeclaration: GetUserUseCase (line 7)\nDeclared at: UseCaseRole.kt:16 (layout of core/domain)"
@@ -573,7 +625,7 @@
         },
         {
           "ruleId": "katachi.UncheckedFile",
-          "ruleIndex": 10,
+          "ruleIndex": 11,
           "level": "error",
           "message": {
             "text": "Katachi failed while checking this file, so nothing is known about it.\nCause: java.lang.IllegalStateException: unreadable\n\nHow to fix:\n  - Check that the file is readable, then run the check again\n  - If it is, report this at https://github.com/TBSten/katachi/issues with the cause above"
@@ -596,7 +648,7 @@
         },
         {
           "ruleId": "katachi.UncheckedDirectory",
-          "ruleIndex": 9,
+          "ruleIndex": 10,
           "level": "error",
           "message": {
             "text": "Katachi failed while checking this directory. Nothing below it was checked.\nCause: java.io.IOException: Permission denied\n\nHow to fix:\n  - Check that the directory is readable, then run the check again\n  - If it is, report this at https://github.com/TBSten/katachi/issues with the cause above"
@@ -636,7 +688,7 @@
         },
         {
           "ruleId": "katachi.UncheckedCheck",
-          "ruleIndex": 8,
+          "ruleIndex": 9,
           "level": "error",
           "message": {
             "text": "Katachi failed while running com.example.TodoCheck, so nothing it would have reported is known.\nCause: java.lang.IllegalStateException: broken check\n\nHow to fix:\n  - Read the cause above and fix the check, or stop passing it to assert()\n  - Report it at https://github.com/TBSten/katachi/issues if the check is one of katachi's"
@@ -663,7 +715,7 @@
         },
         {
           "ruleId": "katachi.UncheckedFileConstraint",
-          "ruleIndex": 11,
+          "ruleIndex": 12,
           "level": "error",
           "message": {
             "text": "Nothing evaluated this constraint, so nothing is known about it.\nRole: domain.Repository\nDeclared at: RepositoryRole.kt:9\n\nHow to fix:\n  - Pass FileConstraintCheck() to assert(): projectArchitecture.assert(FileConstraintCheck())\n  - Remove the constraint at RepositoryRole.kt:9 if it is no longer wanted"

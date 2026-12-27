@@ -49,6 +49,8 @@ import me.tbsten.katachi.dsl.internal.requireValidIdentifier
  *   than one template, noticed when the layout is flattened.
  * @throws KatachiTemplateOnWildcardException when this declaration's path still holds an
  *   unnamed `*` or `**`, noticed when the layout is flattened.
+ * @throws KatachiTemplateOnSymlinkException when this declaration is a [symlink], noticed when the
+ *   layout is flattened.
  * @featured
  */
 @ExperimentalKatachiApi
