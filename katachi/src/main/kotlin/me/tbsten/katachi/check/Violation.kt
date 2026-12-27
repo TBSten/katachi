@@ -2,6 +2,7 @@ package me.tbsten.katachi.check
 
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.Role
+import me.tbsten.katachi.dsl.internal.SymlinkDeclaration
 
 /**
  * One problem found by a check.
@@ -141,7 +142,7 @@ public class UnexpectedDirectory internal constructor(
 }
 
 /**
- * A file a role declared, with nothing at that path.
+ * A file, or a symbolic link, a role declared, with nothing at that path.
  *
  * Only a declaration without a wildcard can end up here: a pattern describes a place that
  * fills up over time, and no matches is a normal state for one.
@@ -161,6 +162,7 @@ public class MissingFile internal constructor(
     public val role: Role,
     /** Where in the `layout { }` block it was declared. */
     public val declaredAt: DeclarationSite,
+    internal val symlink: SymlinkDeclaration? = null,
 ) : Violation {
     override val kind: ViolationKind get() = ViolationKind.Missing
     override val severity: Severity get() = Severity.Error

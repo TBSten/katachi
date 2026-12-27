@@ -20,8 +20,8 @@ public enum class ViolationKind {
     /**
      * Something exists that no role allows. Delete it, move it, or declare it.
      *
-     * A file or directory nothing declared, or a file whose bound captures disagree
-     * ([CaptureMismatch]).
+     * A file or directory nothing declared, a file whose bound captures disagree
+     * ([CaptureMismatch]), or something other than a declared link ([SymlinkMismatch]).
      */
     Unexpected,
 

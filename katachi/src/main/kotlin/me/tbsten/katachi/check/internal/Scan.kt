@@ -1,6 +1,7 @@
 package me.tbsten.katachi.check.internal
 
 import me.tbsten.katachi.check.MissingFile
+import me.tbsten.katachi.check.SymlinkMismatch
 import me.tbsten.katachi.check.UncheckedDirectory
 import me.tbsten.katachi.check.UncheckedDirectoryReason
 import me.tbsten.katachi.check.UncheckedFile
@@ -54,6 +55,7 @@ internal fun Architecture.scanProject(
     val evaluation = evaluateLayout(modules.indexWith(moduleResolver), reusing)
     return Scan(
         fileSystem = selected,
+        links = DeclaredLinks(evaluation.entries, fileSystem, projectRoot.path),
         root = projectRoot.path,
         evaluation = evaluation,
         moduleFailures = modules.unchecked,
@@ -63,16 +65,19 @@ internal fun Architecture.scanProject(
 
 private class Scan(
     private val fileSystem: KatachiFileSystem,
+    private val links: DeclaredLinks,
     private val root: FsPath,
     private val evaluation: LayoutEvaluation,
     private val moduleFailures: List<UncheckedDirectory>,
     private val roleNames: RoleNameSuggestions,
 ) {
-    private val layout = LayoutIndex(evaluation.entries)
+    private val layout = LayoutIndex(evaluation.entries, links::holds)
 
     private val violations = mutableListOf<Violation>()
 
     private val visitedFiles = mutableSetOf<String>()
+
+    private val mismatchedLinks = mutableSetOf<String>()
 
     private val filesByRole = LinkedHashMap<Role, MutableList<String>>()
 
@@ -83,10 +88,10 @@ private class Scan(
         // within the `Failed` group that order is what the reader sees.
         violations += moduleFailures
         walk(root, "")
-        for (entry in layout.requiredFiles) {
+        for (entry in layout.settledAfterWalk) {
             // One declaration at a time: the entries are independent of each other, so the
             // ones after a bad entry still have an answer to give.
-            catching { reportIfMissing(entry) }
+            catching { reportIfUnmet(entry) }
                 .onFailure { cause -> violations += UncheckedFile(path = entry.path, cause = cause) }
         }
         return ScanResult(
@@ -103,13 +108,17 @@ private class Scan(
         )
     }
 
-    private fun reportIfMissing(entry: LayoutEntry) {
-        if (entry.path in visitedFiles) return
-        violations += MissingFile(
-            path = entry.path,
-            role = entry.role,
-            declaredAt = entry.declaredAt,
-        )
+    private fun reportIfUnmet(entry: LayoutEntry) {
+        if (entry.path in visitedFiles || (entry.symlink != null && links.isDirectory(entry.path))) {
+            links.mismatchOf(entry, entry.path)?.let(::report)
+        } else if (entry.required) {
+            violations += MissingFile(entry.path, entry.role, entry.declaredAt, entry.symlink)
+        }
+    }
+
+    // One path never earns two blocks, however many declarations it fails.
+    private fun report(mismatch: SymlinkMismatch) {
+        if (mismatchedLinks.add(mismatch.path)) violations += mismatch
     }
 
     private fun walk(directory: FsPath, path: String) {
@@ -157,6 +166,7 @@ private class Scan(
     private fun visitDirectory(directory: FsPath, path: String) {
         if (layout.isIgnored(path)) return
         if (!layout.isKnown(path)) {
+            links.mismatchOn(path)?.let { return report(it) }
             violations += UnexpectedDirectory(path, suggestedRole = roleNames.nameFor(path))
             return
         }
@@ -175,6 +185,7 @@ private class Scan(
         // pays for one comparison instead of a second pass over every declaration.
         if (roles.size > 1) fileOverlaps.record(path, layout.claimsOn(path))
         if (roles.isNotEmpty()) return
+        links.mismatchOn(path)?.let { return report(it) }
         // A pattern did match, and only a bound capture held the file back: that is a more
         // useful thing to say than "no role", and it names where the file should be.
         val (entry, mismatch) = layout.captureMismatchesOn(path).firstOrNull() ?: run {

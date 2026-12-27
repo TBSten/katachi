@@ -5,6 +5,7 @@ import me.tbsten.katachi.check.CaptureMismatch
 import me.tbsten.katachi.check.MissingFile
 import me.tbsten.katachi.check.Severity
 import me.tbsten.katachi.check.StaleBaselineEntry
+import me.tbsten.katachi.check.SymlinkMismatch
 import me.tbsten.katachi.check.UncheckedCheck
 import me.tbsten.katachi.check.UncheckedDirectory
 import me.tbsten.katachi.check.UncheckedFile
@@ -48,6 +49,7 @@ internal fun baselineRuleOf(violation: Violation): BaselineRule = when (violatio
     is UnexpectedFile -> BaselineRule.ByPath
     is UnexpectedDirectory -> BaselineRule.ByPath
     is CaptureMismatch -> BaselineRule.ByPath
+    is SymlinkMismatch -> BaselineRule.ByPath
     is MissingFile -> BaselineRule.ByPath
     is UnsatisfiedFileConstraint -> BaselineRule.ByDeclaration
     // What the run could not look at is a hole, not a violation. Holding it back would make the

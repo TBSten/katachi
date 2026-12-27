@@ -14,7 +14,8 @@ private const val NEARBY_LIMIT: Int = 3
 internal class NearbyCandidates(entries: List<LayoutEntry>) {
     // Built on the first unexpected file, not up front: a clean walk never asks for a neighbour,
     // and building the list compiles a glob per level of every entry.
-    private val candidates: List<NearbyCandidate> by lazy { entries.candidates() }
+    // Without the links: a file moved to where a link is declared is still a violation there.
+    private val candidates: List<NearbyCandidate> by lazy { entries.filter { it.symlink == null }.candidates() }
 
     fun nearbyOf(file: String): List<NearbyLocation> {
         val directory = file.parentPath()
