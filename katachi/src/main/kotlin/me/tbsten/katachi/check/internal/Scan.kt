@@ -115,19 +115,7 @@ private class Scan(
         if (entry.path in visitedFiles || (entry.symlink != null && links.isDirectory(entry.path))) {
             links.mismatchOf(entry, entry.path)?.let(::report)
         } else if (entry.required) {
-            violations += MissingFile(entry.path, entry.role, entry.declaredAt, entry.symlink, leftOutBy = leftOutBy(root / entry.path))
-        }
-    }
-
-    // A declared file that is on the disk but that the file selection does not show: it is "missing" only to the
-    // check. `files = gitTracked()` (the default) is the one that does this, for a file git ignores.
-    private fun leftOutBy(path: FsPath): MissingFile.LeftOutBy? {
-        val onDisk = catching { unfiltered.exists(path) && !unfiltered.isDirectory(path) }.getOrDefault(false)
-        if (!onDisk) return null
-        return if (fileSystem is me.tbsten.katachi.dsl.files.internal.GitTrackedFileSystem) {
-            MissingFile.LeftOutBy.GitIgnore
-        } else {
-            MissingFile.LeftOutBy.FileSelection
+            violations += MissingFile(entry.path, entry.role, entry.declaredAt, entry.symlink, leftOutBy = leftOutBy(unfiltered, fileSystem, root / entry.path))
         }
     }
 

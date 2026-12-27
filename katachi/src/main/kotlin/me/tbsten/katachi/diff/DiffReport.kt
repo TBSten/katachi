@@ -42,10 +42,7 @@ import me.tbsten.katachi.processor.internal.projectWalk
  * - otherwise `before` against `after` (`git diff before..after`). An empty `after` means the
  *   working tree, untracked files included.
  *
- * `before..after` compares two points, not what a branch changed. When `main` has moved on since
- * the branch was cut, `--arg before=origin/main` shows what `main` gained as deleted files. To see
- * only the branch's own change, as a pull request does, use `--arg before=<merge-base>` (the
- * output of `git merge-base origin/main HEAD`) or `--arg pr=`.
+ * `before..after` compares two points, so a moved-on `origin/main` shows as deleted: use `<merge-base>`.
  *
  * ## The report as data
  *
@@ -145,7 +142,7 @@ public object DiffReport : ArchitectureProcessor<DiffReport.Args, Unit> {
      */
     @Serializable
     public data class Args(
-        /** The ref the change starts from. A branch that has moved on, such as `origin/main`, shows what it gained as deleted: use its merge-base to see only your change. Ignored when [pr][Args.pr] is set. */
+        /** The ref the change starts from. Use a merge-base, not a moved-on `origin/main`. Ignored when [pr][Args.pr] is set. */
         val before: String = "HEAD",
         /** The ref the change ends at; empty for the working tree. Ignored when [pr][Args.pr] is set. */
         val after: String = "",
