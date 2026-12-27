@@ -38,10 +38,10 @@ internal class DefinitionGutterTest : DefinitionGutterTestSupport() {
                 "HealthService.kt | core/service",
                 "PingService.kt | core/service",
                 "UserService.kt | core/service",
-                "+ Generate from this template…",
+                "Generate from this template…",
                 "-----",
-                "(disabled) ▶ Run the check (:arch:test)",
-                "(disabled) ⟳ Reload Definition",
+                "(disabled) Run the check (:arch:test)",
+                "(disabled) Reload Definition",
             ),
             menu.shown(),
         )
@@ -63,7 +63,7 @@ internal class DefinitionGutterTest : DefinitionGutterTestSupport() {
     fun `test Generate を選ぶと 定義ファイルを起点に template を選んだ状態でダイアログを開く`() {
         val menu = openedMarks().first().menu
 
-        menu.row("+ Generate from this template").choose()
+        menu.row("Generate from this template").choose()
 
         val definitionFile = Paths.get(myFixture.file.virtualFile.path)
         assertEquals(listOf(GenerateDialogRequest(EntryOrigin.Definition(definitionFile), templateId, emptyMap())), effects.dialogs)
@@ -73,9 +73,9 @@ internal class DefinitionGutterTest : DefinitionGutterTestSupport() {
     fun `test template の ◆ は Generate と ツールウィンドウで見る を持ち それぞれ選べる`() {
         val menu = openedMarks().last().menu
 
-        assertEquals(listOf("+ Generate from this template…", "⊞ Show in the tool window"), menu.shown())
-        menu.row("⊞ Show in the tool window").choose()
-        menu.row("+ Generate from this template").choose()
+        assertEquals(listOf("Generate from this template…", "Show in the tool window"), menu.shown())
+        menu.row("Show in the tool window").choose()
+        menu.row("Generate from this template").choose()
 
         assertEquals(listOf(templateId), effects.revealed)
         assertEquals(listOf(templateId), effects.dialogs.map { it.initialTemplate })
@@ -88,8 +88,8 @@ internal class DefinitionGutterTest : DefinitionGutterTestSupport() {
         actions[GutterMenu.REFRESH] = refresh
         val menu = openedMarks().first().menu
 
-        menu.row("▶ Run the check").choose()
-        menu.row("⟳ Reload Definition").choose()
+        menu.row("Run the check").choose()
+        menu.row("Reload Definition").choose()
 
         assertEquals(1, runCheck.events.size)
         assertEquals(1, refresh.events.size)

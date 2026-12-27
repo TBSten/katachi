@@ -107,21 +107,20 @@ internal class DebugBridgeGutterActionsTest : DebugBridgeGutterActionsTestBase()
     }
 
     fun `test chooseFromGutterLater は 選んだ直後は行を実行せず EDT を回すと実行する`() {
-        val refresh = RecordingAction("Refresh")
-        actions[GutterMenu.RUN_CHECK] = RecordingAction("Run the check")
-        actions[GutterMenu.REFRESH] = refresh
+        val runCheck = RecordingAction("Run the check")
+        actions[GutterMenu.RUN_CHECK] = runCheck
         serviceReady()
         drawn(serviceFile, GutterFixtures.HEALTH_SERVICE_KT)
 
-        assertEquals("chosen=⟳ Reload Definition", withBridge { it.chooseFromGutterLater(servicePath, 7, "⟳ Reload") })
-        assertEquals("not yet", 0, refresh.events.size)
+        assertEquals("chosen=Run the check (:arch:test)", withBridge { it.chooseFromGutterLater(servicePath, 7, "Run the check") })
+        assertEquals("not yet", 0, runCheck.events.size)
         PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        assertEquals(1, refresh.events.size)
+        assertEquals(1, runCheck.events.size)
 
-        assertEquals("chosen=none", withBridge { it.chooseFromGutterLater(servicePath, 7, "◆ Allowed by") })
-        assertEquals("chosen=none", withBridge { it.chooseFromGutterLater(servicePath, 2, "⟳") })
+        assertEquals("chosen=none", withBridge { it.chooseFromGutterLater(servicePath, 7, "Go to the rule") })
+        assertEquals("chosen=none", withBridge { it.chooseFromGutterLater(servicePath, 2, "Run") })
         PlatformTestUtil.dispatchAllEventsInIdeEventQueue()
-        assertEquals(1, refresh.events.size)
+        assertEquals(1, runCheck.events.size)
     }
 
     fun `test setGutterIcons は Kotlin と md の両方の ◆ を 消して 戻す`() {

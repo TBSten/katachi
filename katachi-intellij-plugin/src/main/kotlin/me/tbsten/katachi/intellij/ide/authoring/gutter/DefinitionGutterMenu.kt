@@ -23,6 +23,7 @@ import me.tbsten.katachi.intellij.ide.gutter.GutterActions
 import me.tbsten.katachi.intellij.ide.gutter.GutterMenu
 import me.tbsten.katachi.intellij.ide.gutter.GutterNavigation
 import me.tbsten.katachi.intellij.ide.gutter.GutterPorts
+import me.tbsten.katachi.intellij.ide.gutter.KatachiIcons
 import me.tbsten.katachi.intellij.ide.sdkCall
 import me.tbsten.katachi.intellij.presentation.authoring.DefinitionGutterMark
 import me.tbsten.katachi.intellij.presentation.authoring.DefinitionMenuAvailability
@@ -68,7 +69,7 @@ internal class DefinitionGutterMenu(
                 is DefinitionMenuItem.Row -> group.add(RowAction(item.unlessTurnedOff()) { perform(it, context) })
                 is DefinitionMenuItem.Section -> group.add(Separator.create(item.title))
                 is DefinitionMenuItem.Submenu ->
-                    group.add(GutterMenu.SubMenu(item.text, item.rows.map { row -> RowAction(row.unlessTurnedOff()) { perform(it, context) } }))
+                    group.add(GutterMenu.SubMenu(item.text, item.icon, item.rows.map { row -> RowAction(row.unlessTurnedOff()) { perform(it, context) } }))
                 DefinitionMenuItem.Separator -> group.add(Separator.getInstance())
             }
         }
@@ -103,6 +104,7 @@ internal class DefinitionGutterMenu(
         init {
             // `AnAction(String)` reads `_` and `&` as a mnemonic: a file `activity_main.xml` keeps its `_`.
             templatePresentation.setText(row.text, false)
+            templatePresentation.icon = KatachiIcons.of(row.icon)
         }
 
         override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT

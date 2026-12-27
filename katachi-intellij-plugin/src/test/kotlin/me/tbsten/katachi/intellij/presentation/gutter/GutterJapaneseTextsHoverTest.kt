@@ -31,7 +31,7 @@ class GutterJapaneseTextsHoverTest : GutterJapaneseTextsTestBase() {
 
     @Test
     fun `日本語の文言はどれも日本語の文字を含み 英語の文言は日本語を含まず どちらも引数を埋め残さない`() {
-        val exceptions = setOf("roleRow") // `◇ Role X`: Role is the DSL's word in both languages.
+        val exceptions = setOf("roleSection", "underRole") // `Role: X`: Role is the DSL's word in both languages.
         for ((name, text) in textsOf(japaneseGutter)) {
             assertFalse("ja $name: $text", PLACEHOLDER.containsMatchIn(text))
             if (name !in exceptions) assertTrue("ja $name: $text", JAPANESE.containsMatchIn(text))

@@ -46,13 +46,12 @@ internal fun menuInputOf(mark: GutterMark, roles: FileRoles, unresolved: Map<Dec
 
 internal val ALL_ACTIONS: MenuAvailability = MenuAvailability(runCheck = true, refresh = true, checkRunning = false)
 
-/** The rows of [model] as `text | trailing` lines, `-----` for a separator and `== title` for a heading: what a user would read. */
+/** The rows as `text | trailing` lines, `text >` for a sub menu over its own rows and `== title` for a heading: what a user would read. */
 internal fun MenuModel.shown(): List<String> = items.flatMap { item ->
     when (item) {
         is MenuItem.Row -> listOf(item.shown())
         is MenuItem.Section -> listOf("== ${item.title}")
         is MenuItem.Submenu -> listOf("${item.text} >") + item.rows.map { "  " + it.shown() }
-        MenuItem.Separator -> listOf("-----")
     }
 }
 

@@ -47,8 +47,8 @@ class GutterActionsSmokeTest {
             // 1. Run the check from the ◆ of the planted file; the underline comes when the check has run.
             openFile(PROBE, waitForCodeAnalysis = false)
             waitForSmoke("the ◆ on ProbeService", bridge, probe, timeout = 15.minutes) { "katachi: Domain.Service" in bridge.describeGutter(probe) }
-            val chosen = bridge.chooseFromGutter(probe, 3, "▶ Run the check")
-            assertTrue(chosen.startsWith("chosen=▶ Run the check (:") && chosen.endsWith(":test)"), chosen)
+            val chosen = bridge.chooseFromGutter(probe, 3, "Run the check")
+            assertTrue(chosen.startsWith("chosen=Run the check (:") && chosen.endsWith(":test)"), chosen)
             waitForSmoke("the underline under ProbeService", bridge, probe, timeout = 20.minutes, interval = 5.seconds) {
                 "rejected ProbeService" in bridge.describeHighlights(probe)
             }
@@ -79,7 +79,7 @@ class GutterActionsSmokeTest {
             openFile(SERVICE, waitForCodeAnalysis = false)
             waitForSmoke("the ◆ on HealthService", bridge, health, timeout = 5.minutes) { "katachi: Domain.Service" in bridge.describeGutter(health) }
             val serviceLine = markLine(bridge.describeGutter(health))
-            assertTrue(bridge.chooseFromGutterLater(health, serviceLine, "+ New Domain.Service").startsWith("chosen=+ New Domain.Service"))
+            assertTrue(bridge.chooseFromGutterLater(health, serviceLine, "New from template").startsWith("chosen=New from template"))
             waitForSmoke("the generate dialog", bridge, health, timeout = 1.minutes, interval = 1.seconds) { bridge.describeDialog().valueOf("dialog") == "open" }
             // TODO(smoke-helper): the specifier of a template with no id is whatever the definition says; fixed at the first V4 run.
             assertTrue(bridge.describeDialog().valueOf("template").orEmpty().startsWith("Domain.Service"), bridge.describeDialog())
@@ -105,7 +105,7 @@ class GutterActionsSmokeTest {
             // 5. Cancel: the same steps again, then nothing is added.
             openFile(SERVICE, waitForCodeAnalysis = false)
             val before = ide.sourcesOf(project)
-            assertTrue(bridge.chooseFromGutterLater(health, serviceLine, "+ New Domain.Service").startsWith("chosen="))
+            assertTrue(bridge.chooseFromGutterLater(health, serviceLine, "New from template").startsWith("chosen="))
             waitForSmoke("the generate dialog again", bridge, health, timeout = 1.minutes, interval = 1.seconds) { bridge.describeDialog().valueOf("dialog") == "open" }
             assertEquals("pressed=cancel", bridge.pressDialog("cancel"))
             waitForSmoke("the dialog closed", bridge, health, timeout = 30.seconds, interval = 1.seconds) { bridge.describeDialog().valueOf("dialog") == "none" }

@@ -47,7 +47,7 @@ class ArchModuleNameSmokeTest {
             // 2. The check's row in the menu runs the module under its real path.
             val line = bridge.describeGutter(service).lines().first { it.startsWith("mark=") }.removePrefix("mark=").substringBefore('|').toInt()
             val menu = bridge.clickGutter(service, line)
-            assertTrue("▶ Run the check (:arch:test)" in menu, menu)
+            assertTrue("Run the check (:arch:test)" in menu, menu)
 
             // 3. The state, without the tool window ever opened.
             assertEquals(":arch", bridge.describeState().valueOf("module"), bridge.diagnostics(service))

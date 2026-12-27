@@ -117,18 +117,17 @@ internal class DebugBridgeGutterTest : DebugBridgeGutterTestBase() {
 
         val lines = withBridge { it.clickGutter(servicePath, 7) }.lines()
 
-        assertEquals("menu=HealthService — domain.Service", lines.first())
+        assertEquals("menu=Allowed — class HealthService", lines.first())
         assertEquals(
             listOf(
-                "item=◆ Allowed by class HealthService|ServiceRole.kt:80|enabled",
-                "item=◇ Role domain.Service|ServiceRole.kt:1|enabled",
-                "section=Other files of domain.Service",
-                "item=— No other file yet||disabled",
-                "separator",
-                "item=▶ Run the check (:arch:test)||enabled",
-                "item=⟳ Reload Definition||enabled",
+                "section=This declaration",
+                "item=Go to the rule that allows this: class HealthService|ServiceRole.kt:80|enabled",
+                "section=Role: domain.Service",
+                "item=Go to the definition of the role|ServiceRole.kt:1|enabled",
+                "section=Whole project",
+                "item=Run the check (:arch:test)||enabled",
             ),
-            lines.drop(1).map { it.replace(Regex("^(item=◇ Role domain.Service) — [^|]*"), "$1") },
+            lines.drop(1).map { it.replace(Regex("^(section=Role: domain.Service) — .*"), "$1") },
         )
         assertEquals("the menu is the one the ◆ holds", menus().single().shown().size, lines.drop(1).size)
     }
@@ -139,7 +138,7 @@ internal class DebugBridgeGutterTest : DebugBridgeGutterTestBase() {
         serviceReady()
         drawn(serviceFile, GutterFixtures.HEALTH_SERVICE_KT)
         val lines = withBridge { it.clickGutter(servicePath, 7) }.lines()
-        assertTrue(lines.toString(), lines.any { it.startsWith("item=◆ Allowed by class HealthService|(declaration not found: ") && it.endsWith("|disabled") })
+        assertTrue(lines.toString(), lines.any { it.startsWith("item=Go to the rule that allows this: class HealthService|(declaration not found: ") && it.endsWith("|disabled") })
     }
 
     // covers: 論点17

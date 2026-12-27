@@ -138,7 +138,7 @@ internal class RealDefinitionGutterTest : AnnotatorTestBase() {
                 goldenChecks.checkSiblings(relative, rows, problems)
                 rows.forEach { row ->
                     appendLine("    menu | $row")
-                    if ((row.startsWith("(disabled)") && INFORMATION_ROWS.none { row.startsWith(it) }) || "not found" in row) problems += "$relative:$line: a menu row cannot be chosen: $row"
+                    if ((row.trimStart().startsWith("(disabled)") && !row.trimStart().startsWith(MORE_FILES)) || "not found" in row) problems += "$relative:$line: a menu row cannot be chosen: $row"
                 }
             }
             if (infos.isEmpty()) appendLine("(no ◆)")
@@ -186,8 +186,8 @@ internal class RealDefinitionGutterTest : AnnotatorTestBase() {
     }
 
     private companion object {
-        /** The rows that are shown disabled on purpose: nothing to list, and the count of the siblings the list cut. */
-        val INFORMATION_ROWS = listOf("(disabled) — No other file yet", "(disabled) … and ")
+        /** The row that is shown disabled on purpose: the count of the siblings the list cut. */
+        const val MORE_FILES = "(disabled) … and "
 
         /** `(ServiceRole.kt:76)` in a tooltip: where the line that allowed the declaration was written. */
         val SITE = Regex("""\(([\w.\-]+\.kt):(\d+)\)""")

@@ -53,7 +53,7 @@ internal class DebugBridgeAuthoringGutterTest : DefinitionGutterTestBase() {
         assertEquals("item=HealthService.kt|core/service|enabled", lines[4])
         val markOfTemplate = lines.indexOfFirst { it.startsWith("mark=4|") }
         assertEquals("mark=4|template|katachi: generate from domain.Service", lines[markOfTemplate])
-        assertEquals(listOf("item=+ Generate from this template…||enabled", "item=⊞ Show in the tool window||enabled"), lines.subList(markOfTemplate + 1, markOfTemplate + 3))
+        assertEquals(listOf("item=Generate from this template…||enabled", "item=Show in the tool window||enabled"), lines.subList(markOfTemplate + 1, markOfTemplate + 3))
         assertEquals(listOf("lenses=1", "lens=3|3 files"), lines.takeLast(2))
     }
 

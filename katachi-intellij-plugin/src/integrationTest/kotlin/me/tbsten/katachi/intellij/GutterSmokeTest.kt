@@ -47,7 +47,7 @@ interface GutterBridgeRef {
  * The Driver smoke of the source-file gutter (plan P5, V4): a real IntelliJ IDEA with the built plugin opens a copy of sample/jvm,
  * and `HealthService.kt` gets a ◆ that says which line of `ServiceRole.kt` allowed `class HealthService` (the gutter asks the
  * definition to load by itself: nothing here opens the tool window). The ◆'s menu lists the other files of the role and the
- * template for the next one, choosing the allowed-by row opens `ServiceRole.kt`, and running the check from the menu draws an
+ * template for the next one, choosing the row of the rule opens `ServiceRole.kt`, and running the check from the menu draws an
  * underline under the `internal class` the copy was planted with.
  *
  * Everything the smoke reads goes through the debug bridge, which gives what the daemon drew as `key=value` lines. Not part of
@@ -108,14 +108,14 @@ class GutterSmokeTest {
             Thread.sleep(10_000)
             println("screenshot " + bridge.screenshotFrame(shots.resolve("1b-service-gutter-10s-later.png").toString()))
             val menu = bridge.clickGutter(service, 6).lines()
-            assertEquals("menu=HealthService — Domain.Service", menu.first())
-            assertTrue("item=◆ Allowed by ${facts.allowedDeclaration}|ServiceRole.kt:${facts.allowedLine}|enabled" in menu, menu.toString())
-            assertTrue(menu.any { it.startsWith("item=LegacyStatusService.kt|") }, menu.toString())
-            assertTrue(menu.any { it.startsWith("item=+ New Domain.Service from template") || it.startsWith("submenu=+ New Domain.Service from template") }, menu.toString())
-            assertTrue("item=⟳ Reload Definition||enabled" in menu, menu.toString())
+            assertEquals("menu=Allowed — class HealthService", menu.first())
+            assertTrue("item=Go to the rule that allows this: ${facts.allowedDeclaration}|ServiceRole.kt:${facts.allowedLine}|enabled" in menu, menu.toString())
+            assertTrue(menu.any { it.startsWith("subitem=LegacyStatusService.kt|") }, menu.toString())
+            assertTrue(menu.any { it.startsWith("item=New from template") || it.startsWith("submenu=New from template") }, menu.toString())
+            assertTrue(menu.none { "Reload Definition" in it }, "the definition is fresh: $menu")
 
-            // 3. Choosing the allowed-by row opens the line of ServiceRole.kt that allowed the declaration.
-            assertEquals("chosen=◆ Allowed by ${facts.allowedDeclaration}", bridge.chooseFromGutter(service, 6, "◆ Allowed by"))
+            // 3. Choosing the row of the rule opens the line of ServiceRole.kt that allowed the declaration.
+            assertEquals("chosen=Go to the rule that allows this: ${facts.allowedDeclaration}", bridge.chooseFromGutter(service, 6, "Go to the rule that allows this"))
             waitFor("ServiceRole.kt in the editor", timeout = 1.minutes, interval = 1.seconds, errorMessage = { openFileOf(ideProject) }) {
                 openFileOf(ideProject).endsWith("/ServiceRole.kt")
             }
@@ -126,8 +126,8 @@ class GutterSmokeTest {
                 "katachi: Domain.Service" in bridge.describeGutter(probePath)
             }
             // Run from the ◆ of the file on screen: the platform ignores an action whose editor is not showing (HealthService.kt's tab is behind).
-            val chosen = bridge.chooseFromGutter(probePath, 3, "▶ Run the check")
-            assertTrue(chosen.startsWith("chosen=▶ Run the check (:") && chosen.endsWith(":test)"), chosen)
+            val chosen = bridge.chooseFromGutter(probePath, 3, "Run the check")
+            assertTrue(chosen.startsWith("chosen=Run the check (:") && chosen.endsWith(":test)"), chosen)
             waitFor("the underline under ProbeService", timeout = 20.minutes, interval = 5.seconds, errorMessage = { bridge.describeHighlights(probePath) }) {
                 bridge.describeHighlights(probePath).lines().any { "rejected ProbeService" in it }
             }

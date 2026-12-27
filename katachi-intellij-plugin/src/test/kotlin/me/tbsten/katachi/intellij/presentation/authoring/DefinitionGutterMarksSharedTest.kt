@@ -16,7 +16,7 @@ class DefinitionGutterMarksSharedTest : DefinitionGutterMarksTestBase() {
         assertEquals("katachi: generate from a.Service, b.Service", template.tooltip)
         val menu = template.menu(both, englishAuthoring)
         val submenus = menu.items.filterIsInstance<DefinitionMenuItem.Submenu>()
-        assertEquals(listOf("+ Generate from this template…", "⊞ Show in the tool window"), submenus.map { it.text })
+        assertEquals(listOf("Generate from this template…", "Show in the tool window"), submenus.map { it.text })
         assertEquals(listOf("a.Service: Service", "b.Service: Service"), submenus[0].rows.map { it.text })
         assertEquals(
             listOf("a.Service.service", "b.Service.service").map { DefinitionMenuTarget.Generate(TemplateId(arch, it), definitionFile) },

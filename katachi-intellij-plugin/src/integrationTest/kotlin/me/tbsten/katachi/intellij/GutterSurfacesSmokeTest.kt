@@ -39,7 +39,7 @@ class GutterSurfacesSmokeTest {
             val archMark = bridge.describeGutter(archBuild).lines().first { it.startsWith("mark=") }
             val archLine = archMark.removePrefix("mark=").substringBefore('|').toInt()
             val menu = bridge.clickGutter(archBuild, archLine)
-            assertTrue("Other files of Gradle.BuildScript (1)" in menu, menu)
+            assertTrue("Open another file of the role (1)" in menu, menu)
             assertTrue(menu.lines().any { it.contains("build.gradle.kts") && !it.contains("architecture-test") }, menu)
             bridge.shot(ide.screenshots, "2-arch-build")
 

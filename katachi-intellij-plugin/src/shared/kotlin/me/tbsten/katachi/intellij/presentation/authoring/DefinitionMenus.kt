@@ -1,5 +1,7 @@
 package me.tbsten.katachi.intellij.presentation.authoring
 
+import me.tbsten.katachi.intellij.presentation.gutter.MenuIcon
+
 /** How many of a role's files the menu lists before it sends the user to the tool window. */
 internal const val MENU_FILE_LIMIT: Int = 200
 
@@ -40,15 +42,20 @@ internal object DefinitionMenus {
         val items = when (choices.size) {
             0 -> emptyList()
             1 -> listOf(
-                DefinitionMenuItem.Row(strings.generateFromThis, target = DefinitionMenuTarget.Generate(choices.single().second, mark.definitionFile)),
-                DefinitionMenuItem.Row(strings.showInToolWindow, target = DefinitionMenuTarget.Reveal(choices.single().second)),
+                DefinitionMenuItem.Row(strings.generateFromThis, target = DefinitionMenuTarget.Generate(choices.single().second, mark.definitionFile), icon = MenuIcon.New),
+                DefinitionMenuItem.Row(strings.showInToolWindow, target = DefinitionMenuTarget.Reveal(choices.single().second), icon = MenuIcon.ToolWindow),
             )
             else -> listOf(
                 DefinitionMenuItem.Submenu(
                     strings.generateFromThis,
                     choices.map { (label, id) -> DefinitionMenuItem.Row(label, target = DefinitionMenuTarget.Generate(id, mark.definitionFile)) },
+                    MenuIcon.New,
                 ),
-                DefinitionMenuItem.Submenu(strings.showInToolWindow, choices.map { (label, id) -> DefinitionMenuItem.Row(label, target = DefinitionMenuTarget.Reveal(id)) }),
+                DefinitionMenuItem.Submenu(
+                    strings.showInToolWindow,
+                    choices.map { (label, id) -> DefinitionMenuItem.Row(label, target = DefinitionMenuTarget.Reveal(id)) },
+                    MenuIcon.ToolWindow,
+                ),
             )
         }
         return DefinitionMenuModel(title(mark), items)
@@ -70,8 +77,8 @@ internal object DefinitionMenus {
         val rows = role.templates.map { DefinitionMenuItem.Row(it.label, target = DefinitionMenuTarget.Generate(it.id, mark.definitionFile)) }
         return when (rows.size) {
             0 -> null
-            1 -> rows.single().copy(text = strings.generateFromThis)
-            else -> DefinitionMenuItem.Submenu(strings.generateFromThis, rows)
+            1 -> rows.single().copy(text = strings.generateFromThis, icon = MenuIcon.New)
+            else -> DefinitionMenuItem.Submenu(strings.generateFromThis, rows, MenuIcon.New)
         }
     }
 
@@ -79,10 +86,11 @@ internal object DefinitionMenus {
         strings.runCheck(taskPath(mark)),
         target = DefinitionMenuTarget.RunCheck,
         enabled = availability.runCheck,
+        icon = MenuIcon.RunCheck,
     )
 
     private fun refreshRow(availability: DefinitionMenuAvailability, strings: AuthoringStrings) =
-        DefinitionMenuItem.Row(strings.reload, target = DefinitionMenuTarget.Refresh, enabled = availability.refresh)
+        DefinitionMenuItem.Row(strings.reload, target = DefinitionMenuTarget.Refresh, enabled = availability.refresh, icon = MenuIcon.Reload)
 
     private fun taskPath(mark: DefinitionGutterMark): String = mark.module.gradlePath.let { if (it == ":") ":test" else "$it:test" }
 }

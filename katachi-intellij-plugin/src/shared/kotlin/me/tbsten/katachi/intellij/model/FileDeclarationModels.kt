@@ -101,6 +101,9 @@ internal sealed interface DeclarationVerdict : JsonNamed {
     /** Whether the declaration passes the check (the allowed verdicts); an unknown one is not assumed to. */
     val isAllowed: Boolean get() = this == Allowed || this == AllowedByAnythingElse
 
+    /** Whether the check is known to report the declaration; an unknown verdict is neither this nor [isAllowed]. */
+    val isRejected: Boolean get() = this == Prohibited || this == Mismatched || this == Unexpected
+
     companion object {
         // Lazy: isAllowed is a default method, so touching Allowed first initializes this interface (and an eager list
         // here) while Allowed is still being created, and the list would hold null.
