@@ -13,14 +13,17 @@ internal const val JSON_PATH: String = "architecture.json"
 // Bumped when a key is renamed, removed or changes its meaning. Adding a key does not bump it.
 internal const val JSON_SCHEMA_VERSION: Int = 1
 
-internal fun roleReferenceJson(reference: Reference): String {
+internal fun roleReferenceJson(
+    reference: Reference,
+    selection: DocumentSelection = DocumentSelection.Everything,
+): String {
     val architecture = reference.architecture
     val groups = mutableListOf<JsonValue>()
     val roles = mutableListOf<JsonValue>()
-    for (role in architecture.roles.filter { it.isDocumented }) {
+    for (role in architecture.roles.filter { it.isDocumented && selection.includes(it.qualifiedName) }) {
         roles += roleJson(role, group = null, reference)
     }
-    for (group in architecture.groups) collect(group, parent = null, reference, groups, roles)
+    for (group in architecture.groups) collect(group, parent = null, reference, selection, groups, roles)
     return jsonObject {
         put("schemaVersion", JSON_SCHEMA_VERSION)
         put("title", reference.rootName)
@@ -36,20 +39,25 @@ private fun collect(
     group: Group,
     parent: Group?,
     reference: Reference,
+    selection: DocumentSelection,
     groups: MutableList<JsonValue>,
     roles: MutableList<JsonValue>,
 ) {
     if (!group.isDocumented) return
-    groups += jsonObject {
-        put("name", group.name)
-        put("qualifiedName", group.qualifiedName)
-        put("title", group.displayName)
-        put("summary", group[Summary].orBlank())
-        put("description", group.metadata.descriptionText())
-        put("parent", parent?.qualifiedName)
+    if (selection.includes(group.qualifiedName)) {
+        groups += jsonObject {
+            put("name", group.name)
+            put("qualifiedName", group.qualifiedName)
+            put("title", group.displayName)
+            put("summary", group[Summary].orBlank())
+            put("description", group.metadata.descriptionText())
+            put("parent", parent?.qualifiedName)
+        }
     }
-    for (role in group.roles.filter { it.isDocumented }) roles += roleJson(role, group, reference)
-    for (child in group.groups) collect(child, group, reference, groups, roles)
+    for (role in group.roles.filter { it.isDocumented && selection.includes(it.qualifiedName) }) {
+        roles += roleJson(role, group, reference)
+    }
+    for (child in group.groups) collect(child, group, reference, selection, groups, roles)
 }
 
 private fun roleJson(role: Role, group: Group?, reference: Reference): JsonValue = jsonObject {

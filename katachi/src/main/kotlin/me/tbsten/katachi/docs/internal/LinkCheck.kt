@@ -10,13 +10,13 @@ import me.tbsten.katachi.docs.KatachiBrokenDocumentLinkException
 // KatachiBrokenDocumentLinkException's message carries a sentence about it. Recording links as
 // they are written would separate the two, at the cost of a second channel between every writer
 // and this check; that is more machinery than one extra sentence is worth.
-internal fun checkDocumentLinks(pages: Map<String, String>) {
+internal fun checkDocumentLinks(pages: Map<String, String>, produced: Set<String> = pages.keys) {
     val broken = pages.flatMap { (source, content) ->
         linksIn(content)
             .filter { isRelative(it.target) }
             .mapNotNull { link ->
                 val resolved = resolveAgainst(source, link.target)
-                if (resolved != null && resolved in pages) {
+                if (resolved != null && resolved in produced) {
                     null
                 } else {
                     BrokenDocumentLink(source = source, text = link.text, target = link.target, resolved = resolved)
@@ -26,7 +26,23 @@ internal fun checkDocumentLinks(pages: Map<String, String>) {
     if (broken.isNotEmpty()) throw KatachiBrokenDocumentLinkException(broken)
 }
 
-private class DocumentLink(val text: String, val target: String)
+// Keeps the text of a link that would lead nowhere. Applied to the finished page for the reason
+// checkDocumentLinks reads it: the links of a hand-written `description` are among them.
+internal fun withoutLinksToMissingPages(source: String, content: String, reachable: Set<String>): String {
+    val missing = linksIn(content).filter { isRelative(it.target) && resolveAgainst(source, it.target) !in reachable }
+    // From the end, so that the positions of the links before it stay right.
+    return missing.asReversed().fold(content) { page, link ->
+        page.replaceRange(link.range, content.substring(link.textRange))
+    }
+}
+
+private class DocumentLink(
+    val text: String,
+    val target: String,
+    // Both in the whole page.
+    val range: IntRange,
+    val textRange: IntRange,
+)
 
 private val SCHEME = Regex("^[A-Za-z][A-Za-z0-9+.\\-]*:")
 
@@ -50,7 +66,7 @@ private fun resolveAgainst(source: String, target: String): String? {
 private fun linksIn(content: String): List<DocumentLink> {
     val links = mutableListOf<DocumentLink>()
     var fence: String? = null
-    for (line in content.lines()) {
+    for ((start, line) in linesIn(content)) {
         val marker = fenceMarkerOf(line.trimStart())
         if (fence != null) {
             if (marker != null && marker.startsWith(fence)) fence = null
@@ -60,10 +76,15 @@ private fun linksIn(content: String): List<DocumentLink> {
             fence = marker
             continue
         }
-        appendLinksOf(withoutCodeSpans(line), links)
+        appendLinksOf(withoutCodeSpans(line), start, links)
     }
     return links
 }
+
+private fun linesIn(content: String): Sequence<Pair<Int, String>> =
+    LINE.findAll(content).map { it.range.first to it.value }
+
+private val LINE = Regex("[^\\r\\n]+")
 
 private fun fenceMarkerOf(trimmed: String): String? {
     val char = trimmed.firstOrNull()?.takeIf { it == '`' || it == '~' } ?: return null
@@ -95,7 +116,7 @@ private fun withoutCodeSpans(line: String): String {
     return blanked.toString()
 }
 
-private fun appendLinksOf(line: String, links: MutableList<DocumentLink>) {
+private fun appendLinksOf(line: String, start: Int, links: MutableList<DocumentLink>) {
     var cursor = 0
     while (cursor < line.length) {
         val open = line.indexOf('[', cursor)
@@ -109,6 +130,8 @@ private fun appendLinksOf(line: String, links: MutableList<DocumentLink>) {
         links += DocumentLink(
             text = line.substring(open + 1, close).replace("\\]", "]"),
             target = line.substring(close + 2, target).trim(),
+            range = start + open..start + target,
+            textRange = start + open + 1..<start + close,
         )
         cursor = target + 1
     }

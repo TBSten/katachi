@@ -4,8 +4,10 @@ package me.tbsten.katachi.docs.internal
 // links between pages (already checked as Markdown) keep leading where they led.
 internal fun htmlDocuments(markdownPages: Map<String, String>): Map<String, String> =
     markdownPages.entries.associate { (path, markdown) ->
-        (path.removeSuffix(PAGE_EXTENSION) + HTML_EXTENSION) to htmlPageOf(markdown)
+        htmlPathOf(path) to htmlPageOf(markdown)
     }
+
+internal fun htmlPathOf(markdownPath: String): String = markdownPath.removeSuffix(PAGE_EXTENSION) + HTML_EXTENSION
 
 private fun htmlPageOf(markdown: String): String {
     val title = headingTitles(markdown).firstOrNull()?.let { inlineHtml(it).replace(TAG, "") }.orEmpty()

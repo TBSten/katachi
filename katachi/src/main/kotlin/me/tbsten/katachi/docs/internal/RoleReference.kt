@@ -1,8 +1,6 @@
 package me.tbsten.katachi.docs.internal
 
 import me.tbsten.katachi.docs.KatachiBrokenDocumentLinkException
-import me.tbsten.katachi.docs.KatachiDocumentPathCaseCollisionException
-import me.tbsten.katachi.docs.KatachiDocumentPathCollisionException
 import me.tbsten.katachi.dsl.Architecture
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.Description
@@ -49,26 +47,34 @@ internal fun referenceOf(context: ArchitectureProcessContext<*>): Reference {
 
 internal fun roleReferenceDocuments(
     context: ArchitectureProcessContext<*>,
-): Map<String, String> {
+): Map<String, String> = selectedRoleReferenceDocuments(context, DocumentSelection.Everything).pages
+
+// The links still lead to every page of the definition, also to the ones the selection left out.
+internal fun selectedRoleReferenceDocuments(
+    context: ArchitectureProcessContext<*>,
+    selection: DocumentSelection,
+): GeneratedDocuments {
     val reference = referenceOf(context)
     val architecture = reference.architecture
     val placements = reference.placements
     val constraintSections = reference.constraintSections
     val rootName = reference.rootName
 
-    val documents = Documents()
+    val documents = Documents(selection)
     documents.put(
         path = README,
         owner = Owner("The documentation root", DeclarationSite.Unknown),
-        content = rootPage(
+        isSelected = selection.isEverything,
+    ) {
+        rootPage(
             title = rootName,
             description = architecture.metadata[Description].orBlank(),
             metadata = architecture.metadata,
             roles = architecture.roles.filter { it.isDocumented },
             groups = architecture.groups.filter { it.isDocumented },
             placements = placements,
-        ),
-    )
+        )
+    }
     for (role in architecture.roles.filter { it.isDocumented }) {
         // A role written at the root sits beside the root `README.md`, so its one step back is
         // `README.md` with no `../` in front of it. `breadcrumbOf` counts that from a depth of 0.
@@ -83,7 +89,9 @@ internal fun roleReferenceDocuments(
     for (group in architecture.groups) {
         documents.putGroup(group, rootName, ancestors = emptyList(), placements, constraintSections)
     }
-    return documents.pages().also(::checkDocumentLinks)
+    val produced = documents.checkedPaths()
+    checkDocumentLinks(documents.pages, produced)
+    return GeneratedDocuments(documents.pages, produced)
 }
 
 internal fun String?.orBlank(): String? = this?.takeIf { it.isNotBlank() }
@@ -102,15 +110,17 @@ private fun Documents.putGroup(
     put(
         path = "$directory$README",
         owner = Owner("Group \"${group.qualifiedName}\"", group.declaredAt),
-        content = containerPage(
+        isSelected = selection.includes(group.qualifiedName),
+    ) {
+        containerPage(
             title = group.displayName,
             metadata = group.metadata,
             roles = group.roles.filter { it.isDocumented },
             groups = group.groups.filter { it.isDocumented },
             placements = placements,
             ancestors = breadcrumbOf(rootName, ancestors, depth = group.path.size),
-        ),
-    )
+        )
+    }
     for (role in group.roles.filter { it.isDocumented }) {
         // The group itself is the last step, because a role page is not the `README.md` of the
         // directory it is in: the way back for its reader ends at the page that lists it.
@@ -144,48 +154,12 @@ private fun Documents.putRole(
 ) = put(
     path = "$directory${role.name}$PAGE_EXTENSION",
     owner = Owner("Role \"${role.qualifiedName}\"", role.declaredAt),
-    content = rolePage(
+    isSelected = selection.includes(role.qualifiedName),
+) {
+    rolePage(
         role = role,
         placements = placements[role].orEmpty(),
         constraints = constraintSections(role),
         ancestors = ancestors,
-    ),
-)
-
-private class Owner(val label: String, val declaredAt: DeclarationSite) {
-    fun describe(): String = label + writtenAt(declaredAt)
-}
-
-private class Documents {
-    private val contents = LinkedHashMap<String, String>()
-    private val owners = HashMap<String, Owner>()
-
-    fun put(path: String, owner: Owner, content: String) {
-        val first = owners[path]
-        if (first != null) {
-            throw KatachiDocumentPathCollisionException(
-                path = path,
-                declaration = owner.label,
-                declaredAt = owner.declaredAt,
-                firstDeclaration = first.label,
-                firstDeclaredAt = first.declaredAt,
-            )
-        }
-        owners[path] = owner
-        contents[path] = content
-    }
-
-    fun pages(): Map<String, String> {
-        val collisions = contents.keys
-            .groupBy { it.lowercase() }
-            .values
-            .filter { it.size > 1 }
-        if (collisions.isNotEmpty()) {
-            throw KatachiDocumentPathCaseCollisionException(
-                collisions = collisions,
-                owners = collisions.flatten().associateWith { owners[it]?.describe().orEmpty() },
-            )
-        }
-        return contents
-    }
+    )
 }

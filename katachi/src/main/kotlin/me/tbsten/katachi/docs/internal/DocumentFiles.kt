@@ -17,14 +17,26 @@ import kotlin.io.path.readText
 import kotlin.io.path.walk
 import kotlin.io.path.writeText
 import me.tbsten.katachi.docs.KatachiDocumentIoException
+import me.tbsten.katachi.docs.KatachiStaleDocumentationException
 import me.tbsten.katachi.internal.absolutePathOf
 import me.tbsten.katachi.internal.displayExistingPath
 
 internal fun outputRootOf(outputDir: String): Path = catchingIo(".", outputDir) { Path.of(outputDir) }
 
-// Removes pages in outputRoot that this run did not produce: the directory must belong to katachi alone.
-internal fun writeDocuments(outputRoot: Path, pages: Map<String, String>, extension: String = PAGE_EXTENSION, log: (String) -> Unit) {
-    for (stale in stalePagesOf(outputRoot, existingPagesOf(outputRoot, pages.keys, extension), pages.keys)) {
+// The pages of `produced` that outputRoot holds, by the spelling it lists them in.
+internal fun pagesAlreadyIn(outputRoot: Path, produced: Set<String>, extension: String): Set<String> =
+    existingPagesOf(outputRoot, produced, extension).filterTo(mutableSetOf()) { it in produced }
+
+// Removes pages in outputRoot that the definition does not produce: the directory must belong to katachi alone.
+// `produced` is larger than `pages` when a run writes some of them; the others stay as they are.
+internal fun writeDocuments(
+    outputRoot: Path,
+    pages: Map<String, String>,
+    extension: String = PAGE_EXTENSION,
+    produced: Set<String> = pages.keys,
+    log: (String) -> Unit,
+) {
+    for (stale in stalePagesOf(outputRoot, existingPagesOf(outputRoot, produced, extension), produced)) {
         catchingIo(stale, outputRoot) { outputRoot.pageAt(stale).deleteExisting() }
         log("Removed ${displayExistingPath(absolutePathOf(outputRoot.toString()), stale)}, which this definition no longer produces.")
     }
@@ -45,8 +57,13 @@ internal fun writeDocuments(outputRoot: Path, pages: Map<String, String>, extens
     outputTreeLines(pages.keys).forEach(log)
 }
 
-internal fun compareDocuments(outputRoot: Path, pages: Map<String, String>, extension: String = PAGE_EXTENSION): DocumentDifference {
-    val existing = existingPagesOf(outputRoot, pages.keys, extension)
+internal fun compareDocuments(
+    outputRoot: Path,
+    pages: Map<String, String>,
+    extension: String = PAGE_EXTENSION,
+    produced: Set<String> = pages.keys,
+): DocumentDifference {
+    val existing = existingPagesOf(outputRoot, produced, extension)
     // By the names the directory lists: a case insensitive file system also opens `API.md` when
     // only `Api.md` is there.
     val listed = existing.toSet()
@@ -61,7 +78,7 @@ internal fun compareDocuments(outputRoot: Path, pages: Map<String, String>, exte
     return DocumentDifference(
         missing = missing,
         different = different,
-        extra = stalePagesOf(outputRoot, existing, pages.keys),
+        extra = stalePagesOf(outputRoot, existing, produced),
     )
 }
 
@@ -71,6 +88,10 @@ internal class DocumentDifference(
     val extra: List<String>,
 ) {
     val isUpToDate: Boolean get() = missing.isEmpty() && different.isEmpty() && extra.isEmpty()
+
+    fun throwIfStale(outputDir: String) {
+        if (!isUpToDate) throw KatachiStaleDocumentationException(outputDir, missing, different, extra)
+    }
 }
 
 // Compared by the spelling the directory lists. A case insensitive file system opens a page left
