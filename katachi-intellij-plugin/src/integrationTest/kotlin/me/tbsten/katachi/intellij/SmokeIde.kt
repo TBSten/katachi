@@ -37,7 +37,7 @@ import kotlin.time.Duration.Companion.minutes
  * The IDE is IDEA or Android Studio, as [SmokeProduct] says.
  */
 @Suppress("NewApi")
-internal class SmokeIde(name: String) {
+internal class SmokeIde(name: String, private val japanese: Boolean = false) {
     private val sample: Path = Paths.get(System.getProperty("katachi.smoke.sampleProject"))
     private val ideHome: Path = Paths.get(System.getProperty("katachi.smoke.ideHome"))
     private val rootDir: Path = Paths.get(System.getProperty("katachi.smoke.workDir"))
@@ -88,8 +88,9 @@ internal class SmokeIde(name: String) {
             .applyVMOptionsPatch {
                 addSystemProperty("katachi.debugBridge", true)
                 // The texts the smokes assert are English.
-                addSystemProperty("user.language", "en")
-                addSystemProperty("user.country", "US")
+                addSystemProperty("user.language", if (japanese) "ja" else "en")
+                addSystemProperty("user.country", if (japanese) "JP" else "US")
+                if (japanese) addSystemProperty("i18n.locale", "ja")
                 SmokeProduct.patch(this)
             }
             .skipLibrarySources()

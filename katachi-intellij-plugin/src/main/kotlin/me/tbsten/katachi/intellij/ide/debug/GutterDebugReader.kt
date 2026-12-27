@@ -55,10 +55,17 @@ internal class GutterDebugReader(private val project: Project, private val onScr
     }
 
     fun screenshotGutterMenu(path: String, line: Int, out: String): String {
-        val menu = menuAt(path, line) ?: return "saved=none"
+        val opened = openedFile(path) ?: return "saved=none"
+        val handler = ApplicationManager.getApplication().runReadAction<Any?> {
+            markersOf(opened.document).firstOrNull { opened.document.getLineNumber(it.startOffset) + 1 == line }?.navigationHandler
+        }
         var result = "saved=none"
         onEdt {
-            val popup = menu.createPopup(contextOf(path))
+            val popup = when (handler) {
+                is GutterMenu -> handler.createPopup(contextOf(path))
+                is me.tbsten.katachi.intellij.ide.authoring.gutter.DefinitionGutterMenu -> handler.createPopup(contextOf(path))
+                else -> return@onEdt
+            }
             project.textEditorOf(path)?.let { sdkCall("show the katachi gutter menu") { popup.showInBestPositionFor(it) } }
             result = DebugScreenshots(project).ofPopup(popup, out)
             popup.cancel()
