@@ -113,3 +113,14 @@
 
 手順 3 の p4（Experimental の要検討）。`nameWords`・`pascalCase`・`camelCase`・`kebabCase`・`snakeCase`・`screamingSnakeCase`・`flatCase` は v0.3.0 から同じ形の注釈なしの public で、KDoc は「`capture("x")` に付けると導出された capture になる」と書く（その `capture()` は Experimental）。
 リリース後に `@ExperimentalKatachiApi` を足すと利用者に opt-in の書き換えが要るので 0.4.0 の前に聞いた。「このまま」と「注釈を付ける（sample の `pascalCase` に opt-in が要る）」を並べ、おすすめの前者になった。次のチェックでは要検討にしない。
+
+## このまま: `String.mdFile()` は `markdownFile()` の別名として残す
+- decision: このまま
+- file: katachi/src/main/kotlin/me/tbsten/katachi/dsl/markdown/LayoutFiles.kt
+- quote: mdFile
+- decided: 2026-12-27 261227-01 KATACHI-588
+- by: 利用者（スレッド、「String.mdFile() は別名として残す」）
+
+手順 3 の公開範囲で、`mdFile()` が `markdownFile()` と同じ働きの別名として公開されていると指摘した。`.yml`・`.yaml` と同じく拡張子の別名として自然なので残す。
+次のチェックでは、別名であること自体を指摘として出さない。
+

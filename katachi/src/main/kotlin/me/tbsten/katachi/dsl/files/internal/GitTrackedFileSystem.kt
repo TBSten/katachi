@@ -53,6 +53,25 @@ internal sealed interface GitProblem {
         }
     }
 
+    // git accepted the root but lists no file below it although the directory holds some: every file is ignored, most
+    // often by the .gitignore of a repository the project sits in (a checkout under an ignored `.local/` or `tmp/`).
+    class ListsNothing(
+        val entries: Int,
+    ) : GitProblem {
+        override fun explain(command: String, root: FsPath): String = buildString {
+            appendLine(
+                "`$command` in ${fileUri(root.value)} lists no file, although the directory holds $entries " +
+                    "entr${if (entries == 1) "y" else "ies"} besides `.git`.",
+            )
+            appendLine(
+                "Every file there is ignored by git, for example by the .gitignore of a repository that " +
+                    "contains this project (`git check-ignore -v .` names the rule). Checking nothing would " +
+                    "report no violation at all, so the check stops.",
+            )
+            append("Remove the ignore rule, run the project outside that repository, or $WHOLE_TREE_INSTEAD")
+        }
+    }
+
     class Failed(
         val exitCode: Int,
         val stderr: String,

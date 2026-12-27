@@ -86,10 +86,10 @@ internal object ScaffoldGradleEditsMessages {
         en = "Next: ${GRADLEW} $modulePath:test\n    architecture { } is empty, so every file is reported as Unexpected and the test\n    fails. That is expected. Only errors other than Unexpected are a problem.",
     )
 
-    val projectMatchesDeclaration: Msg = Msg(
-        ja = "プロジェクトの構成が定義どおりになっている",
-        en = "the project matches its declaration",
-    )
+    // One English name for both languages, on purpose: Gradle writes the test name into a report file name, and under
+    // a POSIX locale (a Docker or CI image without `LANG`) it cannot write a Japanese one, so a failing check ends
+    // with "Could not generate test report" instead of the violations.
+    const val PROJECT_MATCHES_DECLARATION_TEST_NAME: String = "the project matches its declaration"
 
     fun testFailsUntilAdded(modulePath: Any?): Msg = Msg(
         ja = "足すまで ${GRADLEW} $modulePath:test は失敗します。",

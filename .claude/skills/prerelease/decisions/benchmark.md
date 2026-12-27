@@ -25,3 +25,23 @@ benchmark の棚卸し（手順 12）で人が下した判断。何を測らな�
 
 手順 12 の p5。対応表の CLI・script の行は KATACHI-379 で「次の prerelease で聞く」とした未確認の行で、測らない理由は KATACHI-380 の提案のままだった。
 利用者の一言:「計らないで確定」。
+
+## このまま: 固定しているベンチの対象・版（nowinandroid のコミット・gradle-profiler・JMH）は上げない
+- decision: このまま
+- file: benchmark/README.md
+- quote: nowinandroid
+- decided: 2026-12-27 261227-01 KATACHI-588
+- by: 利用者（スレッド、「固定ベンチは変えない」）
+
+手順 12 で、固定しているコミット・版が 91 日前のままだと指摘した。リリースごとの比較を揃えるため、固定を保つと決まった。
+更新するのは、Kotlin・Gradle の版を上げて動かなくなったときだけ。次のチェックでは、日数だけを理由に指摘しない。
+
+## このまま: core/katachiResolveRole はベンチを足さない（測らない）
+- decision: このまま
+- file: benchmark/README.md
+- quote: 1 回きりの問い合わせで、待ち時間は JVM の起動と walk が主
+- decided: 2026-12-27 261227-01 KATACHI-588
+- by: 利用者（スレッド、「resolve role のベンチはおすすめ通り」）
+
+手順 12 で、json・yaml・xml・markdown と `katachiResolveRole` にベンチが無いと指摘した。形式の 4 つは `FileContentBench` を足し、`katachiResolveRole` は測らない理由を表に残す、が答え。
+

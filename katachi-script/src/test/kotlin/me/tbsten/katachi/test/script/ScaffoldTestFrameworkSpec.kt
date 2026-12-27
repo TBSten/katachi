@@ -18,7 +18,7 @@ class ScaffoldTestFrameworkSpec : FreeSpec({
 
             run.status shouldBe 0
             run.out shouldContain "テスト:       kotest の FunSpec（--test-framework）"
-            project.architectureTest().readText() shouldContain "class ProjectArchitectureTest : FunSpec({\n    test(\"プロジェクトの構成が定義どおりになっている\") {\n"
+            project.architectureTest().readText() shouldContain "class ProjectArchitectureTest : FunSpec({\n    test(\"the project matches its declaration\") {\n"
         }
 
         "--test-framework kotest-free のように kotest の書き方を選べる (KATACHI-301)" {
@@ -40,7 +40,7 @@ class ScaffoldTestFrameworkSpec : FreeSpec({
                 |import me.tbsten.katachi.check.assert
                 |
                 |class ProjectArchitectureTest : FreeSpec({
-                |    "プロジェクトの構成が定義どおりになっている" {
+                |    "the project matches its declaration" {
                 |        projectArchitecture.assert(FileConstraintCheck())
                 |    }
                 |})

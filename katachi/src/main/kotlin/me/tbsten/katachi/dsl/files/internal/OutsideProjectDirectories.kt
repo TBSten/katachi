@@ -73,6 +73,12 @@ internal fun gitTrackedFileSystem(
             GitProblem.UnreadableNames(fileNameEncoding.orEmpty(), unreadable),
         )
     }
+    if (tracked.isEmpty()) {
+        val entries = File(root.value).list()?.count { it != ".git" } ?: 0
+        if (entries > 0) {
+            throw KatachiGitUnavailableException(GIT_LS_FILES.joinToString(" "), root, GitProblem.ListsNothing(entries))
+        }
+    }
     return GitTrackedFileSystem(delegate, root, tracked)
 }
 

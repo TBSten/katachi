@@ -7,13 +7,14 @@ import kotlin.io.path.writeText
 internal fun kotestSpecClass(style: String): String = style.replaceFirstChar(Char::uppercaseChar) + "Spec"
 
 /**
- * ProjectArchitectureTest.kt. The test name follows the language too. With konsist it passes
+ * ProjectArchitectureTest.kt. The test name is English whatever the language (a Japanese one breaks Gradle's report under a
+ * POSIX locale). With konsist it passes
  * FileConstraintCheck() (an experimental API), without which ktFileContent { } and the like are not
  * evaluated. No maxViolations: `-Dkatachi.maxViolations=all` shows them all. The kit's `write_test_kt`.
  * A Kotest test is written in [kotestStyle] (KATACHI-301).
  */
 internal fun ScriptContext.writeTestKt(file: Path, pkg: String, konsist: Boolean, testFramework: String, kotestStyle: String) {
-    val testName = pick(Messages.ScaffoldGradleEdits.projectMatchesDeclaration)
+    val testName = Messages.ScaffoldGradleEdits.PROJECT_MATCHES_DECLARATION_TEST_NAME
     val assertion = if (konsist) "projectArchitecture.assert(FileConstraintCheck())" else "projectArchitecture.assert()"
     val katachiImports = if (konsist) {
         "import me.tbsten.katachi.ExperimentalKatachiApi\nimport me.tbsten.katachi.check.FileConstraintCheck\nimport me.tbsten.katachi.check.assert\n"
