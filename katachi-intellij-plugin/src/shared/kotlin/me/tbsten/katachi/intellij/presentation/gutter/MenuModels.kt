@@ -72,7 +72,7 @@ internal object MenuModels {
 
     /** A row that opens [site] of the definition; it cannot be chosen when the site was not recorded or was not found. */
     private fun siteRow(input: MenuInput, text: String, site: DeclarationSiteRef?, strings: GutterStrings): MenuItem.Row {
-        if (site == null) return MenuItem.Row(text, icon = MenuIcon.GoTo)
+        if (site == null) return MenuItem.Row(strings.siteNotRecorded(text), icon = MenuIcon.GoTo)
         val reason = input.unresolved[site]
         return MenuItem.Row(
             text,
@@ -84,7 +84,7 @@ internal object MenuModels {
     }
 
     private fun roleHeading(role: RoleMenuInput, strings: GutterStrings): String {
-        val what = (role.role.title ?: role.role.summary)?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
+        val what = (role.role.title ?: role.role.summary)?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() && it != role.role.name }
         return strings.roleSection(role.role.qualifiedName) + what?.let { " — $it" }.orEmpty()
     }
 

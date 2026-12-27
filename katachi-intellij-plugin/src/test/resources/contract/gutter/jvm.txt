@@ -29,7 +29,7 @@ roles: tool.IdeCodeStyle
 roles: tool.Documentation
     tool.Documentation declared at DocumentationRole.kt:7 | fun DeclarationContainerScope.documentation() = "Documentation".role {
 1 | ◆ | katachi: tool.Documentation
-    menu | == Role: tool.Documentation — Documentation
+    menu | == Role: tool.Documentation
     menu | Go to the definition of the role | DocumentationRole.kt:7
     menu | == Whole project
     menu | Run the check (:architecture-test:test)
@@ -1535,7 +1535,7 @@ roles: api.Controller
     allowed at ControllerRole.kt:123 | required(`class`, fileName) {
     menu | == This declaration
     menu | Go to the rule that allows this: class HealthController | ControllerRole.kt:123
-    menu | == Role: api.Controller — Controller
+    menu | == Role: api.Controller
     menu | Go to the definition of the role | ControllerRole.kt:32
     menu | New from template…
     menu | == Whole project
@@ -1552,7 +1552,7 @@ roles: domain.Model
     allowed at ModelRole.kt:52 | required(data or enum or value, `class`, fileName) { // @Serializable data class Health(...)
     menu | == This declaration
     menu | Go to the rule that allows this: (data or enum or value) class Health | ModelRole.kt:52
-    menu | == Role: domain.Model — Model
+    menu | == Role: domain.Model
     menu | Go to the definition of the role | ModelRole.kt:15
     menu | == Whole project
     menu | Run the check (:architecture-test:test)
@@ -1589,7 +1589,7 @@ roles: api.KtorPlugin
 roles: data.Repository
     data.Repository declared at RepositoryRole.kt:11 | fun DeclarationContainerScope.repository() = "Repository".role {
 11 | ◆ | katachi: data.Repository
-    menu | == Role: data.Repository — Repository
+    menu | == Role: data.Repository
     menu | Go to the definition of the role | RepositoryRole.kt:11
     menu | == Whole project
     menu | Run the check (:architecture-test:test)
@@ -1601,7 +1601,7 @@ roles: domain.Service
     allowed at ServiceRole.kt:76 | required(public, `class`, fileName) {              // class HealthService; `internal` fails here
     menu | == This declaration
     menu | Go to the rule that allows this: public class HealthService | ServiceRole.kt:76
-    menu | == Role: domain.Service — Service
+    menu | == Role: domain.Service
     menu | Go to the definition of the role | ServiceRole.kt:19
     menu | Open another file of the role (1) >
     menu |   LegacyStatusService.kt | src/main/kotlin/com/example/service
@@ -1620,7 +1620,7 @@ roles: domain.Service
     allowed at ServiceRole.kt:76 | required(public, `class`, fileName) {              // class HealthService; `internal` fails here
     menu | == This declaration
     menu | Go to the rule this does not match: public class LegacyStatusService — modifiers (missing: public) | ServiceRole.kt:76
-    menu | == Role: domain.Service — Service
+    menu | == Role: domain.Service
     menu | Go to the definition of the role | ServiceRole.kt:19
     menu | Open another file of the role (1) >
     menu |   HealthService.kt | src/main/kotlin/com/example/service

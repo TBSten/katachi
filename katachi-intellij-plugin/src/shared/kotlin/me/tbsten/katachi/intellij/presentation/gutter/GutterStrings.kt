@@ -94,6 +94,9 @@ internal interface GutterStrings {
     /** The right side of a row whose definition site was not found; [reason] is the resolver's. */
     fun declarationNotFound(reason: String): String
 
+    /** A row that has nowhere to go: katachi recorded no line for what [text] names, such as a rule a katachi function adds. */
+    fun siteNotRecorded(text: String): String
+
     /** The heading over what is about a role; its title or summary is added after it by the caller. */
     fun roleSection(name: String): String
 

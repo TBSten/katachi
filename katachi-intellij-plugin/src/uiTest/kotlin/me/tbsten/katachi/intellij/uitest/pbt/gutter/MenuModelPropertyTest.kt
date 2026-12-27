@@ -14,6 +14,7 @@ import me.tbsten.katachi.intellij.model.SourceDeclarationKind
 import me.tbsten.katachi.intellij.model.TemplateId
 import me.tbsten.katachi.intellij.presentation.gutter.BoundExplanation
 import me.tbsten.katachi.intellij.presentation.gutter.MenuAvailability
+import me.tbsten.katachi.intellij.presentation.gutter.MenuIcon
 import me.tbsten.katachi.intellij.presentation.gutter.MenuInput
 import me.tbsten.katachi.intellij.presentation.gutter.MenuItem
 import me.tbsten.katachi.intellij.presentation.gutter.MenuModel
@@ -106,6 +107,7 @@ class MenuModelPropertyTest {
                     assertEquals(where, "(declaration not found: gone)", row.trailing)
                 }
                 if (target is MenuTarget.Site && target.site !in input.unresolved) assertTrue(where, row.enabled)
+                assertEquals(where, row.icon == MenuIcon.GoTo && target == null, row.text.endsWith("(no line was recorded)"))
             }
             // The sites are known before anything is resolved: what is unfound or available changes no row's place.
             assertEquals("seed=$caseSeed", MenuModel.of(input.copy(unresolved = emptyMap()), ALL, englishGutter).sites, menu.sites)

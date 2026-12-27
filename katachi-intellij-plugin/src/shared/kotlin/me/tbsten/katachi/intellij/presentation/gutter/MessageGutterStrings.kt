@@ -50,6 +50,7 @@ internal abstract class MessageGutterStrings : GutterStrings {
     override fun missingSection(count: Int) = message("gutter.menu.section.missing", count.toString())
     override fun goToRule(rule: String) = message("gutter.menu.goTo.rule", rule)
     override fun declarationNotFound(reason: String) = message("gutter.menu.declarationNotFound", reason)
+    override fun siteNotRecorded(text: String) = message("gutter.menu.siteNotRecorded", text)
     override fun roleSection(name: String) = message("gutter.menu.section.role", name)
     override val goToRole get() = message("gutter.menu.goTo.role")
     override fun openSibling(count: Int, stale: Boolean) = message(if (stale) "gutter.menu.siblings.stale" else "gutter.menu.siblings", count.toString())

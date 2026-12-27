@@ -35,6 +35,16 @@ class MenuModelSectionsTest : MenuModelTestBase() {
         assertEquals("== Role: domain.Service — Services", heading("Services", "What the app does.\nMore."))
         assertEquals("== Role: domain.Service — What the app does.", heading(null, "What the app does.\nMore."))
         assertEquals("== Role: domain.Service", heading(null, null))
+        assertEquals("a title that only repeats the name says nothing", "== Role: domain.Service", heading("Service", "What the app does."))
+    }
+
+    @Test
+    fun `katachi が行を記録していないルールと Role の行は 押せず そう書いてある`() {
+        val menu = menu(role = service.copy(declaredAt = null), declarations = listOf(allowedHealthService.copy(rules = listOf(RuleRef("import **", null)))))
+        assertEquals(
+            listOf("(disabled) Go to the rule that allows this: import ** (no line was recorded)", "(disabled) Go to the definition of the role (no line was recorded)"),
+            menu.shown().filter { it.startsWith("(disabled)") },
+        )
     }
 
     @Test

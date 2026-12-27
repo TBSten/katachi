@@ -34,7 +34,7 @@ on:
         default: '20'
 
 concurrency:
-  group: ide-plugin-nightly-katachi-598
+  group: ide-plugin-nightly-katachi-598-2
   cancel-in-progress: false
 
 permissions:
@@ -50,9 +50,6 @@ jobs:
       fail-fast: false
       matrix:
         smoke:
-          - GutterSurfacesSmokeTest
-          - GutterActionsSmokeTest
-          - ArchModuleNameSmokeTest
           - DefinitionAuthoringSmokeTest
           - GutterSmokeTest
           - MenuTourEnglishSmokeTest

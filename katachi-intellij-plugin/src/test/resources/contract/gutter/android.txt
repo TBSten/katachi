@@ -7,7 +7,7 @@
 roles: tool.Documentation
     tool.Documentation declared at DocumentationRole.kt:6 | fun DeclarationContainerScope.documentation() = "Documentation".role {
 1 | ◆ | katachi: tool.Documentation
-    menu | == Role: tool.Documentation — Documentation
+    menu | == Role: tool.Documentation
     menu | Go to the definition of the role | DocumentationRole.kt:6
     menu | == Whole project
     menu | Run the check (:architecture-test:test)
@@ -2036,7 +2036,7 @@ roles: feature.Route
     allowed at RouteRole.kt:83 | required(`object`, fileName) {
     menu | == This declaration
     menu | Go to the rule that allows this: object HomeRoute | RouteRole.kt:83
-    menu | == Role: feature.Route — Route
+    menu | == Role: feature.Route
     menu | Go to the definition of the role | RouteRole.kt:18
     menu | Open another file of the role (1) >
     menu |   SettingsRoute.kt | feature/…/sample/feature/settings
@@ -2047,7 +2047,7 @@ roles: feature.Route
     allowed at RouteRole.kt:86 | required(`fun`, "${feature}Screen") // NavGraphBuilder.homeScreen(...)
     menu | == This declaration
     menu | Go to the rule that allows this: fun homeScreen(...) | RouteRole.kt:86
-    menu | == Role: feature.Route — Route
+    menu | == Role: feature.Route
     menu | Go to the definition of the role | RouteRole.kt:18
     menu | Open another file of the role (1) >
     menu |   SettingsRoute.kt | feature/…/sample/feature/settings
@@ -2062,7 +2062,7 @@ roles: feature.Screen
     allowed at ScreenRole.kt:192 | required(annotated("Composable"), internal, `fun`, fileName)
     menu | == This declaration
     menu | Go to the rule that allows this: @Composable internal fun HomeScreen(...) | ScreenRole.kt:192
-    menu | == Role: feature.Screen — Screen
+    menu | == Role: feature.Screen
     menu | Go to the definition of the role | ScreenRole.kt:26
     menu | Open another file of the role (1) >
     menu |   SettingsScreen.kt | feature/…/sample/feature/settings
@@ -2073,7 +2073,7 @@ roles: feature.Screen
     allowed at ScreenRole.kt:192 | required(annotated("Composable"), internal, `fun`, fileName)
     menu | == This declaration
     menu | Go to the rule that allows this: @Composable internal fun HomeScreen(...) | ScreenRole.kt:192
-    menu | == Role: feature.Screen — Screen
+    menu | == Role: feature.Screen
     menu | Go to the definition of the role | ScreenRole.kt:26
     menu | Open another file of the role (1) >
     menu |   SettingsScreen.kt | feature/…/sample/feature/settings
@@ -2084,7 +2084,7 @@ roles: feature.Screen
     allowed at ScreenRole.kt:193 | allow(annotated("Preview"), private, `fun`, "*Preview")
     menu | == This declaration
     menu | Go to the rule that allows this: @Preview private fun *Preview(...) | ScreenRole.kt:193
-    menu | == Role: feature.Screen — Screen
+    menu | == Role: feature.Screen
     menu | Go to the definition of the role | ScreenRole.kt:26
     menu | Open another file of the role (1) >
     menu |   SettingsScreen.kt | feature/…/sample/feature/settings
@@ -2095,7 +2095,7 @@ roles: feature.Screen
     allowed at ScreenRole.kt:193 | allow(annotated("Preview"), private, `fun`, "*Preview")
     menu | == This declaration
     menu | Go to the rule that allows this: @Preview private fun *Preview(...) | ScreenRole.kt:193
-    menu | == Role: feature.Screen — Screen
+    menu | == Role: feature.Screen
     menu | Go to the definition of the role | ScreenRole.kt:26
     menu | Open another file of the role (1) >
     menu |   SettingsScreen.kt | feature/…/sample/feature/settings
@@ -2110,7 +2110,7 @@ roles: feature.ViewModel
     allowed at ViewModelRole.kt:106 | required(internal, data, `class`, content) { // data class HomeContent(val userName: String, ...)
     menu | == This declaration
     menu | Go to the rule that allows this: internal data class HomeContent | ViewModelRole.kt:106
-    menu | == Role: feature.ViewModel — ViewModel
+    menu | == Role: feature.ViewModel
     menu | Go to the definition of the role | ViewModelRole.kt:16
     menu | Open another file of the role (1) >
     menu |   SettingsViewModel.kt | feature/…/sample/feature/settings
@@ -2121,7 +2121,7 @@ roles: feature.ViewModel
     allowed at ViewModelRole.kt:109 | required(internal, `class`, fileName).superclass("ViewModel") {
     menu | == This declaration
     menu | Go to the rule that allows this: internal class HomeViewModel : ViewModel | ViewModelRole.kt:109
-    menu | == Role: feature.ViewModel — ViewModel
+    menu | == Role: feature.ViewModel
     menu | Go to the definition of the role | ViewModelRole.kt:16
     menu | Open another file of the role (1) >
     menu |   SettingsViewModel.kt | feature/…/sample/feature/settings
@@ -2171,7 +2171,7 @@ roles: feature.Route
     allowed at RouteRole.kt:83 | required(`object`, fileName) {
     menu | == This declaration
     menu | Go to the rule that allows this: object SettingsRoute | RouteRole.kt:83
-    menu | == Role: feature.Route — Route
+    menu | == Role: feature.Route
     menu | Go to the definition of the role | RouteRole.kt:18
     menu | Open another file of the role (1) >
     menu |   HomeRoute.kt | feature/…/example/sample/feature/home
@@ -2182,7 +2182,7 @@ roles: feature.Route
     allowed at RouteRole.kt:86 | required(`fun`, "${feature}Screen") // NavGraphBuilder.homeScreen(...)
     menu | == This declaration
     menu | Go to the rule that allows this: fun settingsScreen(...) | RouteRole.kt:86
-    menu | == Role: feature.Route — Route
+    menu | == Role: feature.Route
     menu | Go to the definition of the role | RouteRole.kt:18
     menu | Open another file of the role (1) >
     menu |   HomeRoute.kt | feature/…/example/sample/feature/home
@@ -2197,7 +2197,7 @@ roles: feature.Screen
     allowed at ScreenRole.kt:192 | required(annotated("Composable"), internal, `fun`, fileName)
     menu | == This declaration
     menu | Go to the rule that allows this: @Composable internal fun SettingsScreen(...) | ScreenRole.kt:192
-    menu | == Role: feature.Screen — Screen
+    menu | == Role: feature.Screen
     menu | Go to the definition of the role | ScreenRole.kt:26
     menu | Open another file of the role (1) >
     menu |   HomeScreen.kt | feature/…/example/sample/feature/home
@@ -2208,7 +2208,7 @@ roles: feature.Screen
     allowed at ScreenRole.kt:192 | required(annotated("Composable"), internal, `fun`, fileName)
     menu | == This declaration
     menu | Go to the rule that allows this: @Composable internal fun SettingsScreen(...) | ScreenRole.kt:192
-    menu | == Role: feature.Screen — Screen
+    menu | == Role: feature.Screen
     menu | Go to the definition of the role | ScreenRole.kt:26
     menu | Open another file of the role (1) >
     menu |   HomeScreen.kt | feature/…/example/sample/feature/home
@@ -2219,7 +2219,7 @@ roles: feature.Screen
     allowed at ScreenRole.kt:193 | allow(annotated("Preview"), private, `fun`, "*Preview")
     menu | == This declaration
     menu | Go to the rule that allows this: @Preview private fun *Preview(...) | ScreenRole.kt:193
-    menu | == Role: feature.Screen — Screen
+    menu | == Role: feature.Screen
     menu | Go to the definition of the role | ScreenRole.kt:26
     menu | Open another file of the role (1) >
     menu |   HomeScreen.kt | feature/…/example/sample/feature/home
@@ -2234,7 +2234,7 @@ roles: feature.ViewModel
     allowed at ViewModelRole.kt:106 | required(internal, data, `class`, content) { // data class HomeContent(val userName: String, ...)
     menu | == This declaration
     menu | Go to the rule that allows this: internal data class SettingsContent | ViewModelRole.kt:106
-    menu | == Role: feature.ViewModel — ViewModel
+    menu | == Role: feature.ViewModel
     menu | Go to the definition of the role | ViewModelRole.kt:16
     menu | Open another file of the role (1) >
     menu |   HomeViewModel.kt | feature/…/example/sample/feature/home
@@ -2245,7 +2245,7 @@ roles: feature.ViewModel
     allowed at ViewModelRole.kt:109 | required(internal, `class`, fileName).superclass("ViewModel") {
     menu | == This declaration
     menu | Go to the rule that allows this: internal class SettingsViewModel : ViewModel | ViewModelRole.kt:109
-    menu | == Role: feature.ViewModel — ViewModel
+    menu | == Role: feature.ViewModel
     menu | Go to the definition of the role | ViewModelRole.kt:16
     menu | Open another file of the role (1) >
     menu |   HomeViewModel.kt | feature/…/example/sample/feature/home
@@ -2376,7 +2376,7 @@ roles: testing.Fake
     allowed at FakeRole.kt:92 | required(`class`, fileName).superclass(captureValue("repository")) {
     menu | == This declaration
     menu | Go to the rule that allows this: class FakeSettingsRepository : SettingsRepository | FakeRole.kt:92
-    menu | == Role: testing.Fake — Fake
+    menu | == Role: testing.Fake
     menu | Go to the definition of the role | FakeRole.kt:20
     menu | Open another file of the role (1) >
     menu |   FakeUserRepository.kt | testing/…/com/example/sample/testing
@@ -2391,7 +2391,7 @@ roles: testing.Fake
     allowed at FakeRole.kt:92 | required(`class`, fileName).superclass(captureValue("repository")) {
     menu | == This declaration
     menu | Go to the rule that allows this: class FakeUserRepository : UserRepository | FakeRole.kt:92
-    menu | == Role: testing.Fake — Fake
+    menu | == Role: testing.Fake
     menu | Go to the definition of the role | FakeRole.kt:20
     menu | Open another file of the role (1) >
     menu |   FakeSettingsRepository.kt | testing/…/com/example/sample/testing
@@ -2488,7 +2488,7 @@ roles: ui.PreviewRoot
 roles: ui.Theme
     ui.Theme declared at ThemeRole.kt:10 | fun DeclarationContainerScope.theme() = "Theme".role {
 9 | ◆ | katachi: ui.Theme
-    menu | == Role: ui.Theme — Theme
+    menu | == Role: ui.Theme
     menu | Go to the definition of the role | ThemeRole.kt:10
     menu | == Whole project
     menu | Run the check (:architecture-test:test)
