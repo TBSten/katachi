@@ -1,8 +1,8 @@
 name: IDE plugin check
 
-# `checkIdePlugin` (buildPlugin, test with the uiTest properties, verifyPreview) of
-# katachi-intellij-plugin. It was a job of ci.yml; it takes too long for every pull request, so it
-# runs only
+# `checkIdePlugin` (buildPlugin, test with the uiTest properties, verifyPreview) and `verifyPlugin`
+# (binary compatibility and API usage on the IDEs the plugin supports) of katachi-intellij-plugin.
+# They take too long for every pull request, so they run only
 #
 #   - every night, on the default branch, and
 #   - when somebody starts it: `workflow_dispatch`, on any branch.
@@ -15,7 +15,7 @@ name: IDE plugin check
 #
 # Starting it again does not cancel the run before it, so several runs of one branch can go side
 # by side (what a flaky test needs). The heavier IDE checks (the property-based tests at scale,
-# verifyPlugin, the Driver smokes on a real IDE) are ide-plugin-nightly.yml's. The job id
+# the Driver smokes on a real IDE) are ide-plugin-nightly.yml's. The job id
 # `ide-plugin` is what .claude/skills/prerelease/scripts/run-ci-checks.py (step 8 of the
 # prerelease) reads the commands from.
 
@@ -133,6 +133,79 @@ jobs:
             katachi-intellij-plugin/build/uiTest-failures/
             katachi-intellij-plugin/build/preview/
           retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Failure summary
+        if: ${{ failure() }}
+        run: python3 .github/scripts/ci_failure_summary.py collect
+
+  # Binary compatibility of the plugin with IDEA (recommended builds) and Android Studio, which
+  # `sinceBuild = "261"` with no upper bound promises, and the APIs those IDEs do not let a plugin use:
+  # the plugin compiles against 261, so an API that became internal in a later IDE shows only here.
+  # (Known false reports on 263 are held back by verifyPlugin-ignored-problems.txt.) verifyPlugin is
+  # finalized by checkDeprecatedApiUsages, which fails on a deprecated API usage that
+  # verifyPlugin-allowed-deprecated-usages.txt does not list.
+  #
+  # A job of its own, next to ide-plugin: it downloads several IDEs (IDEA and two Android Studio
+  # releases) and takes about 20 minutes, and neither waits for the other.
+  verify-plugin:
+    name: verifyPlugin (IDEA and Android Studio)
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Zulu when the Temurin download failed, as in the job ide-plugin.
+      - name: Set up JDK 21
+        id: setup-java
+        continue-on-error: true
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up JDK 21 (Zulu, when the Temurin download failed)
+        if: steps.setup-java.outcome == 'failure'
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache .intellijPlatform
+        uses: actions/cache@v5
+        with:
+          path: katachi-intellij-plugin/.intellijPlatform
+          key: intellij-platform-${{ runner.os }}-${{ hashFiles('katachi-intellij-plugin/gradle/libs.versions.toml', 'katachi-intellij-plugin/settings.gradle.kts') }}
+          restore-keys: |
+            intellij-platform-${{ runner.os }}-
+
+      - name: Run verifyPlugin
+        working-directory: katachi-intellij-plugin
+        run: ../.github/scripts/run-logged.sh ./gradlew verifyPlugin --console=plain --stacktrace
+
+      - name: Summarize the report
+        if: ${{ always() }}
+        working-directory: katachi-intellij-plugin
+        run: |
+          {
+            echo "### verifyPlugin"
+            echo ""
+            for dir in build/reports/pluginVerifier/*/; do
+              echo "- \`$(basename "${dir}")\`: $(ls "${dir}plugins" 2>/dev/null | tr '\n' ' ')"
+            done
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ide-plugin-verify-reports
+          path: katachi-intellij-plugin/build/reports/pluginVerifier/
+          retention-days: 14
           if-no-files-found: ignore
 
       - name: Failure summary
