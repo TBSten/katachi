@@ -4,6 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.kotlin.ktFile
 import me.tbsten.katachi.processor.KatachiUnknownProcessorArgException
@@ -32,16 +33,21 @@ class ProcessorRunArgsSpec : FreeSpec({
             )
         }
 
-        "どの processor も知らない --arg キーは落ちる" {
-            shouldThrow<IllegalArgumentException> {
-                runProcessors(
-                    architecture = definition,
-                    registry = mapOf("noArg" to ObjectProcessor::class.java),
-                    processorKeys = listOf("noArg"),
-                    rawArgs = mapOf("typo" to "x"),
-                    out = {},
-                )
-            }
+        "どの processor も知らない --arg キーは、スタックトレースにせず [FAILED] で出して何も走らせない" {
+            val lines = mutableListOf<String>()
+
+            val summary = runProcessors(
+                architecture = definition,
+                registry = mapOf("noArg" to ObjectProcessor::class.java),
+                processorKeys = listOf("noArg"),
+                rawArgs = mapOf("typo" to "x"),
+                out = { lines += it },
+            )
+
+            summary.failed shouldBe 1
+            summary.failures.single().cause.shouldBeInstanceOf<KatachiUnknownProcessorArgException>()
+            lines.any { it == "[FAILED] noArg" } shouldBe true
+            lines.any { it.contains("Unknown processor argument(s): typo") } shouldBe true
         }
 
         "選ばれた processor の undeclaredArgNames は、表明なしに known へ足される" {
@@ -96,20 +102,19 @@ class ProcessorRunArgsSpec : FreeSpec({
             "argsFor の名前はその processor だけで判定され、他の processor が知っていても落ちる" {
                 RanFlag.ran = false
 
-                val thrown = shouldThrow<KatachiUnknownProcessorArgException> {
-                    runProcessors(
-                        architecture = definition,
-                        registry = mapOf(
-                            "first" to RecordsRunProcessor::class.java,
-                            "roleName" to RunRoleNameProcessor::class.java,
-                        ),
-                        processorKeys = listOf("first", "roleName"),
-                        rawArgs = emptyMap(),
-                        argsFor = mapOf("first" to mapOf("roleName" to "X")),
-                        out = {},
-                    )
-                }
+                val summary = runProcessors(
+                    architecture = definition,
+                    registry = mapOf(
+                        "first" to RecordsRunProcessor::class.java,
+                        "roleName" to RunRoleNameProcessor::class.java,
+                    ),
+                    processorKeys = listOf("first", "roleName"),
+                    rawArgs = emptyMap(),
+                    argsFor = mapOf("first" to mapOf("roleName" to "X")),
+                    out = {},
+                )
 
+                val thrown = summary.failures.first().cause as KatachiUnknownProcessorArgException
                 thrown.unknown shouldBe setOf("roleName")
                 withClue("判定はどの processor も走る前に終わっている") { RanFlag.ran shouldBe false }
             }

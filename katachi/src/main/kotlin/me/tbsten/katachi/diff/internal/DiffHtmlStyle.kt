@@ -132,6 +132,16 @@ tr.removed .label, tr.removed .sub, tr.removed .not-weighted, tr.removed-file co
 svg.warn { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
 tr.more .label { color: var(--muted); font-style: italic; }
 tr.hidden { display: none; }
+/* A phone: the file name wraps instead of pushing Importance and Diff lines off the screen, and the row's
+   "git diff" copy buttons (a clipboard of a desktop's shell) go, so the first screen shows what matters. */
+@media (max-width: 600px) {
+  table { min-width: 0; }
+  th, td { padding: 6px 8px; }
+  td.name { white-space: normal; overflow-wrap: anywhere; }
+  td.heat { width: 56px; }
+  th:nth-child(4), td.links { display: none; }
+  .toolbar { flex-wrap: wrap; }
+}
 details.unchanged { margin-top: 24px; border: 1px solid var(--hairline); border-radius: var(--radius-lg); overflow: hidden; }
 details.unchanged summary { display: flex; align-items: center; gap: 8px; padding: 10px 16px; cursor: pointer; list-style: none; }
 details.unchanged summary::-webkit-details-marker { display: none; }

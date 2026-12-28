@@ -29,7 +29,9 @@ class JsonParserSpec : FreeSpec({
 
     "コメント・末尾のカンマ・単引用符は構文エラー" {
         invalid("{ // c\n}").location?.line shouldBe 1
-        invalid("[1, 2,]").message shouldBe "Unexpected ']', a value was expected"
+        invalid("[1, 2,]").message shouldBe "A trailing comma is not allowed in strict JSON: a value was expected"
+        invalid("{\"a\": 1,}").message shouldBe "A trailing comma is not allowed in strict JSON: a member name in double quotes was expected"
+        invalid("[1, // c\n2]").message shouldBe "Comments are not allowed in strict JSON: a value was expected"
         invalid("{ 'a': 1 }").message shouldBe "A member name in double quotes was expected"
     }
 

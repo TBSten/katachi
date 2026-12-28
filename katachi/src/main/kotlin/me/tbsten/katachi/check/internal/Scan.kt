@@ -55,6 +55,7 @@ internal fun Architecture.scanProject(
     val evaluation = evaluateLayout(modules.indexWith(moduleResolver), reusing)
     return Scan(
         fileSystem = selected,
+        unfiltered = fileSystem,
         links = DeclaredLinks(evaluation.entries, fileSystem, projectRoot.path),
         root = projectRoot.path,
         evaluation = evaluation,
@@ -65,6 +66,8 @@ internal fun Architecture.scanProject(
 
 private class Scan(
     private val fileSystem: KatachiFileSystem,
+    // What the file selection was applied to: a file that is here and not in [fileSystem] was left out by `files = …`.
+    private val unfiltered: KatachiFileSystem,
     private val links: DeclaredLinks,
     private val root: FsPath,
     private val evaluation: LayoutEvaluation,
@@ -112,7 +115,7 @@ private class Scan(
         if (entry.path in visitedFiles || (entry.symlink != null && links.isDirectory(entry.path))) {
             links.mismatchOf(entry, entry.path)?.let(::report)
         } else if (entry.required) {
-            violations += MissingFile(entry.path, entry.role, entry.declaredAt, entry.symlink)
+            violations += MissingFile(entry.path, entry.role, entry.declaredAt, entry.symlink, leftOutBy = leftOutBy(unfiltered, fileSystem, root / entry.path))
         }
     }
 

@@ -19,9 +19,9 @@ private val KOTLIN_HARD_KEYWORDS = setOf(
 internal fun ScriptContext.runScaffold(args: List<String>): Int {
     val parsed = parseArgs(commandSpec("scaffold"), args)
     parsed.positionals.firstOrNull()?.let { dieUsage(Messages.Scaffold.unknownOption(it)) }
-    val pkg = parsed.value("--package") ?: die(Messages.Scaffold.packageRequiredExamplePackage)
-    if (!PACKAGE_NAME.matches(pkg)) die(Messages.Scaffold.packageNotValidPackage(pkg))
-    pkg.split('.').firstOrNull { it in KOTLIN_HARD_KEYWORDS }?.let { die(Messages.Scaffold.packageHasKotlinKeyword(pkg, it)) }
+    val pkg = parsed.value("--package") ?: dieUsage(Messages.Scaffold.packageRequiredExamplePackage)
+    if (!PACKAGE_NAME.matches(pkg)) dieUsage(Messages.Scaffold.packageNotValidPackage(pkg))
+    pkg.split('.').firstOrNull { it in KOTLIN_HARD_KEYWORDS }?.let { dieUsage(Messages.Scaffold.packageHasKotlinKeyword(pkg, it)) }
     val konsist = !parsed.has("--no-konsist")
     val depsArg = parsed.value("--deps")
 

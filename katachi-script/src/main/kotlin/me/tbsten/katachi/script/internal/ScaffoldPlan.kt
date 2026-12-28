@@ -11,7 +11,7 @@ internal fun ScriptContext.printScaffoldPlan(s: ScaffoldSetup) {
     when (s.katachi.source) {
         VersionSource.CLI -> note(Messages.ScaffoldPlan.versionKatachiCommand(s.katachi.version))
         VersionSource.LATEST -> note(Messages.ScaffoldPlan.latestReleaseGithub(s.katachi.version))
-        VersionSource.EXPLICIT -> note("katachi:      ${s.katachi.version}")
+        VersionSource.EXPLICIT -> note(Messages.ScaffoldPlan.versionGiven(s.katachi.version))
     }
     note("Kotlin:       ${s.kotlin.version}")
     note("JVM toolchain: ${pick(s.toolchain.source)}")

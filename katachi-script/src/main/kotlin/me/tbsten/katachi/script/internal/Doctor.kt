@@ -1,5 +1,7 @@
 package me.tbsten.katachi.script.internal
 
+import kotlin.io.path.isRegularFile
+
 /** Commands git would rather have; without them some checks are skipped. The kit's `REC_ALL`. */
 internal fun ScriptContext.warnMissingGit() {
     if (findOnPath("git") != null) return
@@ -29,13 +31,17 @@ internal fun ScriptContext.runDoctor(args: List<String>): Int {
     if (kotlin != null) {
         note(Messages.Doctor.kotlin(kotlin.version, fileUri(kotlin.file), kotlinIsTooOld))
         if (kotlinIsTooOld) warn(kotlinTooOldMessage(cwd, kotlin.version, kotlin.file, forScaffold = false))
+    } else if (listOf("settings.gradle.kts", "settings.gradle").none { cwd.resolve(it).isRegularFile() }) {
+        // Not at the root of a Gradle project: Kotlin was not looked at, which is not "all is well".
+        note(Messages.Doctor.noGradleProjectHere)
     }
     when (val lookup = lookupWorkdir()) {
         is WorkdirLookup.Ambiguous -> warn(ambiguousWorkdirMessage(lookup))
         is WorkdirLookup.Misconfigured -> warn(misconfiguredWorkdirMessage(lookup))
         else -> Unit
     }
-    return 0
+    // The same state scaffold stops on, so a CI that reads only the exit code sees it too.
+    return if (kotlinIsTooOld) 1 else 0
 }
 
 /** `--lang` of doctor. The kit's `set_lang_option`. */

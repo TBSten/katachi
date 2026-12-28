@@ -68,7 +68,7 @@ private class JsonReader(text: String) {
             'f' -> cur.readLiteral("false", ContentScalarKind.Boolean)
             'n' -> cur.readLiteral("null", ContentScalarKind.Null)
             '-', in '0'..'9' -> cur.readNumber()
-            else -> cur.fail("Unexpected '$c', a value was expected")
+            else -> cur.fail(valueExpected(c))
         }
     }
 
@@ -83,7 +83,7 @@ private class JsonReader(text: String) {
         }
         while (true) {
             cur.skipWhitespace()
-            if (cur.peek() != '"') cur.fail("A member name in double quotes was expected")
+            if (cur.peek() != '"') cur.fail(memberNameExpected())
             val keyAt = cur.here()
             val key = cur.readString()
             cur.skipWhitespace()
@@ -125,6 +125,20 @@ private class JsonReader(text: String) {
                 else -> cur.fail("',' or ']' was expected")
             }
         }
+    }
+
+    // JSON that other tools take (tsconfig.json, .eslintrc.json) often has comments and trailing commas, and
+    // this parser refuses both. Naming them says why a file that opens fine elsewhere is invalid here.
+    private fun memberNameExpected(): String = when (cur.peek()) {
+        '}' -> "A trailing comma is not allowed in strict JSON: a member name in double quotes was expected"
+        '/' -> "Comments are not allowed in strict JSON: a member name in double quotes was expected"
+        else -> "A member name in double quotes was expected"
+    }
+
+    private fun valueExpected(c: Char): String = when (c) {
+        ']' -> "A trailing comma is not allowed in strict JSON: a value was expected"
+        '/' -> "Comments are not allowed in strict JSON: a value was expected"
+        else -> "Unexpected '$c', a value was expected"
     }
 
     private companion object {

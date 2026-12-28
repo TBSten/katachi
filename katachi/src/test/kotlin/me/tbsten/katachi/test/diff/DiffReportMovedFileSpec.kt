@@ -81,7 +81,7 @@ class DiffReportMovedFileSpec : FreeSpec({
             report.summary shouldContain "1 file changed, +0 -0. 0 of 4 roles touched, 1 file in no role."
             report.summary shouldContain "> [!WARNING]\n> 1 file is in no role: no layout { } allows it, " +
                 "so the architecture test will fail on it."
-            report.summary shouldContain "| **(no role)** | | +0&nbsp;-0 | 1 |\n| &nbsp;&nbsp;└ `misc/GetUserUseCase.kt` _(renamed)_ |"
+            report.summary shouldContain "| **(no role)** | | +0&nbsp;-0 | 1 |\n| &nbsp;&nbsp;└ `misc/GetUserUseCase.kt` _(renamed from `domain/GetUserUseCase.kt`)_ |"
             report.summary shouldNotContain "└ UseCase"
             report.json.at("summary", "noRoleFileCount") shouldBe 1
             report.json.at("summary", "changedRoles") shouldBe emptyList<Any?>()

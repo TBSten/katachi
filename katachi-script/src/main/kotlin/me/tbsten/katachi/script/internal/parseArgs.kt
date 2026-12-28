@@ -63,16 +63,25 @@ internal fun parseArgs(spec: CommandSpec, args: List<String>): ParsedArgs {
                 if (value !in kind.values) {
                     dieUsage(Messages.CommandSpecs.valueMustBe(arg, Messages.CommandSpecs.oneOf(kind.values), value))
                 }
-                values[arg] = value
+                putOnce(values, arg, value, spec.name)
                 index += step
             }
 
             OptionKind.Text, OptionKind.Path, OptionKind.YesNo -> {
                 // `--katachi --dry-run` forgot the value: taking the next option as it would quietly drop that option.
-                values[arg] = needValue(arg, inlineValue ?: args.getOrNull(index + 1)?.takeIf { spec.option(it) == null })
+                putOnce(values, arg, needValue(arg, inlineValue ?: args.getOrNull(index + 1)?.takeIf { spec.option(it) == null }), spec.name)
                 index += step
             }
         }
     }
     return ParsedArgs(null, values, flags, positionals, passthrough)
+}
+
+/** The same option twice with different values: which one counts is a guess, so say so instead of keeping the last. */
+private fun putOnce(values: MutableMap<String, String>, option: String, value: String, specName: String) {
+    val earlier = values[option]
+    if (earlier != null && earlier != value) {
+        dieUsage(Messages.CommandSpecs.optionGivenTwice(specName, option, earlier, value))
+    }
+    values[option] = value
 }

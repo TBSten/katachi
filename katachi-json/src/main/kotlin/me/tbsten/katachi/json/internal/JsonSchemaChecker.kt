@@ -44,12 +44,12 @@ public fun schemaChecker(schema: JsonSchema): (ContentNode) -> List<ContentViola
 public fun checkAgainstSchema(root: ContentNode, schema: JsonSchema): List<ContentViolation> {
     val errors = mutableListOf<ValidationError>()
     schema.validate(root.toJsonElement(), ErrorCollector { errors += it })
-    return errors.map { error ->
+    return closestBranches(errors).map { error ->
         val pointer = error.objectPath.toString()
         ContentViolation(
             path = pointer.asDisplayPath(),
             location = root.locationOf(pointer.segments()),
-            reasons = listOf("Schema" to error.message),
+            reasons = listOf("Schema" to readable(error.message)),
             howToFix = listOf(FileConstraintFix("Change the value to satisfy the schema, or change the schema")),
         )
     }
@@ -96,3 +96,32 @@ private fun ContentNode.locationOf(path: List<String>): ContentLocation {
     }
     return location
 }
+
+// The validator reports what every branch of a `oneOf` / `anyOf` said about the value, so one mistake in a
+// workflow or a tsconfig comes with a few errors of the branches it was never meant for, and one of them
+// points at a line that is correct. Only the branch that came closest (the fewest errors) is kept.
+private fun closestBranches(errors: List<ValidationError>): List<ValidationError> =
+    reduceBranches(errors.map { it to it.schemaPath.toString().split('/') }, from = 0).map { it.first }
+
+private val BRANCHING = setOf("oneOf", "anyOf")
+
+private fun reduceBranches(errors: List<Pair<ValidationError, List<String>>>, from: Int): List<Pair<ValidationError, List<String>>> {
+    fun branchAt(segments: List<String>): Int? =
+        (from until segments.size - 1).firstOrNull { segments[it] in BRANCHING }
+    val plain = errors.filter { branchAt(it.second) == null }
+    val branching = errors.filter { branchAt(it.second) != null }
+    val closest = branching
+        .groupBy { (_, segments) -> segments.take(branchAt(segments)!! + 1) }
+        .flatMap { (prefix, group) ->
+            val branches = group.groupBy { (_, segments) -> segments[prefix.size] }
+            val best = branches.entries.minWith(compareBy({ it.value.size }, { it.key.toIntOrNull() ?: Int.MAX_VALUE }))
+            reduceBranches(best.value, from = prefix.size + 1)
+        }
+    val keep = (plain + closest).toSet()
+    return errors.filter { it in keep }
+}
+
+// `false` as a schema (a key a branch forbids) is reported as "all values fail against the false schema", which
+// reads as if the value were wrong rather than not allowed.
+private fun readable(message: String): String =
+    if (message == "all values fail against the false schema") "not allowed here (the schema forbids this key or value)" else message

@@ -451,6 +451,30 @@ public class KatachiProcessors {
         return INTERNAL_DESCRIPTIONS.get(key);
     }
 
+    /** What each default task does, said after the class name in {@code ./gradlew tasks}. */
+    private static final Map<String, String> PURPOSES = purposes();
+
+    private static Map<String, String> purposes() {
+        Map<String, String> purposes = new LinkedHashMap<>();
+        purposes.put("docs", "Writes the architecture's documentation (Markdown, or --arg mode=...).");
+        purposes.put("diff", "Reports what changed in the architecture between two points (--arg before=... after=...).");
+        purposes.put("template", "Generates files from a Role's template: --arg template=<role.id>; "
+                + "the names are listed by katachiTemplates.");
+        purposes.put("templates", "Lists the templates that katachiTemplate can generate.");
+        purposes.put("resolveRole", "Tells which Role a path belongs to: --arg path=<path>.");
+        return Collections.unmodifiableMap(purposes);
+    }
+
+    /**
+     * What {@code key}'s task does, in a sentence, while it is still katachi's own processor;
+     * {@code null} for a key the build registered itself.
+     *
+     * <p>Package-private: {@link KatachiPlugin} appends it to the description.
+     */
+    String purposeOf(String key) {
+        return isDefaultRegistration(key) ? PURPOSES.get(key) : null;
+    }
+
     /**
      * Where the task of {@code key} is to write {@code definition-errors.json}, or {@code null}
      * when it is not the definition task: another key, or {@code internalDefinitionJson}

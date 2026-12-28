@@ -66,6 +66,13 @@ internal object ScaffoldGradleEditsMessages {
         en = "$settingsUri has no dependencyResolutionManagement { repositories { } }, so mavenLocal() could not be added to where dependencies are resolved (KATACHI_MAVEN_LOCAL, for developers).",
     )
 
+    fun noRepositoriesForDependencies(moduleGradlePath: Any?, moduleBuildFile: Any?): Msg = Msg(
+        ja = "依存の解決先（repositories）がどこにも書かれていません。このままだと $moduleGradlePath のテストは「no repositories are defined」で止まります。" +
+            "\n  $moduleBuildFile に repositories { mavenCentral() } を足してください（settings の dependencyResolutionManagement { repositories { } } に書いてもかまいません）。",
+        en = "No repositories to resolve dependencies from are declared anywhere, so the tests of $moduleGradlePath stop with \"no repositories are defined\"." +
+            "\n  Add repositories { mavenCentral() } to $moduleBuildFile (or to dependencyResolutionManagement { repositories { } } in settings).",
+    )
+
     fun addMavenlocalHandRepositories(moduleGradlePath: Any?): Msg = Msg(
         ja = "  $moduleGradlePath が依存を解決している repositories { } に mavenLocal() を手で足してください。",
         en = "  Add mavenLocal() by hand to the repositories { } that $moduleGradlePath resolves its dependencies from.",

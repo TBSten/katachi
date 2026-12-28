@@ -23,6 +23,28 @@ class ScaffoldModuleSpec : FreeSpec({
             run.out shouldContain "architecture-test/.gitignore （/build を追加）"
         }
 
+        "依存の解決先がどこにも書かれていなければ、scaffold は 0 で終わる前に repositories を足すよう言う" {
+            val project = gradleProjectWithToolchain(toolchain = 21)
+
+            val run = runCapturing(project, listOf("scaffold", "--package", "com.example", "--katachi", "0.4.0"), env = javaHome())
+
+            run.status shouldBe 0
+            run.err shouldContain "no repositories are defined"
+            run.err shouldContain "architecture-test/build.gradle.kts に repositories { mavenCentral() } を足してください"
+        }
+
+        "settings に dependencyResolutionManagement があれば、repositories の警告は出ない" {
+            val project = gradleProjectWithToolchain(toolchain = 21)
+            project.resolve("settings.gradle.kts").writeText(
+                "rootProject.name = \"p\"\ndependencyResolutionManagement {\n    repositories {\n        mavenCentral()\n    }\n}\n",
+            )
+
+            val run = runCapturing(project, listOf("scaffold", "--package", "com.example", "--katachi", "0.4.0"), env = javaHome())
+
+            run.status shouldBe 0
+            run.err shouldNotContain "no repositories are defined"
+        }
+
         "build/ がすでに無視されていれば .gitignore を作らない" {
             val project = gradleProjectWithToolchain(toolchain = 21)
             project.resolve(".gitignore").writeText("architecture-test/build\n")

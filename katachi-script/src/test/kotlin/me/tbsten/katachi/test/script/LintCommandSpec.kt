@@ -95,7 +95,7 @@ class LintCommandSpec : FreeSpec({
         val run = runCapturing(createTempDirectory("katachi-project-"), listOf("lint"))
 
         run.status shouldBe 1
-        run.err shouldContain "違うなら --module-dir <パス> で指定するか、チェックリストの meta.moduleDir を直す"
+        run.err shouldContain "違うなら --module-dir <パス> で置き場所を指定してください"
     }
 
     "定義がコンパイルできなければ、点検せずコンパイルエラーを出して 1 で止まる" {

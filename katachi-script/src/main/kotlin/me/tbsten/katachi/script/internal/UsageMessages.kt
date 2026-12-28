@@ -21,17 +21,17 @@ katachi — katachi の導入と検査を手伝うコマンド
                           assert() に FileConstraintCheck() を渡さないので、gradle { } の hook に
                           書いた fileConstraint も評価されず、test は [UncheckedFileConstraint] で
                           失敗する（How to fix: Pass FileConstraintCheck() to assert()）
-      --module-dir <path> 検査用モジュールの置き場所（デフォルト: 作業用ディレクトリのチェックリストの
-                          meta.moduleDir。無ければ architecture-test）
+      --module-dir <path> 検査用モジュールの置き場所（デフォルト: architecture-test。katachi skill で
+                          導入したプロジェクトは、そのときの設定 meta.moduleDir）
       --test-framework <junit5|kotest|kotest-<style>>
-                          テストの雛形と依存（デフォルト: preferences.testFramework。無ければ
-                          kotest の依存がプロジェクトにあれば kotest、なければ junit5）。
+                          テストの雛形と依存（デフォルト: kotest の依存がプロジェクトにあれば kotest、
+                          なければ junit5。katachi skill の設定 preferences.testFramework があればそれ）。
                           kotest は FunSpec で書く。kotest-<style> なら kotest の別の書き方で、
                           style は fun / string / should / describe / behavior / word / free /
                           feature / expect / annotation（例: kotest-free で FreeSpec）
       --deps <catalog|literal>
-                          依存の書き方（デフォルト: preferences.dependencyStyle。無ければ
-                          gradle/libs.versions.toml があれば catalog）。catalog は toml に
+                          依存の書き方（デフォルト: gradle/libs.versions.toml があれば catalog。
+                          katachi skill の設定 preferences.dependencyStyle があればそれ）。catalog は toml に
                           無い項目だけを足し、build.gradle.kts は libs.katachi のように参照する。
                           別名が別の用途で使われていると、明示したときは止まり、
                           デフォルトのときは literal にする
@@ -48,7 +48,7 @@ katachi — katachi の導入と検査を手伝うコマンド
       理由を出して 1 を返す。点検の結果では失敗にしない（0 を返す）。
       定義のディレクトリが無ければ（scaffold 前、置き場所の食い違い）1 を返す。
       --module-dir は検査用モジュールの置き場所で、scaffold の --module-dir と同じ（デフォルト:
-      作業用ディレクトリのチェックリストの meta.moduleDir。無ければ architecture-test）。
+      architecture-test。katachi skill で導入したプロジェクトは、そのときの設定 meta.moduleDir）。
 
   katachi <ファイル>.katachi.kts [<引数>...]
       katachi のコマンドを Kotlin で並べたスクリプトを実行する。katachi と
@@ -62,7 +62,7 @@ katachi — katachi の導入と検査を手伝うコマンド
 
 scaffold は Gradle のルートディレクトリで実行してください。
 
-出力の言語: doctor の --lang、作業用ディレクトリのチェックリストの言語、KATACHI_LANG（ja / en）、
+出力の言語: doctor の --lang、katachi skill の設定の言語、KATACHI_LANG（ja / en）、
 ロケール（LC_ALL / LC_MESSAGES / LANG）の順に決める。どれも無ければ日本語。
 """.trimIndent(),
         en = """
@@ -84,17 +84,17 @@ Usage:
                           assert() gets no FileConstraintCheck(), so a fileConstraint written in a
                           gradle { } hook is not evaluated either, and the test fails with
                           [UncheckedFileConstraint] (How to fix: Pass FileConstraintCheck() to assert())
-      --module-dir <path> Where the verification module goes (default: meta.moduleDir in the check list of
-                          the working directory, otherwise architecture-test)
+      --module-dir <path> Where the verification module goes (default: architecture-test; a project set up
+                          with the katachi skill uses meta.moduleDir from that setup)
       --test-framework <junit5|kotest|kotest-<style>>
-                          Test template and dependencies (default: preferences.testFramework;
-                          otherwise kotest when the project depends on kotest, else junit5).
+                          Test template and dependencies (default: kotest when the project depends on
+                          kotest, else junit5; preferences.testFramework of the katachi skill wins).
                           kotest writes a FunSpec; kotest-<style> writes another Kotest style,
                           one of fun / string / should / describe / behavior / word / free /
                           feature / expect / annotation (kotest-free writes a FreeSpec)
       --deps <catalog|literal>
-                          How dependencies are written (default: preferences.dependencyStyle;
-                          otherwise catalog when gradle/libs.versions.toml exists). catalog adds
+                          How dependencies are written (default: catalog when gradle/libs.versions.toml
+                          exists; preferences.dependencyStyle of the katachi skill wins). catalog adds
                           only the missing entries to the toml, and build.gradle.kts refers to
                           them as libs.katachi and so on. When an alias is already used for
                           something else, an explicit --deps catalog stops; the default falls
@@ -114,7 +114,7 @@ Usage:
       it checks nothing, prints why and returns 1. Findings never fail it (returns 0).
       Returns 1 if the definition directory does not exist (before scaffold, or a different location).
       --module-dir is where the verification module is, the same as scaffold's --module-dir (default:
-      meta.moduleDir in the check list of the working directory, otherwise architecture-test).
+      architecture-test; a project set up with the katachi skill uses meta.moduleDir from that setup).
 
   katachi <file>.katachi.kts [<argument>...]
       Runs a script that lines up katachi commands in Kotlin. katachi and the

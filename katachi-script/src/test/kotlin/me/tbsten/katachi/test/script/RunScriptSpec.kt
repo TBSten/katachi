@@ -51,7 +51,7 @@ class RunScriptSpec : FreeSpec({
             listOf("compare-violations"),
         )) {
             val run = runCapturing(createTempDirectory("katachi-script-"), args)
-            run.status shouldBe 1
+            run.status shouldBe 2
             run.err shouldContain "は無くなりました。検査は ./gradlew <検査用モジュール>:test を直接実行します"
             run.err shouldContain "gh skill install TBSten/katachi katachi"
         }
@@ -66,11 +66,11 @@ class RunScriptSpec : FreeSpec({
     "katachi skill に置き換えたコマンドは agent の下にもない（KATACHI-329）" {
         for (command in listOf("init", "guide", "docs", "data", "add", "check", "uncheck", "warn", "verify", "summary", "preferences", "answers")) {
             val run = runCapturing(createTempDirectory("katachi-script-"), listOf("agent", command))
-            run.status shouldBe 1
+            run.status shouldBe 2
             run.err shouldContain "katachi agent $command は無くなりました"
             run.err shouldContain "gh skill install TBSten/katachi katachi"
             val top = runCapturing(createTempDirectory("katachi-script-"), listOf(command))
-            top.status shouldBe 1
+            top.status shouldBe 2
             top.err shouldContain "$command は無くなりました"
         }
     }
@@ -78,7 +78,7 @@ class RunScriptSpec : FreeSpec({
     "作業用ディレクトリのチェックリストの言語で答える" {
         val workdir = workdirWith("""{"meta": {}, "steps": []}""", lang = "en")
         val run = runCapturing(workdir, listOf("agent", "test"))
-        run.status shouldBe 1
+        run.status shouldBe 2
         run.err shouldContain "was removed. Run the check with ./gradlew <verification module>:test directly"
     }
 

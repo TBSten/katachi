@@ -4,6 +4,7 @@ package me.tbsten.katachi.test.yaml
 
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.filecontent.internal.ContentLocation
@@ -85,13 +86,16 @@ class YamlParserSpec : FreeSpec({
         (invalid.location != null) shouldBe true
     }
 
-    "複数の document は構文エラー" {
-        parseYaml(
+    "複数の document は、構文エラーではなく「読めない」と案内される" {
+        val invalid = parseYaml(
             """
                 a: 1
                 ---
                 b: 2
             """.trimIndent(),
         ).shouldBeInstanceOf<ContentParseResult.Invalid>()
+        invalid.label shouldBe "Not supported"
+        invalid.message shouldContain "several YAML documents"
+        invalid.howToFix!! shouldContain "file of its own"
     }
 })

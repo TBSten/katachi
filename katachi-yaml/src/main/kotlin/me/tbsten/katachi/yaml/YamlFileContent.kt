@@ -32,6 +32,8 @@ import me.tbsten.katachi.yaml.internal.yamlFiles
  *   tool reading it sees it.
  * - A file that is not valid YAML is a violation by itself (`Invalid YAML`), since nothing else
  *   can be checked.
+ * - A file of several documents (`---` between them) is valid YAML but is read as one document per file, so it
+ *   is reported as `Not supported` rather than as a syntax error.
  *
  * ## Which files it reads: `.yaml`, and `.yml` when asked
  * | spelling | `.yaml` | `.yml` |

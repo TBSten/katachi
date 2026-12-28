@@ -42,6 +42,8 @@ import me.tbsten.katachi.processor.internal.projectWalk
  * - otherwise `before` against `after` (`git diff before..after`). An empty `after` means the
  *   working tree, untracked files included.
  *
+ * `before..after` compares two points, so a moved-on `origin/main` shows as deleted: use `<merge-base>`.
+ *
  * ## The report as data
  *
  * The JSON and the YAML hold the same tree for a script to read: `nodes` holds the groups
@@ -140,7 +142,7 @@ public object DiffReport : ArchitectureProcessor<DiffReport.Args, Unit> {
      */
     @Serializable
     public data class Args(
-        /** The ref the change starts from. Ignored when [pr][Args.pr] is set. */
+        /** The ref the change starts from. Use a merge-base, not a moved-on `origin/main`. Ignored when [pr][Args.pr] is set. */
         val before: String = "HEAD",
         /** The ref the change ends at; empty for the working tree. Ignored when [pr][Args.pr] is set. */
         val after: String = "",

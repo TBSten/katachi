@@ -6,10 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
 import org.gradle.api.DefaultTask;
+import org.gradle.api.file.ConfigurableFileCollection;
 import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.Internal;
 import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.TaskAction;
@@ -52,6 +54,39 @@ public abstract class GenerateKatachiEntryPointTask extends DefaultTask {
     @OutputDirectory
     public abstract DirectoryProperty getOutputDirectory();
 
+    /**
+     * The test runtime classpath, read only to say so when {@code me.tbsten.katachi:katachi} is
+     * not on it. {@link Internal}: it is not an input of the generated file, and declaring it
+     * would make this task wait for the jars of every project dependency.
+     */
+    @Internal
+    public abstract ConfigurableFileCollection getTestRuntimeClasspath();
+
+    private void warnWhenKatachiIsMissing() {
+        java.util.Set<File> files;
+        try {
+            files = getTestRuntimeClasspath().getFiles();
+        } catch (RuntimeException e) {
+            return; // a classpath that cannot be resolved here is not katachi's to report
+        }
+        if (files.isEmpty()) {
+            return;
+        }
+        for (File file : files) {
+            String name = file.getName();
+            if (name.equals("katachi.jar") || name.startsWith("katachi-")
+                    || file.getPath().replace('\\', '/').contains("/katachi/build/")) {
+                return;
+            }
+        }
+        getLogger().warn(
+                "katachi: the test classpath of this module has no me.tbsten.katachi:katachi. "
+                        + "Add testImplementation(\"me.tbsten.katachi:katachi:<version>\") to "
+                        + "dependencies { }; without it the generated entry point (build/generated/"
+                        + "sources/katachi/test/kotlin) does not compile, and the errors name "
+                        + "Unresolved reference 'InternalKatachiApi' or similar.");
+    }
+
     @TaskAction
     void generate() throws IOException {
         File outputDirectory = getOutputDirectory().get().getAsFile();
@@ -62,6 +97,7 @@ public abstract class GenerateKatachiEntryPointTask extends DefaultTask {
         if (!getArchitectureClassName().isPresent()) {
             return;
         }
+        warnWhenKatachiIsMissing();
 
         String source = KatachiEntryPointSource.render(
                 getArchitectureClassName().get(),

@@ -156,10 +156,12 @@ public class KatachiPlugin implements Plugin<Project> {
                 String internalDescription = processors.internalDescriptionOf(key);
                 if (internalDescription == null) {
                     task.setGroup(TASK_GROUP);
+                    final String purpose = processors.purposeOf(key);
                     task.setDescription(
                             "Runs the katachi processor " + processors.getRegistrations().get(key)
                                     + " (registered as \"" + key + "\") on the test runtime "
-                                    + "classpath of this module. Pass arguments with --arg key=value.");
+                                    + "classpath of this module. Pass arguments with --arg key=value."
+                                    + (purpose == null ? "" : " " + purpose));
                 } else {
                     // No group: `./gradlew tasks` leaves it out, and only `tasks --all` lists it.
                     task.setDescription(internalDescription);
@@ -233,6 +235,8 @@ public class KatachiPlugin implements Plugin<Project> {
             // door available to hand Kotlin sources to `compileTestKotlin` at all.
             testSourceSet.getJava().srcDir(
                     generateKatachiEntryPoint.flatMap(GenerateKatachiEntryPointTask::getOutputDirectory));
+            generateKatachiEntryPoint.configure(
+                    task -> task.getTestRuntimeClasspath().from(testSourceSet.getRuntimeClasspath()));
 
             // Gradle 8 starts a JavaExec on the JVM running Gradle, which cannot load test classes
             // compiled for a newer toolchain; Gradle 9 already defaults to the toolchain. Set as a

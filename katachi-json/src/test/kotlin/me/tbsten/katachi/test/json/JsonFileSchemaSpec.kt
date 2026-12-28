@@ -9,6 +9,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import java.net.InetSocketAddress
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.serialization.json.Json
@@ -132,6 +133,32 @@ class JsonFileSchemaSpec : FreeSpec({
         }
         val unchecked = violations.filterIsInstance<UncheckedFileConstraint>().single()
         (unchecked.cause is KatachiJsonSchemaException) shouldBe true
+        // A refused connection has no message of its own: the text must not end in "null", and must say what to do.
+        unchecked.cause!!.message!! shouldNotContain "null"
+        unchecked.cause!!.message!! shouldContain "keep a copy of the schema in the repository"
+    }
+
+    "pattern が読めないスキーマは、どの pattern がどこにあるかを添えて止まる" {
+        val broken = """{ "type": "object", "properties": { "name": { "type": "string", "pattern": "[*?[" } } }"""
+        val thrown = shouldThrow<KatachiJsonSchemaException> {
+            run("""{}""", "schema.json" to schema) { jsonFileSchema(Json.parseToJsonElement(broken)) }
+        }
+        thrown.message!! shouldContain "The patterns it cannot read:"
+        thrown.message!! shouldContain "/properties/name/pattern: [*?["
+    }
+
+    "oneOf のどの枝にも合わないとき、いちばん近い枝の違反だけを出す" {
+        val oneOf = """{ "oneOf": [
+            { "type": "object", "properties": { "a": { "type": "string" } }, "required": ["a"], "additionalProperties": false },
+            { "type": "object", "properties": { "b": { "type": "integer" }, "c": { "type": "integer" } }, "required": ["b", "c"] }
+        ] }"""
+        val violations = run("""{ "b": 1, "c": "x" }""", "schema.json" to schema) {
+            jsonFileSchema(Json.parseToJsonElement(oneOf))
+        }.unsatisfied()
+        // The first branch says "a is missing" and "b, c are not allowed": mistakes of a branch the file never meant.
+        violations.joinToString("\n") shouldContain "$.c"
+        violations.none { it.contains("$.b") } shouldBe true
+        violations.none { it.contains("\"a\"") } shouldBe true
     }
 
     "壊れたスキーマを値で渡すと、定義の時点で止まる" {

@@ -12,6 +12,9 @@ import me.tbsten.katachi.filecontent.FileContentScope
  * since the front matter is YAML, and is deny by default like it: write `anythingElse()` to let
  * the other keys be.
  *
+ * Only the YAML form between two `---` lines is front matter. A TOML block between `+++` lines (as
+ * Hugo writes it) is not recognized, and is read as part of the body.
+ *
  * ## Headings
  * The lines of [MarkdownSectionScope], written directly in the block, are the headings the file
  * may hold outside any section: usually the one `#` title.

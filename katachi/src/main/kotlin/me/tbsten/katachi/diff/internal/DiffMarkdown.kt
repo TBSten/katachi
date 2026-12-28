@@ -170,7 +170,7 @@ private fun StringBuilder.summaryRows(node: DiffNode, model: DiffReportModel, de
 // The file count column stays empty on a file row: it counts the files under a group or a role.
 private fun fileSummaryRow(display: String, change: FileChange, score: Double, full: Int, depth: Int): String {
     val lines = if (change.binary) "binary" else diffLines(change.added, change.deleted)
-    val status = if (change.status == ChangeStatus.Modified) "" else " _(${change.status.label})_"
+    val status = statusNote(change)
     return "| ${indent(depth)}${cellCode(display)}$status | ${heatSquares(heatLevel(score, full))} | $lines | |"
 }
 

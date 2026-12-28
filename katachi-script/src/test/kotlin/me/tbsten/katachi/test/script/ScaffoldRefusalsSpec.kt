@@ -21,7 +21,7 @@ class ScaffoldRefusalsSpec : FreeSpec({
 
                 val run = runCapturing(project, listOf("scaffold", "--package", pkg, "--katachi", "0.4.0", "--force"), env = javaHome())
 
-                run.status shouldBe 1
+                run.status shouldBe 2
                 run.err shouldContain "--package に Kotlin の予約語（${pkg.split('.').first { it in setOf("when", "class", "fun", "in", "typeof") }}）が含まれています: $pkg。"
                 project.resolve("architecture-test").exists() shouldBe false
             }
@@ -38,7 +38,7 @@ class ScaffoldRefusalsSpec : FreeSpec({
         "--package の予約語の案内は英語でも出る（KATACHI-414）" {
             val run = runCapturing(gradleProjectWithToolchain(toolchain = 21), listOf("scaffold", "--package", "com.example.when"), env = javaHome() + ("KATACHI_LANG" to "en"))
 
-            run.status shouldBe 1
+            run.status shouldBe 2
             run.err shouldContain "--package has the Kotlin keyword when in it: com.example.when."
         }
 
@@ -93,7 +93,7 @@ class ScaffoldRefusalsSpec : FreeSpec({
 
                 val run = runCapturing(project, listOf("scaffold", "--package", "com.example", "--katachi", version, "--dry-run"), env = javaHome())
 
-                run.status shouldBe 1
+                run.status shouldBe 2
                 run.err shouldContain "katachi のバージョンを読み取れませんでした: $version（0.4.0 のような形で指定してください）"
             }
             val project = gradleProjectWithToolchain(toolchain = 21)
@@ -101,7 +101,7 @@ class ScaffoldRefusalsSpec : FreeSpec({
                 runCapturing(project, listOf("scaffold", "--package", "com.example", "--katachi", version, "--dry-run"), env = javaHome()).status shouldBe 0
             }
             val kotlin = runCapturing(project, listOf("scaffold", "--package", "com.example", "--katachi", "0.4.0", "--kotlin", "2.4.0\"); x", "--dry-run"), env = javaHome())
-            kotlin.status shouldBe 1
+            kotlin.status shouldBe 2
         }
     }
 })

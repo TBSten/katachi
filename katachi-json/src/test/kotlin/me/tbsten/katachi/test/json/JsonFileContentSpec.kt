@@ -93,7 +93,7 @@ class JsonFileContentSpec : FreeSpec({
             allow("name")
         }
         violations shouldHaveSize 1
-        violations.single() shouldContain "Invalid JSON"
+        violations.single() shouldContain "Invalid JSON (line 3)"
     }
 
     "同じ key が 2 回あると違反になる" {

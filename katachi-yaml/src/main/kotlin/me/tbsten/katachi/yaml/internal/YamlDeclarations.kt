@@ -24,6 +24,7 @@ internal fun yamlFiles(includeYml: Boolean, vararg otherwise: String): ContentFo
     name = "YAML",
     extensions = if (includeYml) listOf(".yaml", ".yml") else listOf(".yaml"),
     alternatives = if (includeYml) emptyList() else otherwise.toList(),
+    skippedExtensions = if (includeYml) emptyList() else listOf(".yml"),
 )
 
 // The mirror of [yamlFiles] for a `yml…` spelling: `.yml`, and `.yaml` only when asked.
@@ -31,6 +32,7 @@ internal fun ymlFiles(includeYaml: Boolean, vararg otherwise: String): ContentFo
     name = "YAML",
     extensions = if (includeYaml) listOf(".yml", ".yaml") else listOf(".yml"),
     alternatives = if (includeYaml) emptyList() else otherwise.toList(),
+    skippedExtensions = if (includeYaml) emptyList() else listOf(".yaml"),
 )
 
 internal fun declareYamlContent(

@@ -11,4 +11,7 @@ internal class KindedFileConstraint(
     // The block as a message writes it: `jsonFileContent { }`, `jsonFileSchema(...)`.
     val spelling: String,
     private val check: FileConstraint,
-) : FileConstraint by check
+) : FileConstraint by check {
+    // The constraint the block made, for a check that asks what another block of the role reads.
+    val inner: FileConstraint get() = check
+}

@@ -35,6 +35,11 @@ internal object CommandSpecsMessages {
         en = "$specName: unknown option: $arg (put arguments for Gradle after --)",
     )
 
+    fun optionGivenTwice(specName: Any?, option: Any?, first: Any?, second: Any?): Msg = Msg(
+        ja = "$specName: $option が違う値で 2 回指定されています（$first と $second）。1 回だけ指定してください。",
+        en = "$specName: $option was given twice with different values ($first and $second). Give it once.",
+    )
+
     fun unknownOption(specName: Any?, arg: Any?): Msg = Msg(
         ja = "$specName: 知らないオプションです: $arg",
         en = "$specName: unknown option: $arg",
@@ -133,9 +138,9 @@ internal object WorkdirMessages {
 
     fun definitionDirMissing(dirUri: Any?, moduleDir: Any?): Msg = Msg(
         ja = "定義のディレクトリがありません: $dirUri 。scaffold をまだ実行していないか、置き場所が違います" +
-            "（$moduleDir。違うなら --module-dir <パス> で指定するか、チェックリストの meta.moduleDir を直す）",
+            "（$moduleDir。違うなら --module-dir <パス> で置き場所を指定してください）",
         en = "The definition directory does not exist: $dirUri . Either scaffold has not run yet, or the location differs " +
-            "($moduleDir; if it is wrong, pass --module-dir <path>, or fix meta.moduleDir in the check list)",
+            "($moduleDir; if it is wrong, pass --module-dir <path> to say where it is)",
     )
 
     fun ambiguous(candidates: Any?): Msg = Msg(

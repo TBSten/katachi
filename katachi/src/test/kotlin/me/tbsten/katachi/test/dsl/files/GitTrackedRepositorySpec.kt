@@ -7,9 +7,14 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import java.io.File
 import java.nio.file.Files
+import me.tbsten.katachi.check.MissingFile
+import me.tbsten.katachi.check.internal.report
+import me.tbsten.katachi.check.validate
 import me.tbsten.katachi.dsl.FileSelection
+import me.tbsten.katachi.dsl.architecture
 import me.tbsten.katachi.dsl.KatachiGitUnavailableException
 import me.tbsten.katachi.dsl.files.FsPath
 import me.tbsten.katachi.dsl.files.internal.RealFileSystem
@@ -115,6 +120,29 @@ class GitTrackedRepositorySpec : FreeSpec({
             val fileSystem = gitTrackedFileSystem(delegate, sampleRoot)
             fileSystem.exists(sampleRoot / "settings.gradle.kts") shouldBe true
             fileSystem.exists(sampleRoot / "build") shouldBe false
+        }
+    }
+
+    "git が無視している実在のファイルを Role が宣言しているとき、MissingFile は「作られていない」と言わない" {
+        withTemporaryDirectory { directory ->
+            ProcessBuilder("git", "init", "-q").directory(directory).start().waitFor()
+            File(directory, ".gitignore").writeText("local.properties\n")
+            File(directory, "gradlew").writeText("")
+            File(directory, "local.properties").writeText("sdk.dir=/x\n")
+            val definition = architecture {
+                "Wrapper".role { layout { "gradlew".file() } }
+                "LocalProps".role { layout { "local.properties".file() } }
+            }
+
+            val missing = definition.validate(RealFileSystem(directory))
+                .filterIsInstance<MissingFile>()
+            val text = missing.report()
+
+            text shouldContain "The file is on the disk, but the check does not see it"
+            text shouldContain "files = gitTracked()"
+            text shouldContain "`!local.properties` in .gitignore"
+            text shouldContain "files = wholeTree()"
+            text shouldNotContain "No file has been created yet"
         }
     }
 

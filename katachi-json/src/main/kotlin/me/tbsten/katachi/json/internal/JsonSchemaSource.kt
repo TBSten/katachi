@@ -11,7 +11,10 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import me.tbsten.katachi.InternalKatachiApi
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.dsl.FileConstraintSubject
@@ -82,7 +85,7 @@ public sealed interface JsonSchemaSource {
                 val request = HttpRequest.newBuilder(URI.create(location)).timeout(FETCH_TIMEOUT).GET().build()
                 HTTP.send(request, HttpResponse.BodyHandlers.ofString())
             } catch (cause: IOException) {
-                throw KatachiJsonSchemaException(location, "It cannot be fetched: ${cause.message}", declaredAt, cause)
+                throw KatachiJsonSchemaException(location, cannotBeFetched(cause), declaredAt, cause)
             } catch (cause: InterruptedException) {
                 Thread.currentThread().interrupt()
                 throw KatachiJsonSchemaException(location, "Fetching it was interrupted", declaredAt, cause)
@@ -106,6 +109,14 @@ private val HTTP: HttpClient by lazy {
 /** `http://` and `https://` are fetched; anything else is a path under the project root. */
 private fun isUrl(location: String): Boolean = location.startsWith("http://") || location.startsWith("https://")
 
+// A connection that fails before any answer has no message (`IOException.message` is null for it), so the class
+// and the host say what happened; the way out for a build without a network is the schema kept in the repository.
+private fun cannotBeFetched(cause: IOException): String {
+    val what = cause.message ?: cause::class.simpleName.orEmpty()
+    return "It cannot be fetched: $what. A check without a network cannot read a schema by URL: " +
+        "keep a copy of the schema in the repository and give its project relative path instead."
+}
+
 /**
  * Turns [element] into a schema, naming [source] when it is not a valid one.
  *
@@ -118,7 +129,38 @@ private fun isUrl(location: String): Boolean = location.startsWith("http://") ||
 public fun compileSchema(element: JsonElement, source: String, declaredAt: DeclarationSite): JsonSchema = try {
     JsonSchema.fromJsonElement(element)
 } catch (cause: IllegalArgumentException) {
-    throw KatachiJsonSchemaException(source, "It is not a valid JSON Schema: ${cause.message}", declaredAt, cause)
+    throw KatachiJsonSchemaException(source, notAValidSchema(cause, element), declaredAt, cause)
 } catch (cause: IllegalStateException) {
-    throw KatachiJsonSchemaException(source, "It is not a valid JSON Schema: ${cause.message}", declaredAt, cause)
+    throw KatachiJsonSchemaException(source, notAValidSchema(cause, element), declaredAt, cause)
+}
+
+private fun notAValidSchema(cause: Exception, element: JsonElement): String = buildString {
+    append("It is not a valid JSON Schema: ${cause.message}")
+    // The reader says a pattern is wrong without saying which. A published schema (Renovate's is 66 KB) has
+    // hundreds, so the ones that do not compile are named with where they are.
+    val patterns = unreadablePatterns(element)
+    if (patterns.isNotEmpty()) {
+        append("\nThe patterns it cannot read:")
+        for ((pointer, pattern) in patterns.take(PATTERNS_SHOWN)) append("\n  $pointer: $pattern")
+        if (patterns.size > PATTERNS_SHOWN) append("\n  ... and ${patterns.size - PATTERNS_SHOWN} more")
+    }
+}
+
+private const val PATTERNS_SHOWN: Int = 5
+
+// Every `pattern` string in the schema that does not compile as a regular expression, with its JSON pointer.
+private fun unreadablePatterns(element: JsonElement, pointer: String = ""): List<Pair<String, String>> = when (element) {
+    is JsonObject -> element.flatMap { (key, value) ->
+        val at = "$pointer/${key.replace("~", "~0").replace("/", "~1")}"
+        val own = if (key == "pattern" && value is JsonPrimitive && value.isString &&
+            runCatching { Regex(value.content) }.isFailure
+        ) {
+            listOf(at to value.content)
+        } else {
+            emptyList()
+        }
+        own + unreadablePatterns(value, at)
+    }
+    is JsonArray -> element.flatMapIndexed { index, value -> unreadablePatterns(value, "$pointer/$index") }
+    else -> emptyList()
 }

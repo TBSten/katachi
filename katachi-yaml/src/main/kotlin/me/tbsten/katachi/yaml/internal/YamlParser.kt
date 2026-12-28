@@ -31,7 +31,8 @@ import me.tbsten.katachi.filecontent.internal.ContentScalarKind
  * - An alias stands for a copy of what its anchor names, and a `<<` merge key is merged in, so a
  *   file is checked as the tool reading it sees it. More aliases than 50 are refused.
  * - A key written twice is kept twice, so the check can report it.
- * - An empty file is a single null; a file of several documents is not valid.
+ * - An empty file is a single null; a file of several documents (`---` between them) is reported as not
+ *   supported, since it is valid YAML and not a syntax error.
  *
  * ## Example 1: a parsed object
  * ```kt
@@ -43,7 +44,17 @@ public fun parseYaml(text: String): ContentParseResult = try {
     val node = Compose(SETTINGS).compose(text)
     ContentParseResult.Parsed(node?.let { it.toContent(emptyList()) } ?: ContentScalar(ContentLocation(1, 1), ContentScalarKind.Null, "null"))
 } catch (e: MarkedYamlEngineException) {
-    ContentParseResult.Invalid(e.problem ?: e.message.orEmpty(), (e.problemMark ?: e.contextMark)?.toLocation())
+    if (e.problem?.contains("expected a single document") == true) {
+        // Valid YAML (a Kubernetes manifest, a `---` separated file), so it is not a syntax error to fix.
+        ContentParseResult.Invalid(
+            message = "The file holds several YAML documents (separated by `---`). It is valid YAML, but katachi reads one document per file.",
+            location = null,
+            howToFix = "Put each document in a file of its own, or leave this file to a `fileConstraint { }` that reads it itself",
+            label = "Not supported",
+        )
+    } else {
+        ContentParseResult.Invalid(e.problem ?: e.message.orEmpty(), (e.problemMark ?: e.contextMark)?.toLocation())
+    }
 } catch (e: YamlEngineException) {
     ContentParseResult.Invalid(e.message.orEmpty(), null)
 } catch (e: RecursiveAliasError) {

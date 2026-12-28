@@ -31,6 +31,11 @@ internal object DoctorMessages {
         en = "Something needs attention (katachi $scriptVersionCurrent). See the [!] and [x] below.",
     )
 
+    val noGradleProjectHere: Msg = Msg(
+        ja = "Gradle のプロジェクトのルート（settings.gradle.kts のある場所）ではないため、Kotlin のバージョンは確かめていません。",
+        en = "This is not the root of a Gradle project (no settings.gradle.kts here), so the Kotlin version was not checked.",
+    )
+
     fun kotlin(version: Any?, fileUri: Any?, tooOld: Boolean): Msg = if (tooOld) {
         Msg(
             ja = "Kotlin: $version（古すぎます。$fileUri から）",

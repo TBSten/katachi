@@ -26,10 +26,14 @@ import me.tbsten.katachi.InternalKatachiApi
  * @property extensions the endings of the file names the block reads, each with its dot: `.json`.
  * @property alternatives the spellings that read the files this one skips, for the error of a block
  *   that reads none of its files to suggest.
+ * @property skippedExtensions the endings of files of the same format that this spelling does not read
+ *   (`.yml` for `yamlFileContent { }`). A role that covers such a file with nothing else reading it is
+ *   reported, since the file would never be checked.
  */
 @InternalKatachiApi
 public class ContentFormat(
     public val name: String,
     public val extensions: List<String>,
     public val alternatives: List<String> = emptyList(),
+    public val skippedExtensions: List<String> = emptyList(),
 )
