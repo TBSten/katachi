@@ -91,7 +91,7 @@ public class KatachiKonsistNoKotlinFilesException internal constructor(
                 "a .kt file Konsist can parse.",
         )
         appendLine(
-            "Konsist 0.18.1 parses .kt files only, .kts scripts included in what it skips, so " +
+            "Konsist parses .kt files only, .kts scripts included in what it skips, so " +
                 "this block would be asked of an empty scope and pass without looking at " +
                 "anything.",
         )

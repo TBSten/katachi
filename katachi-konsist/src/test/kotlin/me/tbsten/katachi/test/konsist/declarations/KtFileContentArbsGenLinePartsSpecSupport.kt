@@ -36,7 +36,7 @@ internal fun GenContext.optionalGroupsOf(kinds: List<GenKind>, alternatives: Lis
     }
     val kind = kinds.singleOrNull()
     val specific = kind?.let { optionalCandidatesOf(it, placement) }.orEmpty()
-        // A fun interface cannot be sealed. Konsist 0.17.3 reads no supertype of a `companion data object`.
+        // A fun interface cannot be sealed. katachi reads no supertype of a `companion data object`.
         .filter { candidate -> alternatives.all { fitsWith(candidate, it.keywords) } && !(candidate == "sealed" && "fun" in asked) }
         .filter { candidate -> !(candidate == "data" && "companion" in asked) }
     val modifier = random.pickOrNull(specific)?.takeIf { random.chance(25) }
