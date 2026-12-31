@@ -1,17 +1,23 @@
 package me.tbsten.katachi.konsist
 
 import com.lemonappdev.konsist.api.provider.KoBaseProvider
+import com.lemonappdev.konsist.api.verify.KoAssertScope
+import com.lemonappdev.konsist.api.verify.KoRule
 
 /**
  * Konsist's twelve assertions (`assertTrue`, `assertFalse`, `assertNull`, `assertEmpty` and the rest), shadowed in a
  * `konsist { }` block as compile errors: a query there ends with [KonsistScope.must], [KonsistScope.mustNot] or
  * [KonsistScope.mustBeEmpty] instead, so that katachi sees which declarations were rejected.
  *
- * ## Example 1: the shadowed spelling and the one to write
+ * ## Example 1: the shadowed spellings and the ones to write
  * ```kt
  * konsist {
  *     // classes().assertTrue { it.hasInternalModifier }  // compile error
  *     classes().must { it.hasInternalModifier }
+ *
+ *     // A KoRule's reason and howToFix are arguments of must.
+ *     // classes().assertTrue(rule = KoRule(id, title, reason, howToFix = fix)) { it.hasInternalModifier }  // compile error
+ *     classes().must(reason, howToFix = listOf(fix)) { it.hasInternalModifier }
  * }
  * ```
  */
@@ -36,7 +42,8 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
-        function: (E) -> Boolean?,
+        rule: KoRule? = null,
+        function: KoAssertScope.(E) -> Boolean?,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertTrue", cause = null)
 
     /** Konsist's own assertion over a list. Not usable here — see [assertTrue]. */
@@ -49,7 +56,8 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
-        function: (E) -> Boolean?,
+        rule: KoRule? = null,
+        function: KoAssertScope.(E) -> Boolean?,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertFalse", cause = null)
 
     /** Konsist's own assertion over a single declaration. Not usable here — see [assertTrue]. */
@@ -62,7 +70,8 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
-        function: (E) -> Boolean?,
+        rule: KoRule? = null,
+        function: KoAssertScope.(E) -> Boolean?,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertTrue", cause = null)
 
     /** Konsist's own assertion over a single declaration. Not usable here — see [assertTrue]. */
@@ -75,15 +84,11 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
-        function: (E) -> Boolean?,
+        rule: KoRule? = null,
+        function: KoAssertScope.(E) -> Boolean?,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertFalse", cause = null)
 
-    /**
-     * Konsist's own assertion over a sequence. Not usable here — see [assertTrue].
-     *
-     * There is no sequence form of [KonsistScope.must] either: a constraint holds every rejection at once
-     * so that it can report them in walk order, so end the query with `.toList()`.
-     */
+    /** Konsist's own assertion over a sequence. Not usable here — see [assertTrue], and end the query with `.toList()`. */
     @Deprecated(
         "katachi cannot see which declarations assertTrue rejected. Use toList() then must / mustNot.",
         ReplaceWith("toList().must(function)"),
@@ -93,7 +98,8 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
-        function: (E) -> Boolean?,
+        rule: KoRule? = null,
+        function: KoAssertScope.(E) -> Boolean?,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertTrue", cause = null)
 
     /** Konsist's own assertion over a sequence. Not usable here — see [assertTrue]. */
@@ -106,7 +112,8 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
-        function: (E) -> Boolean?,
+        rule: KoRule? = null,
+        function: KoAssertScope.(E) -> Boolean?,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertFalse", cause = null)
 
     /** Konsist's own null assertion. Not usable here — see [assertTrue]. */
@@ -118,6 +125,7 @@ public interface KonsistAssertionShadows {
     public fun <E : KoBaseProvider> E?.assertNull(
         additionalMessage: String? = null,
         testName: String? = null,
+        rule: KoRule? = null,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertNull", cause = null)
 
     /**
@@ -134,6 +142,7 @@ public interface KonsistAssertionShadows {
     public fun <E : KoBaseProvider> E?.assertNotNull(
         additionalMessage: String? = null,
         testName: String? = null,
+        rule: KoRule? = null,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertNotNull", cause = null)
 
     /** Konsist's own emptiness assertion over a list. Not usable here — see [assertTrue]. */
@@ -146,12 +155,10 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
+        rule: KoRule? = null,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertEmpty", cause = null)
 
-    /**
-     * Konsist's own non-emptiness assertion over a list. Not usable here — see [assertNotNull]
-     * for why katachi has no word for it.
-     */
+    /** Konsist's own non-emptiness assertion over a list. Not usable here — see [assertNotNull]. */
     @Deprecated(
         "katachi reports things that exist and are wrong. Declare the file in layout { } instead.",
         level = DeprecationLevel.ERROR,
@@ -160,6 +167,7 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
+        rule: KoRule? = null,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertNotEmpty", cause = null)
 
     /** Konsist's own emptiness assertion over a sequence. Not usable here — see [assertTrue]. */
@@ -172,12 +180,10 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
+        rule: KoRule? = null,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertEmpty", cause = null)
 
-    /**
-     * Konsist's own non-emptiness assertion over a sequence. Not usable here — see
-     * [assertNotNull] for why katachi has no word for it.
-     */
+    /** Konsist's own non-emptiness assertion over a sequence. Not usable here — see [assertNotNull]. */
     @Deprecated(
         "katachi reports things that exist and are wrong. Declare the file in layout { } instead.",
         level = DeprecationLevel.ERROR,
@@ -186,5 +192,6 @@ public interface KonsistAssertionShadows {
         strict: Boolean = false,
         additionalMessage: String? = null,
         testName: String? = null,
+        rule: KoRule? = null,
     ): Nothing = throw KatachiKonsistDirectAssertionException(spelling = "assertNotEmpty", cause = null)
 }
