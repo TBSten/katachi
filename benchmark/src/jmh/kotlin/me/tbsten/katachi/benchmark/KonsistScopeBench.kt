@@ -1,6 +1,8 @@
 package me.tbsten.katachi.benchmark
 
-import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import com.lemonappdev.konsist.core.util.KotlinFileParser
+import java.io.File
 import java.util.concurrent.TimeUnit
 import me.tbsten.katachi.benchmark.util.FileConstraintFixture
 import me.tbsten.katachi.benchmark.util.konsistArchitecture
@@ -22,8 +24,8 @@ import org.openjdk.jmh.annotations.Warmup
  * Konsist parsing a generated project written to disk, warm: the cost `konsist { }` adds to
  * every run once the JVM and Konsist are initialised.
  *
- * - [parse] is Konsist alone: `scopeFromExternalDirectories` over the project, the call
- *   `:katachi-konsist` makes. Konsist's own regressions show here, and nowhere upstream.
+ * - [parse] is Konsist alone: `KotlinFileParser.getKoFile` for each file, the call `:katachi-konsist` makes.
+ *   Konsist's own regressions show here, and nowhere upstream.
  * - [validateWithKonsist] is the whole check with one `konsist { }` per role, through
  *   `validate(fileSystem, FileConstraintCheck())`: the walk, the parse, and slicing the scope
  *   per constraint.
@@ -45,10 +47,12 @@ open class KonsistScopeBench {
     var files: Int = 0
 
     private lateinit var fixture: FileConstraintFixture
+    private lateinit var kotlinFiles: List<File>
 
     @Setup
     fun setUp() {
         fixture = FileConstraintFixture(files) { konsistArchitecture() }
+        kotlinFiles = File(fixture.absolutePath).walk().filter { it.isFile && it.extension == "kt" }.toList()
     }
 
     @TearDown
@@ -56,8 +60,9 @@ open class KonsistScopeBench {
         fixture.delete()
     }
 
+    // Not a Konsist scope: since 1.0 it keeps every file it parsed, so a warm run would parse nothing.
     @Benchmark
-    fun parse(): Int = Konsist.scopeFromExternalDirectories(listOf(fixture.absolutePath)).files.size
+    fun parse(): List<KoFileDeclaration> = kotlinFiles.map { KotlinFileParser.getKoFile(it) }
 
     @Benchmark
     fun validateWithKonsist(): List<Violation> = fixture.validate()
