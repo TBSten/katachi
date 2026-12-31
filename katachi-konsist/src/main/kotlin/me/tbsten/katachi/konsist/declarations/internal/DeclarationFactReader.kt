@@ -52,7 +52,6 @@ internal class FactReader(
 
     private fun typeFact(declaration: KoBaseDeclaration, kind: DeclarationKindName): DeclarationFact {
         val name = nameOf(declaration)
-        val annotationTexts = (declaration as? KoAnnotationProvider)?.annotations.orEmpty().map { it.text }
         val text = (declaration as? KoTextProvider)?.text.orEmpty()
         val constructor = (declaration as? KoClassDeclaration)?.let { type ->
             type.primaryConstructor?.let { written ->
@@ -62,9 +61,9 @@ internal class FactReader(
         return fact(
             declaration = declaration,
             kind = kind,
-            supertypes = supertypesOf(headerTextOf(text, annotationTexts), name),
+            supertypes = supertypesOf(headerTextOf(text, annotationTextsOf(declaration)), name),
             members = (declaration as? KoDeclarationProvider)?.let(::declarationsOf).orEmpty(),
-            details = detailsOf(declaration, text, annotationTexts, primaryConstructor = constructor),
+            details = detailsOf(declaration, primaryConstructor = constructor),
         )
     }
 
@@ -84,8 +83,7 @@ internal class FactReader(
             returnTypeWritten = written != null,
             details = detailsOf(
                 declaration,
-                declaration.text,
-                declaration.annotations.map { it.text },
+                contextParameters = contextParametersOf(declaration),
                 body = when {
                     declaration.hasExpressionBody -> BodyKind.Expression
                     declaration.hasBlockBody -> BodyKind.Block
@@ -96,28 +94,25 @@ internal class FactReader(
     }
 
     private fun propertyFact(declaration: KoPropertyDeclaration): DeclarationFact {
-        // Konsist's type of an extension property is its receiver, so that one is read off the text.
-        val written = if (declaration.isExtension) {
-            val annotationTexts = declaration.annotations.map { it.text }
-            extensionPropertyTypeOf(headerTextOf(declaration.text, annotationTexts), nameOf(declaration))
-        } else {
-            declaration.type?.text
-        }
-        val backingField = explicitBackingFieldOf(declaration.text)
+        val backingField = declaration.explicitBackingField
         val property = PropertyDetailFacts(
             hasGetter = declaration.hasGetter,
             hasSetter = declaration.hasSetter,
             setterModifiers = declaration.setter?.let(::modifiersOf).orEmpty(),
             delegate = declaration.delegateName,
             hasBackingField = backingField != null,
-            backingFieldType = backingField?.takeIf { it.isNotEmpty() }?.let(::typeTextOf),
+            backingFieldType = backingField?.type?.text?.let(::typeTextOf),
         )
         return fact(
             declaration = declaration,
             kind = if (declaration.isVar) DeclarationKindName.Var else DeclarationKindName.Val,
             receiver = declaration.receiverType?.text,
-            propertyType = written?.let(::typeTextOf),
-            details = detailsOf(declaration, declaration.text, declaration.annotations.map { it.text }, property = property),
+            propertyType = declaration.type?.text?.let(::typeTextOf),
+            details = detailsOf(
+                declaration,
+                contextParameters = contextParametersOf(declaration),
+                property = property,
+            ),
         )
     }
 
@@ -132,16 +127,15 @@ internal class FactReader(
         returnTypeWritten: Boolean = false,
         members: List<DeclarationFact>? = null,
         name: String = nameOf(declaration),
-        details: DetailFacts = detailsOf(declaration, (declaration as? KoTextProvider)?.text.orEmpty(), emptyList()),
+        details: DetailFacts = detailsOf(declaration),
     ): DeclarationFact {
         val line = lineOfElement(declaration)
-        val annotationTexts = (declaration as? KoAnnotationProvider)?.annotations.orEmpty().map { it.text }
         return DeclarationFact(
             kind = kind,
             name = name,
             receiver = receiver?.let { typeTextOf(withoutOuterParentheses(it.trim())) },
             modifiers = modifiersOf(declaration),
-            annotations = annotationTexts.map { annotationFactOf(it, packageName, imports) },
+            annotations = annotationTextsOf(declaration).map { annotationFactOf(it, packageName, imports) },
             supertypes = supertypes,
             propertyType = propertyType,
             parameters = parameters,
@@ -154,21 +148,17 @@ internal class FactReader(
         )
     }
 
-    // Context parameters are read off the text, as Konsist 0.18 has no API for them (1.0 has `contextParameters`).
     private fun detailsOf(
         declaration: KoBaseDeclaration,
-        text: String,
-        annotationTexts: List<String>,
+        contextParameters: List<ParameterFact> = emptyList(),
         body: BodyKind? = null,
         property: PropertyDetailFacts? = null,
         primaryConstructor: ConstructorFact? = null,
     ): DetailFacts = DetailFacts(
-        contextParameters = contextParametersOf(headerTextOf(text, annotationTexts)),
+        contextParameters = contextParameters,
         typeParameters = (declaration as? KoTypeParameterProvider)?.typeParameters.orEmpty().map { parameter ->
             TypeParameterFact(
-                // Konsist's name of a type parameter is its whole text (`reified T : Any`).
-                name = parameter.name.split(' ').filterNot { it in TYPE_PARAMETER_WORDS }.joinToString(" ")
-                    .substringBefore(':').trim().removeSurrounding("`"),
+                name = parameter.name,
                 modifiers = parameter.modifiers.map { it.type }.filterTo(LinkedHashSet()) { it in TYPE_PARAMETER_WORDS },
                 bounds = parameter.upperBounds.map { typeTextOf(it.text) },
             )
@@ -184,6 +174,9 @@ private val TYPE_PARAMETER_WORDS: Set<String> = setOf("reified", "in", "out")
 
 private fun modifiersOf(declaration: Any): Set<ModifierName> =
     (declaration as? KoModifierProvider)?.modifiers.orEmpty().mapNotNullTo(LinkedHashSet()) { MODIFIERS_BY_KEYWORD[it.type] }
+
+private fun annotationTextsOf(declaration: KoBaseDeclaration): List<String> =
+    (declaration as? KoAnnotationProvider)?.annotations.orEmpty().map { it.text }
 
 private fun nameOf(declaration: KoBaseDeclaration): String =
     (declaration as? KoNameProvider)?.name.orEmpty().removeSurrounding("`")

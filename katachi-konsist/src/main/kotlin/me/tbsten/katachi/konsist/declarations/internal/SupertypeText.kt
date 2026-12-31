@@ -82,7 +82,7 @@ private fun headerEndIn(rest: String, topLevel: BooleanArray): Int? {
 private fun isClosingAngle(text: String, index: Int): Boolean =
     text[index] == '>' && text.getOrNull(index - 1) != '-'
 
-private fun splitAtTopLevelCommas(list: String): List<String> {
+internal fun splitAtTopLevelCommas(list: String): List<String> {
     val topLevel = topLevelOf(list)
     val entries = mutableListOf<String>()
     var from = 0

@@ -4,14 +4,9 @@ import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.declaration.KoParameterDeclaration
 import com.lemonappdev.konsist.api.provider.KoBaseProvider
 import com.lemonappdev.konsist.api.provider.KoPathProvider
-import com.lemonappdev.konsist.core.util.KotlinFileParser
-import java.io.File
-import java.nio.file.Files
 import me.tbsten.katachi.konsist.internal.lineOf
 
-// A file with a byte order mark is read again without it: Konsist reads no package or import from one, which would let a prohibited import through unseen.
-internal fun ktFileFactsOf(parsed: KoFileDeclaration, path: String): KtFileFacts {
-    val file = if (parsed.text.startsWith(BYTE_ORDER_MARK)) withoutByteOrderMark(parsed) else parsed
+internal fun ktFileFactsOf(file: KoFileDeclaration, path: String): KtFileFacts {
     val packageName = file.packagee?.name?.takeIf { it.isNotEmpty() }
     val imports = file.imports.map { import ->
         ImportedName(path = import.name.removeSuffix(".*"), alias = import.alias?.name, isWildcard = import.isWildcard)
@@ -43,20 +38,6 @@ internal fun parameterFactOf(parameter: KoParameterDeclaration): ParameterFact =
     },
     defaultValue = parameter.defaultValue?.let(::collapseSpaces),
 )
-
-private const val BYTE_ORDER_MARK: Char = '\uFEFF'
-
-// Parsed from a copy in a directory of its own; lines do not move, as the mark is on the first one.
-private fun withoutByteOrderMark(file: KoFileDeclaration): KoFileDeclaration {
-    val directory = Files.createTempDirectory("katachi-bom").toFile()
-    try {
-        val copy = File(directory, File(file.path).name)
-        copy.writeText(file.text.removePrefix(BYTE_ORDER_MARK.toString()))
-        return KotlinFileParser.getKoFile(copy)
-    } finally {
-        directory.deleteRecursively()
-    }
-}
 
 internal fun typeTextOf(text: String): TypeText = TypeText(collapseSpaces(text), canonicalType(text))
 
