@@ -11,7 +11,7 @@ import io.kotest.matchers.shouldBe
 import me.tbsten.katachi.konsist.internal.lineOf
 
 /**
- * What the matching of `ktFileContent { }` assumes about Konsist 0.18.1, measured: each case goes
+ * What the matching of `ktFileContent { }` assumes about Konsist, measured: each case goes
  * red when Konsist reads a file differently, before the matching quietly does.
  */
 class KtFileContentKonsistAssumptionsSpec : FreeSpec({
@@ -111,11 +111,38 @@ class KtFileContentKonsistAssumptionsSpec : FreeSpec({
         }
     }
 
-    "拡張プロパティの type は、書いた型ではなく受け手を返す（そのため型はテキストから読む）" {
-        parsed("package com.example\n\nval Int.dp: Float get() = 1f\n") { file ->
-            val property = file.properties(includeNested = false).single()
-            property.isExtension shouldBe true
-            property.type?.text shouldBe "Int"
+    "拡張プロパティの type は、受け手ではなく書いた型を返し、書いていなければ null" {
+        parsed("package com.example\n\nval Int.dp: Float get() = 1f\nval Int.inferred get() = 1\n") { file ->
+            val (dp, inferred) = file.properties(includeNested = false)
+            dp.isExtension shouldBe true
+            dp.type?.text shouldBe "Float"
+            inferred.type.shouldBeNull()
+        }
+    }
+
+    "contextParameters は context parameters だけを返し、古い context receivers は返さない（そのためテキストから読む）" {
+        parsed("package com.example\n\ncontext(logger: Logger, _: Clock)\nfun f() {}\n\ncontext(Logger)\nfun g() {}\n") { file ->
+            val (f, g) = file.functions(includeNested = false, includeLocal = false)
+            f.contextParameters.map { it.name to it.type.text } shouldBe listOf("logger" to "Logger", "_" to "Clock")
+            g.contextParameters shouldBe emptyList()
+        }
+    }
+
+    "explicitBackingField の type は、書いた型か null" {
+        parsed(
+            "package com.example\n\nval a: List<Int>\n    field = mutableListOf()\nval b: List<Int>\n    field: MutableList<Int> = mutableListOf()\nval c = 1\n",
+        ) { file ->
+            val (a, b, c) = file.properties(includeNested = false)
+            a.hasExplicitBackingField shouldBe true
+            a.explicitBackingField?.type.shouldBeNull()
+            b.explicitBackingField?.type?.text shouldBe "MutableList<Int>"
+            c.explicitBackingField.shouldBeNull()
+        }
+    }
+
+    "型パラメータの name は、修飾子も上限も含まない" {
+        parsed("package com.example\n\ninline fun <reified T : Any, `in out`> f() {}\n") { file ->
+            file.functions(includeNested = false, includeLocal = false).single().typeParameters.map { it.name } shouldBe listOf("T", "in out")
         }
     }
 
@@ -128,10 +155,10 @@ class KtFileContentKonsistAssumptionsSpec : FreeSpec({
         }
     }
 
-    "BOM で始まるファイルの packagee は null、imports は空（そのため BOM を外して読み直す）" {
+    "BOM で始まるファイルの package と import も読める" {
         parsed("\uFEFFpackage com.example\n\nimport a.B\n\nclass A\n") { file ->
-            file.packagee.shouldBeNull()
-            file.imports shouldBe emptyList()
+            file.packagee?.name shouldBe "com.example"
+            file.imports.map { it.name } shouldBe listOf("a.B")
         }
     }
 })

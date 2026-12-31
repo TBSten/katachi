@@ -3,7 +3,6 @@ package me.tbsten.katachi.test.konsist
 import com.lemonappdev.konsist.api.Konsist
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -12,10 +11,9 @@ import me.tbsten.katachi.test.fixture.fixturePath
 import me.tbsten.katachi.test.fixture.fixtureProject
 
 /**
- * What katachi is allowed to assume about Konsist 0.17.3, measured rather than remembered.
+ * What katachi is allowed to assume about Konsist, measured rather than remembered.
  *
- * Konsist 0.17.3 is the last release of that line (2024-12), so these are not assumptions
- * about "Konsist" but about one frozen artifact. The evaluator parses each covered file on its
+ * These are not assumptions about "Konsist" but about the one version katachi is built with. The evaluator parses each covered file on its
  * own with `KotlinFileParser.getKoFile` (9), builds the scope with `KoScopeCore`, compares counts
  * to notice files it silently lost, and reads `location` for line numbers. (1) to (5) pin the
  * directory API it used before, which is still what that parse has to agree with. When one of
@@ -86,14 +84,15 @@ class KonsistAssumptionsSpec : FreeSpec({
     }
 
     "(4) スコープに入るファイルの種類" - {
-        "build/ の下の .kt も入る" {
+        // Only a directory scope skips `build/`: the parse of one file, which `konsistScopeOf` uses, does not (9).
+        "build/ の下の .kt は入らない" {
             fixtureProject(
                 "src/Main.kt" to MAIN_KT,
                 "build/generated/Generated.kt" to GENERATED_KT,
             ) { root ->
                 val scope = Konsist.scopeFromExternalDirectories(listOf(root.fixturePath(".")))
 
-                scope.files.map { File(it.path).name } shouldContain "Generated.kt"
+                scope.files.map { File(it.path).name } shouldBe listOf("Main.kt")
             }
         }
 
@@ -106,7 +105,7 @@ class KonsistAssumptionsSpec : FreeSpec({
         }
 
         // 設計（§9 層3 の 4 番）は「.kts がスコープに入る」と書いているが、**入らない**。
-        // Konsist 0.17.3 の `File.isKotlinFile` は `name.endsWith(".kt")` ひとつで、
+        // Konsist の `File.isKotlinFile` は `name.endsWith(".kt")` ひとつで、
         // `build.gradle.kts` も `Task.kts` も `KotlinFileParser` に渡らない。
         // §7.3 の `konsistScopeOf` が `.kt` と `.kts` の両方を `wanted` に入れて件数を
         // 突き合わせると、.kts を覆った制約が必ず件数不一致になる。報告済み。

@@ -29,6 +29,31 @@ class KonsistCoreParserAssumptionsSpec : FreeSpec({
             }
         }
 
+        "getKoFile は build/ の下のファイルも解析する" {
+            fixtureProject("build/generated/Generated.kt" to GENERATED_KT) { root ->
+                val file = KotlinFileParser.getKoFile(File(root.fixturePath("build/generated/Generated.kt")))
+
+                file.classes().map { it.name } shouldBe listOf("Generated")
+            }
+        }
+
+        // Why katachi stays on `getKoFile`: a public scope keeps a parsed file by its path alone, so it goes on answering
+        // with what a rewritten file used to say.
+        "getKoFile は書き直したファイルを解析し直し、公開 API の scope は前の内容を返す" {
+            fixtureProject("src/main/kotlin/com/example/Service.kt" to SERVICE_KT) { root ->
+                val file = File(root.fixturePath("src/main/kotlin/com/example/Service.kt"))
+                fun fromScope() = Konsist.scopeFromExternalDirectories(listOf(root.fixturePath("src"))).files.single()
+                val parsed = KotlinFileParser.getKoFile(file)
+                val inScope = fromScope()
+
+                file.writeText(REPOSITORY_KT)
+
+                parsed.classes().map { it.name } shouldBe listOf("Service")
+                KotlinFileParser.getKoFile(file).classes().map { it.name } shouldBe listOf("Repository")
+                fromScope().classes().map { it.name } shouldBe inScope.classes().map { it.name }
+            }
+        }
+
         "getKoFile の解析はディレクトリからの解析と同じ宣言と行番号を持つ" {
             fixtureProject("src/main/kotlin/com/example/Service.kt" to SERVICE_KT) { root ->
                 val path = root.fixturePath("src/main/kotlin/com/example/Service.kt")
