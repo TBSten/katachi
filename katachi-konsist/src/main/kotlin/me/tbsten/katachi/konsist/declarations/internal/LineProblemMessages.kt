@@ -140,7 +140,7 @@ internal fun lineMessage(problem: KtFileContentLineProblem, line: String, at: De
         KtFileContentLineProblem.CountOutOfRange -> Triple(
             "Line \"$line\" at $at writes ${parameter.orEmpty()}, which no number of declarations satisfies.",
             "A count has a minimum of zero or more and a maximum of one or more that is not below the minimum.",
-            "Write a range such as .count(2..10); to allow none, prohibit the declaration with not.allow(...).",
+            "Write a range such as .count(2..10); to allow none, remove the line or prohibit the declaration with not.allow(...).",
         )
 
         KtFileContentLineProblem.CountOnProhibited -> Triple(

@@ -35,7 +35,7 @@ private const val KT_FILE_CONTENT_NAME: String = "ktFileContent"
  *   least one declaration it matches. An import line only allows.
  * - **A line holds any number of the declarations it matches, unless `.count(...)` says how many.**
  *   `` allow(`fun`, "*")().count(2..10) `` holds two to ten of them and `.count(max = 1)` at most one; a declaration
- *   two lines allow counts for both of them.
+ *   two lines allow counts for both of them. `allow(..., anythingElse).count(...)` counts only what no other line matches.
  * - **The block runs once per file**, so [DeclarationListScope.fileName] and
  *   [DeclarationListScope.captureValue] are that file's own `String`s.
  *

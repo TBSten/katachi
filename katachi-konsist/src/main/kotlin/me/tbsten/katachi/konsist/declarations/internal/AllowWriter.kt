@@ -2,6 +2,7 @@ package me.tbsten.katachi.konsist.declarations.internal
 
 import me.tbsten.katachi.dsl.DeclarationSite
 import me.tbsten.katachi.konsist.declarations.AnythingElse
+import me.tbsten.katachi.konsist.declarations.AnythingElseLine
 import me.tbsten.katachi.konsist.declarations.AnythingElseAllow
 import me.tbsten.katachi.konsist.declarations.ClassBodyScope
 import me.tbsten.katachi.konsist.declarations.DeclarationAllow
@@ -74,13 +75,13 @@ internal class AllowWriter(
     fun member(modifiers: List<Modifiers>, kind: VocabularyWord, kindName: DeclarationKindName, name: String): DeclarationLineBuilder =
         declare(modifiers, listOf(kind), listOf(Shape(ModifierSet.EMPTY, kindName)), name)
 
-    fun anythingElse(modifiers: List<Modifiers>, anything: AnythingElse) {
+    fun anythingElse(modifiers: List<Modifiers>, anything: AnythingElse): AnythingElseLine {
         val alternatives = alternativesOf(modifiers)
         val line = { renderAnythingElseLine(alternatives, prohibited) }
         use(modifiers.map { it.word } + anything.word, line)
         // `not.allow(..., anythingElse)` has a problem of its own, which says more than this one.
         if (!prohibited) refuseOptional(modifiers, KtFileContentLineProblem.OptionalOnAnythingElse, line)
-        list.addAnythingElse(alternatives, prohibited)
+        return AnythingElseLine(list.addAnythingElse(alternatives, prohibited))
     }
 
     private fun declare(modifiers: List<Modifiers>, kinds: List<VocabularyWord>, kindShapes: List<Shape>, name: String): DeclarationLineBuilder {

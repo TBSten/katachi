@@ -11,6 +11,8 @@ import me.tbsten.katachi.konsist.declarations.internal.allowWriter
  * `private suspend fun` through, and a `.optional()` modifier on it is refused as meaningless.
  * The members of what it lets through are not looked at.
  *
+ * It lets any number of them through, unless [AnythingElseLine.count] says how many: `allow(private, anythingElse).count(max = 10)`.
+ *
  * Lines are judged in this order: a prohibited line (`not.allow(...)`) wins, then an allowed line,
  * then `allow(..., anythingElse)`, and anything left is a violation. `not.allow(..., anythingElse)`
  * is refused.
@@ -38,20 +40,20 @@ public sealed interface AnythingElseAllow {
     /** Allows what no other line matches, whatever its kind and name, asking for no modifier. */
     public fun allow(
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(emptyList(), anything)
+    ): AnythingElseLine = allowWriter.anythingElse(emptyList(), anything)
 
     /** Allows what no other line matches, whatever its kind and name, with [modifier1] in front. */
     public fun allow(
         modifier1: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(listOf(modifier1), anything)
+    ): AnythingElseLine = allowWriter.anythingElse(listOf(modifier1), anything)
 
     /** Allows what no other line matches, whatever its kind and name, with [modifier1] and [modifier2] in front. */
     public fun allow(
         modifier1: Modifiers,
         modifier2: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2), anything)
+    ): AnythingElseLine = allowWriter.anythingElse(listOf(modifier1, modifier2), anything)
 
     /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier3] in front. */
     public fun allow(
@@ -59,7 +61,7 @@ public sealed interface AnythingElseAllow {
         modifier2: Modifiers,
         modifier3: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3), anything)
+    ): AnythingElseLine = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3), anything)
 
     /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier4] in front. */
     public fun allow(
@@ -68,7 +70,7 @@ public sealed interface AnythingElseAllow {
         modifier3: Modifiers,
         modifier4: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3, modifier4), anything)
+    ): AnythingElseLine = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3, modifier4), anything)
 
     /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier5] in front. */
     public fun allow(
@@ -78,7 +80,7 @@ public sealed interface AnythingElseAllow {
         modifier4: Modifiers,
         modifier5: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3, modifier4, modifier5), anything)
+    ): AnythingElseLine = allowWriter.anythingElse(listOf(modifier1, modifier2, modifier3, modifier4, modifier5), anything)
 
     /** Allows what no other line matches, whatever its kind and name, with [modifier1] to [modifier6] in front. */
     public fun allow(
@@ -89,7 +91,7 @@ public sealed interface AnythingElseAllow {
         modifier5: Modifiers,
         modifier6: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(
+    ): AnythingElseLine = allowWriter.anythingElse(
         listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6),
         anything,
     )
@@ -104,7 +106,7 @@ public sealed interface AnythingElseAllow {
         modifier6: Modifiers,
         modifier7: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(
+    ): AnythingElseLine = allowWriter.anythingElse(
         listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7),
         anything,
     )
@@ -120,7 +122,7 @@ public sealed interface AnythingElseAllow {
         modifier7: Modifiers,
         modifier8: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(
+    ): AnythingElseLine = allowWriter.anythingElse(
         listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8),
         anything,
     )
@@ -137,7 +139,7 @@ public sealed interface AnythingElseAllow {
         modifier8: Modifiers,
         modifier9: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(
+    ): AnythingElseLine = allowWriter.anythingElse(
         listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9),
         anything,
     )
@@ -155,7 +157,7 @@ public sealed interface AnythingElseAllow {
         modifier9: Modifiers,
         modifier10: Modifiers,
         anything: AnythingElse,
-    ): Unit = allowWriter.anythingElse(
+    ): AnythingElseLine = allowWriter.anythingElse(
         listOf(modifier1, modifier2, modifier3, modifier4, modifier5, modifier6, modifier7, modifier8, modifier9, modifier10),
         anything,
     )
