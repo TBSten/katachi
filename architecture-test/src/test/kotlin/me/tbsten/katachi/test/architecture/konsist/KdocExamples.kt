@@ -7,11 +7,8 @@ import com.lemonappdev.konsist.api.declaration.KoFunctionDeclaration
 import com.lemonappdev.konsist.api.declaration.KoInterfaceDeclaration
 import com.lemonappdev.konsist.api.declaration.KoObjectDeclaration
 import com.lemonappdev.konsist.api.provider.KoContainingDeclarationProvider
-import com.lemonappdev.konsist.api.provider.KoContainingFileProvider
 import com.lemonappdev.konsist.api.provider.KoIsConstructorDefinedProvider
 import com.lemonappdev.konsist.api.provider.KoKDocProvider
-import com.lemonappdev.konsist.api.provider.KoLocationProvider
-import com.lemonappdev.konsist.api.provider.KoPathProvider
 import com.lemonappdev.konsist.api.provider.modifier.KoOverrideModifierProvider
 import com.lemonappdev.konsist.api.provider.modifier.KoVisibilityModifierProvider
 
@@ -84,41 +81,7 @@ private fun hasNothingAfterItsBlockTags(kDocText: String): Boolean {
     return true
 }
 
-// The text fallback is load bearing: Konsist 0.17.3 does not know context parameters, so `kDoc` is always null
-// for a `context(...)` declaration. Konsist stays first because it alone answers a primary-constructor `val`.
-private fun kDocOf(declaration: KoBaseDeclaration): String? =
-    (declaration as? KoKDocProvider)?.kDoc?.text ?: kDocAbove(declaration)
-
-private fun kDocAbove(declaration: KoBaseDeclaration): String? {
-    val lines = (declaration as? KoContainingFileProvider)?.containingFile?.text?.lines() ?: return null
-    val line = lineOf(declaration) ?: return null
-
-    var cursor = line - 2
-    while (cursor >= 0 && lines[cursor].trim().let(::isBetweenKDocAndDeclaration)) cursor--
-    if (cursor < 0 || !lines[cursor].trim().endsWith("*/")) return null
-
-    val end = cursor
-    while (cursor >= 0) {
-        val trimmed = lines[cursor].trim()
-        if (trimmed.startsWith("/**")) return lines.subList(cursor, end + 1).joinToString("\n")
-        // A plain `/* … */` is a comment and not a KDoc, so the block that ended above the
-        // declaration documents nothing and the search must not walk past it to an older one.
-        if (trimmed.startsWith("/*")) return null
-        cursor--
-    }
-    return null
-}
-
-private fun isBetweenKDocAndDeclaration(trimmed: String): Boolean =
-    trimmed.isEmpty() || trimmed.startsWith("@") || trimmed.startsWith("//") || trimmed.startsWith("context(")
-
-private fun lineOf(declaration: KoBaseDeclaration): Int? {
-    val path = (declaration as? KoPathProvider)?.path ?: return null
-    val location = (declaration as? KoLocationProvider)?.let { runCatching { it.location }.getOrNull() } ?: return null
-    val rest = location.removePrefix("$path:")
-    if (rest == location) return null
-    return rest.substringBefore(':').toIntOrNull()
-}
+private fun kDocOf(declaration: KoBaseDeclaration): String? = (declaration as? KoKDocProvider)?.kDoc?.text
 
 private fun isReachablePublic(declaration: KoBaseDeclaration): Boolean {
     val visibility = declaration as? KoVisibilityModifierProvider ?: return false

@@ -8,6 +8,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
+import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 import me.tbsten.katachi.konsist.KonsistScope
 import me.tbsten.katachi.test.fixture.fixturePath
@@ -94,19 +95,19 @@ class KonsistApiAssumptionsSpec : FreeSpec({
         // the two surfaces are compared as sets rather than counted.
         //
         // A member extension of an interface takes its extension receiver as the first JVM
-        // parameter, which is exactly what the top level extension does too -- so `(name,
-        // first parameter)` is directly comparable between the two.
+        // parameter, which is exactly what the top level extension does too, so the signatures are
+        // directly comparable. Every parameter is compared: a call that names a parameter the shadow
+        // lacks (`rule = KoRule(...)`, new in Konsist 1.0) resolves to Konsist's own assertion.
         val konsist = Class.forName(VERIFY_CLASS_NAME).declaredMethods
             .filter { Modifier.isPublic(it.modifiers) }
             .filterNot { it.name.endsWith("\$default") }
-            .map { "${it.name}(${it.parameterTypes.first().simpleName})" }
+            .map(::signatureOf)
             .toSet()
 
         // The shadows are declared in KonsistAssertionShadows and inherited, which keeps them members of the scope.
         val shadowed = KonsistScope::class.java.methods
             .filterNot { it.name.endsWith("\$default") }
-            .filter { it.parameterTypes.isNotEmpty() }
-            .map { "${it.name}(${it.parameterTypes.first().simpleName})" }
+            .map(::signatureOf)
             .toSet()
 
         withClue("KonsistScope が shadow していない api.verify の綴り") {
@@ -120,7 +121,7 @@ class KonsistApiAssumptionsSpec : FreeSpec({
     "(8) KDoc に書いた語彙がそのままコンパイルできる" {
         // Nothing runs these -- `KonsistScope` has no implementation until the next step. That
         // they compile is the assertion: `hasInternalModifier` and `hasPublicOrDefaultModifier`
-        // are properties in 0.17.3 (javap: `getHasInternalModifier()`), so a `()` anywhere in
+        // are properties (javap: `getHasInternalModifier()`), so a `()` anywhere in
         // the documented examples would be an unresolved reference rather than a wrong answer.
         val fromKonsistScopeKDoc: KonsistScope.() -> Unit = {
             classes().must { it.hasInternalModifier }
@@ -148,3 +149,6 @@ class KonsistApiAssumptionsSpec : FreeSpec({
         listOf(fromKonsistScopeKDoc, fromMustKDoc, fromMustNotAndEmptyKDoc).size shouldBe 3
     }
 })
+
+private fun signatureOf(method: Method): String =
+    "${method.name}(${method.genericParameterTypes.joinToString { it.typeName }})"

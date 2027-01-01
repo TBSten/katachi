@@ -14,7 +14,7 @@ fun DeclarationContainerScope.gradlePluginModule() = "Gradle".role {
     title = "プラグイン本体"
     summary = "processor ごとのタスク（katachiDocs など）を登録する plugin。利用者の Gradle デーモンに読まれるので Java で書く"
     description = """
-        このモジュールのソースは全部 `.java` です。Konsist 0.17.3 は `.kt` しか読めないので `konsist { }` は置けません
+        このモジュールのソースは全部 `.java` です。Konsist は `.kt` しか読めないので `konsist { }` は置けません
         （置くと `KatachiKonsistNoKotlinFilesException` になります）。同じ理由で Gradle group にも `konsist { }` はありません。
     """.trimIndent()
     example("KatachiPlugin.java", "plugin 本体。登録キーごとに katachi<Key> タスクを登録する")

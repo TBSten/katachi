@@ -134,10 +134,3 @@ internal fun topLevelOf(code: String): BooleanArray {
     }
     return topLevel
 }
-
-internal fun keywordAt(code: String, index: Int, word: String): Boolean =
-    code.startsWith(word, index) &&
-        !isNameChar(code.getOrNull(index - 1)) &&
-        !isNameChar(code.getOrNull(index + word.length))
-
-internal fun isNameChar(char: Char?): Boolean = char != null && (char.isLetterOrDigit() || char == '_')

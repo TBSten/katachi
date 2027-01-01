@@ -21,8 +21,8 @@ object LayerDependency {
     // Earlier layers come first. A layer may depend on itself and on earlier layers only;
     // layers in one inner list sit side by side and may import each other freely.
     private val layers: List<List<Layer>> = listOf(
-        // The files directly under `me.tbsten.katachi` (annotations, exceptions) are not a layer:
-        // a package pattern cannot name them without naming every subpackage too.
+        // Annotations and exceptions. Without `..`, only the files directly in the package.
+        listOf(Layer("Root", "me.tbsten.katachi")),
         listOf(Layer("Internal", "me.tbsten.katachi.internal..")),
         listOf(Layer("Util", "me.tbsten.katachi.util..")),
         listOf(Layer("Dsl", "me.tbsten.katachi.dsl..")),

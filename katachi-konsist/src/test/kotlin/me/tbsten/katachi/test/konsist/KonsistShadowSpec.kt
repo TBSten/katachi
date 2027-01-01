@@ -2,6 +2,7 @@
 
 package me.tbsten.katachi.test.konsist
 
+import com.lemonappdev.konsist.api.verify.KoRule
 import io.kotest.core.spec.style.FreeSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -27,8 +28,8 @@ import me.tbsten.katachi.konsist.KatachiKonsistDirectAssertionException
  */
 class KonsistShadowSpec : FreeSpec({
     "コンパイルエラーになる綴り" - {
-        // 下の 7 つは実際に :katachi-konsist:compileTestKotlin に通して、全部エラーになることを
-        // 確認済み（Kotlin 2.4.10 / Konsist 0.17.3）。引用しているのはその実出力。いずれも
+        // 下の 9 つは実際に :katachi-konsist:compileTestKotlin に通して、全部エラーになることを
+        // 確認済み（Kotlin 2.4.10 / Konsist 1.0.0-beta.1）。引用しているのはその実出力。いずれも
         // `KonsistScope` の shadow に解決していて、Konsist のトップレベル拡張には落ちていない
         // ——これが「面で塞ぐ」が効いている証拠で、1 綴りだけ shadow していたら
         // `first()` 版や `asSequence()` 版はここで Konsist 側に解決してしまう。
@@ -41,6 +42,8 @@ class KonsistShadowSpec : FreeSpec({
         //     classes().first().assertTrue { it.hasInternalModifier }
         //     declarations().assertTrue { true }
         //     classes().assertEmpty()
+        //     classes().assertTrue(rule = rule) { addFailureReason("x"); it.hasInternalModifier }
+        //     classes().first().assertNull(rule = rule)
         // }
         //
         // e: ...:6:15 'fun <E : KoBaseProvider> List<E?>.assertTrue(...): Nothing' is deprecated.
@@ -55,7 +58,10 @@ class KonsistShadowSpec : FreeSpec({
         //    (declarations() は List<KoBaseDeclaration>。KoBaseProvider 境界なので shadow に当たる)
         // e: ...:12:15 'fun <E : KoBaseProvider> List<E?>.assertEmpty(...): Nothing' is deprecated.
         //    katachi cannot see which declarations assertEmpty rejected. Use mustBeEmpty.
-        "7 綴りすべてがコンパイルエラーになることを確認済み" {
+        // e: ...:13:15 (6 行目と同じ shadow。Konsist 1.0 で増えた rule と addFailureReason を使っても落ちない)
+        // e: ...:14:23 'fun <E : KoBaseProvider> E?.assertNull(...): Nothing' is deprecated.
+        //    katachi cannot report an assertion that names no declaration. Use mustBeEmpty.
+        "9 綴りすべてがコンパイルエラーになることを確認済み" {
             true shouldBe true
         }
     }
@@ -77,6 +83,19 @@ class KonsistShadowSpec : FreeSpec({
             val unchecked = violations.filterIsInstance<UncheckedFileConstraint>().single()
             unchecked.reason shouldBe UncheckedFileConstraintReason.Failed
             unchecked.cause
+                .shouldBeInstanceOf<KatachiKonsistDirectAssertionException>()
+                .spelling shouldBe "assertTrue"
+        }
+
+        "rule を渡しても shadow の本体が投げる" {
+            val violations = konsistRun("src/PublicThing.kt" to PUBLIC_THING_KT) {
+                @Suppress("DEPRECATION_ERROR")
+                classes().assertTrue(rule = KoRule(id = "A-1", title = "Classes are internal.", reason = "This layer is hidden.")) {
+                    it.hasInternalModifier
+                }
+            }
+
+            violations.filterIsInstance<UncheckedFileConstraint>().single().cause
                 .shouldBeInstanceOf<KatachiKonsistDirectAssertionException>()
                 .spelling shouldBe "assertTrue"
         }

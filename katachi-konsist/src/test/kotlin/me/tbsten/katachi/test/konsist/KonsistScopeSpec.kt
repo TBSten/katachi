@@ -157,7 +157,7 @@ class KonsistScopeSpec : FreeSpec({
         }
 
         // 設計（§9 層3 の 4 番と、ステップ7 の完了条件）は「.kts はスコープに入る」と書いているが、
-        // Konsist 0.17.3 の `File.isKotlinFile` は `name.endsWith(".kt")` ひとつなので**入らない**
+        // Konsist の `File.isKotlinFile` は `name.endsWith(".kt")` ひとつなので**入らない**
         // （KonsistAssumptionsSpec (4) が実測で固定している）。§7.3 の `konsistScopeOf` を設計の
         // ままに書くと `.kts` が `wanted` に入り、slice 後の件数と必ず食い違って
         // KatachiKonsistScopeIncompleteException（＝「katachi のバグ」）が出る。だから katachi 側も
