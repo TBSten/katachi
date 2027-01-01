@@ -1,0 +1,8 @@
+[versions]
+# The katachi of this working tree, published to Maven Local by
+# `.github/scripts/check-sample-kotlin-toolchain.sh` at the repository root. A project of your own writes a released version here (and drops
+# `mavenLocal` from architecture-test/module.yaml).
+katachi = "0.0.0-LOCAL"
+
+[libraries]
+katachi = { module = "me.tbsten.katachi:katachi", version.ref = "katachi" }

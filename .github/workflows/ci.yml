@@ -145,6 +145,12 @@ jobs:
       - name: Check sample/custom-processor
         run: .github/scripts/run-logged.sh ./gradlew checkSampleCustomProcessor --stacktrace
 
+      # The one sample that is not a Gradle build: a Kotlin Toolchain project (`./kotlin`), with
+      # katachi's plugin for it. The script publishes this working tree's katachi to Maven Local
+      # and runs the sample through its own wrapper, which downloads the Kotlin Toolchain.
+      - name: Check sample/kotlin-toolchain
+        run: .github/scripts/run-logged.sh .github/scripts/check-sample-kotlin-toolchain.sh --stacktrace
+
       - name: Upload reports
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7

@@ -9,7 +9,8 @@ import me.tbsten.katachi.dsl.files.ProjectRoot
 
 internal const val PROJECT_ROOT_PROPERTY: String = "katachi.projectRoot"
 
-// Same set as Konsist's root providers, so a project that works with Konsist works with katachi.
+// Konsist's root providers, so a project that works with Konsist works with katachi, plus the
+// Kotlin Toolchain, which Konsist does not know.
 internal enum class ProjectRootMarker(val markerPaths: List<String>) {
     Gradle(
         listOf(
@@ -27,6 +28,11 @@ internal enum class ProjectRootMarker(val markerPaths: List<String>) {
             ".mvn/wrapper/maven-wrapper.properties",
         ),
     ),
+    // The wrapper is named by `kotlin.bat` alone: its Unix half is a file called `kotlin`, the
+    // same name as the `src/main/kotlin` directory of every Gradle module, which would stop the
+    // walk inside a source set. `project.yaml` covers a project that runs a globally installed
+    // `kotlin` and so has no wrapper.
+    KotlinToolchain(listOf("kotlin.bat", "project.yaml")),
     // `.git` itself is listed alongside the three files inside it, because in a worktree and in
     // a submodule `.git` is a *file* holding `gitdir: <path>` and none of the three exist. Without
     // this entry, katachi run from a worktree would not stop at a repository root -- which a
@@ -39,7 +45,7 @@ internal enum class ProjectRootMarker(val markerPaths: List<String>) {
  * Returns the directory the check treats as the project root.
  *
  * By default it walks up from the working directory and returns the first directory carrying a
- * marker: a Gradle wrapper, a Maven wrapper or git's own files.
+ * marker: a Gradle wrapper, a Maven wrapper, a Kotlin Toolchain project or git's own files.
  *
  * `-Dkatachi.projectRoot=<directory>` names the root instead, and no marker is looked for in it:
  * an old checkout of the project has the markers, but a bare copy of a source tree does not, and

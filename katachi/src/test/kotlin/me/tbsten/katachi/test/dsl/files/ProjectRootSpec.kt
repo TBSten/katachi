@@ -71,6 +71,42 @@ class ProjectRootSpec : FreeSpec({
             findProjectRoot(fileSystem).path shouldBe FsPath.of("/repo")
         }
 
+        "kotlin.bat（Kotlin Toolchain の wrapper）があればルートになる" {
+            val fileSystem = fakeFileSystem(workingDirectory = "/repo/architecture-test") {
+                "/repo" {
+                    "kotlin"()
+                    "kotlin.bat"()
+                    "architecture-test" { "module.yaml"() }
+                }
+            }
+
+            findProjectRoot(fileSystem).path shouldBe FsPath.of("/repo")
+        }
+
+        "project.yaml だけでもルートになる" {
+            val fileSystem = fakeFileSystem(workingDirectory = "/repo/app") {
+                "/repo" {
+                    "project.yaml"()
+                    "app" { "module.yaml"() }
+                }
+            }
+
+            findProjectRoot(fileSystem).path shouldBe FsPath.of("/repo")
+        }
+
+        "src/main/kotlin というディレクトリでは止まらない" {
+            // Kotlin Toolchain の wrapper の Unix 側は `kotlin` という名前のファイル。これを
+            // マーカーにすると、Gradle のモジュールの `src/main/kotlin` がルートに見えてしまう。
+            val fileSystem = fakeFileSystem(workingDirectory = "/repo/app/src/main/kotlin/com") {
+                "/repo" {
+                    "gradlew"()
+                    "app" { "src/main" { "kotlin" { "com" { "Main.kt"() } } } }
+                }
+            }
+
+            findProjectRoot(fileSystem).path shouldBe FsPath.of("/repo")
+        }
+
         ".git/HEAD があればルートになる" {
             val fileSystem = fakeFileSystem(workingDirectory = "/repo/app") {
                 "/repo" {

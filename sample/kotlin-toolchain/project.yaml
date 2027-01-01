@@ -1,0 +1,7 @@
+modules:
+  - app
+  - architecture-test
+  - katachi-plugin
+
+plugins:
+  - katachi-plugin

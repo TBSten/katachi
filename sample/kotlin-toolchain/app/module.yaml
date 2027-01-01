@@ -1,0 +1,7 @@
+product: jvm/app
+
+settings:
+  jvm:
+    mainClass: com.example.MainKt
+  kotlin:
+    allWarningsAsErrors: true

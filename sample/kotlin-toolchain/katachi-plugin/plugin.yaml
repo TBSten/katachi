@@ -1,0 +1,92 @@
+# What the katachi Gradle plugin does for a Gradle build, for a Kotlin Toolchain project:
+#   - generateEntryPoint: writes GeneratedKatachiEntryPoint.kt into the module's sources
+#   - one task per processor, exposed as `./kotlin do katachi<Key>`
+# A task cannot be registered per key from the module's settings, so the built-in processors are
+# listed here and the processors of the project's own run through `katachiProcessors`.
+tasks:
+  generateEntryPoint:
+    action: !me.tbsten.katachi.toolchain.generateEntryPoint
+      architecture: ${pluginSettings.architecture}
+      processors: ${pluginSettings.processors}
+      outputDir: ${taskOutputDir}
+
+  docs:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: docs
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+  diff:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: diff
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+  template:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: template
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+  templates:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: templates
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+  resolveRole:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: resolveRole
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+  internalTemplatesJson:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: internalTemplatesJson
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+  internalDefinitionJson:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: internalDefinitionJson
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+  # Runs the processors named by KATACHI_PROCESSORS in one JVM.
+  processors:
+    action: !me.tbsten.katachi.toolchain.runProcessors
+      keys: ""
+      classpath: ${module.runtimeClasspath}
+      moduleDir: ${module.rootDir}
+      processors: ${pluginSettings.processors}
+      args: ${pluginSettings.args}
+
+generated:
+  sources:
+    - language: kotlin
+      directory: ${tasks.generateEntryPoint.action.outputDir}
+
+commands:
+  - name: katachiDocs
+    performedBy: docs
+  - name: katachiDiff
+    performedBy: diff
+  - name: katachiTemplate
+    performedBy: template
+  - name: katachiTemplates
+    performedBy: templates
+  - name: katachiResolveRole
+    performedBy: resolveRole
+  - name: katachiInternalTemplatesJson
+    performedBy: internalTemplatesJson
+  - name: katachiInternalDefinitionJson
+    performedBy: internalDefinitionJson
+  - name: katachiProcessors
+    performedBy: processors
