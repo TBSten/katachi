@@ -26,7 +26,10 @@ internal class DeclarationLineBuilder(
     private var members: DeclarationListBuilder? = null
     private val except = mutableListOf<NameRule>()
     private val details = mutableListOf<DetailRule>()
-    private var count: CountRule? = null
+    private val count = CountBuilder(::countProblem) { written ->
+        ensureOpen()
+        if (prohibited) throw countProblem(KtFileContentLineProblem.CountOnProhibited, written)
+    }
 
     private val session: EvaluationSession get() = list.session
 
@@ -41,7 +44,7 @@ internal class DeclarationLineBuilder(
             parameters = parameterTexts,
             returnType = returnType?.written,
             except = except.map { it.written },
-            details = details.map { it.rendered } + listOfNotNull(count?.rendered),
+            details = details.map { it.rendered } + listOfNotNull(count.rule?.rendered),
         )
 
     val kinds: Set<DeclarationKindName> get() = shapes.mapTo(LinkedHashSet()) { it.kind }
@@ -79,26 +82,9 @@ internal class DeclarationLineBuilder(
         KatachiKtFileContentLineException(problem, text, declaredAt, parameter = call)
 
     // A count is a fact about the whole list, not about one declaration, so it is not a detail.
-    fun writeCount(range: IntRange) {
-        if (range.isEmpty()) throw countProblem(KtFileContentLineProblem.CountOutOfRange, "${range.first}..${range.last}")
-        writeCount(range.first, range.last, ".count(${range.first}..${range.last})")
-    }
+    fun writeCount(range: IntRange): Unit = count.write(range)
 
-    fun writeCount(min: Int?, max: Int?) {
-        if (min == null && max == null) throw countProblem(KtFileContentLineProblem.CountWithoutBounds, "")
-        val written = listOfNotNull(min?.let { "min = $it" }, max?.let { "max = $it" }).joinToString(", ")
-        writeCount(min, max, ".count($written)")
-    }
-
-    private fun writeCount(min: Int?, max: Int?, rendered: String) {
-        ensureOpen()
-        if (prohibited) throw countProblem(KtFileContentLineProblem.CountOnProhibited, rendered)
-        if (count != null) throw detailProblem(KtFileContentLineProblem.DetailWrittenTwice, "count")
-        if ((min != null && min < 0) || (max != null && (max < 1 || (min != null && max < min)))) {
-            throw countProblem(KtFileContentLineProblem.CountOutOfRange, rendered)
-        }
-        count = CountRule(min, max, rendered)
-    }
+    fun writeCount(min: Int?, max: Int?): Unit = count.write(min, max)
 
     private fun countProblem(problem: KtFileContentLineProblem, written: String): KatachiKtFileContentLineException =
         KatachiKtFileContentLineException(problem, text, declaredAt, parameter = written)
@@ -170,13 +156,10 @@ internal class DeclarationLineBuilder(
         except = except.toList(),
         declaredAt = declaredAt,
         details = details.toList(),
-        count = count,
+        count = count.rule,
     )
 
-    private fun ensureOpen() {
-        if (session.isOpen) return
-        throw KatachiKtFileContentLineException(KtFileContentLineProblem.OutsideItsBlock, text, DeclarationSite.capture())
-    }
+    private fun ensureOpen(): Unit = session.ensureOpen { text }
 
     private fun problem(problem: KtFileContentLineProblem): KatachiKtFileContentLineException =
         KatachiKtFileContentLineException(problem, text, declaredAt)

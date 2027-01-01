@@ -17,6 +17,11 @@ internal class EvaluationSession(val input: EvaluationInput) {
 
     val isOpen: Boolean get() = !closed
 
+    fun ensureOpen(line: () -> String) {
+        if (isOpen) return
+        throw KatachiKtFileContentLineException(KtFileContentLineProblem.OutsideItsBlock, line(), DeclarationSite.capture())
+    }
+
     fun isCurrent(list: DeclarationListBuilder): Boolean = !closed && current === list
 
     fun <T> within(list: DeclarationListBuilder, body: () -> T): T {
