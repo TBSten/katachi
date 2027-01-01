@@ -105,7 +105,8 @@ private fun declarationTable(heading: String, list: DeclarationListRules): Strin
             )
             is AnythingElseRule -> {
                 val modifiers = renderModifierAlternatives(entry.alternatives)
-                listOf(if (modifiers.isEmpty()) ANYTHING else "${code(modifiers)} $ANYTHING", OPTIONAL)
+                val cells = listOfNotNull(modifiers.ifEmpty { null }?.let(::code), ANYTHING, entry.count?.let { code(it.rendered) })
+                listOf(cells.joinToString(" "), OPTIONAL)
             }
         }
     } + listOfNotNull(listOf(ANYTHING_ELSE, NOT_ALLOWED).takeIf { list.allowsOnlyByNot() })

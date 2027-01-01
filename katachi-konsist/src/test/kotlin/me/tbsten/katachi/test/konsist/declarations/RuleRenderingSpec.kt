@@ -101,6 +101,8 @@ class RuleRenderingSpec : FreeSpec({
                 allow(private, anythingElse)
                 allow(internal or private, anythingElse)
                 allow(annotated("Preview"), private, anythingElse)
+                allow(private, anythingElse).count(0..10)
+                allow(anythingElse).count(max = 3)
             }
 
             rules.declarations?.anythingElse.orEmpty().map(::renderAnythingElse) shouldBe listOf(
@@ -108,6 +110,8 @@ class RuleRenderingSpec : FreeSpec({
                 "private (anything)",
                 "(internal or private) (anything)",
                 "@Preview private (anything)",
+                "private (anything).count(0..10)",
+                "(anything).count(max = 3)",
             )
         }
     }

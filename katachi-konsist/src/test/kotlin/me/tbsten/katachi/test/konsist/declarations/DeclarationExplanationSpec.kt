@@ -86,6 +86,15 @@ class DeclarationExplanationSpec : FreeSpec({
             }.explanation.missing.map { it.text } shouldContainExactly listOf("class DefaultSample : Sample")
         }
 
+        "下限に足りない anythingElse の行も missing に入る" {
+            val result = judgedAndExplained(declarationExplanationKt("class Sample\nprivate fun helper() {}")) {
+                required(`class`, fileName)
+                allow(private, anythingElse).count(min = 2)
+            }
+            result.explanation.missing.map { it.text } shouldContainExactly listOf("private (anything).count(min = 2)")
+            inconsistenciesOf(result.failures, result.explanation).shouldBeEmpty()
+        }
+
         "import だけのブロックも宣言を判定し、どの宣言も Unexpected と説明する" {
             val explanation = judgedAndExplained(declarationExplanationKt("class Anything")) { `import`("**") }.explanation
             explanation.declarationsChecked shouldBe true

@@ -74,6 +74,8 @@ class KtFileContentDocsSpec : FreeSpec({
                     }
                     not.allow(`class`, "*Impl").except("DefaultImpl")
                     allow(internal or private, anythingElse)
+                    allow(private, anythingElse).count(0..10)
+                    allow(anythingElse).count(max = 3)
                     allow(anythingElse)
                 }
             }
@@ -92,6 +94,8 @@ class KtFileContentDocsSpec : FreeSpec({
             | `interface GetUserUseCase` | required |
             | `class *Impl` except `DefaultImpl` | not allowed |
             | `(internal or private)` (anything) | optional |
+            | `private` (anything) `.count(0..10)` | optional |
+            | (anything) `.count(max = 3)` | optional |
             | (anything) | optional |
 
             ### Members of `interface GetUserUseCase`

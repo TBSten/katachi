@@ -31,11 +31,17 @@ internal fun renderRuleAsDeclaration(rule: DeclarationRule): String = renderDecl
     details = rule.details.map { it.rendered },
 )
 
-internal fun renderAnythingElse(rule: AnythingElseRule): String =
-    listOf(renderModifierAlternatives(rule.alternatives), ANYTHING).filter { it.isNotEmpty() }.joinToString(" ")
+internal fun renderEntry(entry: DeclarationListEntry): String = when (entry) {
+    is DeclarationRule -> renderRule(entry)
+    is AnythingElseRule -> renderAnythingElse(entry)
+}
 
-internal fun renderAnythingElseLine(alternatives: List<ModifierSet>, prohibited: Boolean): String =
-    notOf(prohibited) + listOf(renderModifierAlternatives(alternatives), ANYTHING).filter { it.isNotEmpty() }.joinToString(" ")
+internal fun renderAnythingElse(rule: AnythingElseRule): String =
+    renderAnythingElseLine(rule.alternatives, prohibited = false, count = rule.count)
+
+internal fun renderAnythingElseLine(alternatives: List<ModifierSet>, prohibited: Boolean, count: CountRule? = null): String =
+    notOf(prohibited) + listOf(renderModifierAlternatives(alternatives), ANYTHING).filter { it.isNotEmpty() }.joinToString(" ") +
+        count?.rendered.orEmpty()
 
 internal fun renderImport(rule: ImportRule): String =
     renderImport(rule.path.written, rule.prohibited, rule.except.map { it.written })

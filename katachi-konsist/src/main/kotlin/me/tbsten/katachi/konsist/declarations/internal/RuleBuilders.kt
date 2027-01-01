@@ -17,6 +17,11 @@ internal class EvaluationSession(val input: EvaluationInput) {
 
     val isOpen: Boolean get() = !closed
 
+    fun ensureOpen(line: () -> String) {
+        if (isOpen) return
+        throw KatachiKtFileContentLineException(KtFileContentLineProblem.OutsideItsBlock, line(), DeclarationSite.capture())
+    }
+
     fun isCurrent(list: DeclarationListBuilder): Boolean = !closed && current === list
 
     fun <T> within(list: DeclarationListBuilder, body: () -> T): T {
@@ -46,10 +51,6 @@ internal sealed interface DeclarationListEntryBuilder {
     fun build(): DeclarationListEntry
 }
 
-private class WrittenEntry(private val entry: DeclarationListEntry) : DeclarationListEntryBuilder {
-    override fun build(): DeclarationListEntry = entry
-}
-
 internal class DeclarationListBuilder(
     val session: EvaluationSession,
     val placement: Placement,
@@ -66,13 +67,13 @@ internal class DeclarationListBuilder(
         return DeclarationLineBuilder(this, shapes, nameRule, prohibited, required, declaredAt).also { entries += it }
     }
 
-    fun addAnythingElse(alternatives: List<ModifierSet>, prohibited: Boolean) {
+    fun addAnythingElse(alternatives: List<ModifierSet>, prohibited: Boolean): AnythingElseLineBuilder {
         val line = renderAnythingElseLine(alternatives, prohibited)
         ensureCurrent(line)
         val declaredAt = DeclarationSite.capture()
         if (prohibited) throw KatachiKtFileContentLineException(KtFileContentLineProblem.AnythingElseAfterNot, line, declaredAt)
         val kept = validatedAnythingElse(alternatives, placement, line, declaredAt)
-        entries += WrittenEntry(AnythingElseRule(kept, declaredAt))
+        return AnythingElseLineBuilder(session, kept, declaredAt).also { entries += it }
     }
 
     fun ensureCurrent(line: String) {

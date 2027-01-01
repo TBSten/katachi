@@ -123,6 +123,13 @@ internal enum class Placement { File, ClassBody }
 
 internal sealed interface DeclarationListEntry {
     val declaredAt: DeclarationSite
+
+    // null asks nothing: `required(...)` then holds at least one declaration, `allow(...)` any number.
+    val count: CountRule?
+
+    val minCount: Int
+
+    val maxCount: Int? get() = count?.max
 }
 
 // min and max: null asks nothing beyond the line's own default (at least one for `required(...)`, any number for `allow(...)`).
@@ -147,13 +154,10 @@ internal class DeclarationRule(
     override val declaredAt: DeclarationSite,
     // The calls chained after the line, such as `.context(...)` and `.kdoc()`, in the order written.
     val details: List<DetailRule> = emptyList(),
-    // null asks nothing: `required(...)` then holds at least one declaration, `allow(...)` any number.
-    val count: CountRule? = null,
+    override val count: CountRule? = null,
 ) : DeclarationListEntry {
     // A `.count(...)` without a lower bound keeps what the line asks without it, so `required(...)` holds at least one.
-    val minCount: Int get() = count?.min ?: if (required) 1 else 0
-
-    val maxCount: Int? get() = count?.max
+    override val minCount: Int get() = count?.min ?: if (required) 1 else 0
 
     override fun toString(): String = "DeclarationRule(${renderRule(this)})"
 }
@@ -161,7 +165,10 @@ internal class DeclarationRule(
 internal class AnythingElseRule(
     val alternatives: List<ModifierSet>,
     override val declaredAt: DeclarationSite,
+    override val count: CountRule? = null,
 ) : DeclarationListEntry {
+    override val minCount: Int get() = count?.min ?: 0
+
     override fun toString(): String = "AnythingElseRule(${renderAnythingElse(this)})"
 }
 

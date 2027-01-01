@@ -47,6 +47,7 @@ private fun failureOf(finding: KtFileFinding, path: String, rules: FileRules, op
     is ProhibitedDeclaration -> prohibitedDeclarationFailure(finding, path)
     is MismatchedDeclaration -> mismatchedDeclarationFailure(finding, path)
     is MissingDeclaration -> missingDeclarationFailure(finding, path)
+    is MissingAnythingElse -> missingAnythingElseFailure(finding, path)
     is TooManyDeclarations -> tooManyDeclarationsFailure(finding, path)
     is UnexpectedImport -> unexpectedImportFailure(finding, path, rules.declaredAt, nothingWritten = rules.imports.isEmpty(), opening)
     is ProhibitedImport -> prohibitedImportFailure(finding, path)
@@ -74,7 +75,7 @@ private fun unexpectedDeclarationFailure(finding: UnexpectedDeclaration, path: S
                 ?.takeIf { rule -> !rule.name.hasWildcard && rule.shapes.any { it.kind == fact.kind } }
                 ?.let { add(FileConstraintFix("Rename it to ${it.name.written}")) }
         }
-        list.rules.anythingElse.firstOrNull { it.allowsOnlyVisibilities() }?.let { rule ->
+        list.rules.anythingElse.firstOrNull { it.allowsOnlyVisibilities() && !list.isFull(it) }?.let { rule ->
             val visibility = rule.alternatives.first().modifiers.single().keyword
             add(FileConstraintFix("Make it $visibility: ${renderAnythingElse(rule)} is allowed here"))
         }
@@ -153,13 +154,10 @@ private fun headingOf(list: DeclarationListContext): String =
     list.container?.let { "Allowed members of ${renderContainer(it)}" } ?: "Allowed here"
 
 private fun allowedEntriesOf(list: DeclarationListContext): List<String> = list.rules.entries.mapNotNull { entry ->
-    when (entry) {
-        is DeclarationRule -> when {
-            entry.prohibited -> null
-            list.isMissing(entry) -> "${renderRule(entry)}  (missing)"
-            else -> renderRule(entry)
-        }
-        is AnythingElseRule -> renderAnythingElse(entry)
+    when {
+        entry is DeclarationRule && entry.prohibited -> null
+        list.isMissing(entry) -> "${renderEntry(entry)}  (missing)"
+        else -> renderEntry(entry)
     }
 }
 

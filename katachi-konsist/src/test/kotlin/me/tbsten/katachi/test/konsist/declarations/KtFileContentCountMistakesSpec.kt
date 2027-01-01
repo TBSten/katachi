@@ -60,7 +60,7 @@ class KtFileContentCountMistakesSpec : FreeSpec({
                 it.message shouldBe """
                     Line "class A" at ${it.declaredAt} writes 5..2, which no number of declarations satisfies.
                     A count has a minimum of zero or more and a maximum of one or more that is not below the minimum.
-                    Write a range such as .count(2..10); to allow none, prohibit the declaration with not.allow(...).
+                    Write a range such as .count(2..10); to allow none, remove the line or prohibit the declaration with not.allow(...).
                 """.trimIndent()
             }
         }

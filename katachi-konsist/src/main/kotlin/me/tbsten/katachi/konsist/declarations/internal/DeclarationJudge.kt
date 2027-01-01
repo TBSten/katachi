@@ -10,7 +10,7 @@ internal class DeclarationFindings(
     val located: List<KtFileFinding>,
     val missing: List<KtFileFinding>,
     val fileLevel: List<JudgedDeclaration>,
-    val fileLevelMissing: List<DeclarationRule>,
+    val fileLevelMissing: List<DeclarationListEntry>,
 )
 
 // members: how the members of an allowed class were judged, in the order they are written; empty for a declaration that has none to judge.
@@ -47,16 +47,23 @@ internal fun judgeDeclarations(rules: DeclarationListRules, facts: List<Declarat
 }
 
 private sealed interface Decision {
+    // The lines the declaration counts for.
+    val countedBy: List<DeclarationListEntry> get() = emptyList()
+
     class Prohibited(val rule: DeclarationRule) : Decision
 
-    class Allowed(val rules: List<DeclarationRule>) : Decision
+    class Allowed(val rules: List<DeclarationRule>) : Decision {
+        override val countedBy: List<DeclarationListEntry> get() = rules
+    }
 
-    class AllowedByAnythingElse(val rules: List<AnythingElseRule>) : Decision
+    class AllowedByAnythingElse(val rules: List<AnythingElseRule>) : Decision {
+        override val countedBy: List<DeclarationListEntry> get() = rules
+    }
 
     class Wrong(val nameMatched: List<DeclarationRule>) : Decision
 }
 
-private class ListJudgement(val judged: List<JudgedDeclaration>, val missing: List<DeclarationRule>)
+private class ListJudgement(val judged: List<JudgedDeclaration>, val missing: List<DeclarationListEntry>)
 
 private fun judgeList(
     rules: DeclarationListRules,
@@ -67,7 +74,7 @@ private fun judgeList(
 ): ListJudgement {
     val allowedLines = rules.lines.filterNot { it.prohibited }
     val decisions = facts.map { fact -> decide(rules, allowedLines, fact) }
-    val matched = identityCountsOf(decisions.flatMap { (it as? Decision.Allowed)?.rules.orEmpty() })
+    val matched = identityCountsOf(decisions.flatMap { it.countedBy })
     val list = DeclarationListContext(rules, containers, matched)
 
     // A mismatched declaration claims the line its name matches -- the first one still missing,
@@ -112,11 +119,11 @@ private fun judgeList(
     }
 
     // A declaration two lines allow counts for both, as it satisfies both.
-    for (rule in allowedLines) {
-        val max = rule.maxCount ?: continue
-        if (list.matchedBy(rule) <= max) continue
-        val matches = facts.filterIndexed { index, _ -> (decisions[index] as? Decision.Allowed)?.rules?.any { it === rule } == true }
-        located += TooManyDeclarations(rule, list, max, matches)
+    for (entry in allowedLines + rules.anythingElse) {
+        val max = entry.maxCount ?: continue
+        if (list.matchedBy(entry) <= max) continue
+        val matches = facts.filterIndexed { index, _ -> decisions[index].countedBy.any { it === entry } }
+        located += TooManyDeclarations(entry, list, max, matches)
     }
 
     for (rule in unclaimed) {
@@ -131,7 +138,9 @@ private fun judgeList(
         }
         missing(containers.size, MissingDeclaration(rule, list, found))
     }
-    return ListJudgement(judged, unclaimed)
+    val missingAnythingElse = rules.anythingElse.filter(list::isMissing)
+    for (rule in missingAnythingElse) missing(containers.size, MissingAnythingElse(rule, list))
+    return ListJudgement(judged, unclaimed + missingAnythingElse)
 }
 
 private fun decide(rules: DeclarationListRules, allowedLines: List<DeclarationRule>, fact: DeclarationFact): Decision {
@@ -149,5 +158,5 @@ private fun decide(rules: DeclarationListRules, allowedLines: List<DeclarationRu
 private fun <T> identitySetOf(items: List<T>): Set<T> =
     Collections.newSetFromMap(IdentityHashMap<T, Boolean>()).apply { addAll(items) }
 
-private fun identityCountsOf(items: List<DeclarationRule>): Map<DeclarationRule, Int> =
-    IdentityHashMap<DeclarationRule, Int>().apply { items.forEach { merge(it, 1, Int::plus) } }
+private fun identityCountsOf(items: List<DeclarationListEntry>): Map<DeclarationListEntry, Int> =
+    IdentityHashMap<DeclarationListEntry, Int>().apply { items.forEach { merge(it, 1, Int::plus) } }

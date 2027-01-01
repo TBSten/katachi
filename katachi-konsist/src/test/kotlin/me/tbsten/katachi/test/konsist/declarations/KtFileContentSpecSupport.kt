@@ -95,7 +95,9 @@ private fun ImportRule.dump(): String {
 private fun DeclarationListRules.dumpEntries(indent: String): List<String> = entries.flatMap { entry ->
     when (entry) {
         is DeclarationRule -> entry.dump(indent)
-        is AnythingElseRule -> listOf("${indent}anythingElse ${entry.alternatives.joinToString("|") { it.dump() }}")
+        is AnythingElseRule -> listOf(
+            "${indent}anythingElse ${entry.alternatives.joinToString("|") { it.dump() }}" + entry.count?.let { " count=${it.rendered}" }.orEmpty(),
+        )
     }
 }
 

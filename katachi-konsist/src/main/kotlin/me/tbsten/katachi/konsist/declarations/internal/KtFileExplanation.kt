@@ -85,9 +85,7 @@ private fun explanationOf(judged: JudgedDeclaration): DeclarationExplanation {
     )
 }
 
-private fun ruleExplanationOf(rule: DeclarationRule): RuleExplanation = RuleExplanation(renderRule(rule), rule.declaredAt)
-
-private fun ruleExplanationOf(rule: AnythingElseRule): RuleExplanation = RuleExplanation(renderAnythingElse(rule), rule.declaredAt)
+private fun ruleExplanationOf(entry: DeclarationListEntry): RuleExplanation = RuleExplanation(renderEntry(entry), entry.declaredAt)
 
 private fun unexplained(file: String, reason: String): FileDeclarationsExplanation =
     FileDeclarationsExplanation(file, declarationsChecked = false, emptyList(), emptyList(), unexplainedReason = reason)
