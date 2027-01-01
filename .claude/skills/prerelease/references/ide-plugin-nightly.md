@@ -157,9 +157,9 @@ Gradle を使わず数秒で終わり、ファイルを書き換えないので�
 
 ## 10-5. Android Studio での E2E（`integrationTestAndroidStudio`）
 
-katachi の IDE プラグインは Android Studio の利用者にも配る（`sinceBuild = 261`、上限なし）。nightly は `verifyPlugin`
-（バイナリ互換）と、smoke を Android Studio で起動する job（`smoke-android-studio`）で見ているが、nightly は落ちても
-気づきにくい。Android Studio は Gradle sync の既定が IDEA と違い（「Configure all Gradle tasks during
+katachi の IDE プラグインは Android Studio の利用者にも配る（`sinceBuild = 261`、上限なし）。CI は `verifyPlugin`
+（バイナリ互換。`ide-plugin-check.yml`）と、smoke を Android Studio で起動する job（`ide-plugin-nightly.yml` の
+`smoke-android-studio`）で見ているが、夜の実行は落ちても気づきにくい。Android Studio は Gradle sync の既定が IDEA と違い（「Configure all Gradle tasks during
 Gradle Sync」が OFF でタスク一覧を作らない）、定義モジュールが見つからず「katachi is not found」になったことがある
 （KATACHI-363）。リリース前に一度は本物の Android Studio で通す。
 

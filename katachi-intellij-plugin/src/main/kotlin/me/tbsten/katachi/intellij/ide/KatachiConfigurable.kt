@@ -116,9 +116,8 @@ internal class KatachiConfigurable(
 
         internal const val MCP_SERVER_PLUGIN_ID: String = "com.intellij.mcpServer"
 
-        private fun isMcpServerLoaded(): Boolean {
-            val id = PluginId.getId(MCP_SERVER_PLUGIN_ID)
-            return PluginManagerCore.getPlugin(id) != null && !PluginManagerCore.isDisabled(id)
-        }
+        // Not PluginManagerCore.getPlugin: it is internal API since 262.
+        // TODO(262): PluginDetailsService.isLoaded, its public replacement, once sinceBuild is 262 or later (261 does not have it).
+        private fun isMcpServerLoaded(): Boolean = PluginManagerCore.isLoaded(PluginId.getId(MCP_SERVER_PLUGIN_ID))
     }
 }

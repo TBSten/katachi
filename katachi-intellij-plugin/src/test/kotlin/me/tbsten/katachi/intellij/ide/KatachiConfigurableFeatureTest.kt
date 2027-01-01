@@ -3,6 +3,7 @@ package me.tbsten.katachi.intellij.ide
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.ui.TitledSeparator
 import com.intellij.util.ui.UIUtil
+import me.tbsten.katachi.intellij.AnalysisTestBase
 import me.tbsten.katachi.intellij.ide.gutter.HighlightingRefresher
 import java.nio.file.Path
 
@@ -98,6 +99,19 @@ internal class KatachiConfigurableFeatureTest : KatachiConfigurableTestBase() {
             assertEquals("every open file is drawn again", listOf(emptyList<Path>()), redraws.map { it.second })
         } finally {
             refresher.restarter = before
+        }
+    }
+}
+
+/** The page as the platform builds it, with its own question to the IDE: the test IDE bundles the MCP Server. */
+internal class KatachiConfigurableDefaultMcpTest : AnalysisTestBase() {
+    fun `test MCP Server が入っている IDE では プラットフォームが作る設定画面に MCP の組が出る`() {
+        val configurable = KatachiConfigurable(project)
+        try {
+            val titles = UIUtil.findComponentsOfType(configurable.createComponent(), TitledSeparator::class.java).map { it.text }
+            assertTrue("$titles", KatachiBundle.message("settings.group.mcp") in titles)
+        } finally {
+            configurable.disposeUIResources()
         }
     }
 }

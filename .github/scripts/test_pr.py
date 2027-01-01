@@ -407,15 +407,18 @@ class FakeGitHub:
 
 
 class OpenTest(unittest.TestCase):
+    ide_plugin_changed = False
+
     def open(self, github: FakeGitHub, pr: dict | None = None, dry_run: bool = False) -> tuple[int, str]:
         saved = {name: getattr(P, name) for name in ("run", "repo_name", "current_branch", "commit_if_dirty",
-                                                       "review_warnings", "push", "badge_ref")}
+                                                       "review_warnings", "push", "badge_ref", "needs_ide_plugin_check")}
         self.addCleanup(lambda: [setattr(P, name, value) for name, value in saved.items()])
         P.run = github
         P.repo_name = lambda: REPO
         P.current_branch = lambda base: "claude/KATACHI-12-cli-hoge"
         P.commit_if_dirty = lambda pr, dry_run: "コミットしていない変更は無い"
         P.review_warnings = lambda base: []
+        P.needs_ide_plugin_check = lambda base: self.ide_plugin_changed
         P.badge_ref = lambda base, components: "main"
         P.push = lambda branch: github.calls.append(("push", branch))
         lines: list[str] = []
@@ -475,6 +478,14 @@ class OpenTest(unittest.TestCase):
         self.assertLess(steps.index("notion-update-page"), steps.index("subscribe_pr_activity"))
         self.assertIn("owner=TBSten repo=katachi pullNumber=5", steps)
 
+    def test_next_steps_ask_for_the_ide_plugin_check_only_when_the_plugin_changed(self):
+        _, output = self.open(FakeGitHub())
+        self.assertNotIn("ide-plugin-check.yml", output)
+        self.ide_plugin_changed = True
+        _, output = self.open(FakeGitHub())
+        self.assertIn("gh api -X POST repos/TBSten/katachi/actions/workflows/ide-plugin-check.yml/dispatches "
+                      "-f ref=claude/KATACHI-12-cli-hoge`", output)
+
     def test_dry_run_writes_nothing(self):
         github = FakeGitHub()
         code, output = self.open(github, dry_run=True)
@@ -527,6 +538,18 @@ class GitTest(unittest.TestCase):
         with self.assertRaisesRegex(P.Problem, "push できなかった"):
             P.push("work", sleep=waits.append)  # origin が無い → 通信の失敗と同じ扱いでやり直す
         self.assertEqual(waits, P.PUSH_RETRY_WAITS)
+
+    def test_ide_plugin_check_is_needed_for_the_code_of_the_plugin_only(self):
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "main"], check=True)
+        for path, needed in [("docs/a.md", False), ("katachi-intellij-plugin/SCREENS.md", False),
+                             ("katachi-intellij-plugin/build.gradle.kts", True), (P.IDE_PLUGIN_CHECK, True)]:
+            with self.subTest(path):
+                subprocess.run(["git", "checkout", "-q", "-B", "work", "main"], check=True)
+                Path(path).parent.mkdir(parents=True, exist_ok=True)
+                Path(path).write_text("a", encoding="utf-8")
+                subprocess.run(["git", "add", "-A"], check=True)
+                subprocess.run(["git", "commit", "-q", "-m", "a"], check=True)
+                self.assertEqual(P.needs_ide_plugin_check("main"), needed)
 
     def test_badge_ref_is_the_base_once_the_badges_are_there(self):
         self.assertRegex(P.badge_ref("main", {"docs"}), r"^[0-9a-f]{10}$")

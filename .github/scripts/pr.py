@@ -51,6 +51,7 @@ BADGES_DIR = HERE.parent / "badges"
 
 IMPACT_PREFIX = "影響:"
 DEFAULT_BASE = "main"
+IDE_PLUGIN_CHECK = ".github/workflows/ide-plugin-check.yml"
 DEFAULT_ASSIGNEES = ["TBSten"]
 KIND_EMOJI = {"new": "➕", "update": "🆙", "fix": "🐛", "delete": "🗑️"}
 # レビューしにくくなる大きさ（巡回の点検と同じ目安）。超えても止めずに知らせる。
@@ -772,7 +773,15 @@ def rendered_image_count(repo: str, number: int) -> int:
     return len(re.findall(r"<img\b", html))
 
 
-def next_steps(pr: dict, repo: str, number: int, url: str) -> str:
+def needs_ide_plugin_check(base: str) -> bool:
+    """IDE プラグインを変えた PR か。PR の CI（ci.yml）は IDE プラグインを見ないので、手で起動する。文書と画像だけなら要らない。"""
+    changed = run("git", "diff", "--name-only", f"origin/{base}...HEAD", check=False).stdout.splitlines()
+    return any(path == IDE_PLUGIN_CHECK or
+               (path.startswith("katachi-intellij-plugin/") and not path.endswith((".md", ".png")))
+               for path in changed)
+
+
+def next_steps(pr: dict, repo: str, number: int, url: str, ide_plugin_branch: str | None = None) -> str:
     """script にできない続きを、順番つきで出す。Notion は MCP のツールでしか触れないので agent がやる。"""
     owner, name = repo.split("/")
     steps = []
@@ -786,6 +795,12 @@ def next_steps(pr: dict, repo: str, number: int, url: str) -> str:
     steps.append(f"PR の activity を購読する: subscribe_pr_activity を owner={owner} repo={name} pullNumber={number} で呼ぶ")
     steps.append(f"CI が終わるまで見届ける（落ちたら、ログを開く前に `python3 .github/scripts/ci_failure_summary.py show --pr {number}` で"
                  "落ちた理由を読む。直したら、もう一度 `pr.py open` を実行する）")
+    if ide_plugin_branch:
+        workflow = Path(IDE_PLUGIN_CHECK).name
+        steps.append("IDE プラグインを変えたので、マージの前に IDE plugin check（テスト・verifyPreview・verifyPlugin）を回して見届ける。"
+                     "PR では自動で走らない: "
+                     f"`gh api -X POST repos/{repo}/actions/workflows/{workflow}/dispatches -f ref={ide_plugin_branch}`"
+                     "（落ちたら `ci_failure_summary.py show --run <run の id>`。push し直したら、もう一度回す）")
     steps.append(f"PR（{url}）を成果物として添えて報告する")
     return "\n".join(f"  {index}. {step}" for index, step in enumerate(steps, 1))
 
@@ -854,7 +869,7 @@ def open_pr(path: str, dry_run: bool, out=print) -> int:
     out("")
     out(f"PR: {url}")
     out("このあとやること（上から順に）:")
-    out(next_steps(pr, repo, number, url))
+    out(next_steps(pr, repo, number, url, branch if needs_ide_plugin_check(base) else None))
     if problems:
         out("")
         out("直すこと:")

@@ -10,7 +10,7 @@ python3 .claude/skills/prerelease/scripts/run-ci-checks.py --list               
 python3 .claude/skills/prerelease/scripts/run-ci-checks.py --release-dir .local/release-v<版>      # 走らせる
 ```
 
-- コマンドはスクリプトに書き写さず、毎回 workflow の `run:` から読む。走らせるのは ci.yml のジョブ `check`・`docs` と、ide-plugin-check.yml のジョブ `ide-plugin`
+- コマンドはスクリプトに書き写さず、毎回 workflow の `run:` から読む。走らせるのは ci.yml のジョブ `check`・`docs` と、ide-plugin-check.yml のジョブ `ide-plugin`（同じ workflow の `verify-plugin` は、IDE を 5 つ落とすので手元では走らせない。main の直近の run が緑かを見る）
   （IDE プラグインの画面の golden は macOS で作ったものなので、macOS で走らせる）。ベンチマークのジョブは既定で飛ばす
   （失敗で落ちない計測。JMH も見たいときは `--with-bench`）。ベンチマークの数値・範囲・履歴は、手順 12 が main の履歴から見る
   （[benchmark.md](benchmark.md)）
